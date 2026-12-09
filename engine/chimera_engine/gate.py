@@ -1,0 +1,286 @@
+"""The acceptance gate.
+
+It decides whether a proposed change (the working tree, normally a pull request head) may
+merge into the protected base. It trusts nothing written by the change itself:
+
+  * policy (checks, principals, authority, waivers) is read from the protected base revision;
+  * checks are executed here, now; evidence files in the change are ignored;
+  * approvals come from the platform adapter's authenticated identities, never from files;
+  * the author's approval of their own change never counts.
+
+The result is authoritative only when the platform adapter is trusted (protected CI).
+"""
+from __future__ import annotations
+
+import copy
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .builtin import select
+from .context import closure
+from .fingerprint import untracked
+from .policy import Policy
+from .records import CHAIN, DRAFT_STATES, GitRef, Project, ChimeraError, WorkTree, as_date, find_drift, git, is_text, matches
+from .verify import critical_sources, run_check, verify_task
+
+LEGAL_BACKWARD = {("verified", "active")}
+
+
+def rank(status):
+    return CHAIN.index(status) if status in CHAIN else -1
+
+
+@dataclass
+class GateResult:
+    authoritative: bool
+    platform: str
+    author: str = ""
+    approvers: list = field(default_factory=list)
+    base: str = ""
+    changed: list = field(default_factory=list)
+    blocked: list = field(default_factory=list)
+    warnings: list = field(default_factory=list)
+    info: list = field(default_factory=list)
+    verification: dict = field(default_factory=dict)
+
+    @property
+    def passed(self):
+        return not self.blocked
+
+    def as_dict(self):
+        return {**self.__dict__, "passed": self.passed}
+
+    def render(self):
+        if self.passed:
+            head = "PASS" if self.authoritative else "PROVISIONAL PASS (local preview — not a merge decision)"
+        else:
+            head = "BLOCKED" if self.authoritative else "PROVISIONAL BLOCK (local preview)"
+        lines = [f"{head} · platform {self.platform} · author {self.author} · "
+                 f"approvals {', '.join(self.approvers) or 'none'} · base {self.base[:12]}"]
+        lines += [f"  BLOCKED  {b}" for b in self.blocked]
+        lines += [f"  WARN     {w}" for w in self.warnings]
+        lines += [f"  NOTE     {i}" for i in self.info]
+        return "\n".join(lines)
+
+
+def changed_paths(root, since):
+    names = {n for n in git(root, "diff", "--name-only", "-z", since).split("\0") if n}
+    return sorted(names | set(untracked(root)))
+
+
+def readiness(head, base, task, policy, *, local=False):
+    m, out = task.meta, []
+    for key in ("owner", "outcome"):
+        if not is_text(m.get(key)):
+            out.append(f"needs {key}")
+    if not m.get("acceptance"):
+        out.append("needs at least one acceptance criterion")
+    out += head.task_issues(task)
+    for c in m.get("acceptance", []) or []:
+        if not isinstance(c, dict):
+            continue
+        for s in c.get("source", []) or []:
+            if s in head.records and head.get(s).type != "task" and not head.effective(head.get(s)):
+                out.append(f"{c.get('id')}: source {s} is {head.get(s).status}, not in effect")
+        if c.get("method") == "manual" and not local and policy.principals and not any(
+                c.get("role") in p.get("roles", []) for p in policy.principals.values()):
+            out.append(f"{c.get('id')}: no principal holds role {c.get('role')!r}")
+    for dep in task.links("depends_on"):
+        b = base.records.get(dep)
+        if not b or b.status not in {"accepted", "delivered"}:
+            out.append(f"dependency {dep} is not accepted on the protected branch")
+    out += closure(head, task.id).problems
+    return out
+
+
+def run_gate(root, platform, base=None, today=None, run_checks=True):
+    root = Path(root).resolve()
+    base_ref = base or platform.base()
+    result = GateResult(authoritative=platform.trusted and run_checks, platform=platform.name, base=base_ref)
+    if not run_checks:
+        result.info.append("checks skipped (--no-checks): result is provisional")
+    try:
+        git(root, "rev-parse", "--verify", f"{base_ref}^{{commit}}")
+        policy = Policy.load(GitRef(root, base_ref))
+        if policy.workflow != "github":
+            policy = copy.copy(policy)
+            policy.workflow = "github"
+        since = git(root, "merge-base", base_ref, "HEAD").strip()
+        base_project = Project(root, GitRef(root, since), policy, today)
+        head = Project(root, WorkTree(root), policy, today)
+    except ChimeraError as exc:
+        result.blocked.append(f"cannot evaluate: {exc}")
+        return result
+    result.base = git(root, "rev-parse", base_ref).strip()
+    author = platform.author()
+    raw = platform.approvals()
+    approvers = sorted({a for a in raw if a != author})
+    result.author, result.approvers = author, approvers
+    if author in raw:
+        result.warnings.append(f"{author} approved their own change; self-approval does not count")
+    for a in approvers:
+        if a not in policy.principals:
+            result.warnings.append(f"approval from {a} carries no roles: not a principal in chimera.yml")
+
+    errors, warnings = head.issues()
+    result.blocked += [f"structure: {e}" for e in errors]
+    result.warnings += [f"draft: {w}" for w in warnings]
+
+    changed = changed_paths(root, since)
+    result.changed = changed
+    required: dict[str, list[str]] = {}
+
+    def need(role, reason):
+        required.setdefault(role, []).append(reason)
+
+    record_types = {}
+    for project in (base_project, head):
+        for record in project.records.values():
+            record_types.setdefault(record.path, set()).add(record.type)
+    for path in changed:
+        for cls, role in policy.classify(path, record_types.get(path, ())):
+            need(role, f"{cls} change: {path}")
+    if "chimera.yml" in changed:
+        try:
+            Policy.load(WorkTree(root))
+        except ChimeraError as exc:
+            result.blocked.append(f"candidate chimera.yml is invalid: {exc}")
+        result.info.append("chimera.yml changed: this run used the protected version; the change applies after merge")
+
+    moving_to_verified = []
+    for tid in sorted({i for i, r in head.records.items() if r.type == "task"}
+                      | {i for i, r in base_project.records.items() if r.type == "task"}):
+        b, h = base_project.records.get(tid), head.records.get(tid)
+        if h is None:
+            if b and b.status not in {"proposed", "cancelled"}:
+                result.blocked.append(f"{tid}: task was deleted; set status: cancelled instead")
+            continue
+        if h.type != "task":
+            continue
+        bs, hs = (b.status if b else None), h.status
+        mode = h.meta.get("mode", "standard")
+        contract_changed = b is None or b.contract() != h.contract()
+        if bs in {"accepted", "delivered"}:
+            if contract_changed:
+                result.blocked.append(f"{tid}: accepted contracts are immutable; open a new task")
+            if not (hs == bs or (bs, hs) == ("accepted", "delivered")):
+                result.blocked.append(f"{tid}: cannot move from {bs} to {hs}")
+                continue
+        was_protected = b and b.meta.get("mode", "standard") != "lightweight"
+        if contract_changed and (mode != "lightweight" or was_protected) and (
+                bs in {"ready", "active", "verified"} or hs not in DRAFT_STATES | {"cancelled"}):
+            need(policy.contract_role, f"acceptance contract of {tid} {'changed' if b else 'created'}")
+        before_claim = b.meta.get("claimed_by") if b else None
+        if before_claim and h.meta.get("claimed_by") != before_claim and author != before_claim:
+            result.blocked.append(f"{tid}: already claimed by {before_claim}; only they can hand it over")
+            continue
+        if bs == hs:
+            continue
+        if hs == "cancelled":
+            continue
+        if bs == "cancelled":
+            result.blocked.append(f"{tid}: cancelled tasks stay cancelled; open a new task")
+            continue
+        if (bs, hs) in LEGAL_BACKWARD:
+            continue
+        if rank(hs) <= rank(bs):
+            result.blocked.append(f"{tid}: {bs} → {hs} is not a legal transition")
+            continue
+        if mode != "lightweight" and rank(hs) > rank("ready") and rank(bs) < rank("ready"):
+            result.blocked.append(f"{tid}: merge its acceptance contract as ready before work starts "
+                                  f"({mode} tasks freeze acceptance first)")
+            continue
+        if rank(hs) >= rank("ready"):
+            result.blocked += [f"{tid}: not ready: {e}" for e in readiness(head, base_project, h, policy)]
+        if rank(hs) >= rank("active"):
+            who, before = h.meta.get("claimed_by"), (b.meta.get("claimed_by") if b else None)
+            if not who:
+                result.blocked.append(f"{tid}: active work needs claimed_by")
+            elif rank(bs) < rank("active") and who != author and before != who:
+                result.blocked.append(f"{tid}: claimed_by {who} but the change comes from {author}; "
+                                      "claim tasks under your own identity")
+        if rank(hs) >= rank("verified"):
+            moving_to_verified.append(h)
+            if run_checks:
+                v = verify_task(head, tid)
+                result.verification[tid] = v.results
+                result.blocked += [f"{tid}: {p}" for p in v.problems]
+                result.info += [f"{tid}: {n}" for n in v.notes]
+        if rank(hs) >= rank("accepted"):
+            rules = policy.mode_rules(mode)
+            known = [a for a in approvers if a in policy.principals]
+            if len(known) < rules.get("reviews", 0):
+                result.blocked.append(f"{tid}: {mode} acceptance needs {rules['reviews']} independent "
+                                      f"review(s) from known principals; has {len(known)}")
+            human_role = rules.get("human_role")
+            if human_role and not any(policy.is_human(a) and human_role in policy.roles(a) for a in approvers):
+                if policy.fills(author, human_role, mode):
+                    result.info.append(f"{tid}: {human_role} sign-off given by the author {author} (author_may_fill)")
+                else:
+                    result.blocked.append(f"{tid}: {mode} acceptance needs approval from a human {human_role}")
+            for c in h.meta.get("acceptance", []) or []:
+                if not isinstance(c, dict) or c.get("method") != "manual":
+                    continue
+                cid, role = c.get("id"), c.get("role")
+                critical = critical_sources(head, c)
+                judges = [a for a in approvers if role in policy.roles(a) and (policy.is_human(a) or not critical)]
+                if not judges:
+                    if policy.fills(author, role, mode):
+                        result.info.append(f"{tid}/{cid}: judged by the author {author} as {role} (author_may_fill)")
+                    elif critical:
+                        result.blocked.append(f"{tid}/{cid}: covers critical rule {', '.join(critical)}; "
+                                              f"needs judgment from a human {role}")
+                    else:
+                        result.blocked.append(f"{tid}/{cid}: manual criterion needs judgment from a {role}")
+                missing = [p for p, found in select(root, c.get("evidence", []) or []).items() if not found]
+                if missing:
+                    result.blocked.append(f"{tid}/{cid}: evidence for the judge is missing: {', '.join(missing)}")
+        if rank(hs) >= rank("delivered"):
+            d = h.meta.get("delivery")
+            if not isinstance(d, dict) or not is_text(d.get("ref")):
+                result.blocked.append(f"{tid}: delivered tasks need delivery.ref (release, deploy or handover)")
+            for obj in h.links("supports"):
+                o = head.records.get(obj)
+                if o is not None and o.type == "objective" and o.meta.get("stage") in {None, "hypothesis", "baseline"}:
+                    result.info.append(f"{tid}: delivered work supports {obj}; start measuring it (stage, measure_at)")
+
+    # Knowledge drift: changed files that a component or process describes.
+    reconciled = {r for t in moving_to_verified for r in t.links("reconciled")}
+    for message in find_drift(head, changed, reconciled):
+        (result.blocked if moving_to_verified else result.warnings).append(f"drift: {message}")
+
+    # Project-wide checks that run on every change, with or without a task.
+    for check_id in policy.data.get("always", []) or []:
+        spec = policy.checks.get(check_id)
+        if spec is None:
+            result.blocked.append(f"always-run check {check_id} is not defined")
+            continue
+        if not run_checks:
+            continue
+        r = run_check(root, check_id, spec)
+        result.verification.setdefault("always", {})[check_id] = r.as_dict()
+        if r.state != "passing":
+            waiver, expired = policy.waiver(check_id, None, head.today)
+            if r.state in {"flaky", "invalid"} and waiver and not expired:
+                result.info.append(f"always-run {check_id} is {r.state}; waived until {waiver['expires']}")
+            else:
+                result.blocked.append(f"always-run check {check_id} is {r.state}")
+
+    for w in policy.waivers:
+        try:
+            days =(as_date(w["expires"]) - head.today).days
+        except ChimeraError:
+            continue
+        if days < 0:
+            result.warnings.append(f"waiver for {w['check']} expired on {w['expires']}; it no longer applies")
+        elif days <= 14:
+            result.warnings.append(f"waiver for {w['check']} expires in {days} days")
+
+    for role, reasons in sorted(required.items()):
+        if policy.is_human(author) and role in policy.roles(author):
+            result.info.append(f"{role} authority provided by the author ({author})")
+            continue
+        if not any(role in policy.roles(a) for a in approvers):
+            shown = "; ".join(reasons[:4]) + (f"; and {len(reasons) - 4} more" if len(reasons) > 4 else "")
+            result.blocked.append(f"needs approval from a {role}: {shown}")
+    return result

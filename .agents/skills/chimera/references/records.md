@@ -1,0 +1,89 @@
+# Record model
+
+Read this when creating or changing records. One file per record: YAML front matter, then Markdown.
+
+## Types
+
+| Type | Is | Admission test |
+|---|---|---|
+| `objective` | Intended business or user improvement | Beneficiary, metric and owner can be named |
+| `capability` | Enduring ability of the business | Survives a change of implementation |
+| `feature` | Observable behavior | A user or operator can say what it enables |
+| `rule` | A condition the business requires | Allowed and disallowed cases can be stated |
+| `decision` | A consequential choice and its reason | Future work would otherwise repeat or reverse it |
+| `component` | Owner of a system responsibility | Inputs, outputs and failures are definable |
+| `process` | Work across actors | Trigger, handoffs and outcome are identifiable |
+| `policy` | Authoritative constraint with scope | Scope, authority and compliance method are clear |
+| `task` | A bounded change | One owner can produce an independently acceptable result |
+
+States: knowledge `draft | active | retired`; decisions `proposed | accepted | rejected`; tasks `proposed → ready → active → verified → accepted → delivered`, or `cancelled`. Drafts and proposed records only produce warnings, so unfinished work never blocks anyone.
+
+## Templates
+
+`python3 tools/chimera.py new <type> "Title"` copies the matching starter template from `assets/templates/<type>.md` with a fresh collision-safe ID. Every template starts in a draft state (`draft`, or `proposed` for tasks and decisions), so an unfinished record only warns. Replace every placeholder before activating it. Edit the files under `assets/templates/` to customize templates for your project.
+
+## Relationships decide what an agent reads
+
+| Field | Points to | Context treatment |
+|---|---|---|
+| `constrained_by` | rule, policy | Must follow — full text, followed transitively |
+| `governed_by` | decision, policy | Must follow — resolved to the decision in effect |
+| `implements` | feature, component, process, capability | Contract — full text |
+| `depends_on` | task | Status and summary; must be accepted before `ready` |
+| `belongs_to` | objective, capability, feature, process | Background — summary only |
+| `supports` | anything | Reference — title only |
+| `related_to` | anything | On request — ID only |
+| `supersedes` | decision | Older decision; history on request |
+| `scope` | `[global]` or IDs | Policies and decisions that apply automatically |
+
+Acceptance `source` records are also loaded in full. Use the weakest link that is true: if a record only gives background, `belongs_to` or `related_to` keeps context small.
+
+## Common fields
+
+`id` (stable, e.g. `T-K7Q2M`; `chimera new` generates collision-safe IDs), `type`, `title`, `summary` (one sentence), `status`, `owner`. Rules, policies and active decisions also need `authority` and `source`. Decisions need `recorded_at`, optionally `effective_from`. Any record may have `review_by`. Rules may be `critical: true` (their automated criteria then need a sensitivity check, and manual criteria a human judge). Components and processes list `paths` they describe. Objectives carry `stage`, `metric`, `baseline`, `measure_at`.
+
+## Tasks
+
+Local mode saves contract fields at `start`. GitHub mode protects them at `ready`. Contract fields include `outcome`, `mode`, `acceptance`, `out_of_scope`, `constrained_by`, `governed_by`, `implements`, `depends_on`.
+
+Free fields: `status`, `claimed_by`, `progress`, `reconciled`, `delivery`, `skills`, and the Markdown body.
+
+```yaml
+acceptance:
+- id: AC-1
+  source: [R-UNIQUE]
+  expect: A sequence repeating M-01 is rejected with a sequence error.
+  method: automated        # or manual + role: product-owner
+  check: bundle-repeat     # defined in chimera.yml
+  sensitivity: mutant-x    # optional; required when a source rule is critical
+- id: AC-2
+  source: [R-PLAIN]
+  expect: A newcomer followed the guide without help.
+  method: manual
+  role: product-owner
+  evidence: [evidence/walkthrough.md]   # optional; files the judge needs, must exist
+  covers: [guide/onboarding.md]         # optional; paths this manual trial covers locally
+```
+
+## Checks in chimera.yml
+
+A check either runs a program or a built-in file check inside the trusted engine:
+
+```yaml
+checks:
+  unit-tests:      {command: [python3, -m, unittest], covers: ["src/**"], timeout: 600, retries: 2}   # use covers: ["*"] for a project-wide suite
+  guide-sections:  {builtin: sections, files: [guide/onboarding.md], require: [Getting started, Refunds]}
+  refund-sentence: {builtin: phrases, files: [guide/onboarding.md], require: ["Refunds are available within 30 days of purchase."]}
+  refund-bad:      {against: refund-sentence, files: [checks/samples/no-refund.md]}   # sensitivity: must fail
+  no-placeholders: {builtin: phrases, files: ["guide/*.md"], forbid: [TODO, TBD], allow_none: true}
+  links:           {builtin: links, files: ["guide/*.md"]}
+  length:          {builtin: words, files: [guide/onboarding.md], min: 150, max: 1200}
+  data:            {builtin: table, files: [data/results.csv], columns: [id, source], nonempty: [source], min_rows: 10}
+  deliverables:    {builtin: exists, files: [deliverables/plan.pdf], min_bytes: 1000}
+```
+
+Phrases match whole words, ignoring case and line breaks. `allow_none: true` passes when no file matches (useful for `always` checks before anything exists).
+
+## Size
+
+Aim for 100–250 words per feature, component or task and 80–150 per decision. Past that, ask whether it is two records. Large logs and media belong in linked storage, not records.

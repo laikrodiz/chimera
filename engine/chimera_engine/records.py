@@ -1,0 +1,492 @@
+"""Project records: Markdown files with YAML front matter, read from a working tree or a Git revision."""
+from __future__ import annotations
+
+import datetime as dt
+import fnmatch
+import hashlib
+import json
+import os
+import re
+import subprocess
+from dataclasses import dataclass
+from pathlib import Path
+
+import yaml
+
+RECORD_FOLDERS = {
+    "objective": "knowledge/business", "capability": "knowledge/product", "feature": "knowledge/product",
+    "rule": "knowledge/rules", "decision": "knowledge/decisions", "component": "knowledge/components",
+    "process": "knowledge/processes", "policy": "knowledge/policies", "task": "tasks",
+}
+TYPES = set(RECORD_FOLDERS)
+CHAIN = ["proposed", "ready", "active", "verified", "accepted", "delivered"]
+TASK_STATES = set(CHAIN) | {"cancelled"}
+FINISHED = {"accepted", "delivered", "cancelled"}
+STATES = {"decision": {"proposed", "accepted", "rejected"}, "task": TASK_STATES}
+DEFAULT_STATES = {"draft", "active", "retired"}
+DRAFT_STATES = {"draft", "proposed"}
+OUTCOME_STAGES = {"hypothesis", "baseline", "measuring", "evaluated", "retained", "revised", "retired"}
+MODES = {"lightweight", "standard", "rigorous"}
+
+# Typed relationships and how retrieval treats them (see context.py).
+LINKS = ("constrained_by", "governed_by", "implements", "depends_on", "belongs_to",
+         "supports", "related_to", "supersedes", "scope")
+LINK_TARGETS = {
+    "constrained_by": {"rule", "policy"},
+    "governed_by": {"decision", "policy"},
+    "implements": {"capability", "feature", "component", "process"},
+    "depends_on": {"task"},
+    "belongs_to": {"objective", "capability", "feature", "process"},
+    "supersedes": {"decision"},
+}
+# Fields that form a task's acceptance contract. Everything else (status, claimed_by,
+# progress, reconciled, delivery, skills, the Markdown body) stays editable.
+CONTRACT_FIELDS = ("outcome", "mode", "acceptance", "out_of_scope", "constrained_by",
+                   "governed_by", "implements", "depends_on")
+PRUNE_DIRS = {".git", ".chimera", ".venv", "venv", "node_modules", "__pycache__",
+              ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox"}
+ID_RE = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+\Z")
+FRONT = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)(.*)\Z", re.S)
+
+
+class ChimeraError(Exception):
+    pass
+
+
+class _Loader(yaml.SafeLoader):
+    pass
+
+
+def _mapping(loader, node, deep=False):
+    out = {}
+    for key_node, value_node in node.value:
+        key = loader.construct_object(key_node, deep=deep)
+        if key in out:
+            raise ChimeraError(f"duplicate YAML key: {key}")
+        out[key] = loader.construct_object(value_node, deep=deep)
+    return out
+
+
+_Loader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, _mapping)
+
+
+def load_yaml(text, what):
+    try:
+        return yaml.load(text, Loader=_Loader)
+    except yaml.YAMLError as exc:
+        raise ChimeraError(f"{what}: invalid YAML: {exc}")
+
+
+def set_field(path, key, value):
+    text = path.read_text(encoding="utf-8")
+    m = re.match(r"\A(---\r?\n)(.*?)(\r?\n---)", text, re.S)
+    if not m:
+        raise ChimeraError(f"{path} has no front matter")
+    front = m.group(2)
+    line = yaml.safe_dump({key: value}, default_flow_style=True, sort_keys=False, width=1000).strip()
+    if line.startswith("{") and line.endswith("}"):
+        line = line[1:-1]
+    pattern = re.compile(rf"^{re.escape(key)}:.*(?:\n[ \t]+.*)*", re.M)
+    front = pattern.sub(lambda _: line, front, count=1) if pattern.search(front) else front + "\n" + line
+    path.write_text(m.group(1) + front + text[m.end(2):], encoding="utf-8")
+
+
+def digest(value):
+    data = value if isinstance(value, bytes) else json.dumps(
+        value, sort_keys=True, ensure_ascii=False, separators=(",", ":"), default=str).encode()
+    return hashlib.sha256(data).hexdigest()
+
+
+def matches(path, patterns):
+    """fnmatch-style patterns; '*' also crosses '/', so 'src/**' covers everything under src/."""
+    return any(fnmatch.fnmatchcase(path, p) for p in patterns)
+
+
+def is_text(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def as_date(value):
+    if isinstance(value, dt.date):
+        return value
+    if not isinstance(value, str):
+        raise ChimeraError("dates must be quoted YYYY-MM-DD strings")
+    try:
+        return dt.date.fromisoformat(value)
+    except ValueError:
+        raise ChimeraError(f"invalid date {value!r}")
+
+
+def git(root, *args):
+    proc = subprocess.run(["git", *args], cwd=root, capture_output=True, text=True)
+    if proc.returncode:
+        raise ChimeraError(f"git {' '.join(args)} failed: {proc.stderr.strip()}")
+    return proc.stdout
+
+
+def is_git(root):
+    try:
+        return subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root,
+                              capture_output=True).returncode == 0
+    except OSError:
+        return False
+
+
+class WorkTree:
+    """Files as they are on disk. In Git, ignored files are invisible; untracked drafts are visible."""
+
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+        self.git = is_git(self.root)
+        self.label = "working tree"
+
+    def files(self, dirs):
+        if self.git:
+            out = git(self.root, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *dirs)
+            return sorted(n for n in set(out.split("\0")) if n and (self.root / n).is_file())
+        found = []
+        for d in dirs:
+            base = self.root / d
+            if not base.is_dir():
+                continue
+            for dirpath, dirnames, filenames in os.walk(base):
+                dirnames[:] = sorted(name for name in dirnames if name not in PRUNE_DIRS)
+                for filename in filenames:
+                    if filename == ".DS_Store":
+                        continue
+                    rel = (Path(dirpath) / filename).relative_to(self.root).as_posix()
+                    found.append(rel)
+        return sorted(set(found))
+
+    def read(self, name):
+        path = self.root / name
+        if path.is_symlink():
+            raise ChimeraError(f"symlinks are not supported: {name}")
+        return path.read_text(encoding="utf-8") if path.is_file() else None
+
+
+class GitRef:
+    """Files exactly as committed at a revision. Used for the protected base."""
+
+    def __init__(self, root, ref):
+        self.root = Path(root).resolve()
+        self.ref = ref
+        self.label = ref
+
+    def files(self, dirs):
+        out = git(self.root, "ls-tree", "-r", "-z", "--name-only", self.ref, "--", *dirs)
+        return sorted(n for n in out.split("\0") if n)
+
+    def read(self, name):
+        proc = subprocess.run(["git", "show", f"{self.ref}:./{name}"], cwd=self.root, capture_output=True)
+        return proc.stdout.decode("utf-8") if proc.returncode == 0 else None
+
+
+@dataclass
+class Record:
+    path: str
+    meta: dict
+    body: str
+    raw: str
+
+    @property
+    def id(self):
+        return self.meta["id"]
+
+    @property
+    def type(self):
+        return self.meta["type"]
+
+    @property
+    def status(self):
+        return self.meta.get("status")
+
+    @property
+    def is_draft(self):
+        return self.status in DRAFT_STATES
+
+    @property
+    def summary(self):
+        return self.meta.get("summary", "")
+
+    def links(self, name):
+        value = self.meta.get(name, [])
+        return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
+
+    def contract(self):
+        return {k: self.meta.get(k) for k in CONTRACT_FIELDS}
+
+    def section(self, title):
+        lines = self.body.splitlines()
+        for i, line in enumerate(lines):
+            m = re.match(r"^(#{1,6})\s+(.+?)\s*$", line)
+            if m and m.group(2).casefold() == title.casefold():
+                level, out = len(m.group(1)), [line]
+                for nxt in lines[i + 1:]:
+                    h = re.match(r"^(#{1,6})\s", nxt)
+                    if h and len(h.group(1)) <= level:
+                        break
+                    out.append(nxt)
+                return "\n".join(out).strip()
+        return None
+
+
+def parse(path, raw):
+    m = FRONT.match(raw)
+    if not m:
+        raise ChimeraError("needs YAML front matter between --- lines")
+    meta = load_yaml(m.group(1), path)
+    if not isinstance(meta, dict):
+        raise ChimeraError("front matter must be a mapping")
+    if not isinstance(meta.get("id"), str) or not ID_RE.fullmatch(meta["id"]):
+        raise ChimeraError("id must look like T-K7Q2M or F-REFUND")
+    if meta.get("type") not in TYPES:
+        raise ChimeraError(f"unknown record type {meta.get('type')!r}")
+    return Record(path, meta, m.group(2).strip(), raw)
+
+
+class Project:
+    """All records from one source (working tree or Git revision), evaluated under one policy."""
+
+    def __init__(self, root, source=None, policy=None, today=None):
+        from .policy import Policy
+        self.root = Path(root).resolve()
+        self.source = source or WorkTree(self.root)
+        self.policy = policy or Policy.load(self.source)
+        self.today = today or dt.date.today()
+        self.records: dict[str, Record] = {}
+        self.broken: dict[str, str] = {}
+        for name in self.source.files(self.policy.knowledge_dirs):
+            if not name.endswith(".md") or Path(name).name.upper().startswith("README"):
+                continue
+            try:
+                record = parse(name, self.source.read(name))
+            except (ChimeraError, UnicodeError) as exc:
+                self.broken[name] = str(exc)
+                continue
+            if record.id in self.records:
+                self.broken[name] = f"duplicate id {record.id} (also in {self.records[record.id].path})"
+                continue
+            self.records[record.id] = record
+
+    # -- lookup -------------------------------------------------------------
+    def get(self, identifier):
+        if identifier not in self.records:
+            raise ChimeraError(f"unknown record {identifier}")
+        return self.records[identifier]
+
+    def task(self, identifier):
+        record = self.get(identifier)
+        if record.type != "task":
+            raise ChimeraError(f"{identifier} is not a task")
+        return record
+
+    # -- decisions and effectiveness ------------------------------------------
+    def effective(self, record):
+        if record.type == "task":
+            return True
+        if record.type == "decision":
+            if record.status != "accepted":
+                return False
+            start = record.meta.get("effective_from", record.meta.get("recorded_at"))
+        else:
+            if record.status != "active":
+                return False
+            start = record.meta.get("effective_from")
+        try:
+            return start is None or as_date(start) <= self.today
+        except ChimeraError:
+            return False
+
+    def successors(self, identifier, effective_only=True):
+        return sorted(r.id for r in self.records.values() if r.type == "decision"
+                      and identifier in r.links("supersedes") and (not effective_only or self.effective(r)))
+
+    def heads(self, identifier, trail=()):
+        if identifier in trail:
+            raise ChimeraError(f"decision supersession cycle at {identifier}")
+        nexts = self.successors(identifier)
+        if not nexts:
+            return {identifier} if self.effective(self.get(identifier)) else set()
+        out = set()
+        for n in nexts:
+            out |= self.heads(n, trail + (identifier,))
+        return out
+
+    def resolve(self, identifier):
+        """Map a reference to the record that currently applies."""
+        record = self.get(identifier)
+        if record.type != "decision":
+            return identifier
+        heads = self.heads(identifier)
+        if len(heads) != 1:
+            raise ChimeraError(f"decision {identifier} has {len(heads)} effective successors: "
+                            f"{', '.join(sorted(heads)) or 'none'}")
+        return next(iter(heads))
+
+    def is_current(self, record):
+        if record.type == "task":
+            return record.status not in FINISHED
+        if record.type == "decision":
+            return self.effective(record) and self.heads(record.id) == {record.id}
+        return record.status == "active"
+
+    # -- validation -----------------------------------------------------------
+    def issues(self):
+        """Structural problems. Drafts only warn, so half-written work never blocks anyone else."""
+        errors = [f"{path}: {msg}" for path, msg in sorted(self.broken.items())]
+        warnings = []
+        for r in self.records.values():
+            target = warnings if r.is_draft else errors
+            target.extend(f"{r.id}: {msg}" for msg in self.record_issues(r))
+            if r.type == "task":
+                warnings.extend(f"{r.id}: {msg}" for msg in self.task_warnings(r))
+        for field in ("depends_on", "supersedes", "belongs_to"):
+            errors.extend(self.cycles(field))
+        for r in self.records.values():
+            if r.type == "decision" and r.status == "accepted":
+                try:
+                    if len(self.heads(r.id)) > 1:
+                        errors.append(f"{r.id}: conflicting effective successors {sorted(self.heads(r.id))}")
+                except ChimeraError as exc:
+                    errors.append(str(exc))
+        return sorted(set(errors)), sorted(set(warnings))
+
+    def record_issues(self, r):
+        m, out = r.meta, []
+        for key in ("title", "summary"):
+            if not is_text(m.get(key)):
+                out.append(f"{key} must be nonempty text")
+        if r.status not in STATES.get(r.type, DEFAULT_STATES):
+            out.append(f"invalid status {r.status!r}")
+        for link in LINKS:
+            if link not in m:
+                continue
+            if not isinstance(m[link], list) or not all(is_text(v) for v in m[link]):
+                out.append(f"{link} must be a list of IDs")
+                continue
+            for ref in m[link]:
+                if link == "scope" and ref == "global":
+                    continue
+                target = self.records.get(ref)
+                if target is None:
+                    out.append(f"unknown {link} target {ref}")
+                elif link in LINK_TARGETS and target.type not in LINK_TARGETS[link]:
+                    out.append(f"{link} cannot point to a {target.type} ({ref})")
+        if r.type in {"rule", "policy", "decision"} and r.status in {"active", "accepted"}:
+            for key in ("authority", "source"):
+                if not is_text(m.get(key)):
+                    out.append(f"authoritative records need {key}")
+        if r.type == "decision" and r.status == "accepted" and "recorded_at" not in m:
+            out.append("accepted decisions need recorded_at")
+        for key in ("recorded_at", "effective_from", "review_by", "measure_at"):
+            if key in m:
+                try:
+                    as_date(m[key])
+                except ChimeraError as exc:
+                    out.append(f"{key}: {exc}")
+        if r.type == "objective" and "stage" in m and m["stage"] not in OUTCOME_STAGES:
+            out.append(f"stage must be one of {sorted(OUTCOME_STAGES)}")
+        if r.type == "task":
+            out.extend(self.task_issues(r))
+        return out
+
+    def task_issues(self, t):
+        m, out, policy = t.meta, [], self.policy
+        if m.get("mode", "standard") not in MODES:
+            out.append(f"mode must be one of {sorted(MODES)}")
+        criteria = m.get("acceptance", [])
+        if not isinstance(criteria, list):
+            return out + ["acceptance must be a list"]
+        seen = set()
+        for c in criteria:
+            if not isinstance(c, dict):
+                out.append("acceptance entries must be mappings")
+                continue
+            cid = c.get("id")
+            if not is_text(cid) or not ID_RE.fullmatch(cid) or cid in seen:
+                out.append(f"criterion id {cid!r} is missing, malformed or duplicated")
+            seen.add(cid)
+            if not is_text(c.get("expect")):
+                out.append(f"{cid}: expect is required")
+            src = c.get("source")
+            if not isinstance(src, list) or not src or not all(is_text(s) for s in src):
+                out.append(f"{cid}: source must list the rules, features or decisions it comes from")
+            else:
+                out.extend(f"{cid}: unknown source {s}" for s in src if s not in self.records)
+            method = c.get("method")
+            if method == "automated":
+                if c.get("check") not in policy.checks and t.status not in FINISHED:
+                    out.append(f"{cid}: check {c.get('check')!r} is not defined in chimera.yml")
+                if "sensitivity" in c and c["sensitivity"] not in policy.checks:
+                    out.append(f"{cid}: sensitivity check {c['sensitivity']!r} is not defined in chimera.yml")
+            elif method == "manual":
+                if policy.workflow == "github" and not is_text(c.get("role")):
+                    out.append(f"{cid}: manual criteria name the role that judges them")
+                ev = c.get("evidence", [])
+                if not isinstance(ev, list) or not all(is_text(e) for e in ev):
+                    out.append(f"{cid}: evidence must list file paths or patterns for the judge")
+                if "covers" in c:
+                    cov = c["covers"]
+                    if not isinstance(cov, list) or not cov or not all(is_text(p) for p in cov):
+                        out.append(f"{cid}: covers must be a nonempty list of path patterns")
+            else:
+                out.append(f"{cid}: method must be automated or manual")
+        skills = m.get("skills", [])
+        for route in skills if isinstance(skills, list) else []:
+            if not isinstance(route, str) or not re.fullmatch(r"[a-z][a-z0-9-]*/[a-z][a-z0-9-]*", route):
+                out.append(f"invalid skill route {route!r}")
+            else:
+                resolved = policy.resolve_skill(self.root, route)
+                if resolved.get("error"):
+                    out.append(resolved["error"])
+        who = m.get("claimed_by")
+        if who is not None and policy.principals and who not in policy.principals:
+            out.append(f"claimed_by {who!r} is not a known principal")
+        return out
+
+    def task_warnings(self, t):
+        out, policy = [], self.policy
+        skills = t.meta.get("skills", [])
+        for route in skills if isinstance(skills, list) else []:
+            if isinstance(route, str) and re.fullmatch(r"[a-z][a-z0-9-]*/[a-z][a-z0-9-]*", route):
+                resolved = policy.resolve_skill(self.root, route)
+                if resolved.get("warning"):
+                    out.append(resolved["warning"])
+        return out
+
+    def cycles(self, field):
+        errors, done, visiting = [], set(), set()
+
+        def visit(identifier):
+            if identifier in visiting:
+                errors.append(f"{field} cycle at {identifier}")
+                return
+            if identifier in done or identifier not in self.records:
+                return
+            visiting.add(identifier)
+            for ref in self.records[identifier].links(field):
+                visit(ref)
+            visiting.discard(identifier)
+            done.add(identifier)
+
+        for identifier in self.records:
+            visit(identifier)
+        return errors
+
+
+def find_drift(project, changed, reconciled=()):
+    """Return component/process drift messages for changed files not edited or reconciled."""
+    changed_set = set(changed)
+    reconciled_set = set(reconciled)
+    edited = {r.id for r in project.records.values() if r.path in changed_set}
+    messages = []
+    for r in sorted(project.records.values(), key=lambda rec: rec.id):
+        paths = r.meta.get("paths") if r.type in {"component", "process"} else None
+        hits = [p for p in sorted(changed_set) if paths and matches(p, paths)]
+        if hits and r.id not in edited and r.id not in reconciled_set:
+            messages.append(
+                f"{', '.join(hits[:3])} changed but {r.id} ({r.type}) was neither updated nor "
+                "listed under reconciled: in the task"
+            )
+    return messages

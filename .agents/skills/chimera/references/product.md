@@ -9,10 +9,31 @@
 ## Route
 | Section | Situation |
 |---|---|
+| [intent](#intent) | Request is drafty, vague, or ambiguous on why, scope, or key trade-offs; clarify, enrich, or brainstorm starting requirements before editing. |
 | [business](#business) | Business model, stakeholder needs, success measures, or constraints are unclear. |
 | [features](#features) | Add, remove, prioritize, or specify product behavior. |
 | [experience](#experience) | Design journeys, interactions, editorial choices, or usability. |
 | [prioritize](#prioritize) | Decide what to build next, maintain a roadmap, or estimate effort/timing when a decision depends on it. |
+
+## intent
+
+**Intent** — Turn a drafty or ambiguous request into sharp, agreed starting requirements before creating tasks or editing files.
+
+- **Inspect first, ask second:** Read `PROJECT.md`, relevant `knowledge/` records, and the affected code or files before replying. Never ask a question the workspace already answers.
+- **Gate by ambiguity (zero slowdown on clear work):**
+  - **Clear and bounded:** Restate intent in 1–2 sentences and proceed immediately.
+  - **Mostly clear with minor low-cost gaps:** Restate the enriched intent, state your assumptions, and proceed.
+  - **Drafty, ambiguous, or `rigorous` without a spec:** Pause once before creating tasks or editing files. Skip the pause when the user explicitly says *"just build it"* / *"use your judgment"*, when executing a pre-settled `ready` task, or during an unattended run (`coordinate/autonomous`).
+- **Present a scannable Intent Brief (bullet points, no walls of text):**
+  - **Why & outcome:** Restate the underlying problem and what working looks like. Separate the goal (*why*) from the user's first sketch of the implementation (*how*), and note if a simpler path fits better.
+  - **Enriched shape & non-goals:** Concrete behavior, key edge cases, existing rules that must stay true, and what is intentionally out of scope.
+  - **Decisive forks (max 3):** Ask only questions whose answers materially change design, UX, or scope. Pair each with a **(Recommended)** default so the user can reply *"go with defaults"* or brainstorm on the interesting fork.
+  - **Optional ideas (at most 1–2):** Label any extra suggestion clearly as optional. Enrich to expose hidden assumptions and edge cases, never to silently inflate scope.
+- **Carry settled intent forward:** Once aligned, move straight into `build` (`lightweight`) or put the agreed outcome, non-goals, and acceptance criteria directly into the task record (and durable `feature`, `rule`, or `decision` records when the intent outlives the task). Never leave settled requirements stranded only in chat.
+
+### Completion
+
+The user and agent agree on the why, boundaries, non-goals, and decisive choices, and those requirements are ready to enter the task contract or build step directly.
 
 ## business
 

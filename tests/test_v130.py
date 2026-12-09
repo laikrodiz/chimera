@@ -1581,6 +1581,34 @@ class Chimera130Tests(unittest.TestCase):
                 self.assertEqual(imp_fp.returncode, 0, imp_fp.stdout + imp_fp.stderr)
                 self.assertNotIn("diagnose/root-cause", imp_fp.stdout, f"false positive for: {non_bug}")
 
+    def test_v132_intent_alignment_and_routing(self):
+        policy = Project(PACKAGE).policy
+        res = policy.resolve_skill(PACKAGE, "product/intent")
+        self.assertNotIn("error", res)
+        self.assertEqual(res["section"], "intent")
+        self.assertFalse(res.get("warning"))
+        body = (PACKAGE / res["path"]).read_text(encoding="utf-8")
+        self.assertIn("Intent Brief", body)
+        self.assertIn("Inspect first", body)
+
+        for phrasing in (
+            "request is drafty and vague",
+            "ambiguous requirements need brainstorming",
+            "clarify intent before editing",
+        ):
+            imp = run_cli("impact", "--situation", phrasing)
+            self.assertEqual(imp.returncode, 0, imp.stdout + imp.stderr)
+            self.assertIn("product/intent", imp.stdout, f"missed product/intent for: {phrasing}")
+
+        for unrelated in (
+            "app crashes on startup",
+            "rotate API keys and secrets",
+            "configure network egress rules",
+        ):
+            imp_fp = run_cli("impact", "--situation", unrelated)
+            self.assertEqual(imp_fp.returncode, 0, imp_fp.stdout + imp_fp.stderr)
+            self.assertNotIn("product/intent", imp_fp.stdout, f"false positive product/intent for: {unrelated}")
+
 
 if __name__ == "__main__":
     unittest.main()

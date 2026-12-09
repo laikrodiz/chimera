@@ -32,23 +32,24 @@ Read `workflow` in `chimera.yml` (default when omitted: `github`; `init` writes 
 
 ## User feedback (five clear moments)
 
-Speak in plain, natural first-person English with no robotic prefixes, bold stage tags, or raw slash-route clutter. Stay quiet while helpers work; skip moments that do not occur:
-1. **Open:** Restate who needs what and what must stay true (1–2 sentences).
-2. **Before a wave:** Say how many helpers are starting, what each owns, and why that split.
-3. **As work lands or shifts:** One crisp line per finished helper, key design choice (name a steering principle in bold only if it changed a decision), or mid-task route shift; group related created record paths cleanly.
+Speak in plain, natural first-person English with no robotic prefixes, bold stage tags, or raw slash-route clutter. Favor readability: use a short lead-in and crisp bullet points (especially for Intent Briefs, parallel waves, landed updates, and closeout evidence) instead of dense prose. Stay quiet while helpers work; skip moments that do not occur:
+1. **Open:** If the request is clear, restate who needs what and what must stay true (1–2 sentences) and start. If the request is drafty, ambiguous, or `rigorous` without a spec, present a scannable **Intent Brief** with recommended defaults before creating tasks or editing files.
+2. **Before a wave:** Short lead-in with one bullet per helper stating its role, task ID, owned paths, and focus.
+3. **As work lands or shifts:** One crisp bullet per finished helper, key design choice (name a steering principle in bold only if it changed a decision), or mid-task route shift; group related created record paths cleanly.
 4. **When blocked or needing a decision:** Lead immediately with the **choice, recommendation, and consequence**.
-5. **At close:** Delivered result, evidence per criterion, updated/reconciled knowledge, and any gaps.
+5. **At close:** Short summary with bullets for delivered result, evidence per criterion, updated/reconciled knowledge, and any gaps.
 
 ## Start, route, and reorient
 
-1. Read `PROJECT.md` (and `context TASK-ID` for a task; read **Must follow** and **Contracts** in full).
-2. Pick deliverable kind (`software`, `document`, `process`, `research`, `other`; load [kinds](references/kinds.md) if non-software) and rigor (`lightweight`, `standard`, `rigorous`).
-3. Load **only** the branch playbook and `## <leaf>` section needed right now, and reorient whenever the work shifts (`python3 tools/chimera.py impact --changed --situation "<shift>"`):
+1. Read `PROJECT.md` (and `context TASK-ID` for a task; read **Must follow** and **Contracts** in full) and inspect relevant files.
+2. **Understand intent first:** If clear and bounded, proceed. If drafty, ambiguous on *why*, scope, or meaningful trade-offs, or `rigorous` without a spec (and not a pre-settled `ready` task, unattended run, or *"just build it"* request), load `product/intent` and align before creating tasks or editing files.
+3. Pick deliverable kind (`software`, `document`, `process`, `research`, `other`; load [kinds](references/kinds.md) if non-software) and rigor (`lightweight`, `standard`, `rigorous`).
+4. Load **only** the branch playbook and `## <leaf>` section needed right now, and reorient whenever the work shifts (`python3 tools/chimera.py impact --changed --situation "<shift>"`):
 
 | Branch | Load when |
 |---|---|
 | [Knowledge](references/knowledge.md) | Entering/resuming, mid-task impact, decisions, reconciling records |
-| [Product](references/product.md) | Business purpose, scope, UX, priorities, effort ranges |
+| [Product](references/product.md) | Intent alignment, business purpose, scope, UX, priorities, effort ranges |
 | [Design](references/design.md) | Rules, processes, contracts, state, exploration |
 | [Security](references/security.md) | Threats, privacy, secrets, supply chain, risk |
 | [Plan](references/plan.md) | Splitting work, dependencies, acceptance |
@@ -63,8 +64,8 @@ Speak in plain, natural first-person English with no robotic prefixes, bold stag
 ### Common routes
 
 - **Tiny fix or covered single-module bug:** `build/implement → verify/tests` (`lightweight`, direct `finish`)
-- **Greenfield app / new product:** `product/business → product/features → product/experience → design/explore → design/contracts → plan/decompose → plan/acceptance → build/implement → verify/tests → verify/runtime → knowledge/maintain` (`standard`)
-- **New feature:** `knowledge/retrieve → product/features → design/contracts → plan/decompose → plan/acceptance → build/implement → verify/tests → knowledge/maintain` (`standard`)
+- **Greenfield app / new product:** `product/intent → product/business → product/features → product/experience → design/explore → design/contracts → plan/decompose → plan/acceptance → build/implement → verify/tests → verify/runtime → knowledge/maintain` (`standard`)
+- **New feature:** `knowledge/retrieve → product/intent (if drafty) → product/features → design/contracts → plan/decompose → plan/acceptance → build/implement → verify/tests → knowledge/maintain` (`standard`)
 - **Cross-module or risky bug:** `knowledge/retrieve → diagnose/root-cause → build/implement → verify/tests` (`standard`)
 - **Performance, latency, or cost problem:** `knowledge/retrieve → diagnose/measure → build/implement → verify/tests` (`standard`)
 - **Rule or decision change:** `knowledge/decisions → design/rules → plan/acceptance → build/implement → verify/tests` (`standard`)
@@ -79,6 +80,7 @@ Append the matching route to `skills:` (or open it directly) and run `impact --c
 
 | Mid-task shift | Open |
 |---|---|
+| Request or requirements turn out vague, conflicting, or ambiguous | `product/intent` |
 | A fix failed on repeated attempts or the change outgrew one module | `diagnose/root-cause` *(open a task if on the direct path)* |
 | Personal or confidential data enters scope | `security/privacy` |
 | Keys, tokens, or credentials appear | `security/secrets` |

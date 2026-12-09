@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="470" viewBox="0 0 960 470" role="img" aria-labelledby="t d"><title id="t">What Chimera's verdicts mean</title><desc id="d">VERIFIED (exit 0): everything was checked and passed. UNVERIFIED (exit 1): nothing broke but proof is missing. FAILED (exit 1): something was checked and failed. GitHub gate: PASS or BLOCKED.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6b7590"/></marker></defs><rect x="1" y="1" width="958" height="468" rx="18" fill="#151a24" stroke="#3a4459" stroke-width="1.5"/><g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"><text x="32" y="40" text-anchor="start" letter-spacing="1.6" xml:space="preserve"><tspan font-size="11" fill="#7aa7ff" font-weight="700">CHIMERA 1.0.0 · VERDICTS</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="498" viewBox="0 0 960 498" role="img" aria-labelledby="t d"><title id="t">What Chimera's verdicts mean</title><desc id="d">VERIFIED (exit 0): everything was checked and passed. UNVERIFIED (exit 1): nothing broke but proof is missing, such as an uncovered file, a critical: true path rule, a missing or stale trial, or a change outside owns:. FAILED (exit 1): something was checked and failed, or the locked goal was weakened. GitHub gate: PASS or BLOCKED.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6b7590"/></marker></defs><rect x="1" y="1" width="958" height="496" rx="18" fill="#151a24" stroke="#3a4459" stroke-width="1.5"/><g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"><text x="32" y="40" text-anchor="start" letter-spacing="1.6" xml:space="preserve"><tspan font-size="11" fill="#7aa7ff" font-weight="700">CHIMERA 1.3.0 · VERDICTS</tspan></text>
 <text x="32" y="70" text-anchor="start" xml:space="preserve"><tspan font-size="23" fill="#eef1f7" font-weight="700">What the three verdicts mean</tspan></text>
 <text x="32" y="96" text-anchor="start" xml:space="preserve"><tspan font-size="14.5" fill="#b4bccd">finish always answers with exactly one of these. Plain English below.</tspan></text>
-<rect x="32.0" y="120" width="285" height="278" rx="14" fill="#1b2130" stroke="#2f3749" stroke-width="1.2"/>
+<rect x="32.0" y="120" width="285" height="306" rx="14" fill="#1b2130" stroke="#2f3749" stroke-width="1.2"/>
 <path d="M32.0 134 a14 14 0 0 1 14 -14 h257 a14 14 0 0 1 14 14 v34 h-285 z" fill="#103522"/>
 <text x="52.0" y="152" text-anchor="start" xml:space="preserve"><tspan font-size="17" fill="#4ed486" font-weight="700">VERIFIED</tspan></text>
 <text x="299.0" y="151" text-anchor="end" xml:space="preserve"><tspan font-size="12" fill="#b4bccd" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">exit 0</tspan></text>
@@ -14,11 +14,13 @@
 <circle cx="57.0" cy="293.5" r="3" fill="#4ed486"/>
 <text x="68.0" y="298" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">Known-bad samples were caught</tspan></text>
 <circle cx="57.0" cy="315.5" r="3" fill="#4ed486"/>
-<text x="68.0" y="320" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">Real trials are current</tspan></text>
-<path d="M52.0 344 L297.0 344" stroke="#2f3749" stroke-width="1"/>
-<text x="52.0" y="368" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#4ed486" font-weight="700">Doesn't prove: </tspan></text>
-<text x="52.0" y="386" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#eef1f7">your tests are complete</tspan></text>
-<rect x="337.5" y="120" width="285" height="278" rx="14" fill="#1b2130" stroke="#2f3749" stroke-width="1.2"/>
+<text x="68.0" y="320" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">Real trials match current files</tspan></text>
+<circle cx="57.0" cy="337.5" r="3" fill="#4ed486"/>
+<text x="68.0" y="342" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">Each task stayed in its </tspan><tspan font-size="12" fill="#4ed486" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">owns:</tspan></text>
+<path d="M52.0 372 L297.0 372" stroke="#2f3749" stroke-width="1"/>
+<text x="52.0" y="396" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#4ed486" font-weight="700">Doesn't prove:</tspan></text>
+<text x="52.0" y="414" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#eef1f7">your tests are complete</tspan></text>
+<rect x="337.5" y="120" width="285" height="306" rx="14" fill="#1b2130" stroke="#2f3749" stroke-width="1.2"/>
 <path d="M337.5 134 a14 14 0 0 1 14 -14 h257 a14 14 0 0 1 14 14 v34 h-285 z" fill="#3a2a0c"/>
 <text x="357.5" y="152" text-anchor="start" xml:space="preserve"><tspan font-size="17" fill="#ffc060" font-weight="700">UNVERIFIED</tspan></text>
 <text x="604.5" y="151" text-anchor="end" xml:space="preserve"><tspan font-size="12" fill="#b4bccd" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">exit 1</tspan></text>
@@ -27,13 +29,17 @@
 <circle cx="362.5" cy="249.5" r="3" fill="#ffc060"/>
 <text x="373.5" y="254" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">A changed file no check watches</tspan></text>
 <circle cx="362.5" cy="271.5" r="3" fill="#ffc060"/>
-<text x="373.5" y="276" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">A real trial not done, or stale</tspan></text>
+<text x="373.5" y="276" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">A </tspan><tspan font-size="12" fill="#ffc060" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">critical: true</tspan><tspan font-size="12.5" fill="#b4bccd"> path rule applies</tspan></text>
 <circle cx="362.5" cy="293.5" r="3" fill="#ffc060"/>
-<text x="373.5" y="298" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">A record out of step with files</tspan></text>
-<path d="M357.5 344 L602.5 344" stroke="#2f3749" stroke-width="1"/>
-<text x="357.5" y="368" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#ffc060" font-weight="700">Doesn't mean: </tspan></text>
-<text x="357.5" y="386" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#eef1f7">your work is broken</tspan></text>
-<rect x="643.0" y="120" width="285" height="278" rx="14" fill="#1b2130" stroke="#2f3749" stroke-width="1.2"/>
+<text x="373.5" y="298" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">A real trial is missing or stale</tspan></text>
+<circle cx="362.5" cy="315.5" r="3" fill="#ffc060"/>
+<text x="373.5" y="320" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">Changed outside </tspan><tspan font-size="12" fill="#ffc060" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">owns:</tspan></text>
+<circle cx="362.5" cy="337.5" r="3" fill="#ffc060"/>
+<text x="373.5" y="342" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">A record out of step with files</tspan></text>
+<path d="M357.5 372 L602.5 372" stroke="#2f3749" stroke-width="1"/>
+<text x="357.5" y="396" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#ffc060" font-weight="700">Doesn't mean:</tspan></text>
+<text x="357.5" y="414" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#eef1f7">your work is broken</tspan></text>
+<rect x="643.0" y="120" width="285" height="306" rx="14" fill="#1b2130" stroke="#2f3749" stroke-width="1.2"/>
 <path d="M643.0 134 a14 14 0 0 1 14 -14 h257 a14 14 0 0 1 14 14 v34 h-285 z" fill="#40161a"/>
 <text x="663.0" y="152" text-anchor="start" xml:space="preserve"><tspan font-size="17" fill="#ff7a80" font-weight="700">FAILED</tspan></text>
 <text x="910.0" y="151" text-anchor="end" xml:space="preserve"><tspan font-size="12" fill="#b4bccd" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">exit 1</tspan></text>
@@ -44,10 +50,12 @@
 <circle cx="668.0" cy="271.5" r="3" fill="#ff7a80"/>
 <text x="679.0" y="276" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">Required wording is missing</tspan></text>
 <circle cx="668.0" cy="293.5" r="3" fill="#ff7a80"/>
-<text x="679.0" y="298" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">A weakened test was caught</tspan></text>
+<text x="679.0" y="298" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">A known-bad sample slipped past</tspan></text>
 <circle cx="668.0" cy="315.5" r="3" fill="#ff7a80"/>
-<text x="679.0" y="320" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">A real trial failed</tspan></text>
-<path d="M663.0 344 L908.0 344" stroke="#2f3749" stroke-width="1"/>
-<text x="663.0" y="368" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#ff7a80" font-weight="700">Next step: </tspan></text>
-<text x="663.0" y="386" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#eef1f7">fix the cause, run finish again</tspan></text>
-<text x="32" y="422" text-anchor="start" xml:space="preserve"><tspan font-size="13" fill="#eef1f7" font-weight="700">With the optional GitHub gate:  </tspan><tspan font-size="13" fill="#4ed486" font-weight="700">PASS</tspan><tspan font-size="13" fill="#b4bccd"> = may merge  ·  </tspan><tspan font-size="13" fill="#ff7a80" font-weight="700">BLOCKED</tspan><tspan font-size="13" fill="#b4bccd"> = missing approval, a weak check, or a failure</tspan></text></g></svg>
+<text x="679.0" y="320" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">The locked goal was weakened</tspan></text>
+<circle cx="668.0" cy="337.5" r="3" fill="#ff7a80"/>
+<text x="679.0" y="342" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">A real trial failed</tspan></text>
+<path d="M663.0 372 L908.0 372" stroke="#2f3749" stroke-width="1"/>
+<text x="663.0" y="396" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#ff7a80" font-weight="700">Next step:</tspan></text>
+<text x="663.0" y="414" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#eef1f7">fix the cause, run finish again</tspan></text>
+<text x="32" y="458" text-anchor="start" xml:space="preserve"><tspan font-size="13" fill="#eef1f7" font-weight="700">With the optional GitHub gate:  </tspan><tspan font-size="13" fill="#4ed486" font-weight="700">PASS</tspan><tspan font-size="13" fill="#b4bccd"> = may merge  ·  </tspan><tspan font-size="13" fill="#ff7a80" font-weight="700">BLOCKED</tspan><tspan font-size="13" fill="#b4bccd"> = missing approval, a weak check, or a failure</tspan></text></g></svg>

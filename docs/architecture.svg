@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="778" viewBox="0 0 960 778" role="img" aria-labelledby="t d"><title id="t">How Chimera fits together</title><desc id="d">Three layers: agent bridges (AGENTS.md, CLAUDE.md) lead every agent to one canonical skill in .agents/skills/chimera/, which tells agents when to run the Python verifier tools/chimera.py. Every run ends in VERIFIED, UNVERIFIED or FAILED.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6b7590"/></marker></defs><rect x="1" y="1" width="958" height="776" rx="18" fill="#151a24" stroke="#3a4459" stroke-width="1.5"/><g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"><text x="32" y="40" text-anchor="start" letter-spacing="1.6" xml:space="preserve"><tspan font-size="11" fill="#7aa7ff" font-weight="700">CHIMERA 1.0.0 · ARCHITECTURE</tspan></text>
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="778" viewBox="0 0 960 778" role="img" aria-labelledby="t d"><title id="t">How Chimera fits together</title><desc id="d">Three layers: agent bridges (AGENTS.md, CLAUDE.md) lead every agent to one canonical skill in .agents/skills/chimera/ with 12 playbooks, 17 principles and a mid-task shift table. The skill tells agents when to run the Python verifier tools/chimera.py, which reads chimera.yml and path-scoped rules, prints the status run board, and ends every run in VERIFIED, UNVERIFIED or FAILED.</desc><defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#6b7590"/></marker></defs><rect x="1" y="1" width="958" height="776" rx="18" fill="#151a24" stroke="#3a4459" stroke-width="1.5"/><g font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif"><text x="32" y="40" text-anchor="start" letter-spacing="1.6" xml:space="preserve"><tspan font-size="11" fill="#7aa7ff" font-weight="700">CHIMERA 1.3.0 · ARCHITECTURE</tspan></text>
 <text x="32" y="70" text-anchor="start" xml:space="preserve"><tspan font-size="23" fill="#eef1f7" font-weight="700">How Chimera fits together</tspan></text>
-<text x="32" y="96" text-anchor="start" xml:space="preserve"><tspan font-size="14.5" fill="#b4bccd">Every agent reads the same Markdown method. One Python verifier judges the proof.</tspan></text>
+<text x="32" y="96" text-anchor="start" xml:space="preserve"><tspan font-size="14.5" fill="#b4bccd">Any agent, any provider: one Markdown method, one Python verifier that judges the proof.</tspan></text>
 <rect x="32" y="120" width="896" height="152" rx="14" fill="#16264a" stroke="#7aa7ff" stroke-width="1.2" stroke-opacity="0.55"/>
 <circle cx="60" cy="146" r="13" fill="#7aa7ff"/>
 <text x="60" y="150.68" text-anchor="middle" xml:space="preserve"><tspan font-size="13" fill="#0c0f16" font-weight="700">1</tspan></text>
-<text x="908" y="151" text-anchor="end" xml:space="preserve"><tspan font-size="12.5" fill="#7aa7ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">zero hooks · zero symlinks</tspan></text>
+<text x="908" y="151" text-anchor="end" xml:space="preserve"><tspan font-size="12.5" fill="#7aa7ff" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">provider-agnostic · zero hooks</tspan></text>
 <text x="84" y="151" text-anchor="start" xml:space="preserve"><tspan font-size="16.5" fill="#eef1f7" font-weight="700">Bridges</tspan><tspan font-size="14" fill="#b4bccd">  ·  each agent finds the same instructions</tspan></text>
 <rect x="52" y="170" width="170" height="86" rx="10" fill="#151a24" stroke="#2f3749" stroke-width="1.2"/>
 <text x="68" y="197" text-anchor="start" xml:space="preserve"><tspan font-size="15.5" fill="#eef1f7" font-weight="700">Codex</tspan></text>
@@ -32,7 +32,7 @@
 <rect x="52" y="360" width="274" height="86" rx="10" fill="#151a24" stroke="#2f3749" stroke-width="1.2"/>
 <text x="68" y="387" text-anchor="start" xml:space="preserve"><tspan font-size="14.5" fill="#4fd0e0" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">SKILL.md</tspan></text>
 <text x="68" y="410" text-anchor="start" xml:space="preserve"><tspan font-size="13" fill="#eef1f7">The router: start here</tspan></text>
-<text x="68" y="431" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">Picks the right playbook</tspan></text>
+<text x="68" y="431" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">Routes + mid-task shift table</tspan></text>
 <rect x="342" y="360" width="274" height="86" rx="10" fill="#151a24" stroke="#2f3749" stroke-width="1.2"/>
 <text x="358" y="387" text-anchor="start" xml:space="preserve"><tspan font-size="14.5" fill="#4fd0e0" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">references/</tspan></text>
 <text x="358" y="410" text-anchor="start" xml:space="preserve"><tspan font-size="13" fill="#eef1f7">12 playbooks + 17 principles</tspan></text>
@@ -51,11 +51,11 @@
 <rect x="52" y="550" width="274" height="86" rx="10" fill="#151a24" stroke="#2f3749" stroke-width="1.2"/>
 <text x="68" y="577" text-anchor="start" xml:space="preserve"><tspan font-size="14.5" fill="#b796ff" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">tools/chimera.py</tspan></text>
 <text x="68" y="600" text-anchor="start" xml:space="preserve"><tspan font-size="13" fill="#eef1f7">The commands you run</tspan></text>
-<text x="68" y="621" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">doctor · context · start · finish</tspan></text>
+<text x="68" y="621" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">doctor · start · finish · status</tspan></text>
 <rect x="342" y="550" width="274" height="86" rx="10" fill="#151a24" stroke="#2f3749" stroke-width="1.2"/>
 <text x="358" y="577" text-anchor="start" xml:space="preserve"><tspan font-size="14.5" fill="#b796ff" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">engine/chimera_engine/</tspan></text>
 <text x="358" y="600" text-anchor="start" xml:space="preserve"><tspan font-size="13" fill="#eef1f7">The engine</tspan></text>
-<text x="358" y="621" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">Runs checks, reads records</tspan></text>
+<text x="358" y="621" text-anchor="start" xml:space="preserve"><tspan font-size="12.5" fill="#b4bccd">Runs checks, applies paths: rules</tspan></text>
 <rect x="632" y="550" width="276" height="86" rx="10" fill="#151a24" stroke="#2f3749" stroke-width="1.2"/>
 <text x="648" y="577" text-anchor="start" xml:space="preserve"><tspan font-size="14.5" fill="#b796ff" font-weight="700" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">chimera.yml</tspan></text>
 <text x="648" y="600" text-anchor="start" xml:space="preserve"><tspan font-size="13" fill="#eef1f7">Your project's rulebook</tspan></text>
@@ -63,9 +63,9 @@
 <path d="M480 656 L480 684" fill="none" stroke="#6b7590" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <rect x="32" y="690" width="896" height="62" rx="14" fill="#1b2130" stroke="#2f3749" stroke-width="1.2"/>
 <text x="56" y="727" text-anchor="start" xml:space="preserve"><tspan font-size="15" fill="#eef1f7" font-weight="700">Every run ends in one plain verdict</tspan></text>
-<rect x="790" y="703" width="118" height="36" rx="18" fill="#40161a" stroke="#ff7a80" stroke-width="1.3"/>
-<text x="849.0" y="726" text-anchor="middle" xml:space="preserve"><tspan font-size="14" fill="#ff7a80" font-weight="700">FAILED</tspan></text>
+<rect x="484" y="703" width="130" height="36" rx="18" fill="#103522" stroke="#4ed486" stroke-width="1.3"/>
+<text x="549.0" y="726" text-anchor="middle" xml:space="preserve"><tspan font-size="14" fill="#4ed486" font-weight="700">VERIFIED</tspan></text>
 <rect x="626" y="703" width="152" height="36" rx="18" fill="#3a2a0c" stroke="#ffc060" stroke-width="1.3"/>
 <text x="702.0" y="726" text-anchor="middle" xml:space="preserve"><tspan font-size="14" fill="#ffc060" font-weight="700">UNVERIFIED</tspan></text>
-<rect x="484" y="703" width="130" height="36" rx="18" fill="#103522" stroke="#4ed486" stroke-width="1.3"/>
-<text x="549.0" y="726" text-anchor="middle" xml:space="preserve"><tspan font-size="14" fill="#4ed486" font-weight="700">VERIFIED</tspan></text></g></svg>
+<rect x="790" y="703" width="118" height="36" rx="18" fill="#40161a" stroke="#ff7a80" stroke-width="1.3"/>
+<text x="849.0" y="726" text-anchor="middle" xml:space="preserve"><tspan font-size="14" fill="#ff7a80" font-weight="700">FAILED</tspan></text></g></svg>

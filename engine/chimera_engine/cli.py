@@ -323,16 +323,19 @@ def _suggest_playbooks(project, query_text="", paths=()):
     routes = _playbook_routes(project)
     if not routes:
         return []
-    stop = {"the", "and", "for", "with", "that", "this", "from", "into", "when", "need", "needs", "have", "are", "was", "not", "all", "one", "new", "add", "use"}
+    stop = {"the", "and", "for", "with", "that", "this", "from", "into", "when", "need", "needs", "have", "are", "was", "not", "all", "one", "new", "add", "use", "did", "does"}
     terms = [t for t in re.findall(r"[a-z0-9]+", str(query_text).casefold()) if len(t) >= 3 and t not in stop]
     scored = []
     env_files = set((project.policy.environment or {}).get("files") or [])
     for route, cue in routes:
         score = 0
-        hay = f"{route} {cue}".casefold()
+        route_words = re.findall(r"[a-z0-9]+", route.casefold())
+        cue_words = re.findall(r"[a-z0-9]+", cue.casefold())
         for t in terms:
-            if t in hay:
-                score += 2 if t in route else 1
+            if any(w.startswith(t) for w in route_words):
+                score += 2
+            elif any(w.startswith(t) for w in cue_words):
+                score += 1
         if paths and route == "security/supply-chain" and (set(paths) & env_files):
             score += 4
         if score > 0:

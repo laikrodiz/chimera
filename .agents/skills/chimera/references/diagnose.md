@@ -10,7 +10,7 @@
 ## Route
 | Section | Situation |
 |---|---|
-| [root-cause](#root-cause) | Defects, failed checks, unexpected state, or process breakdowns. |
+| [root-cause](#root-cause) | Bugs, defects, failed or failing checks, errors, crashes, regressions, stuck troubleshooting, wrong hypothesis, unexpected state, or process breakdowns. |
 | [measure](#measure) | Optimize latency, cost, resource use, quality, or another measurable outcome. |
 
 ## root-cause
@@ -20,7 +20,7 @@
 - Capture the smallest representative reproduction, expected behavior, observed behavior, and environment.
 - Trace backward from the symptom to the earliest invalid state or decision. Instrument missing evidence.
 - Form competing hypotheses and choose experiments that distinguish them. Consider common characteristics across failures, not only their magnitude.
-- After repeated failure of the same approach, test the underlying premise directly.
+- After repeated failure of the same approach, test the underlying premise directly. Note ruled-out hypotheses and key evidence in the task body so they survive context resets.
 - Distinguish legitimate exceptional conditions from states the design should prohibit.
 - Correct the defect class. Avoid masking it with unexplained guards, discarded values, broad retries, or suppressed errors.
 - Add a proportionate regression check that fails for the original cause, then verify real affected behavior.

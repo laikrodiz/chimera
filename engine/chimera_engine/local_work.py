@@ -763,8 +763,8 @@ def _failure_summary(result_dict):
     if not attempts:
         return ""
     last = attempts[-1]
-    tail = (last.get("tail") or "").strip().splitlines()
-    detail = tail[0] if tail else (last.get("note") or "")
+    lines = [ln.strip() for ln in (last.get("tail") or "").splitlines() if ln.strip()]
+    detail = lines[-1] if lines else (last.get("note") or "")
     return f" ({detail[:160]})" if detail else ""
 
 
@@ -780,6 +780,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
     errors, warnings = project.issues()
     gaps, notes, hints, results = [], [], [], {}
     covered_files, covered_patterns, observed_evidence = set(), [], []
+    failed_covered_files, failed_covered_patterns = set(), []
     any_evidence = False
     restarts = []
     has_diff = False
@@ -884,6 +885,10 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
                     else:
                         any_evidence = True
                         covered_patterns.extend(patterns)
+                elif not r.get("waiver") and name in policy.checks:
+                    exact, patterns = coverage(project.root, policy.checks[name])
+                    failed_covered_files.update(exact)
+                    failed_covered_patterns.extend(patterns)
                 if r.get("waiver"):
                     gaps.append(f"{c['id']}: waived check has no passing result")
     errors.extend(problems)
@@ -926,6 +931,9 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
             )
             gaps.append(f"always/{name}: waived check has no passing result")
         else:
+            exact, patterns = coverage(project.root, spec)
+            failed_covered_files.update(exact)
+            failed_covered_patterns.extend(patterns)
             errors.append(f"project check {name}: {r_dict['state']}{_failure_summary(r_dict)}")
 
     if not any_evidence:
@@ -951,8 +959,10 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
             + observed_evidence
         )
         uncovered = []
+        all_covered_files = covered_files | failed_covered_files
+        all_covered_patterns = exemptions + covered_patterns + failed_covered_patterns
         for p in sorted(changed):
-            if p not in covered_files and not matches(p, exemptions + covered_patterns):
+            if p not in all_covered_files and not matches(p, all_covered_patterns):
                 uncovered.append(p)
                 gaps.append(f"no project check covers {p}")
         if uncovered:
@@ -990,12 +1000,76 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
     env_files = set((project.policy.environment or {}).get("files") or [])
     if env_files and (set(changed) & env_files):
         hints.append("Hint: dependency lockfile changed; review security/supply-chain.")
-    if prev_report and isinstance(prev_report.get("checks"), dict):
-        prev_checks = prev_report["checks"]
-        for cname, r_dict in results.items():
-            if r_dict.get("state") == "failing" and (prev_checks.get(cname) or {}).get("state") == "failing":
-                hints.append(f"Hint: {cname} failed on consecutive runs; see diagnose/root-cause.")
-                break
+    prev_streaks = (
+        prev_report.get("failure_streaks")
+        if isinstance(prev_report, dict) and isinstance(prev_report.get("failure_streaks"), dict)
+        else {}
+    )
+    prev_checks = (
+        prev_report.get("checks")
+        if isinstance(prev_report, dict) and isinstance(prev_report.get("checks"), dict)
+        else {}
+    )
+    prev_rev = prev_report.get("revision") if isinstance(prev_report, dict) else None
+    failing_names = set()
+    passing_names = set()
+    for cname, r_dict in results.items():
+        if isinstance(r_dict, dict) and "attempts" in r_dict:
+            base_name = cname[len("always/"):] if cname.startswith("always/") else cname
+            if r_dict.get("state") == "failing":
+                failing_names.add(base_name)
+            elif r_dict.get("state") == "passing":
+                passing_names.add(base_name)
+    failure_streaks = {}
+    # Carry forward prior streaks for checks that neither passed nor ran cleanly as failing (e.g. skipped/flaky/invalid).
+    for base_name, prev_entry in prev_streaks.items():
+        if (
+            base_name not in failing_names
+            and base_name not in passing_names
+            and isinstance(prev_entry, dict)
+            and isinstance(prev_entry.get("count"), int)
+            and prev_entry["count"] >= 1
+        ):
+            failure_streaks[base_name] = {
+                "count": prev_entry["count"],
+                "last_revision": prev_entry.get("last_revision"),
+            }
+    for base_name in sorted(failing_names):
+        prev_entry = prev_streaks.get(base_name)
+        prev_direct = prev_checks.get(base_name)
+        prev_always = prev_checks.get(f"always/{base_name}")
+        prev_was_failing = (
+            (isinstance(prev_direct, dict) and prev_direct.get("state") == "failing")
+            or (isinstance(prev_always, dict) and prev_always.get("state") == "failing")
+        )
+        if isinstance(prev_entry, dict) and isinstance(prev_entry.get("count"), int) and prev_entry["count"] >= 1:
+            last_rev = prev_entry.get("last_revision")
+            count = prev_entry["count"] if last_rev == version else prev_entry["count"] + 1
+        elif prev_was_failing:
+            count = 1 if prev_rev == version else 2
+        else:
+            count = 1
+        failure_streaks[base_name] = {"count": count, "last_revision": version}
+    active_failing = {k: v for k, v in failure_streaks.items() if k in failing_names}
+    if active_failing:
+        top_name, top_info = min(active_failing.items(), key=lambda kv: (-kv[1]["count"], kv[0]))
+        streak = top_info["count"]
+        if streak == 2:
+            hints.append(
+                f"Hint: {top_name} failed on 2 consecutive revisions; stop guessing and read diagnose/root-cause."
+            )
+        elif streak >= 3:
+            if task is not None:
+                hints.append(
+                    f"Hint: {top_name} failed on {streak} consecutive revisions; stop speculative edits, "
+                    "note ruled-out hypotheses in the task body, test the underlying premise directly "
+                    "(diagnose/root-cause), or escalate for an independent review."
+                )
+            else:
+                hints.append(
+                    f"Hint: {top_name} failed on {streak} consecutive revisions on the direct path; "
+                    "stop speculative edits, open a recorded task (`new task`), and investigate under diagnose/root-cause."
+                )
 
     after_files = working_files(project)
     after_checked, after_links = _checked_inputs(project, after_files, task)
@@ -1039,6 +1113,8 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
         "notes": notes + hints,
         "warnings": warnings,
     }
+    if failure_streaks:
+        report["failure_streaks"] = failure_streaks
     if verdict == "verified" and task is not None:
         owns = _task_scope_patterns(task)
         if owns:

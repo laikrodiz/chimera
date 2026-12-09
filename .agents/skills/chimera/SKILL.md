@@ -79,6 +79,7 @@ Append the matching route to `skills:` (or open it directly) and run `impact --c
 
 | Mid-task shift | Open |
 |---|---|
+| A fix failed on repeated attempts or the change outgrew one module | `diagnose/root-cause` *(open a task if on the direct path)* |
 | Personal or confidential data enters scope | `security/privacy` |
 | Keys, tokens, or credentials appear | `security/secrets` |
 | Dependency, supplier, API, or lockfile changes | `security/supply-chain` |

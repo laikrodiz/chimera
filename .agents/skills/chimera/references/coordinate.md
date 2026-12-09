@@ -1,9 +1,9 @@
 # Coordinate
 
 ## Principles
-- Keep accountability with a named coordinator and one owner per deliverable.
+- Keep accountability with a named Lead and one owner per deliverable.
 - Resolve blocking dependencies before parallelizing independent work.
-- Use the smallest sufficient worker set and match capability to uncertainty.
+- Use the smallest sufficient worker set; Lead owns root-cause diagnosis and design judgment.
 - Exchange self-contained briefs, compact findings, and artifact references.
 - Isolate concurrent mutation. Natural-language cooperation is insufficient for shared-state safety.
 
@@ -23,7 +23,7 @@
 | Role | Writable zone | Auto-trigger condition | Model profile |
 |---|---|---|---|
 | **Lead** (main agent) | All project files when building solo; `tasks/**`, `chimera.yml`, integration & landing when coordinating 2+ Engineers | Always active | Primary model and effort |
-| **Scout** | None (read-only) | Unfamiliar codebase, tooling, or real design uncertainty (1–3 in parallel; reuse for follow-ups) | One tier lower (same provider, medium effort) |
+| **Scout** | None (read-only) | Map unfamiliar files, interfaces, and evidence (1–3 in parallel; reuse for follow-ups; Lead owns root-cause diagnosis and design judgment) | One tier lower (same provider, medium effort) |
 | **Maintainer** | `knowledge/**` and `PROJECT.md` only | **Before `start`** (authoring substantial governing records) and **before `finish`** (reconciling `ARCH`/`OPS` for changed paths; reuse the same Maintainer) | One tier lower (same provider, medium effort) |
 | **Engineer** | Declared `owns:` paths in an isolated Git worktree (or disjoint folder outside Git) | **2+ disjoint tasks** from `ready` run in parallel (for 1 task, Lead builds directly) | Same model and effort as Lead |
 | **Verifier** | None in repo (temporary test outputs outside repo or under `.chimera/local/` only) | Independent proof or real-world runtime/browser trials on `standard`/`rigorous` work (always fresh context; Lead never records `observe --by verifier` for code Lead wrote) | One tier lower (same provider, medium effort; fresh context) |

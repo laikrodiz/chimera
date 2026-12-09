@@ -6,7 +6,7 @@ AI agents often say a job is finished when it isn't. Chimera gives every agent t
 
 It works with Codex, Claude Code, Antigravity, and other agents. It handles software, documents, procedures, research, and other business work. You don't need plugins, background services, or special links between folders.
 
-**What's distinct in 1.3.0**
+**What's distinct in 1.3**
 
 - **Any agent, one method.** Small bridge files point every agent at the same skill, and one Python verifier judges the proof.
 - **Ceremony that fits the work.** Small fixes take a direct path. Risky work gets a recorded task with a locked goal. Teams can add a GitHub gate.
@@ -80,7 +80,7 @@ A *wave* is a batch of tasks that can run at the same time because they don't to
 |---|---|---|---|
 | **Lead** (main agent) | Plans, assigns IDs, builds single tasks, runs `integrate` → `land` → `finish` | Always | Your primary model |
 | **Engineer** | Builds one started task inside its `owns:` paths, in an isolated worktree | 2+ disjoint ready tasks | Same model and effort as Lead |
-| **Scout** | Read-only exploration of code, tools, and unknowns (`brief --role scout --question "..."` works before any task exists) | Unfamiliar code or real design uncertainty | One tier lower, medium effort |
+| **Scout** | Read-only mapping of files, interfaces, and evidence (`brief --role scout --question "..."` works before any task exists; Lead owns root-cause diagnosis and design judgment) | Unfamiliar code or tooling | One tier lower, medium effort |
 | **Maintainer** | Writes and reconciles `knowledge/**` and `PROJECT.md` | Before `start` and before `finish` | One tier lower, medium effort |
 | **Verifier** | Independent, read-only testing of the landed files | Independent proof or real runtime/browser trials | One tier lower, medium effort, always a fresh session |
 

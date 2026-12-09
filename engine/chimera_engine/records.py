@@ -44,7 +44,7 @@ LINK_TARGETS = {
 CONTRACT_FIELDS = ("outcome", "mode", "acceptance", "out_of_scope", "constrained_by",
                    "governed_by", "implements", "depends_on")
 PRUNE_DIRS = {".git", ".chimera", ".venv", "venv", "node_modules", "__pycache__",
-              ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox"}
+              ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox", ".playwright-cli"}
 ID_RE = re.compile(r"[A-Z][A-Z0-9]*(?:-[A-Za-z0-9]+)+\Z")
 FRONT = re.compile(r"\A---\r?\n(.*?)\r?\n---[ \t]*(?:\r?\n|\Z)(.*)\Z", re.S)
 
@@ -132,6 +132,61 @@ def is_git(root):
         return False
 
 
+def _load_gitignore_rules(root):
+    ignore = root / ".gitignore"
+    if not ignore.is_file():
+        return []
+    try:
+        lines = ignore.read_text(encoding="utf-8-sig").splitlines()
+    except (OSError, UnicodeError):
+        return []
+    rules = []
+    for raw in lines:
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        negated = line.startswith("!")
+        if negated:
+            line = line[1:]
+        dir_only = line.endswith("/")
+        if dir_only:
+            line = line.rstrip("/")
+        anchored = line.startswith("/")
+        if anchored:
+            line = line.lstrip("/")
+        if not line:
+            continue
+        rules.append((negated, dir_only, anchored, line))
+    return rules
+
+
+def _gitignore_matches(rel_posix, is_dir, rules):
+    """Evaluate root .gitignore rules for a relative POSIX path outside Git."""
+    if not rules:
+        return False
+    parts = rel_posix.split("/")
+    ignored = False
+    for negated, dir_only, anchored, pattern in rules:
+        if dir_only and not is_dir:
+            hit = False
+            for i in range(1, len(parts)):
+                prefix = "/".join(parts[:i])
+                if "/" in pattern or anchored:
+                    if fnmatch.fnmatchcase(prefix, pattern):
+                        hit = True
+                        break
+                elif fnmatch.fnmatchcase(parts[i - 1], pattern):
+                    hit = True
+                    break
+        elif "/" in pattern or anchored:
+            hit = fnmatch.fnmatchcase(rel_posix, pattern)
+        else:
+            hit = fnmatch.fnmatchcase(parts[-1], pattern)
+        if hit:
+            ignored = not negated
+    return ignored
+
+
 class WorkTree:
     """Files as they are on disk. In Git, ignored files are invisible; untracked drafts are visible."""
 
@@ -144,17 +199,29 @@ class WorkTree:
         if self.git:
             out = git(self.root, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *dirs)
             return sorted(n for n in set(out.split("\0")) if n and (self.root / n).is_file())
+        rules = _load_gitignore_rules(self.root)
+        has_negation = any(neg for neg, *_ in rules)
         found = []
         for d in dirs:
             base = self.root / d
             if not base.is_dir():
                 continue
             for dirpath, dirnames, filenames in os.walk(base):
-                dirnames[:] = sorted(name for name in dirnames if name not in PRUNE_DIRS)
+                kept = []
+                for name in sorted(dirnames):
+                    if name in PRUNE_DIRS:
+                        continue
+                    rel_dir = (Path(dirpath) / name).relative_to(self.root).as_posix()
+                    if not has_negation and _gitignore_matches(rel_dir, True, rules):
+                        continue
+                    kept.append(name)
+                dirnames[:] = kept
                 for filename in filenames:
                     if filename == ".DS_Store":
                         continue
                     rel = (Path(dirpath) / filename).relative_to(self.root).as_posix()
+                    if _gitignore_matches(rel, False, rules):
+                        continue
                     found.append(rel)
         return sorted(set(found))
 

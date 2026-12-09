@@ -8,6 +8,7 @@ import json
 import os
 import re
 import secrets
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -35,13 +36,75 @@ def new_id(kind):
     return f"{PREFIX[kind]}-{base64.b32encode(secrets.token_bytes(4)).decode()[:6]}"
 
 
+def _find_bundled_sources():
+    """Locate bundled engine, CLI, and canonical skill files relative to this engine package."""
+    engine_pkg = Path(__file__).resolve().parent
+    cli_src = engine_pkg.parents[1] / "tools" / "chimera.py"
+    skill_src = None
+    for candidate in (engine_pkg.parents[2], engine_pkg.parents[1] / ".agents" / "skills" / "chimera"):
+        if (candidate / "SKILL.md").is_file() and (candidate / "references").is_dir():
+            skill_src = candidate
+            break
+    return engine_pkg, cli_src if cli_src.is_file() else None, skill_src
+
+
+def _bootstrap_runtime(root, skills_root):
+    """Copy local CLI, engine, and skill files into root when absent."""
+    created = []
+    engine_pkg, cli_src, skill_src = _find_bundled_sources()
+    ignore = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
+    if cli_src is not None:
+        cli_dst = root / "tools" / "chimera.py"
+        if not cli_dst.exists():
+            cli_dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(cli_src, cli_dst)
+            created.append("tools/chimera.py")
+    eng_dst = root / "engine" / "chimera_engine"
+    if not eng_dst.exists() and engine_pkg.resolve() != eng_dst.resolve():
+        eng_dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(engine_pkg, eng_dst, ignore=ignore)
+        created.append("engine/chimera_engine/")
+    if skill_src is not None:
+        skills_clean = profiles.normalize_skills_root(skills_root)
+        skill_dst = root / skills_clean
+        if not (skill_dst / "SKILL.md").exists() and skill_src.resolve() != skill_dst.resolve():
+            skill_dst.mkdir(parents=True, exist_ok=True)
+            skill_text = (skill_src / "SKILL.md").read_text(encoding="utf-8")
+            # Strip global-install-only CLI note when copying into a self-contained project.
+            skill_text = re.sub(
+                r"\nIf the current project does not have `tools/chimera\.py` yet[^\n]*\n",
+                "\n",
+                skill_text,
+                count=1,
+            )
+            (skill_dst / "SKILL.md").write_text(skill_text, encoding="utf-8")
+            for sub in ("references", "assets"):
+                src_sub = skill_src / sub
+                dst_sub = skill_dst / sub
+                if src_sub.is_dir() and not dst_sub.exists():
+                    shutil.copytree(src_sub, dst_sub, ignore=ignore)
+            created.append(f"{skills_clean}/")
+    return created
+
+
 def cmd_new(project, args):
     kind = args.type
     ident = new_id(kind)
     folder = Path(RECORD_FOLDERS[kind])
     template = project.root / project.policy.skills_root / "assets" / "templates" / f"{kind}.md"
-    text = template.read_text(encoding="utf-8") if template.is_file() else (
-        f"---\nid: X\ntype: {kind}\ntitle: X\nsummary: One factual sentence.\nstatus: draft\n---\n\n# X\n")
+    if template.is_file():
+        text = template.read_text(encoding="utf-8")
+    else:
+        _, _, skill_src = _find_bundled_sources()
+        bundled = (skill_src / "assets" / "templates" / f"{kind}.md") if skill_src is not None else None
+        if bundled is not None and bundled.is_file():
+            print(f"WARN template missing at {project.policy.skills_root}/assets/templates/{kind}.md; used bundled template.",
+                  file=sys.stderr)
+            text = bundled.read_text(encoding="utf-8")
+        else:
+            print(f"WARN template not found for {kind}; wrote minimal stub (missing mode, outcome, skills, and acceptance fields).",
+                  file=sys.stderr)
+            text = f"---\nid: X\ntype: {kind}\ntitle: X\nsummary: One factual sentence.\nstatus: draft\n---\n\n# X\n"
     text = re.sub(r"^id: .*$", f"id: {ident}", text, count=1, flags=re.M)
     text = re.sub(r"^title: .*$", "title: " + json.dumps(args.title, ensure_ascii=False), text, count=1, flags=re.M)
     target = project.root / folder / f"{ident}.md"
@@ -713,8 +776,13 @@ def cmd_init(root, args):
     text = profiles.render(args.kind, args.solo, skills_root, workflow, root=root)
     Policy(load_yaml(text, "generated chimera.yml"))  # refuse to write a policy the engine would reject
     root.mkdir(parents=True, exist_ok=True)
+    created = []
+    engine_pkg, _, _ = _find_bundled_sources()
+    running_outside = root.resolve() not in engine_pkg.resolve().parents
+    if not args.no_bootstrap and (args.bootstrap or running_outside):
+        created.extend(_bootstrap_runtime(root, skills_root))
     target.write_text(text, encoding="utf-8")
-    created = ["chimera.yml"]
+    created.append("chimera.yml")
     if not (root / "PROJECT.md").exists():
         (root / "PROJECT.md").write_text(profiles.project_md(args.kind, args.title or root.name, skills_root), encoding="utf-8")
         created.append("PROJECT.md")
@@ -797,6 +865,8 @@ def build_parser():
     s.add_argument("--solo", metavar="LOGIN", help="you work alone with agents; LOGIN is your platform login")
     s.add_argument("--title")
     s.add_argument("--skills-root", default=None)
+    s.add_argument("--bootstrap", action="store_true", help="copy tools/chimera.py, engine/chimera_engine/, and skills into the project")
+    s.add_argument("--no-bootstrap", action="store_true", help="do not copy runtime files when initializing from an external install")
     s.add_argument("--force", action="store_true")
     return p
 

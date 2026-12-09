@@ -169,21 +169,20 @@ If PyYAML is already installed, you can run `python3 tools/chimera.py ...` direc
 
 ### Use Chimera in a new project
 
-1. Copy three things into your project: `.agents/skills/chimera/`, `engine/chimera_engine/`, and `tools/chimera.py`.
-2. Create a starter rulebook and the agent bridges. Choose the kind of project: `software`, `document`, `process`, `research`, or `general`.
+1. Initialize the project in one command (if you run `init` from a global install or cloned `chimera/` folder, it automatically copies `tools/chimera.py`, `engine/chimera_engine/`, and `.agents/skills/chimera/` into your project alongside `chimera.yml` and the agent bridges; pass `--no-bootstrap` to skip copying). Choose `software`, `document`, `process`, `research`, or `general`:
 
    ```sh
-   python3 tools/chimera.py init --kind software
+   python3 /path/to/chimera/tools/chimera.py --root . init --kind software
    ```
 
-3. Describe your project in `PROJECT.md`. In `chimera.yml`, add real checks under `checks` and list them under `always`. Give each check `covers:` paths that say which files it watches.
-4. Check the setup:
+2. Describe your project in `PROJECT.md`. In `chimera.yml`, add real checks under `checks` and list them under `always`. Give each check `covers:` paths that say which files it watches.
+3. Check the setup:
 
    ```sh
    python3 tools/chimera.py doctor
    ```
 
-5. Open the project in Codex, Claude Code, or Antigravity and ask for work.
+4. Open the project in Codex, Claude Code, or Antigravity and ask for work. As it runs, the agent announces key steps in short one-line updates (`Chimera · route:`, `Chimera · start:`, `Chimera · principle:`, `Chimera · finish:`).
 
 ### Add bridges to an existing Chimera project
 

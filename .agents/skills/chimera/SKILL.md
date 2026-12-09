@@ -88,6 +88,15 @@ Read exact rules and acceptance; summaries only help you find things. Expand con
 
 Reference: [steering principles](references/principles.md) · [record model](references/records.md) · [commands](references/cli.md) · [how the system works](references/guide.md) · [kinds of project](references/kinds.md). Open only what the current step needs.
 
+## Progress visibility
+
+Emit short one-line updates at key workflow transitions so the user can see Chimera is actively using its records, routes, principles, and verifier:
+
+- `Chimera · route:` `<branch/leaf routes>` and key records loaded via `context`
+- `Chimera · start:` `<TASK-ID>` locked (`<N>` automated, `<M>` manual criteria)
+- `Chimera · principle:` `<Principle Name>` — `<exact decision it changed>` *(only when a principle actually changed a decision; never cite one that changed nothing)*
+- `Chimera · finish:` `<VERIFIED | UNVERIFIED | FAILED>` (`<checks and observations summary>`)
+
 ## Completion
 
 Report the delivered artifact, evidence per criterion, knowledge you updated or reconciled, and verification gaps. In local mode report the result of `finish`. In GitHub mode use the protected gate for merge decisions.

@@ -16,11 +16,13 @@ authority:
             "AGENTS.md", "CLAUDE.md", ".claude/skills/**"]
   verification:
     role: verifier
-    paths: [chimera.yml, ".github/**", "integrations/**", "engine/**", "tools/**", requirements.txt]
+    paths: [chimera.yml, ".github/**", "integrations/**", "engine/**", "tools/**", "tests/**", requirements.txt]
 
-acceptance_tests: []
+acceptance_tests:
+  - "tests/test_*.py"
+  - "tests/adversarial/test_*.py"
 artifacts:
-  exclude: [README.md, PROJECT.md, AGENTS.md, CLAUDE.md, ".claude/**", "docs/**"]
+  exclude: [README.md, PROJECT.md, AGENTS.md, CLAUDE.md, ".claude/**", "docs/**", "tests/fixtures/**", "requirements.txt"]
 environment:
   files: [requirements.txt]
   commands: {}
@@ -28,15 +30,19 @@ environment:
 checks:
   doctor:
     command: [python3, tools/chimera.py, doctor]
-    covers: ["*"]
-    timeout: 60
-  syntax:
-    command: [python3, -B, -m, compileall, -q, engine, tools]
-    covers: ["engine/**", "tools/**"]
+    covers: ["chimera.yml"]
     timeout: 60
   skill-links:
     builtin: links
     files: [".agents/skills/chimera/*.md", ".agents/skills/chimera/references/*.md"]
-always: [doctor, syntax, skill-links]
+  unit-tests:
+    command: [python3, -m, unittest, discover, -s, tests, -t, tests]
+    covers: ["engine/**", "tools/**", "tests/test_*.py", "tests/helpers.py", ".agents/skills/chimera/**", "chimera.yml"]
+    timeout: 180
+  adversarial-tests:
+    command: [python3, -m, unittest, discover, -s, tests/adversarial]
+    covers: ["engine/**", "tools/**", "integrations/**", "tests/adversarial/**"]
+    timeout: 180
+always: [doctor, skill-links, unit-tests, adversarial-tests]
 waivers: []
 context: {max_chars: 16000}

@@ -58,8 +58,12 @@ class Policy:
     def __init__(self, data, origin="chimera.yml"):
         if not isinstance(data, dict) or not data:
             raise ChimeraError(f"{origin}: chimera.yml must be a nonempty mapping")
-        if data.get("version") != 1:
-            raise ChimeraError(f"{origin}: chimera.yml needs version: 1")
+        ver = data.get("version")
+        if ver != 1:
+            raise ChimeraError(
+                f"{origin}: unsupported chimera.yml policy schema version {ver!r} "
+                "(this engine supports version: 1; upgrade Chimera or set version: 1)"
+            )
         merged = copy.deepcopy(DEFAULTS)
         merged.update(data)
         # Policies that omit `workflow` default conservatively to GitHub rules.

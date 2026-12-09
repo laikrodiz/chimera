@@ -6,7 +6,7 @@ AI agents often say a job is finished when it isn't. Chimera gives every agent t
 
 It works with Codex, Claude Code, Antigravity, and other agents. It handles software, documents, procedures, research, and other business work. You don't need plugins, background services, or special links between folders.
 
-**On this page:** [How it fits together](#how-it-fits-together) · [How a request is handled](#how-a-request-is-handled) · [Multi-agent by default](#multi-agent-by-default) · [The local loop](#the-local-loop) · [What the verdicts mean](#what-the-verdicts-mean) · [Examples](#walkthrough-examples) · [Staying lightweight](#staying-lightweight) · [Quick start](#quick-start)
+**On this page:** [How it fits together](#how-it-fits-together) · [How a request is handled](#how-a-request-is-handled) · [Multi-agent execution](#multi-agent-execution) · [The local loop](#the-local-loop) · [What the verdicts mean](#what-the-verdicts-mean) · [Examples](#walkthrough-examples) · [Staying lightweight](#staying-lightweight) · [Quick start](#quick-start)
 
 ---
 
@@ -47,17 +47,17 @@ Every request starts the same way. The agent reads `AGENTS.md`, then `PROJECT.md
 
 ---
 
-## Multi-agent by default
+## Multi-agent execution
 
-For any real feature, app build, or risky change (`standard` and `rigorous` work), Chimera runs specialist subagents in parallel so agents do not wait on each other. Small reversible fixes (`lightweight` edits) still use a single agent for speed.
+For `standard` and `rigorous` work, Chimera auto-parallelizes specialist subagents whenever conditions justify it (no user opt-in required), while keeping small reversible edits (`lightweight`) single-agent for speed.
 
-| Role | What it owns | Model tier |
-|---|---|---|
-| **Coordinator** (main agent) | Architecture, contracts, pre-allocating sequential IDs (`TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`), wave scheduling, integration, `finish` | Primary model |
-| **Scout** | Read-only exploration of code, tests, interfaces, and unknowns (can run 2–3 in parallel) | One tier lower (same provider, medium effort) |
-| **Engineer** | Implementing one task inside its declared `owns:` paths in an isolated Git worktree (or disjoint directory outside Git) | Same model and effort as Coordinator |
-| **Maintainer** | Writing and reconciling `knowledge/**` and `PROJECT.md` **in parallel with Engineers** | One tier lower (same provider, medium effort) |
-| **Verifier** | Independent read-only testing of frozen integrated snapshots (runs as soon as each task lands) | One tier lower (same provider, medium effort; fresh session) |
+| Role | What it owns | Auto-trigger | Model tier |
+|---|---|---|---|
+| **Coordinator** (main agent) | Architecture, contracts, pre-allocating sequential IDs (`TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`), wave scheduling, integration, `finish` | Always active | Primary model |
+| **Scout** | Read-only exploration of code, tests, interfaces, and unknowns | Existing repo, unfamiliar tooling, or design uncertainty (1–3 in parallel) | One tier lower (same provider, medium effort) |
+| **Maintainer** | Writing and reconciling `knowledge/**` and `PROJECT.md` | **Before `start`** (settling governing records) and **before `finish`** (reconciling `ARCH`/`OPS` for changed paths) | One tier lower (same provider, medium effort) |
+| **Engineer** | Implementing one task inside its declared `owns:` paths in an isolated Git worktree (or disjoint folder outside Git) | **2+ disjoint tasks** from `ready --all` run in parallel (1 coupled task = 1 Engineer) | Same model and effort as Coordinator |
+| **Verifier** | Independent read-only testing of frozen integrated snapshots (manual trials recorded via `observe --by verifier`) | Independent proof or runtime/browser checks on `standard`/`rigorous` work | One tier lower (same provider, medium effort; fresh session) |
 
 Four CLI helpers enforce these boundaries mechanically across any agent host:
 - `ready --all` lists active tasks, parallel-ready waves, and any overlapping `owns:` paths.
@@ -206,16 +206,21 @@ If PyYAML is already installed, you can run `python3 tools/chimera.py ...` direc
 
 4. Open the project in Codex, Claude Code, or Antigravity and ask for work. As it runs, the agent narrates decisions, checks, and verdicts in plain English with a dedicated line for every created task or knowledge file.
 
-### Add bridges to an existing Chimera project
+### Upgrade or add bridges in an existing Chimera project
 
-If the project already has a `chimera.yml`, don't run `init --kind`. Run this instead:
+If the project already has a `chimera.yml`, don't run `init --kind`. To upgrade Chimera's engine, CLI, and skill files while keeping `chimera.yml`, `PROJECT.md`, `tasks/`, and `knowledge/` untouched:
+
+```sh
+python3 /path/to/chimera/tools/chimera.py --root . init --upgrade
+python3 tools/chimera.py doctor
+```
+
+To add only missing agent bridge files (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/chimera/SKILL.md`, and `.gitignore` entries):
 
 ```sh
 python3 tools/chimera.py init --bridges
 python3 tools/chimera.py doctor
 ```
-
-It adds any missing `AGENTS.md`, `CLAUDE.md`, `.claude/skills/chimera/SKILL.md`, and `.gitignore` entries. It doesn't touch `chimera.yml`.
 
 ### Optional: GitHub protected gate
 
@@ -224,7 +229,7 @@ python3 tools/chimera.py init --workflow github --kind software   # or: --solo Y
 python3 tools/chimera.py codeowners > .github/CODEOWNERS
 ```
 
-Then copy [integrations/github/chimera-gate.yml](integrations/github/chimera-gate.yml) to `.github/workflows/chimera-gate.yml` and turn on branch protection in GitHub. The [GitHub guide](.agents/skills/chimera/references/guide.md) has the details.
+Then copy [integrations/github/chimera-gate.yml](integrations/github/chimera-gate.yml) to `.github/workflows/chimera-gate.yml` and require **both** `gate-governance` and `gate-checks` status checks on your protected branch (candidate checks run in an isolated runner without `GITHUB_TOKEN`). The [GitHub guide](.agents/skills/chimera/references/guide.md) has the details.
 
 ---
 

@@ -42,6 +42,7 @@ class GateResult:
     warnings: list = field(default_factory=list)
     info: list = field(default_factory=list)
     verification: dict = field(default_factory=dict)
+    mode_label: str = ""
 
     @property
     def passed(self):
@@ -52,9 +53,19 @@ class GateResult:
 
     def render(self):
         if self.passed:
-            head = "PASS" if self.authoritative else "PROVISIONAL PASS (local preview — not a merge decision)"
+            if self.authoritative:
+                head = "PASS"
+            elif self.mode_label:
+                head = f"PROVISIONAL PASS ({self.mode_label})"
+            else:
+                head = "PROVISIONAL PASS (local preview — not a merge decision)"
         else:
-            head = "BLOCKED" if self.authoritative else "PROVISIONAL BLOCK (local preview)"
+            if self.authoritative:
+                head = "BLOCKED"
+            elif self.mode_label:
+                head = f"PROVISIONAL BLOCK ({self.mode_label})"
+            else:
+                head = "PROVISIONAL BLOCK (local preview)"
         lines = [f"{head} · platform {self.platform} · author {self.author} · "
                  f"approvals {', '.join(self.approvers) or 'none'} · base {self.base[:12]}"]
         lines += [f"  BLOCKED  {b}" for b in self.blocked]
@@ -93,12 +104,24 @@ def readiness(head, base, task, policy, *, local=False):
     return out
 
 
-def run_gate(root, platform, base=None, today=None, run_checks=True):
+def run_gate(root, platform, base=None, today=None, run_checks=True, checks_only=False):
     root = Path(root).resolve()
     base_ref = base or platform.base()
-    result = GateResult(authoritative=platform.trusted and run_checks, platform=platform.name, base=base_ref)
+    mode_label = ""
+    if platform.trusted and not run_checks:
+        mode_label = "governance only — require gate-checks alongside it"
+    elif platform.trusted and checks_only:
+        mode_label = "checks only — require gate-governance alongside it"
+    result = GateResult(
+        authoritative=platform.trusted and run_checks and not checks_only,
+        platform=platform.name,
+        base=base_ref,
+        mode_label=mode_label,
+    )
     if not run_checks:
-        result.info.append("checks skipped (--no-checks): result is provisional")
+        result.info.append("checks skipped (--no-checks): pair with gate --checks-only for full verification")
+    if checks_only:
+        result.info.append("checks-only run (--checks-only): pair with gate --no-checks for full governance")
     try:
         git(root, "rev-parse", "--verify", f"{base_ref}^{{commit}}")
         policy = Policy.load(GitRef(root, base_ref))
@@ -112,6 +135,30 @@ def run_gate(root, platform, base=None, today=None, run_checks=True):
         result.blocked.append(f"cannot evaluate: {exc}")
         return result
     result.base = git(root, "rev-parse", base_ref).strip()
+    if checks_only:
+        result.changed = changed_paths(root, since)
+        for tid in sorted({i for i, r in head.records.items() if r.type == "task"}):
+            b, h = base_project.records.get(tid), head.records.get(tid)
+            bs, hs = (b.status if b else None), h.status
+            if bs != hs and rank(hs) >= rank("verified"):
+                v = verify_task(head, tid)
+                result.verification[tid] = v.results
+                result.blocked += [f"{tid}: {p}" for p in v.problems]
+                result.info += [f"{tid}: {n}" for n in v.notes]
+        for check_id in policy.data.get("always", []) or []:
+            spec = policy.checks.get(check_id)
+            if spec is None:
+                result.blocked.append(f"always-run check {check_id} is not defined")
+                continue
+            r = run_check(root, check_id, spec)
+            result.verification.setdefault("always", {})[check_id] = r.as_dict()
+            if r.state != "passing":
+                waiver, expired = policy.waiver(check_id, None, head.today)
+                if r.state in {"flaky", "invalid"} and waiver and not expired:
+                    result.info.append(f"always-run {check_id} is {r.state}; waived until {waiver['expires']}")
+                else:
+                    result.blocked.append(f"always-run check {check_id} is {r.state}")
+        return result
     author = platform.author()
     raw = platform.approvals()
     approvers = sorted({a for a in raw if a != author})

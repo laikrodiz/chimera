@@ -4,7 +4,7 @@ Run from the project root: `python3 tools/chimera.py <command>`. Exit codes: 0 o
 
 ## Start a project
 
-`init --kind software|document|process|research|general` starts a local project and writes agent bridge files (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/chimera/SKILL.md`). When invoked from an external or global Chimera install, `init --kind` also copies `tools/chimera.py`, `engine/chimera_engine/`, and the canonical skill files automatically unless `--no-bootstrap` is passed (use `--bootstrap` to request copying explicitly). Add `--workflow github` for the protected-branch workflow. The legacy `--solo LOGIN` configures GitHub identities. On an existing project, run `init --bridges` to add missing agent bridge files without modifying `chimera.yml`. Replacing an existing `chimera.yml` requires `--force`. Run `doctor` at any time for a read-only check of `chimera.yml`, canonical skill entry, records, checks, agent bridges, and `.gitignore`.
+`init --kind software|document|process|research|general` starts a local project and writes agent bridge files (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/chimera/SKILL.md`). When invoked from an external or global Chimera install, `init --kind` also copies `tools/chimera.py`, `engine/chimera_engine/`, and the canonical skill files automatically unless `--no-bootstrap` is passed (use `--bootstrap` to request copying explicitly). Add `--workflow github` for the protected-branch workflow. The legacy `--solo LOGIN` configures GitHub identities. On an existing project, run `init --bridges` to add missing agent bridge files, or run `python3 /path/to/newer/chimera/tools/chimera.py --root . init --upgrade` to upgrade `tools/chimera.py`, `engine/chimera_engine/`, and bundled skill files safely without modifying `chimera.yml`, `PROJECT.md`, `tasks/`, `knowledge/`, or custom project-added templates (repeating `--upgrade` is safe). Replacing an existing `chimera.yml` requires `--force`. Run `doctor` at any time for a read-only check of `chimera.yml`, canonical skill entry, records, checks, agent bridges, and `.gitignore`.
 
 ## Local completion
 
@@ -60,7 +60,7 @@ python3 tools/chimera.py gate --platform local --base main     # preview on your
 python3 tools/chimera.py gate --platform github --report r.json # in protected CI only
 ```
 
-Locally, `CHIMERA_PRINCIPAL=builder-bot CHIMERA_SIMULATED_APPROVALS=verifier-bot` previews what the real gate will need. The output always says PROVISIONAL there. `--no-checks` previews authority and lifecycle without running checks.
+Locally, `CHIMERA_PRINCIPAL=builder-bot CHIMERA_SIMULATED_APPROVALS=verifier-bot` previews what the real gate will need. The output always says PROVISIONAL there. `--no-checks` evaluates authority, lifecycle, drift, and approvals without executing candidate code; `--checks-only` runs only the trusted base policy and task checks (used in a separate tokenless CI job in `integrations/github/chimera-gate.yml`).
 
 `codeowners` prints a CODEOWNERS file from the authority classes in `chimera.yml`, as a second layer of protection on the platform.
 

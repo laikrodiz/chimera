@@ -16,17 +16,17 @@
 
 ## delegate
 
-**Delegate** — Run multi-agent pipelined waves by default on `standard` and `rigorous` work using disjoint write zones, contract-first pre-allocation, and deterministic scope checks.
+**Delegate** — Auto-parallelize `standard` and `rigorous` work whenever conditions justify it (no user opt-in required), using disjoint write zones, contract-first pre-allocation, and deterministic scope checks. Dispatch each role only when it has a distinct result to produce.
 
 ### Roles and disjoint write zones
 
-| Role | Writable zone | Model profile |
-|---|---|---|
-| **Coordinator** (main agent) | `tasks/**`, `chimera.yml`, integration merges | Primary model and effort |
-| **Scout** | None (read-only) | One capability tier below Coordinator (same provider, medium effort) |
-| **Engineer** | Declared `owns:` paths in an isolated Git worktree (or disjoint folder outside Git) | Same model and effort as Coordinator |
-| **Maintainer** | `knowledge/**` and `PROJECT.md` only | One capability tier below Coordinator (same provider, medium effort) |
-| **Verifier** | None in repo (temporary test outputs outside repo or under `.chimera/local/` only) | One capability tier below Coordinator (same provider, medium effort; fresh independent context) |
+| Role | Writable zone | Auto-trigger condition | Model profile |
+|---|---|---|---|
+| **Coordinator** (main agent) | `tasks/**`, `chimera.yml`, integration merges | Always active | Primary model and effort |
+| **Scout** | None (read-only) | Existing repo, unfamiliar tooling, or real design uncertainty (1–3 in parallel) | One tier lower (same provider, medium effort) |
+| **Maintainer** | `knowledge/**` and `PROJECT.md` only | **Before `start`** (authoring governing records) and **during the task, before `finish`** (reconciling `ARCH`/`OPS` for changed paths) | One tier lower (same provider, medium effort) |
+| **Engineer** | Declared `owns:` paths in an isolated Git worktree (or disjoint folder outside Git) | **2+ disjoint tasks** from `ready --all` run in parallel (1 coupled task = 1 Engineer) | Same model and effort as Coordinator |
+| **Verifier** | None in repo (temporary test outputs outside repo or under `.chimera/local/` only) | Independent proof or real-world runtime/browser trials on `standard`/`rigorous` work | One tier lower (same provider, medium effort; fresh context) |
 
 ### Child model profile
 
@@ -38,14 +38,20 @@
 - **Fallback:** If that exact one-tier-lower profile is unavailable or uncertain, explicitly select the Coordinator's exact model at medium reasoning effort. If that model lacks medium effort, keep the Coordinator's effort.
 - **Overrides and safety:** Honor explicit user overrides for the fields specified. If the host cannot select or reliably inherit the resulting profile, report the blocker — never silently switch providers. A launch request is not proof of the executed model.
 
-### Pipelined wave protocol (avoid idle waiting)
+### Pipelined wave protocol (avoid idle waiting and baseline conflicts)
 
-1. **Discover in parallel (Wave 0):** Launch 1–3 **Scouts** in parallel by area (architecture, tests/tooling, constraints) while the Coordinator reads `PROJECT.md` and frames module boundaries.
-2. **Lock contracts and pre-allocate IDs:** Settle interfaces first. Coordinator runs `python3 tools/chimera.py new ...` up front so sequential IDs (`TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`) never collide across parallel branches. Give every parallelizable task an explicit `owns:` list of paths/globs.
-3. **Schedule with `ready --all`:** Run `python3 tools/chimera.py ready --all` to identify tasks that are ready and have non-overlapping `owns:` patterns. Never force artificial splits on a single coupled file (for example, a single-file app uses 1 Engineer alongside parallel Scouts, Maintainer, and Verifier).
-4. **Build and document in parallel (Wave 1):** Generate compact briefs with `python3 tools/chimera.py brief TASK-ID --role engineer|maintainer`. Launch parallel **Engineers** (one isolated Git worktree per Engineer in Git; strictly disjoint `owns:` directories outside Git) **at the same time as Maintainer** writing `knowledge/**` records.
-5. **Pipeline integration and verification (Wave 2):** As soon as an Engineer finishes and commits locally in its worktree, Coordinator runs `python3 tools/chimera.py integrate <worktree-or-branch> --task TASK-ID`. Chimera checks every changed file against `owns:` from the Coordinator's repo and refuses out-of-scope edits before merging. Launch an independent **Verifier** (`brief TASK-ID --role verifier`) on the integrated snapshot while other Engineers finish independent tasks.
-6. **Reconcile and finish:** After all tasks integrate, let Maintainer apply any small documentation delta, run Verifier on the combined result when tasks interact, and run `python3 tools/chimera.py finish TASK-ID`.
+1. **Discover and settle contracts (Wave 0):** When uncertainty exists, launch 1–3 **Scouts** in parallel by area while the Coordinator frames interfaces. Pre-allocate sequential IDs with `python3 tools/chimera.py new ...` (`TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`) and set `owns:` on every parallelizable task.
+2. **Author governing records BEFORE `start`:** Have **Maintainer** complete governing records (`FEAT`, `RULE`, `DEC`, `POL`, and acceptance `source` records) **before** running `start TASK-ID`, and keep them frozen during the task (later changes require `start --restart` or a new task).
+3. **Schedule with `ready --all`:** Run `python3 tools/chimera.py ready --all` to find ready tasks with non-overlapping `owns:` patterns. Never force artificial splits on one coupled file.
+4. **Build in parallel (Wave 1):** Run `start TASK-ID` on each task in the wave. Generate compact briefs with `python3 tools/chimera.py brief TASK-ID --role engineer`. When in Git, either commit records first or rely on the self-contained brief (uncommitted records do not appear on disk inside fresh Git worktrees). Launch parallel **Engineers** (one isolated Git worktree per Engineer in Git; strictly disjoint `owns:` directories outside Git).
+5. **Pipeline integration, reconciliation, and verification (Wave 2):** As soon as an Engineer commits locally in its worktree, Coordinator runs `python3 tools/chimera.py integrate <worktree-or-branch> --task TASK-ID`. Chimera checks every changed file against `owns:` from the Coordinator's repo and refuses out-of-scope edits before merging. Launch **Maintainer** to reconcile affected `ARCH`/`OPS` records for changed paths **before `finish`** (update the record or list it under `reconciled:` in the task — never leave drift reconciliation until after `finish`), and launch an independent **Verifier** (`brief TASK-ID --role verifier`) on the integrated snapshot while remaining Engineers continue. Record manual Verifier trials via `python3 tools/chimera.py observe TASK-ID AC-ID pass|fail "<observed>" --by verifier`.
+6. **Finish:** Run `python3 tools/chimera.py finish TASK-ID` once integration, `ARCH`/`OPS` reconciliation, and Verifier trials are complete.
+
+### Cancellation and interrupted-work recovery
+
+- Historical task status (`active`, `ready`) never authorizes automatic resumption after a reset or interruption. Inspect actual working-tree files, worktrees, and `status TASK-ID` first.
+- When cancelling a subagent or run, confirm the underlying command or background process actually stopped. Late results from a cancelled worker cannot restore cancelled authority.
+- Preserve dirty, disputed, or unverified worktrees until the Coordinator inspects them.
 
 ### Resource boundaries, naming, and portability
 
@@ -57,7 +63,7 @@
 
 ### Output
 
-Use `python3 tools/chimera.py brief TASK-ID --role scout|engineer|maintainer|verifier` to generate self-contained briefs containing goal, role, model profile, writable scope, resource boundary, must-follow records, acceptance criteria, out of scope, and report format.
+Use `python3 tools/chimera.py brief TASK-ID --role scout|engineer|maintainer|verifier` to generate self-contained briefs containing subagent name, goal, role, model profile, writable scope, resource boundary, must-follow records, acceptance criteria, out of scope, and report format.
 
 ### Completion
 

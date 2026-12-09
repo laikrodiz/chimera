@@ -255,11 +255,22 @@ def baseline(project, task, files):
     }
 
 
+def _ensure_active_status(project, task):
+    """Repair task status to active when start.json exists from an interrupted start."""
+    if task.status not in (FINISHED | {"active", "verified"}):
+        set_field(project.root / task.path, "status", "active")
+        return True
+    return False
+
+
 def start(project, task_id, *, restart=False, reason=None):
     task = project.task(task_id)
     path = state_dir(project) / task.id / "start.json"
     if path.exists() and not restart:
-        print(f"Start already saved for {task.id}. The original requirements still apply.")
+        if _ensure_active_status(project, task):
+            print(f"Start already saved for {task.id}; repaired task status to active. The original requirements still apply.")
+        else:
+            print(f"Start already saved for {task.id}. The original requirements still apply.")
         return 0
     if restart and not is_text(reason):
         raise ChimeraError("--restart requires --reason explaining why the baseline changed")
@@ -291,6 +302,7 @@ def start(project, task_id, *, restart=False, reason=None):
     try:
         save(path, saved, first=True)
     except FileExistsError:
+        _ensure_active_status(project, task)
         print(f"Start already saved for {task.id}.")
         return 0
     set_field(project.root / task.path, "status", "active")
@@ -693,11 +705,20 @@ def finish(project, task_id=None):
         "notes": notes + hints,
         "warnings": warnings,
     }
+    # Crash-safe ordering: downgrade accepted -> active BEFORE writing finish.json (so a failed
+    # task never stays marked accepted), and write finish.json BEFORE upgrading to accepted (so a
+    # task is never marked accepted without saved proof).
     if stable and task and task.status not in {"delivered", "cancelled"}:
         status = "accepted" if verdict == "verified" else "active"
-        if status != task.status:
+        if task.status == "accepted" and status != "accepted":
             set_field(project.root / task.path, "status", status)
-    save(folder / "finish.json", report)
+            save(folder / "finish.json", report)
+        else:
+            save(folder / "finish.json", report)
+            if status != task.status:
+                set_field(project.root / task.path, "status", status)
+    else:
+        save(folder / "finish.json", report)
     print(f"{verdict.upper()} · {task_id or 'project checks'}")
     printed = set()
     for name, r in results.items():

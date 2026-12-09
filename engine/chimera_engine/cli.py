@@ -9,11 +9,13 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+from contextlib import contextmanager
 from pathlib import Path
 
 from . import VERSION
 from .adapters import get_platform
-from .context import render
+from .context import closure, render
 from .fingerprint import compute, explain
 from .gate import rank, run_gate
 from . import profiles
@@ -80,26 +82,61 @@ def _find_bundled_sources():
     return engine_pkg, cli_src if cli_src.is_file() else None, skill_src
 
 
-def _bootstrap_runtime(root, skills_root):
-    """Copy local CLI, engine, and skill files into root when absent."""
-    created = []
+def _bootstrap_runtime(root, skills_root, *, upgrade=False):
+    """Copy local CLI, engine, and skill files into root (or upgrade them in place)."""
+    updated = []
     engine_pkg, cli_src, skill_src = _find_bundled_sources()
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
+    root_resolved = Path(root).resolve()
+    eng_dst = root / "engine" / "chimera_engine"
+    if upgrade and eng_dst.is_symlink():
+        raise ChimeraError(f"refusing to upgrade symlinked engine directory: {eng_dst}")
+    same_eng = eng_dst.exists() and engine_pkg.resolve() == eng_dst.resolve()
+    if not same_eng and (upgrade or not eng_dst.exists()):
+        eng_dst.parent.mkdir(parents=True, exist_ok=True)
+        if upgrade and eng_dst.exists():
+            staging = eng_dst.parent / f".chimera_engine.upgrade.{os.getpid()}"
+            if staging.exists():
+                shutil.rmtree(staging)
+            shutil.copytree(engine_pkg, staging, ignore=ignore)
+            backup = eng_dst.parent / f".chimera_engine.old.{os.getpid()}"
+            if backup.exists():
+                shutil.rmtree(backup)
+            eng_dst.rename(backup)
+            try:
+                staging.rename(eng_dst)
+            except OSError:
+                backup.rename(eng_dst)
+                raise
+            finally:
+                if staging.exists():
+                    shutil.rmtree(staging, ignore_errors=True)
+            shutil.rmtree(backup, ignore_errors=True)
+        else:
+            shutil.copytree(engine_pkg, eng_dst, ignore=ignore)
+        updated.append("engine/chimera_engine/")
     if cli_src is not None:
         cli_dst = root / "tools" / "chimera.py"
-        if not cli_dst.exists():
+        if upgrade and cli_dst.is_symlink():
+            raise ChimeraError(f"refusing to upgrade symlinked CLI file: {cli_dst}")
+        same_cli = cli_dst.exists() and cli_src.resolve() == cli_dst.resolve()
+        if not same_cli and (upgrade or not cli_dst.exists()):
             cli_dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(cli_src, cli_dst)
-            created.append("tools/chimera.py")
-    eng_dst = root / "engine" / "chimera_engine"
-    if not eng_dst.exists() and engine_pkg.resolve() != eng_dst.resolve():
-        eng_dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copytree(engine_pkg, eng_dst, ignore=ignore)
-        created.append("engine/chimera_engine/")
+            updated.append("tools/chimera.py")
     if skill_src is not None:
         skills_clean = profiles.normalize_skills_root(skills_root)
         skill_dst = root / skills_clean
-        if not (skill_dst / "SKILL.md").exists() and skill_src.resolve() != skill_dst.resolve():
+        skill_dst_resolved = skill_dst.resolve()
+        try:
+            skill_dst_resolved.relative_to(root_resolved)
+            inside_root = True
+        except ValueError:
+            inside_root = False
+        if upgrade and not inside_root:
+            raise ChimeraError(f"refusing to upgrade skills_root outside project root: {skills_root}")
+        same_skill = skill_dst.exists() and skill_src.resolve() == skill_dst_resolved
+        if inside_root and not same_skill and (upgrade or not (skill_dst / "SKILL.md").exists()):
             skill_dst.mkdir(parents=True, exist_ok=True)
             skill_text = (skill_src / "SKILL.md").read_text(encoding="utf-8")
             # Strip global-install-only CLI note when copying into a self-contained project.
@@ -113,37 +150,89 @@ def _bootstrap_runtime(root, skills_root):
             for sub in ("references", "assets"):
                 src_sub = skill_src / sub
                 dst_sub = skill_dst / sub
-                if src_sub.is_dir() and not dst_sub.exists():
+                if not src_sub.is_dir():
+                    continue
+                if upgrade:
+                    # Copy bundled files in place so custom project-added templates/docs survive.
+                    for src_file in sorted(src_sub.rglob("*")):
+                        if not src_file.is_file() or src_file.name == ".DS_Store" or src_file.suffix == ".pyc":
+                            continue
+                        if "__pycache__" in src_file.parts:
+                            continue
+                        rel = src_file.relative_to(src_sub)
+                        dst_file = dst_sub / rel
+                        dst_file.parent.mkdir(parents=True, exist_ok=True)
+                        shutil.copy2(src_file, dst_file)
+                elif not dst_sub.exists():
                     shutil.copytree(src_sub, dst_sub, ignore=ignore)
-            created.append(f"{skills_clean}/")
-    return created
+            updated.append(f"{skills_clean}/")
+    return updated
+
+
+@contextmanager
+def _id_lock(root, timeout=10.0, stale_after=60.0):
+    """Cross-platform exclusive lockfile for atomic sequential ID allocation."""
+    lock_path = Path(root) / ".chimera" / "local" / ".new-id.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    deadline = time.monotonic() + timeout
+    fd = None
+    while True:
+        try:
+            fd = os.open(lock_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
+            os.write(fd, f"{os.getpid()}\n".encode("ascii"))
+            os.close(fd)
+            fd = None
+            break
+        except FileExistsError:
+            try:
+                age = time.time() - lock_path.stat().st_mtime
+                if age > stale_after:
+                    lock_path.unlink(missing_ok=True)
+                    continue
+            except FileNotFoundError:
+                continue
+            if time.monotonic() >= deadline:
+                raise ChimeraError(f"timed out waiting for ID lock {lock_path} (remove it if no chimera process is running)")
+            time.sleep(0.02)
+    try:
+        yield
+    finally:
+        lock_path.unlink(missing_ok=True)
 
 
 def cmd_new(project, args):
     kind = args.type
-    ident = new_id(kind, project.records, root=project.root)
     folder = Path(RECORD_FOLDERS[kind])
     template = project.root / project.policy.skills_root / "assets" / "templates" / f"{kind}.md"
     if template.is_file():
-        text = template.read_text(encoding="utf-8")
+        template_text = template.read_text(encoding="utf-8")
     else:
         _, _, skill_src = _find_bundled_sources()
         bundled = (skill_src / "assets" / "templates" / f"{kind}.md") if skill_src is not None else None
         if bundled is not None and bundled.is_file():
             print(f"WARN template missing at {project.policy.skills_root}/assets/templates/{kind}.md; used bundled template.",
                   file=sys.stderr)
-            text = bundled.read_text(encoding="utf-8")
+            template_text = bundled.read_text(encoding="utf-8")
         else:
             print(f"WARN template not found for {kind}; wrote minimal stub (missing mode, outcome, skills, and acceptance fields).",
                   file=sys.stderr)
-            text = f"---\nid: X\ntype: {kind}\ntitle: X\nsummary: One factual sentence.\nstatus: draft\n---\n\n# X\n"
-    text = re.sub(r"^id: .*$", f"id: {ident}", text, count=1, flags=re.M)
-    text = re.sub(r"^title: .*$", "title: " + json.dumps(args.title, ensure_ascii=False), text, count=1, flags=re.M)
+            template_text = f"---\nid: X\ntype: {kind}\ntitle: X\nsummary: One factual sentence.\nstatus: draft\n---\n\n# X\n"
     slug = _slugify(args.title)
-    filename = f"{ident}-{slug}.md" if slug else f"{ident}.md"
-    target = project.root / folder / filename
-    target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(text, encoding="utf-8")
+    (project.root / folder).mkdir(parents=True, exist_ok=True)
+    with _id_lock(project.root):
+        taken = set(project.records)
+        while True:
+            ident = new_id(kind, taken, root=project.root)
+            filename = f"{ident}-{slug}.md" if slug else f"{ident}.md"
+            target = project.root / folder / filename
+            text = re.sub(r"^id: .*$", f"id: {ident}", template_text, count=1, flags=re.M)
+            text = re.sub(r"^title: .*$", "title: " + json.dumps(args.title, ensure_ascii=False), text, count=1, flags=re.M)
+            try:
+                with target.open("x", encoding="utf-8") as handle:
+                    handle.write(text)
+                break
+            except FileExistsError:
+                taken.add(ident)
     print(f"Created {target.relative_to(project.root)} ({ident}). Fill it in; it stays a draft until you activate it.")
 
 
@@ -786,6 +875,30 @@ def cmd_doctor(root, today=None):
 
 def cmd_init(root, args):
     target = root / "chimera.yml"
+    if args.upgrade:
+        if not target.is_file():
+            raise ChimeraError("chimera.yml not found; run init --kind <kind> for a new project")
+        policy = Policy(load_yaml(target.read_text(encoding="utf-8"), "chimera.yml"))
+        skills_root = args.skills_root if args.skills_root is not None else policy.skills_root
+        updated = _bootstrap_runtime(root, skills_root, upgrade=True)
+        bridges = _write_agent_bridges(root, skills_root)
+        # Keep Claude skill stub description in sync with the upgraded canonical SKILL.md.
+        skills_clean = profiles.normalize_skills_root(skills_root)
+        canonical = root / skills_clean / "SKILL.md"
+        claude_stub = root / ".claude" / "skills" / "chimera" / "SKILL.md"
+        if canonical.is_file() and claude_stub.is_file() and not claude_stub.is_symlink() and not _is_same_location(root, skills_clean, claude_stub):
+            _, canonical_desc = _parse_skill_frontmatter(canonical)
+            expected_stub = profiles.claude_skill_stub(skills_clean, description=canonical_desc)
+            if claude_stub.read_text(encoding="utf-8") != expected_stub:
+                claude_stub.write_text(expected_stub, encoding="utf-8")
+                updated.append(".claude/skills/chimera/SKILL.md")
+        all_changes = updated + bridges
+        if not all_changes:
+            print(f"Chimera {VERSION} is already up to date in this directory (chimera.yml, PROJECT.md, tasks/, and knowledge/ preserved).")
+            return 0
+        print(f"Upgraded Chimera runtime to {VERSION} without modifying chimera.yml, PROJECT.md, tasks/, or knowledge/: {', '.join(all_changes)}.")
+        print("Run `python3 tools/chimera.py doctor` to confirm health.")
+        return 0
     if args.bridges:
         if not target.is_file():
             raise ChimeraError("chimera.yml not found; run init --kind <kind> for a new project")
@@ -798,10 +911,10 @@ def cmd_init(root, args):
               'AGENTS.md, CLAUDE.md, and ".claude/skills/**" under authority.architecture.paths.')
         return 0
     if not args.kind:
-        raise ChimeraError("init requires --kind <kind> (or --bridges for an existing project)")
+        raise ChimeraError("init requires --kind <kind> (or --bridges / --upgrade for an existing project)")
     skills_root = args.skills_root if args.skills_root is not None else ".agents/skills/chimera"
     if target.exists() and not args.force:
-        raise ChimeraError("chimera.yml already exists; use --bridges to add agent files or --force to replace chimera.yml")
+        raise ChimeraError("chimera.yml already exists; use --bridges or --upgrade for existing projects, or --force to replace chimera.yml")
     if args.solo and not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9-]*(\[bot\])?", args.solo):
         raise ChimeraError("--solo needs your platform login, for example --solo your-login")
     if args.workflow == "local" and args.solo:
@@ -939,15 +1052,27 @@ def cmd_brief(project, args):
 
     support_tier = (
         "Explicitly select the current-generation model one capability tier below Coordinator from the same provider "
-        "and connection at medium reasoning effort (check active catalog and known tier order; e.g. Astra->Sol->Terra, "
-        "Opus->Sonnet->Haiku, Pro/flagship->Flash->Flash Lite). If unavailable or uncertain, select Coordinator's exact "
-        "model at medium effort (or Coordinator's effort if medium is unsupported). Never silently switch providers."
+        "and connection at medium reasoning effort (check active catalog and known tier order; fallback to Coordinator's "
+        "exact model at medium effort, or Coordinator's effort if medium is unsupported). Never silently switch providers."
     )
+    worktree_note = None
     if role == "engineer":
         model_tier = "Same model and reasoning effort as Coordinator (always match the main model unless the user asks otherwise)."
         writable = (", ".join(owns) if owns else "UNDECLARED — Coordinator must set owns: on the task before parallel dispatch.")
         write_rules = "Edit only files inside owns:. Never edit tasks/**, knowledge/**, or chimera.yml. Work in an isolated Git worktree when in Git and commit locally before handback."
         report = "Return changed files, checks executed with results, commit hash/worktree path (in Git), and any blockers or assumptions."
+        if is_git(project.root):
+            c = closure(project, task.id)
+            rec_paths = [task.path] + [project.get(i).path for i in c.full if i in project.records]
+            try:
+                dirty_recs = git(project.root, "status", "--porcelain=v1", "--untracked-files=all", "--", *rec_paths).strip()
+            except ChimeraError:
+                dirty_recs = ""
+            if dirty_recs:
+                worktree_note = (
+                    "Task or contract records have uncommitted changes in the main repo and will not appear on disk in a "
+                    "fresh Git worktree. Rely on the self-contained brief below, or commit records before creating worktrees."
+                )
     elif role == "scout":
         model_tier = support_tier
         writable = "READ-ONLY (no repository file edits)."
@@ -956,13 +1081,20 @@ def cmd_brief(project, args):
     elif role == "maintainer":
         model_tier = support_tier
         writable = "knowledge/** and PROJECT.md only."
-        write_rules = "Never edit source code, tests, tasks/**, or chimera.yml. Keep one authoritative record per durable fact."
+        write_rules = (
+            "Never edit source code, tests, tasks/**, or chimera.yml. Settle governing records (FEAT, RULE, DEC, POL, "
+            "and criterion sources) before start and keep them frozen; reconcile affected ARCH/OPS records during the task "
+            "before finish (update the record or list it under reconciled:)."
+        )
         report = "Return updated knowledge/PROJECT.md paths, summary of recorded truth, and any semantic conflicts for Coordinator."
     else:  # verifier
         model_tier = support_tier + " Use a fresh independent context."
         writable = "READ-ONLY on repository files (temporary test/QA outputs outside the repo or under .chimera/local/ only)."
         write_rules = "Never edit source code, tests, knowledge/**, or tasks/**. Test against frozen inputs using real behavior, not mocks of the target."
-        report = "Return PASS or FAIL per acceptance criterion, exact commands/trials executed, observed results, and evidence limits."
+        report = (
+            "Return PASS or FAIL per acceptance criterion, exact commands/trials executed, observed results, and evidence limits. "
+            f'Record manual criterion outcomes in the main repo with: python3 tools/chimera.py observe {task.id} <AC-ID> pass|fail "<what was observed>" --by verifier'
+        )
 
     role_label = role.capitalize()
     lines = [
@@ -975,6 +1107,8 @@ def cmd_brief(project, args):
         f"Boundary rules: {write_rules}",
         "Resource boundary: Use an isolated temporary directory, ephemeral server port, and private browser profile so parallel agents never collide.",
     ]
+    if worktree_note:
+        lines.append(f"Worktree note: {worktree_note}")
     out_of_scope = task.meta.get("out_of_scope") or []
     if out_of_scope:
         lines.append("Out of scope: " + "; ".join(str(x) for x in out_of_scope))
@@ -1185,12 +1319,14 @@ def build_parser():
     s.add_argument("--base")
     s.add_argument("--report")
     s.add_argument("--no-checks", action="store_true", help="authority and lifecycle only; skip running checks")
+    s.add_argument("--checks-only", action="store_true", help="run trusted policy and task checks only (no token/approval check)")
     s = sub.add_parser("due", help="reviews, outcome measurements and waivers coming due")
     s.add_argument("--days", type=int, default=14)
     sub.add_parser("codeowners", help="print a CODEOWNERS file derived from authority classes")
     s = sub.add_parser("init", help="write a starter chimera.yml and PROJECT.md for a kind of project")
     s.add_argument("--kind", choices=sorted(profiles.KINDS))
     s.add_argument("--bridges", action="store_true", help="add missing agent bridge files without modifying chimera.yml")
+    s.add_argument("--upgrade", action="store_true", help="upgrade tools/chimera.py, engine, and skill files while preserving chimera.yml and project records")
     s.add_argument("--workflow", choices=("local", "github"), help="default: local (--solo implies github)")
     s.add_argument("--solo", metavar="LOGIN", help="you work alone with agents; LOGIN is your platform login")
     s.add_argument("--title")
@@ -1211,8 +1347,10 @@ def main(argv=None):
         if args.command == "doctor":
             return cmd_doctor(root, today=today)
         if args.command == "gate":
+            if args.no_checks and args.checks_only:
+                raise ChimeraError("use at most one of --no-checks and --checks-only")
             platform = get_platform(args.platform, root, args.base)
-            result = run_gate(root, platform, args.base, today, run_checks=not args.no_checks)
+            result = run_gate(root, platform, args.base, today, run_checks=not args.no_checks, checks_only=args.checks_only)
             print(result.render())
             if args.report:
                 Path(args.report).write_text(json.dumps(result.as_dict(), indent=2, default=str), encoding="utf-8")

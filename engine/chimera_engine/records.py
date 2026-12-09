@@ -102,6 +102,70 @@ def matches(path, patterns):
     return any(fnmatch.fnmatchcase(path, p) for p in patterns)
 
 
+def normalize_own_pattern(pattern):
+    """Normalize an owns: path/glob pattern relative to project root."""
+    norm = str(pattern).replace("\\", "/").strip()
+    while norm.startswith("./"):
+        norm = norm[2:]
+    norm = norm.lstrip("/")
+    if norm.endswith("/"):
+        norm = norm.rstrip("/") + "/**"
+    return norm
+
+
+def matches_owns(path, patterns):
+    """Match a project-relative path against normalized owns: patterns."""
+    norm_path = str(path).replace("\\", "/").strip()
+    while norm_path.startswith("./"):
+        norm_path = norm_path[2:]
+    norm_path = norm_path.lstrip("/")
+    norm_pats = [normalize_own_pattern(p) for p in patterns if is_text(p)]
+    return matches(norm_path, norm_pats)
+
+
+def _single_pattern_overlap(a, b):
+    """Return True if two normalized fnmatch patterns can match a common path."""
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    wild_chars = ("*", "?", "[")
+    a_wild = any(ch in a for ch in wild_chars)
+    b_wild = any(ch in b for ch in wild_chars)
+    if not a_wild and not b_wild:
+        return a == b
+    if not a_wild:
+        return fnmatch.fnmatchcase(a, b)
+    if not b_wild:
+        return fnmatch.fnmatchcase(b, a)
+    if fnmatch.fnmatchcase(a, b) or fnmatch.fnmatchcase(b, a):
+        return True
+    first_a = min(a.index(ch) for ch in wild_chars if ch in a)
+    first_b = min(b.index(ch) for ch in wild_chars if ch in b)
+    pa, pb = a[:first_a], b[:first_b]
+    if not (pa.startswith(pb) or pb.startswith(pa)):
+        return False
+    end_chars = ("*", "?", "]")
+    last_a = max(a.rindex(ch) for ch in end_chars if ch in a) if any(ch in a for ch in end_chars) else first_a
+    last_b = max(b.rindex(ch) for ch in end_chars if ch in b) if any(ch in b for ch in end_chars) else first_b
+    sa, sb = a[last_a + 1:], b[last_b + 1:]
+    if not (sa.endswith(sb) or sb.endswith(sa)):
+        return False
+    return True
+
+
+def patterns_overlap(patterns_a, patterns_b):
+    """Return a list of overlapping (pat_a, pat_b) pairs between two owns: lists."""
+    hits = []
+    norm_a = [normalize_own_pattern(p) for p in patterns_a if is_text(p)]
+    norm_b = [normalize_own_pattern(p) for p in patterns_b if is_text(p)]
+    for pa in norm_a:
+        for pb in norm_b:
+            if _single_pattern_overlap(pa, pb):
+                hits.append((pa, pb))
+    return hits
+
+
 def is_text(value):
     return isinstance(value, str) and bool(value.strip())
 
@@ -306,7 +370,7 @@ def parse(path, raw):
     if not isinstance(meta, dict):
         raise ChimeraError("front matter must be a mapping")
     if not isinstance(meta.get("id"), str) or not ID_RE.fullmatch(meta["id"]):
-        raise ChimeraError("id must look like T-K7Q2M or F-REFUND")
+        raise ChimeraError("id must look like TASK-001 or FEAT-001")
     if meta.get("type") not in TYPES:
         raise ChimeraError(f"unknown record type {meta.get('type')!r}")
     return Record(path, meta, m.group(2).strip(), raw)
@@ -510,6 +574,10 @@ class Project:
         who = m.get("claimed_by")
         if who is not None and policy.principals and who not in policy.principals:
             out.append(f"claimed_by {who!r} is not a known principal")
+        if "owns" in m and m["owns"] is not None:
+            owns = m["owns"]
+            if not isinstance(owns, list) or not all(is_text(p) for p in owns):
+                out.append("owns must be a list of path patterns")
         return out
 
     def task_warnings(self, t):

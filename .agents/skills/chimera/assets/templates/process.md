@@ -1,5 +1,5 @@
 ---
-id: PR-EXAMPLE
+id: OPS-EXAMPLE
 type: process
 title: Replace with the workflow
 summary: One sentence.

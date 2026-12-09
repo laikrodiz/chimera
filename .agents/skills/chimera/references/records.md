@@ -20,7 +20,7 @@ States: knowledge `draft | active | retired`; decisions `proposed | accepted | r
 
 ## Templates
 
-`python3 tools/chimera.py new <type> "Title"` copies the matching starter template from `assets/templates/<type>.md` with a fresh collision-safe ID. Every template starts in a draft state (`draft`, or `proposed` for tasks and decisions), so an unfinished record only warns. Replace every placeholder before activating it. Edit the files under `assets/templates/` to customize templates for your project.
+`python3 tools/chimera.py new <type> "Title"` copies the matching starter template from `assets/templates/<type>.md` with the next sequential ID (`TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`, `RULE-001`, `POL-001`, `OBJ-001`, `CAP-001`) and a readable filename (`PREFIX-NNN-<slug>.md`). Every template starts in a draft state (`draft`, or `proposed` for tasks and decisions), so an unfinished record only warns. Replace every placeholder before activating it. Edit the files under `assets/templates/` to customize templates for your project.
 
 ## Relationships decide what an agent reads
 
@@ -40,13 +40,13 @@ Acceptance `source` records are also loaded in full. Use the weakest link that i
 
 ## Common fields
 
-`id` (stable, e.g. `T-K7Q2M`; `chimera new` generates collision-safe IDs), `type`, `title`, `summary` (one sentence), `status`, `owner`. Rules, policies and active decisions also need `authority` and `source`. Decisions need `recorded_at`, optionally `effective_from`. Any record may have `review_by`. Rules may be `critical: true` (their automated criteria then need a sensitivity check, and manual criteria a human judge). Components and processes list `paths` they describe. Objectives carry `stage`, `metric`, `baseline`, `measure_at`.
+`id` (stable sequential ID such as `TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`, `RULE-001`, `POL-001`, `OBJ-001`, `CAP-001`; `chimera new` assigns the next unused number), `type`, `title`, `summary` (one sentence), `status`, `owner`. Rules, policies and active decisions also need `authority` and `source`. Decisions need `recorded_at`, optionally `effective_from`. Any record may have `review_by`. Rules may be `critical: true` (their automated criteria then need a sensitivity check, and manual criteria a human judge). Components and processes list `paths` they describe. Objectives carry `stage`, `metric`, `baseline`, `measure_at`.
 
 ## Tasks
 
 Local mode saves contract fields at `start`. GitHub mode protects them at `ready`. Contract fields include `outcome`, `mode`, `acceptance`, `out_of_scope`, `constrained_by`, `governed_by`, `implements`, `depends_on`.
 
-Free fields: `status`, `claimed_by`, `progress`, `reconciled`, `delivery`, `skills`, and the Markdown body.
+Free fields: `status`, `claimed_by`, `progress`, `reconciled`, `delivery`, `owns` (optional list of path/glob patterns an Engineer may modify during parallel execution), `skills`, and the Markdown body.
 
 ```yaml
 acceptance:

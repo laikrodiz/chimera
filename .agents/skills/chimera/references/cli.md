@@ -41,12 +41,15 @@ Broken or draft files are skipped with a warning; they never stop you reading ot
 
 | Command | Does |
 |---|---|
-| `new task "Title"` | New record with a collision-safe ID, from the template |
-| `ready T-ID` | Would this task pass readiness? |
-| `claim T-ID` | Set `claimed_by` to you (`CHIMERA_PRINCIPAL`) and status `active` |
-| `check T-ID` | Run the task's checks locally (Git-based provisional preview with four fingerprints; in local mode prefer `finish T-ID`) |
-| `status T-ID` | Is the last local run still fresh? If not, which fingerprint changed and why |
-| `move T-ID STATE` | Change status locally |
+| `new task "Title"` | New record with the next sequential ID (`TASK-001-title.md`), from the template |
+| `ready [TASK-ID] [--all]` | Check one task's readiness, or list active, parallel-ready, overlapping, and blocked tasks |
+| `brief TASK-ID --role scout\|engineer\|maintainer\|verifier` | Generate a self-contained subagent brief with role boundaries, model profile, and context |
+| `check-scope TASK-ID [--files PATH ...] [--base REF]` | Verify changed files stay within the task's `owns:` patterns |
+| `integrate SOURCE --task TASK-ID [--no-merge] [--commit]` | Check `owns:` scope and integrate a Git worktree/branch (or non-Git staging folder) safely |
+| `claim TASK-ID` | Set `claimed_by` to you (`CHIMERA_PRINCIPAL`) and status `active` |
+| `check TASK-ID` | Run the task's checks locally (Git-based provisional preview with four fingerprints; in local mode prefer `finish TASK-ID`) |
+| `status TASK-ID` | Is the last local run still fresh? If not, which fingerprint changed and why |
+| `move TASK-ID STATE` | Change status locally |
 | `validate` | Structure of all records |
 | `doctor` | Read-only check of policy, canonical skill, records, checks, agent bridges, and `.gitignore` |
 

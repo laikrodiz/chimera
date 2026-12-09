@@ -1,5 +1,5 @@
 ---
-id: C-EXAMPLE
+id: ARCH-EXAMPLE
 type: component
 title: Replace with the responsibility
 summary: One sentence.

@@ -1,5 +1,5 @@
 ---
-id: R-EXAMPLE
+id: RULE-EXAMPLE
 type: rule
 title: Replace with the rule
 summary: One sentence.

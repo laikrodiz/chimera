@@ -1,5 +1,5 @@
 ---
-id: O-EXAMPLE
+id: OBJ-EXAMPLE
 type: objective
 title: Replace with the intended improvement
 summary: One sentence naming beneficiary and outcome.

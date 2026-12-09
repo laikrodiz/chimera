@@ -1,5 +1,5 @@
 ---
-id: P-EXAMPLE
+id: POL-EXAMPLE
 type: policy
 title: Replace with the constraint
 summary: One sentence.

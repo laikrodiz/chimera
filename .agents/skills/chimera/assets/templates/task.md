@@ -1,5 +1,5 @@
 ---
-id: T-EXAMPLE
+id: TASK-EXAMPLE
 type: task
 title: Replace with a specific title
 summary: One sentence describing the change.
@@ -10,6 +10,7 @@ outcome: The independently acceptable result.
 implements: []
 constrained_by: []
 depends_on: []
+owns: []
 skills: []
 out_of_scope: []
 acceptance:

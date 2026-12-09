@@ -1,5 +1,5 @@
 ---
-id: D-EXAMPLE
+id: DEC-EXAMPLE
 type: decision
 title: Replace with the choice
 summary: One sentence.

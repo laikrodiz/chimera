@@ -1,5 +1,5 @@
 ---
-id: F-EXAMPLE
+id: FEAT-EXAMPLE
 type: feature
 title: Replace with the observable behavior
 summary: One sentence.

@@ -37,13 +37,25 @@ In local mode, the user's request authorizes in-scope work. For work with severa
 
 In GitHub mode, follow the role and approval rules in the [GitHub guide](references/guide.md). The default agent role is builder.
 
+## Multi-agent execution (default for standard and rigorous work)
+
+For `standard` and `rigorous` work, use parallel subagents by default so agents do not wait on each other. Use a single agent only for `lightweight` edits (small reversible fixes already covered by `always` checks) or when a host has no subagent tool.
+
+- **Coordinator** (main agent): owns architecture, contracts, task creation (`new` — pre-allocates sequential `TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001` IDs before dispatch so parallel branches never collide), wave scheduling (`ready --all`), subagent briefs (`brief`), integration (`integrate`), and `finish`.
+- **Scout** *(read-only)*: maps files, callers, interfaces, tests, and unknowns. Launch multiple Scouts in parallel by area during discovery.
+- **Engineer** *(assigned `owns:` paths only)*: implements one independent task from `ready --all` in an isolated Git worktree (or a strictly disjoint `owns:` directory outside Git). Never edits `tasks/**`, `knowledge/**`, or `chimera.yml`.
+- **Maintainer** *(`knowledge/**` and `PROJECT.md` only)*: writes and reconciles knowledge records **in parallel with Engineers** once contracts settle, then applies any small delta after integration.
+- **Verifier** *(read-only on repo; private temp logs/profiles only)*: tests frozen integrated snapshots with a fresh independent context. Launch Verifier on a completed task while remaining Engineers finish independent tasks.
+- **Model tiering:** **Engineer** matches the Coordinator's model and reasoning effort. **Scout**, **Maintainer**, and **Verifier** use the model one capability tier below the Coordinator from the same provider at medium effort (falling back to the Coordinator's model at medium effort if unavailable; never switch providers unless the user asks).
+- **Provider-agnostic dispatch:** use whatever subagent and worktree isolation tool the active host provides. See [Coordinate](references/coordinate.md) for the full wave protocol and resource boundaries.
+
 ## Live Chimera narration (keep work visible)
 
 As you work, narrate your progress in plain, natural first-person English — like a calm teammate telling a clear story. Never stay silent across long sequences of tool calls, never use robotic log prefixes or bold stage tags (`**Setting up:**`), and never dump raw slash-route names (`design/contracts`) mid-sentence.
 
-- Explain each real turn of the work in 1–2 short, direct sentences as it happens: setting up verification, key design choices and why, locking the goal and checks with `start`, what real tests or browser trials found (including any `UNVERIFIED` or `FAILED` catch and fix), and the final verdict.
+- Explain each real turn of the work in 1–2 short, direct sentences as it happens: launching Scouts, key design choices and why, locking the goal and checks with `start`, launching parallel Engineers and Maintainer, integrating finished tasks and dispatching Verifier, what real tests or browser trials found (including any `UNVERIFIED` or `FAILED` catch and fix), and the final verdict.
 - When a steering principle actually changes a decision mid-work, mention it naturally in bold inside a normal sentence and say what it changed (for example: *"Mid-build, **Foundational Thinking** changed my approach — instead of syncing a second state object, the display reads the audio engine's array directly."*). Never cite a principle that changed nothing.
-- **Dedicated line for every created record:** Whenever Chimera creates a task or any knowledge file (feature, rule, component, decision, policy, process, objective, capability), give it its own separate plain-English line that says what it captures and links to the file (for example: `Created the feature record for play-and-shape behavior (knowledge/product/F-9P3Q-play-and-shape.md).`).
+- **Dedicated line for every created record:** Whenever Chimera creates a task or any knowledge file (feature, rule, component, decision, policy, process, objective, capability), give it its own separate plain-English line that says what it captures and links to the file (for example: `Created the feature record for play-and-shape behavior (knowledge/product/FEAT-001-play-and-shape.md).`).
 
 ## Start and route
 

@@ -16,29 +16,43 @@
 
 ## delegate
 
-**Delegate** — Assign independent work to agents or people with bounded ownership, sufficient context, and verifiable outputs.
+**Delegate** — Run multi-agent pipelined waves by default on `standard` and `rigorous` work using disjoint write zones, contract-first pre-allocation, and deterministic scope checks.
 
-- Define the objective, scope, inputs, authority, expected artifact, acceptance, and reporting format in each brief.
-- Provide relevant records and source references. Include mandatory constraints; avoid dumping unrelated history.
-- Give coupled work one owner. Parallelize independent tasks only after required interfaces and prerequisites are settled.
-- Isolate writers through workspaces, branches, files, or another enforced boundary. Define who integrates results.
-- Match capabilities and reasoning effort to uncertainty and consequence; reserve intensive models for work that benefits from them.
-- Use fresh workers for independent judgments. Resume a worker when its costly execution state matters.
-- Request concise findings with artifact and evidence references. Keep bulk logs outside the coordinator's context.
-- Verify worker results against the actual artifact. Track failures, missing outputs, substitutions, and uncovered scope explicitly.
+### Roles and disjoint write zones
+
+| Role | Writable zone | Model profile |
+|---|---|---|
+| **Coordinator** (main agent) | `tasks/**`, `chimera.yml`, integration merges | Primary model and effort |
+| **Scout** | None (read-only) | One capability tier below Coordinator (same provider, medium effort) |
+| **Engineer** | Declared `owns:` paths in an isolated Git worktree (or disjoint folder outside Git) | Same model and effort as Coordinator |
+| **Maintainer** | `knowledge/**` and `PROJECT.md` only | One capability tier below Coordinator (same provider, medium effort) |
+| **Verifier** | None in repo (temporary test outputs outside repo or under `.chimera/local/` only) | One capability tier below Coordinator (same provider, medium effort; fresh independent context) |
+
+If the exact one-tier-lower model is unavailable or uncertain, keep the Coordinator's model at medium effort. Honor explicit user overrides. Never silently switch providers.
+
+### Pipelined wave protocol (avoid idle waiting)
+
+1. **Discover in parallel (Wave 0):** Launch 1–3 **Scouts** in parallel by area (architecture, tests/tooling, constraints) while the Coordinator reads `PROJECT.md` and frames module boundaries.
+2. **Lock contracts and pre-allocate IDs:** Settle interfaces first. Coordinator runs `python3 tools/chimera.py new ...` up front so sequential IDs (`TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`) never collide across parallel branches. Give every parallelizable task an explicit `owns:` list of paths/globs.
+3. **Schedule with `ready --all`:** Run `python3 tools/chimera.py ready --all` to identify tasks that are ready and have non-overlapping `owns:` patterns. Never force artificial splits on a single coupled file (for example, a single-file app uses 1 Engineer alongside parallel Scouts, Maintainer, and Verifier).
+4. **Build and document in parallel (Wave 1):** Generate compact briefs with `python3 tools/chimera.py brief TASK-ID --role engineer|maintainer`. Launch parallel **Engineers** (one isolated Git worktree per Engineer in Git; strictly disjoint `owns:` directories outside Git) **at the same time as Maintainer** writing `knowledge/**` records.
+5. **Pipeline integration and verification (Wave 2):** As soon as an Engineer finishes and commits locally in its worktree, Coordinator runs `python3 tools/chimera.py integrate <worktree-or-branch> --task TASK-ID`. Chimera checks every changed file against `owns:` from the Coordinator's repo and refuses out-of-scope edits before merging. Launch an independent **Verifier** (`brief TASK-ID --role verifier`) on the integrated snapshot while other Engineers finish independent tasks.
+6. **Reconcile and finish:** After all tasks integrate, let Maintainer apply any small documentation delta, run Verifier on the combined result when tasks interact, and run `python3 tools/chimera.py finish TASK-ID`.
+
+### Resource boundaries and portability
+
+- Isolate shared runtime resources across parallel agents: assign each Engineer and Verifier an ephemeral server port, a separate build/temp directory outside the repo, and a private browser profile.
+- Use the active host's native subagent and worktree isolation tools (for example Antigravity `invoke_subagent`, Claude Code `Agent`, Codex `spawn_agent`, or T3 `delegate_task` with `isolation: "worktree"`). If the host has no subagent tool, execute the same waves sequentially without failing.
+- Give Engineers and Verifiers separate identities; a Verifier never certifies work done in its own builder context.
+- Never auto-pick sides on a merge conflict; resolve manually and re-verify.
 
 ### Output
 
-```
-Goal · Role (builder or verifier) · Task ID · Writable scope · Must-follow records
-Expected artifact · Acceptance · Report format · Out of scope
-```
-
-Give builders and verifiers separate identities; a verifier never reviews work done under its own identity.
+Use `python3 tools/chimera.py brief TASK-ID --role scout|engineer|maintainer|verifier` to generate self-contained briefs containing goal, role, model profile, writable scope, resource boundary, must-follow records, acceptance criteria, out of scope, and report format.
 
 ### Completion
 
-All assignments are accounted for, results integrate coherently, and the coordinator can substantiate the final outcome.
+All assignments are accounted for, `integrate` or `check-scope` verified every Engineer's boundaries, results integrate coherently, and the Coordinator can substantiate the final outcome.
 
 ## compete
 

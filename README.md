@@ -6,7 +6,7 @@ AI agents often say a job is finished when it isn't. Chimera gives every agent t
 
 It works with Codex, Claude Code, Antigravity, and other agents. It handles software, documents, procedures, research, and other business work. You don't need plugins, background services, or special links between folders.
 
-**On this page:** [How it fits together](#how-it-fits-together) · [How a request is handled](#how-a-request-is-handled) · [The local loop](#the-local-loop) · [What the verdicts mean](#what-the-verdicts-mean) · [Examples](#walkthrough-examples) · [Staying lightweight](#staying-lightweight) · [Quick start](#quick-start)
+**On this page:** [How it fits together](#how-it-fits-together) · [How a request is handled](#how-a-request-is-handled) · [Multi-agent by default](#multi-agent-by-default) · [The local loop](#the-local-loop) · [What the verdicts mean](#what-the-verdicts-mean) · [Examples](#walkthrough-examples) · [Staying lightweight](#staying-lightweight) · [Quick start](#quick-start)
 
 ---
 
@@ -44,6 +44,28 @@ Every request starts the same way. The agent reads `AGENTS.md`, then `PROJECT.md
 - **Protected GitHub gate (optional).** This is for teams and agents working unsupervised. GitHub runs the checks itself, using the rules from your main branch, and blocks the merge until the right people approve.
 
 **What "covered" means:** A *check* is a test Chimera runs, such as a link checker or your test suite. A file is *covered* when a check listed under `always` in `chimera.yml` watches it. If you change a file that no check watches, the direct path stops at **UNVERIFIED**. Chimera won't call work verified when nothing was checked.
+
+---
+
+## Multi-agent by default
+
+For any real feature, app build, or risky change (`standard` and `rigorous` work), Chimera runs specialist subagents in parallel so agents do not wait on each other. Small reversible fixes (`lightweight` edits) still use a single agent for speed.
+
+| Role | What it owns | Model tier |
+|---|---|---|
+| **Coordinator** (main agent) | Architecture, contracts, pre-allocating sequential IDs (`TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`), wave scheduling, integration, `finish` | Primary model |
+| **Scout** | Read-only exploration of code, tests, interfaces, and unknowns (can run 2–3 in parallel) | One tier lower (same provider, medium effort) |
+| **Engineer** | Implementing one task inside its declared `owns:` paths in an isolated Git worktree (or disjoint directory outside Git) | Same model and effort as Coordinator |
+| **Maintainer** | Writing and reconciling `knowledge/**` and `PROJECT.md` **in parallel with Engineers** | One tier lower (same provider, medium effort) |
+| **Verifier** | Independent read-only testing of frozen integrated snapshots (runs as soon as each task lands) | One tier lower (same provider, medium effort; fresh session) |
+
+Four CLI helpers enforce these boundaries mechanically across any agent host:
+- `ready --all` lists active tasks, parallel-ready waves, and any overlapping `owns:` paths.
+- `brief TASK-ID --role scout|engineer|maintainer|verifier` prints a compact, self-contained assignment brief.
+- `check-scope TASK-ID` checks that modified files stay inside `owns:`.
+- `integrate SOURCE --task TASK-ID` verifies an Engineer stayed inside `owns:` before merging a worktree, branch, or staging directory.
+
+If a host has no subagent tool, Chimera automatically runs the same task waves sequentially.
 
 ---
 

@@ -39,8 +39,9 @@ If the exact one-tier-lower model is unavailable or uncertain, keep the Coordina
 5. **Pipeline integration and verification (Wave 2):** As soon as an Engineer finishes and commits locally in its worktree, Coordinator runs `python3 tools/chimera.py integrate <worktree-or-branch> --task TASK-ID`. Chimera checks every changed file against `owns:` from the Coordinator's repo and refuses out-of-scope edits before merging. Launch an independent **Verifier** (`brief TASK-ID --role verifier`) on the integrated snapshot while other Engineers finish independent tasks.
 6. **Reconcile and finish:** After all tasks integrate, let Maintainer apply any small documentation delta, run Verifier on the combined result when tasks interact, and run `python3 tools/chimera.py finish TASK-ID`.
 
-### Resource boundaries and portability
+### Resource boundaries, naming, and portability
 
+- **Subagent naming:** Every subagent title or display name MUST start with its exact role (`Scout`, `Engineer`, `Maintainer`, or `Verifier`) followed by a short focus or task ID (for example `Scout Audio`, `Scout Tests`, `Engineer TASK-001`, `Maintainer Docs`, `Verifier TASK-001`, `Verifier Combined`). Never drop the role prefix (never bare `Engine`, `UI`, or `Worker`).
 - Isolate shared runtime resources across parallel agents: assign each Engineer and Verifier an ephemeral server port, a separate build/temp directory outside the repo, and a private browser profile.
 - Use the active host's native subagent and worktree isolation tools (for example Antigravity `invoke_subagent`, Claude Code `Agent`, Codex `spawn_agent`, or T3 `delegate_task` with `isolation: "worktree"`). If the host has no subagent tool, execute the same waves sequentially without failing.
 - Give Engineers and Verifiers separate identities; a Verifier never certifies work done in its own builder context.

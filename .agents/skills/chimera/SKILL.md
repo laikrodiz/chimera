@@ -47,6 +47,7 @@ For `standard` and `rigorous` work, use parallel subagents by default so agents 
 - **Maintainer** *(`knowledge/**` and `PROJECT.md` only)*: writes and reconciles knowledge records **in parallel with Engineers** once contracts settle, then applies any small delta after integration.
 - **Verifier** *(read-only on repo; private temp logs/profiles only)*: tests frozen integrated snapshots with a fresh independent context. Launch Verifier on a completed task while remaining Engineers finish independent tasks.
 - **Model tiering:** **Engineer** matches the Coordinator's model and reasoning effort. **Scout**, **Maintainer**, and **Verifier** use the model one capability tier below the Coordinator from the same provider at medium effort (falling back to the Coordinator's model at medium effort if unavailable; never switch providers unless the user asks).
+- **Subagent naming:** Always start every subagent's display name/title with its exact role (`Scout`, `Engineer`, `Maintainer`, or `Verifier`) followed by a short scope or task ID (2–4 words): for example `Scout Audio`, `Engineer TASK-001`, `Maintainer Docs`, `Verifier TASK-001`. Never omit the role word (never bare `Engine` or `UI`).
 - **Provider-agnostic dispatch:** use whatever subagent and worktree isolation tool the active host provides. See [Coordinate](references/coordinate.md) for the full wave protocol and resource boundaries.
 
 ## Live Chimera narration (keep work visible)

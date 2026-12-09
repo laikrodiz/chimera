@@ -958,8 +958,10 @@ def cmd_brief(project, args):
         write_rules = "Never edit source code, tests, knowledge/**, or tasks/**. Test against frozen inputs using real behavior, not mocks of the target."
         report = "Return PASS or FAIL per acceptance criterion, exact commands/trials executed, observed results, and evidence limits."
 
+    role_label = role.capitalize()
     lines = [
-        f"# Subagent Brief — {role.capitalize()} ({task.id})",
+        f"# Subagent Brief — {role_label} ({task.id})",
+        f"Subagent name: {role_label} {task.id}",
         f"Task: {task.id} — {task.meta.get('title')}",
         f"Mode: {task.meta.get('mode', 'standard')} · Status: {task.status}",
         f"Model profile: {model_tier}",

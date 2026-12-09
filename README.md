@@ -258,10 +258,18 @@ Agents don't read the whole method at once. They read `SKILL.md`, then open **on
 **Testing the router.** The `always` checks confirm that every link works and every playbook section can be reached. They can't show that a real agent follows the router. When you change `SKILL.md`, a playbook, or the model, run the Router Eval:
 
 ```sh
-python3 evals/router_eval.py --runner claude --model claude-sonnet-5-5   # or: --runner codex
+python3 evals/router_eval.py --runner claude --model claude-sonnet-5-5 --runs 2   # or: --runner codex
+python3 evals/router_eval.py --runner claude --model claude-sonnet-5-5 --control  # same scenarios, no Chimera
 ```
 
-It runs a real Claude Code or Codex session in a throwaway repository for each of 10 scenarios. Each scenario checks one routing rule: staying out of a project that uses another workflow, the direct path for a tiny fix, the Intent Brief pause, *"just build it,"* a critical auth rule, a secret found mid-task, a single task the Lead builds, a wave with an unsettled shared interface, a discussion with no edits, and a fix that keeps failing. It also counts how many playbooks the agent opened. On `claude-sonnet-5-5`, the 1.3.4 router passed 10 of 10 and averaged 0.3 playbook reads per scenario. The eval calls a paid model, so it isn't an `always` check; `unit-tests` covers only its offline trace parser. Use `--list` to see the scenarios and `--scenarios` to run some of them.
+It runs a real Claude Code or Codex session in a throwaway repository for each of 10 scenarios. Each scenario checks one routing rule: staying out of a project that uses another workflow, the direct path for a tiny fix, the Intent Brief pause, *"just build it,"* a critical auth rule, a secret found mid-task, a single task the Lead builds, a wave with an unsettled shared interface, a discussion with no edits, and a fix that keeps failing. A scenario passes on outcomes, not on wording: the eval reads the `finish.json` Chimera wrote (a tiny fix must end `verified`), checks that the auth rule led to a recorded task or left the file untouched, and counts how many playbooks the agent opened. Each session ignores your user-level skills, MCP servers and settings, and the eval reports tokens and cost per run.
+
+Results on `claude-sonnet-5-5` for 1.3.5:
+
+- **With Chimera, two runs each:** 16 of 20 passed. Seven scenarios passed both times; the secret found mid-task and the single Lead-built task passed once each. The critical auth rule failed both times on read budget alone: the agent caught `RULE-001` and recorded the task, but opened four or more reference files while writing it. Agents opened 1.25 playbooks per run on average. All 20 runs used 285k input, 1.47M cached and 30.7k output tokens, for $1.59 (about $0.08 a run).
+- **Bare agent (`--control`):** 2 of 10 passed, both scenarios an agent passes without help (staying out of another workflow, a discussion with no edits). On the 8 Chimera-specific behaviors it scored 0: it wrote code at once on the drafty request, and it edited `TTL_SECONDS` without checking `RULE-001` or running tests.
+
+The eval calls a paid model, so it isn't an `always` check; `unit-tests` covers only its offline parts. `--runs N` repeats each scenario and reports a pass rate for each, `--control` strips Chimera's files to measure a bare agent, `--max-budget-usd` caps Claude spend per scenario (default $0.50), `--list` shows the scenarios, and `--scenarios` runs some of them.
 
 ### Plain-English updates
 

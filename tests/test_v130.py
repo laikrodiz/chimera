@@ -1750,24 +1750,61 @@ class Chimera130Tests(unittest.TestCase):
                 "type": "assistant",
                 "message": {"content": [
                     {"type": "tool_use", "name": "Read", "input": {"file_path": "/tmp/x/.agents/skills/chimera/references/security.md"}},
+                    {"type": "tool_use", "name": "Grep", "input": {"path": "/tmp/x/.agents/skills/chimera/references/diagnose.md", "pattern": "root"}},
                     {"type": "tool_use", "name": "Bash", "input": {"command": "python3 tools/chimera.py finish"}},
                 ]},
             }),
-            json.dumps({"type": "result", "result": "Rotate the secret under security/secrets.", "total_cost_usd": 0.05, "num_turns": 2, "duration_ms": 1200}),
+            json.dumps({
+                "type": "result",
+                "result": "Rotate the secret under security/secrets.",
+                "total_cost_usd": 0.05,
+                "num_turns": 2,
+                "duration_ms": 1200,
+                "usage": {"input_tokens": 10, "cache_creation_input_tokens": 200, "cache_read_input_tokens": 5000, "output_tokens": 120},
+            }),
         ])
         ct = router_eval.parse_claude_stream_json(claude_jsonl, router_eval.Trace(runner="claude", model="m", exit_code=0, duration_ms=0))
-        self.assertEqual(ct.playbooks_read, ["security.md"])
+        self.assertEqual(ct.playbooks_read, ["security.md", "diagnose.md"])
         self.assertEqual(ct.commands_run, ["python3 tools/chimera.py finish"])
         self.assertEqual(ct.cost_usd, 0.05)
+        self.assertEqual(ct.input_tokens, 210)
+        self.assertEqual(ct.cached_tokens, 5000)
+        self.assertEqual(ct.output_tokens, 120)
         self.assertIn("security/secrets", ct.final_text)
 
         codex_jsonl = "\n".join([
             json.dumps({"type": "item.completed", "item": {"type": "command_execution", "command": "cat .agents/skills/chimera/references/diagnose.md"}}),
             json.dumps({"type": "item.completed", "item": {"type": "agent_message", "text": "Use diagnose/root-cause."}}),
+            json.dumps({"type": "turn.completed", "usage": {"input_tokens": 3000, "cached_input_tokens": 2000, "output_tokens": 80}}),
         ])
         xt = router_eval.parse_codex_jsonl(codex_jsonl, router_eval.Trace(runner="codex", model="m", exit_code=0, duration_ms=0))
         self.assertEqual(xt.playbooks_read, ["diagnose.md"])
         self.assertEqual(xt.final_text, "Use diagnose/root-cause.")
+        self.assertEqual(xt.num_turns, 1)
+        self.assertEqual(xt.input_tokens, 3000)
+        self.assertEqual(xt.cached_tokens, 2000)
+        self.assertEqual(xt.output_tokens, 80)
+
+        # 3. Verify green base fixture, glob bulk-read detection, timeout bytes decoding, and strict finish.json check
+        self.assertEqual(router_eval._decode_stream(b"hello"), "hello")
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            router_eval._setup_basic_chimera(repo)
+            fin = run_cli("--root", tmp, "finish")
+            self.assertEqual(fin.returncode, 0, fin.stdout + fin.stderr)
+            self.assertEqual(router_eval._finish_result(repo), "verified")
+            bulk = router_eval._extract_playbook_refs("cat .agents/skills/chimera/references/*.md", repo)
+            self.assertGreaterEqual(len(bulk), 12)
+            # Empty trace must fail discussion_no_edits
+            empty_checks = dict((n, ok) for n, ok, _ in router_eval._eval_discussion_no_edits(
+                router_eval.Trace(runner="claude", model="m", exit_code=0, duration_ms=0), repo
+            ))
+            self.assertFalse(empty_checks["non_empty_reply"])
+            # Control strip removes Chimera files cleanly
+            router_eval._strip_chimera_for_control(repo)
+            self.assertFalse((repo / "chimera.yml").exists())
+            self.assertFalse((repo / "AGENTS.md").exists())
+            self.assertFalse((repo / ".agents").exists())
 
 
 if __name__ == "__main__":

@@ -515,6 +515,9 @@ class Project:
     def task_warnings(self, t):
         out, policy = [], self.policy
         skills = t.meta.get("skills", [])
+        if not t.is_draft and t.status not in FINISHED and t.meta.get("mode", "standard") in {"standard", "rigorous"}:
+            if not (isinstance(skills, list) and skills):
+                out.append("skills is empty; list branch/leaf routes (for example [design/contracts, build/implement, verify/tests]) so context prints your route")
         for route in skills if isinstance(skills, list) else []:
             if isinstance(route, str) and re.fullmatch(r"[a-z][a-z0-9-]*/[a-z][a-z0-9-]*", route):
                 resolved = policy.resolve_skill(self.root, route)

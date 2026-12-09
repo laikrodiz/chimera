@@ -45,7 +45,7 @@ The checks fail for meaningful violations, survive valid internal changes, and c
 - Include human handoff completion and required operational evidence in non-software workflows.
 - Tie results to artifact contents, configuration, relevant knowledge, test inputs, and environment. Record limitations of substitutes or unavailable dependencies.
 - Keep raw logs and artifacts addressable; return compact findings and references to the coordinator.
-- When you verify the same objective workflow by hand more than once (driving an app, CLI, API, or checking a deliverable), turn that trial into a repeatable script under `checks` in `chimera.yml`, then wire it so verification actually runs it: list project-wide checks under `always` (with `covers:`) and task-specific checks in an acceptance criterion. Keep observations that require human judgment as manual criteria (`observe`).
+- When you verify the same objective workflow by hand more than once (driving an app, CLI, API, or checking a deliverable), turn that trial into a repeatable script under `checks` in `chimera.yml`, then wire it so verification actually runs it: list project-wide checks under `always` (with `covers:`) and task-specific checks in an acceptance criterion. When you write a browser, CLI, or API verification script during a task, save it in `tests/` and wire it into `chimera.yml` when practical rather than running it inline and discarding it. Keep observations that require human judgment as manual criteria (`observe`).
 - Reverify when relevant changes invalidate prior evidence. Do not claim production behavior from an unrepresentative simulation.
 
 ### Completion

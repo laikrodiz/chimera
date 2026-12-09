@@ -14,7 +14,6 @@
 | [runtime](#runtime) | Verify real workflows, persisted state, or operational effects. |
 | [review](#review) | Independent or subjective judgment is needed. |
 | [formal](#formal) | Critical properties require exhaustive or mathematical analysis. |
-| [impact](#impact) | A change can affect consumers, data, trust boundaries, or other workflows. |
 
 ## tests
 
@@ -100,20 +99,7 @@ Provide the checked property, method, result, assumptions, bounds, and connectio
 
 ## impact
 
-**Impact** — Evaluate change consequences across dependencies, persistent data, external consumers, and relevant trust boundaries.
-
-- Trace changed contracts to direct and indirect consumers, data, workflows, operators, and external dependencies.
-- Identify the critical assumptions on which a safe change depends; distinguish evidence from plausible speculation.
-- Assess consequences, likelihood, detectability, and recovery where they influence the decision.
-- Probe decisive assumptions with targeted execution, realistic fixtures, or representative process trials.
-- Check cross-component properties and failure propagation alongside local correctness.
-- Separate confirmed risks, disproven risks, and unresolved uncertainty. State evidence gaps when dependency mappings may be incomplete.
-- Determine which existing evidence becomes stale and which checks need repetition. Avoid indiscriminate retesting without a concrete reason.
-- Route outside-authority consequential choices to the appropriate owner; reuse the user's existing approval and defined boundaries.
-
-### Completion
-
-The change has an evidence-based impact assessment and a proportionate verification or recovery plan for material remaining risks.
+*(Merged into [knowledge/retrieve](knowledge.md#retrieve) and `python3 tools/chimera.py impact --changed` to avoid collision with the `impact` CLI command.)*
 
 ## Completion
 

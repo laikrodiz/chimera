@@ -19,10 +19,12 @@ from .context import closure, render
 from .fingerprint import compute, explain
 from .gate import rank, run_gate
 from . import profiles
+from . import parallel_run
 from .policy import Policy, _fence_transition
 from .records import (
     CHAIN, FINISHED, LINKS, PRUNE_DIRS, RECORD_FOLDERS, TYPES, Project, ChimeraError,
-    as_date, git, is_git, is_text, load_yaml, matches, matches_owns, patterns_overlap, set_field,
+    as_date, find_drift, find_rule_drift, git, is_git, is_text, load_yaml, matches,
+    matches_owns, path_matching_rules, patterns_overlap, set_field,
 )
 from .verify import verify_task
 
@@ -217,6 +219,10 @@ def cmd_new(project, args):
             print(f"WARN template not found for {kind}; wrote minimal stub (missing mode, outcome, skills, and acceptance fields).",
                   file=sys.stderr)
             template_text = f"---\nid: X\ntype: {kind}\ntitle: X\nsummary: One factual sentence.\nstatus: draft\n---\n\n# X\n"
+    if getattr(args, "owns", None) and kind != "task":
+        raise ChimeraError("--owns applies only to task records")
+    if getattr(args, "depends_on", None) and kind != "task":
+        raise ChimeraError("--depends-on applies only to task records")
     slug = _slugify(args.title)
     (project.root / folder).mkdir(parents=True, exist_ok=True)
     with _id_lock(project.root):
@@ -233,6 +239,10 @@ def cmd_new(project, args):
                 break
             except FileExistsError:
                 taken.add(ident)
+    if getattr(args, "owns", None):
+        set_field(target, "owns", list(args.owns))
+    if getattr(args, "depends_on", None):
+        set_field(target, "depends_on", list(args.depends_on))
     print(f"Created {target.relative_to(project.root)} ({ident}). Fill it in; it stays a draft until you activate it.")
 
 
@@ -280,23 +290,155 @@ def cmd_history(project, args):
         print("No linked decisions.")
 
 
+def _playbook_routes(project):
+    """Parse live `## Route` tables from all playbooks under skills_root/references/."""
+    refs_dir = project.root / project.policy.skills_root / "references"
+    if not refs_dir.is_dir():
+        return []
+    routes = []
+    row_re = re.compile(r"^\|\s*\[([a-z0-9-]+)\]\(#([a-z0-9-]+)\)\s*\|\s*(.+?)\s*\|$", re.I)
+    for md in sorted(refs_dir.glob("*.md")):
+        branch = md.stem
+        try:
+            text = md.read_text(encoding="utf-8-sig")
+        except (OSError, UnicodeError):
+            continue
+        in_route = False
+        for line in text.splitlines():
+            if re.match(r"^##\s+Route\s*$", line, re.I):
+                in_route = True
+                continue
+            if in_route and re.match(r"^##\s+", line):
+                break
+            if in_route:
+                m = row_re.match(line.strip())
+                if m:
+                    leaf = m.group(2).lower()
+                    routes.append((f"{branch}/{leaf}", m.group(3).strip()))
+    return routes
+
+
+def _suggest_playbooks(project, query_text="", paths=()):
+    """Match keywords or changed paths against live playbook Route tables."""
+    routes = _playbook_routes(project)
+    if not routes:
+        return []
+    stop = {"the", "and", "for", "with", "that", "this", "from", "into", "when", "need", "needs", "have", "are", "was", "not", "all", "one", "new", "add", "use"}
+    terms = [t for t in re.findall(r"[a-z0-9]+", str(query_text).casefold()) if len(t) >= 3 and t not in stop]
+    scored = []
+    env_files = set((project.policy.environment or {}).get("files") or [])
+    for route, cue in routes:
+        score = 0
+        hay = f"{route} {cue}".casefold()
+        for t in terms:
+            if t in hay:
+                score += 2 if t in route else 1
+        if paths and route == "security/supply-chain" and (set(paths) & env_files):
+            score += 4
+        if score > 0:
+            scored.append((-score, route, cue))
+    scored.sort()
+    return [(route, cue) for _, route, cue in scored[:4]]
+
+
 def cmd_impact(project, args):
-    if bool(args.id) == bool(args.path):
-        raise ChimeraError("give exactly one of ID or --path")
-    hit = {args.id} if args.id else {r.id for r in project.records.values()
-                                    if matches(args.path, r.meta.get("paths", []) or [])}
+    has_id = bool(args.id)
+    has_path = bool(args.path)
+    has_changed = bool(getattr(args, "changed", False))
+    has_situation = bool(getattr(args, "situation", None))
+    if not any((has_id, has_path, has_changed, has_situation)):
+        raise ChimeraError("give ID, --path FILE, --changed, or --situation \"...\"")
+    if has_id and (has_path or has_changed):
+        raise ChimeraError("use ID alone, or combine --path / --changed / --situation")
+
+    if has_id:
+        hit = {args.id}
+        while True:
+            more = {r.id for r in project.records.values()
+                    if any(set(r.links(l)) & hit for l in LINKS)} - hit
+            if not more:
+                break
+            hit |= more
+        print("Candidates to review (links and paths suggest impact; they do not prove it):")
+        for i in sorted(hit):
+            if i in project.records:
+                print(f"- {i} [{project.get(i).type}/{project.get(i).status}] {project.get(i).meta.get('title')}")
+        if not hit:
+            print("No mapped records. Check component paths before concluding there is no impact.")
+        if has_situation:
+            sugs = _suggest_playbooks(project, args.situation)
+            if sugs:
+                print("\nSuggested playbook sections:")
+                for route, cue in sugs:
+                    print(f"- {route} — {cue}")
+        return 0
+
+    target_paths = []
+    if has_path:
+        root_resolved = project.root.resolve()
+        for raw_p in args.path:
+            cand = Path(raw_p)
+            resolved = cand.resolve() if cand.is_absolute() else (root_resolved / raw_p.replace("\\", "/")).resolve()
+            try:
+                rel = resolved.relative_to(root_resolved).as_posix()
+            except ValueError:
+                raise ChimeraError(f"--path is outside project root: {raw_p}") from None
+            target_paths.append(rel)
+    if has_changed:
+        from .local_work import direct_changes, working_files
+        files = working_files(project)
+        changed, _ = direct_changes(project, files)
+        target_paths.extend(sorted(changed))
+    target_paths = sorted(set(target_paths))
+
+    must_follow = {}
+    for rec in sorted(project.records.values(), key=lambda r: r.id):
+        if rec.type in {"policy", "decision"} and project.is_current(rec) and "global" in rec.links("scope"):
+            must_follow[rec.id] = (rec, ["global"])
+    for rec, matched in path_matching_rules(project, target_paths, is_patterns=False):
+        must_follow[rec.id] = (rec, matched)
+
+    reconcile = []
+    hit = set()
+    for p in target_paths:
+        for r in project.records.values():
+            if matches(p, r.meta.get("paths", []) or []):
+                hit.add(r.id)
+                if r.type in {"component", "process"} and r.id not in {x.id for x in reconcile}:
+                    reconcile.append(r)
+    for rid in must_follow:
+        hit.add(rid)
     while True:
         more = {r.id for r in project.records.values()
                 if any(set(r.links(l)) & hit for l in LINKS)} - hit
         if not more:
             break
         hit |= more
-    print("Candidates to review (links and paths suggest impact; they do not prove it):")
-    for i in sorted(hit):
-        if i in project.records:
-            print(f"- {i} [{project.get(i).type}/{project.get(i).status}] {project.get(i).meta.get('title')}")
-    if not hit:
-        print("No mapped records. Check component paths before concluding there is no impact.")
+
+    if must_follow:
+        print("Must follow here:")
+        for rid, (rec, matched) in sorted(must_follow.items()):
+            why = ", ".join(matched[:3])
+            print(f"- {rec.id} [{rec.type}/{rec.status}] {rec.meta.get('title')} ({why}) — {rec.summary}")
+    if reconcile:
+        print("\nReconcile (components/processes covering these paths):")
+        for r in sorted(reconcile, key=lambda rec: rec.id):
+            print(f"- {r.id} [{r.type}/{r.status}] {r.meta.get('title')} — {r.path}")
+    sugs = _suggest_playbooks(project, args.situation or "", target_paths)
+    if sugs:
+        print("\nSuggested playbook sections:")
+        for route, cue in sugs:
+            print(f"- {route} — {cue}")
+    if target_paths:
+        print("\nCandidates to review (links and paths suggest impact; they do not prove it):")
+        for i in sorted(hit):
+            if i in project.records:
+                print(f"- {i} [{project.get(i).type}/{project.get(i).status}] {project.get(i).meta.get('title')}")
+        if not hit:
+            print("No mapped records. Check component paths before concluding there is no impact.")
+    elif not must_follow and not sugs:
+        print("No matching rules or playbook routes found.")
+    return 0
 
 
 def evidence_dir(project, task_id):
@@ -325,17 +467,184 @@ def cmd_check(project, args):
     return 0 if v.ok else 1
 
 
+def _print_run_board(project):
+    """Print an at-a-glance run board for all open/recent tasks and active integration runs."""
+    from .gate import readiness
+    from .local_work import finish_status, state_dir, working_files
+
+    warn_broken(project)
+    run = parallel_run.load_run(project.root)
+    local = project.policy.workflow == "local"
+    if run:
+        tmap = run.get("tasks", {})
+        merged_count = len(tmap)
+        int_head = ""
+        ipath = Path(run.get("integration_path", ""))
+        if parallel_run._is_linked_worktree(project.root, ipath):
+            try:
+                int_head = f" at {git(ipath, 'rev-parse', '--short', 'HEAD').strip()}"
+            except ChimeraError:
+                pass
+        shown_sha = (run.get("landed_head") if run.get("status") == "landed" else run["base"])[:7]
+        print(
+            f"Run {run['run_id']} ({run.get('status', 'active')}) · "
+            f"{run['branch']} at {shown_sha} · "
+            f"integration {run['integration_branch']}{int_head} ({merged_count} merged)"
+        )
+    else:
+        branch_info = ""
+        if is_git(project.root):
+            try:
+                br = git(project.root, "symbolic-ref", "--short", "HEAD").strip()
+                sha = git(project.root, "rev-parse", "--short", "HEAD").strip()
+                branch_info = f" · {br} at {sha}"
+            except ChimeraError:
+                pass
+        print(f"Chimera status ({project.policy.workflow} mode{branch_info})")
+
+    tasks = sorted((r for r in project.records.values() if r.type == "task" and r.status != "cancelled"), key=lambda r: r.id)
+    snap = None
+    status_cache = {}
+    if local:
+        from .local_work import working_files
+        snap = working_files(project)
+        for t in tasks:
+            status_cache[t.id] = finish_status(project, t, files=snap)
+    open_tasks = [t for t in tasks if t.status not in FINISHED]
+    run_task_ids = set((run or {}).get("tasks", {}).keys())
+    stale_accepted_ids = {
+        t.id
+        for t in tasks
+        if local and t.status == "accepted" and status_cache.get(t.id, (None, True))[0] is not None and not status_cache[t.id][1]
+    }
+    shown = [t for t in tasks if t.status not in FINISHED or t.id in run_task_ids or t.id in stale_accepted_ids]
+    if not shown:
+        print("No active or open tasks.")
+        if run and run.get("preserved"):
+            print("\nNeeds me:")
+            for item in run["preserved"]:
+                print(f"  - inspect preserved worktree ({item['task']}): {item['path']} ({item['reason']})")
+        return 0
+
+    open_ids = {t.id for t in open_tasks}
+    wave1 = [t for t in shown if not (set(t.links("depends_on")) & open_ids)]
+    wave2 = [t for t in shown if set(t.links("depends_on")) & open_ids]
+
+    needs_you = []
+    needs_me = []
+    ready_candidates = []
+    building_ids = []
+    active_held = [(t, _task_owns(t)) for t in open_tasks if t.status in {"active", "verified"}]
+
+    def describe_task(t):
+        title = str(t.meta.get("title", ""))[:32]
+        details = []
+        run_info = (run or {}).get("tasks", {}).get(t.id)
+        if run_info:
+            details.append(f"merged {run_info['commit'][:7]}")
+        state_label = t.status
+        if local:
+            last, fresh = status_cache.get(t.id, (None, False))
+            if last is not None:
+                res = last.get("result", "?")
+                if res == "verified" and fresh:
+                    details.append("current")
+                elif res == "verified" and not fresh:
+                    details.append("STALE")
+                    needs_me.append(f"rerun finish {t.id} (inputs changed)")
+                else:
+                    state_label = "failed" if res == "failed" else ("verifying" if t.status == "active" else t.status)
+                    if res == "failed":
+                        needs_me.append(f"fix failing checks for {t.id}")
+                    for gap in (last.get("unverified") or [])[:3]:
+                        if "observation required" in gap or "trial" in gap or "after the observation" in gap:
+                            needs_you.append(f"{t.id}: {gap}")
+                        elif gap.startswith(("drift:", "rule:", "changed outside owns")):
+                            needs_me.append(f"{t.id}: {gap}")
+                    details.append(res)
+            elif t.status == "active":
+                state_label = "building"
+                details.append("no finish yet")
+                if not (run and run.get("status") != "landed" and t.id in (run.get("tasks") or {})):
+                    building_ids.append(t.id)
+            elif t.status in {"proposed", "ready"}:
+                probs = readiness(project, project, t, project.policy, local=True, check_stale_deps=True, files=snap)
+                if probs:
+                    state_label = "blocked"
+                    details.append(probs[0])
+                else:
+                    state_label = "ready"
+                    ready_candidates.append(t)
+        info_text = " · ".join(details) if details else ""
+        return f"  {t.id:<10} {title:<32} {state_label:<10} {info_text}".rstrip()
+
+    if wave1:
+        print("\nWave 1")
+        for t in wave1:
+            print(describe_task(t))
+    if wave2:
+        print("\nWave 2 (dependent)")
+        for t in wave2:
+            print(describe_task(t))
+
+    if ready_candidates:
+        held = list(active_held)
+        safe_wave = []
+        for t in ready_candidates:
+            owns = _task_owns(t)
+            conflict = False
+            for other, other_owns in held:
+                if (owns and other_owns and patterns_overlap(owns, other_owns)) or not (owns and other_owns):
+                    conflict = True
+                    break
+            if not conflict:
+                safe_wave.append(t.id)
+                held.append((t, owns))
+        if safe_wave:
+            needs_me.append(f"start {' '.join(safe_wave)}")
+
+    if building_ids:
+        needs_me.append(f"finish {' '.join(building_ids)}")
+
+    if run:
+        if run.get("status") != "landed":
+            ipath = Path(run.get("integration_path", ""))
+            valid_wt = parallel_run._is_linked_worktree(project.root, ipath)
+            has_branch = (
+                is_git(project.root)
+                and subprocess.run(
+                    ["git", "rev-parse", "--verify", f"refs/heads/{run['integration_branch']}"],
+                    cwd=project.root,
+                    capture_output=True,
+                ).returncode == 0
+            )
+            non_empty_hollow = ipath.exists() and not valid_wt and (not ipath.is_dir() or any(ipath.iterdir()))
+            if valid_wt or (has_branch and not non_empty_hollow):
+                needs_me.append(f"land run {run['run_id']} when ready (`python3 tools/chimera.py land`)")
+            else:
+                needs_me.append(f"integration checkout for run {run['run_id']} is invalid; inspect or run `python3 tools/chimera.py land --abort`")
+        for item in run.get("preserved", []):
+            needs_me.append(f"inspect preserved worktree ({item['task']}): {item['path']} ({item['reason']})")
+
+    print("\nNeeds you: " + (" · ".join(dict.fromkeys(needs_you)) if needs_you else "nothing"))
+    print("Needs me:  " + (" · ".join(dict.fromkeys(needs_me)) if needs_me else "nothing"))
+    return 0
+
+
 def cmd_status(project, args):
+    if not args.id:
+        return _print_run_board(project)
     task = project.task(args.id)
     print(f"{task.id} [{task.status}] {task.meta.get('title')}"
           + (f" · claimed by {task.meta['claimed_by']}" if task.meta.get("claimed_by") else ""))
     if project.policy.workflow == "local":
-        from .local_work import finish_status
+        from .local_work import finish_status, task_revision_tag
         last, fresh = finish_status(project, task)
+        rev_tag = task_revision_tag(project, task)
         if last is not None:
-            print(f"Last finish: {last['result'].upper()} ({'current inputs' if fresh else 'STALE'}).")
+            print(f"Last finish: {last['result'].upper()} ({'current inputs' if fresh else 'STALE'}) · rev {rev_tag}.")
         else:
-            print(f"No local finish run yet. Run: finish {task.id}")
+            print(f"No local finish run yet (rev {rev_tag}). Run: finish {task.id}")
         return 0
     runs = sorted(evidence_dir(project, task.id).glob("*.json"))
     if not runs:
@@ -360,13 +669,21 @@ def cmd_move(project, args, claim=False):
             from .local_work import start
             return start(project, args.id)
         if args.state == "delivered":
-            from .local_work import finish_status
+            from .local_work import finish_status, unverified_sibling_exemptions, working_files
             delivery = task.meta.get("delivery")
             if task.status != "accepted" or not isinstance(delivery, dict) or not is_text(delivery.get("ref")):
                 raise ChimeraError("delivery needs a verified, accepted task and a delivery.ref")
-            last, fresh = finish_status(project, task)
+            snap = working_files(project)
+            last, fresh = finish_status(project, task, files=snap)
             if last is None or last.get("result") != "verified" or not fresh:
                 raise ChimeraError(f"delivery needs a fresh verified finish for {task.id}; run finish {task.id}")
+            pending_sib = unverified_sibling_exemptions(project, task, files=snap)
+            if pending_sib:
+                shown = ", ".join(pending_sib[:5]) + (f" (+{len(pending_sib) - 5} more)" if len(pending_sib) > 5 else "")
+                raise ChimeraError(
+                    f"cannot deliver {task.id} while sibling-exempt path(s) remain unverified by a finished sibling: "
+                    f"{shown}; finish the sibling task(s) first (or rerun finish {task.id} if those changes were reverted)"
+                )
         if args.state in {"verified", "accepted"}:
             raise ChimeraError(f"use finish {args.id} to verify local completion")
     target = "active" if claim else args.state
@@ -893,10 +1210,21 @@ def cmd_init(root, args):
                 claude_stub.write_text(expected_stub, encoding="utf-8")
                 updated.append(".claude/skills/chimera/SKILL.md")
         all_changes = updated + bridges
+        agents_file = root / "AGENTS.md"
+        agents_differs = False
+        if agents_file.is_file() and not agents_file.is_symlink():
+            try:
+                agents_differs = agents_file.read_text(encoding="utf-8-sig") != profiles.agents_md(skills_clean)
+            except (OSError, UnicodeError):
+                pass
         if not all_changes:
             print(f"Chimera {VERSION} is already up to date in this directory (chimera.yml, PROJECT.md, tasks/, and knowledge/ preserved).")
+            if agents_differs:
+                print("Note: AGENTS.md differs from the latest Chimera template; review AGENTS.md if you want the updated workflow guidance.")
             return 0
         print(f"Upgraded Chimera runtime to {VERSION} without modifying chimera.yml, PROJECT.md, tasks/, or knowledge/: {', '.join(all_changes)}.")
+        if agents_differs:
+            print("Note: AGENTS.md was preserved and differs from the latest Chimera template; review AGENTS.md if you want the updated workflow guidance.")
         print("Run `python3 tools/chimera.py doctor` to confirm health.")
         return 0
     if args.bridges:
@@ -971,17 +1299,39 @@ def _normalize_repo_file(root, raw_path):
 def cmd_ready(project, args):
     from .gate import readiness
     local = project.policy.workflow == "local"
-    if args.id and not args.all:
-        problems = readiness(project, project, project.task(args.id), project.policy, local=local)
+    ids = list(getattr(args, "ids", None) or [])
+    slots = getattr(args, "slots", None)
+    if slots is not None and slots < 1:
+        raise ChimeraError("--slots must be >= 1")
+
+    snap = None
+    if local:
+        from .local_work import working_files
+        snap = working_files(project)
+
+    if len(ids) == 1 and not args.all and slots is None:
+        tid = ids[0]
+        problems = readiness(project, project, project.task(tid), project.policy, local=local, check_stale_deps=True, files=snap)
         for p in problems:
             print(f"NOT READY {p}")
         if not problems:
-            print(f"READY {args.id} (locally; dependencies are re-checked against the protected branch by the gate)")
+            note = "ready to build directly" if local else "locally; dependencies are re-checked against the protected branch by the gate"
+            print(f"READY {tid} ({note})")
         return 1 if problems else 0
 
     warn_broken(project)
-    tasks = sorted((r for r in project.records.values() if r.type == "task" and r.status not in FINISHED),
-                   key=lambda r: r.id)
+    all_open = sorted((r for r in project.records.values() if r.type == "task" and r.status not in FINISHED),
+                      key=lambda r: r.id)
+    if ids:
+        selected = [project.task(tid) for tid in ids]
+        selected_ids = {t.id for t in selected}
+        # Always check overlap against active tasks outside the request selection too.
+        external_active = [t for t in all_open if t.id not in selected_ids and t.status in {"active", "verified"}]
+        tasks = selected
+    else:
+        external_active = []
+        tasks = all_open
+
     if not tasks:
         print("No open tasks.")
         return 0
@@ -991,7 +1341,7 @@ def cmd_ready(project, args):
         if t.status in {"active", "verified"}:
             active.append(t)
             continue
-        problems = readiness(project, project, t, project.policy, local=local)
+        problems = readiness(project, project, t, project.policy, local=local, check_stale_deps=True, files=snap)
         if problems:
             blocked.append((t, problems))
         else:
@@ -999,10 +1349,13 @@ def cmd_ready(project, args):
 
     wave = []
     waiting = []
-    held = [(t, _task_owns(t)) for t in active]
+    held = [(t, _task_owns(t)) for t in external_active + active]
     for t in ready_tasks:
         owns = _task_owns(t)
         conflict_msg = None
+        if slots is not None and len(wave) >= slots:
+            waiting.append((t, f"queued by --slots {slots}"))
+            continue
         for other, other_owns in held:
             if owns and other_owns:
                 hits = patterns_overlap(owns, other_owns)
@@ -1020,24 +1373,28 @@ def cmd_ready(project, args):
             wave.append(t)
             held.append((t, owns))
 
-    if active:
-        print("ACTIVE:")
-        for t in active:
+    if active or external_active:
+        print("Active:")
+        for t in active + external_active:
             owns = _task_owns(t)
             scope = ", ".join(owns) if owns else "no owns: declared"
-            print(f"  - {t.id} [{t.status}] {t.meta.get('title')} (owns: {scope})")
+            tag = " (outside selection)" if t in external_active else ""
+            print(f"  - {t.id} [{t.status}] {t.meta.get('title')} (owns: {scope}){tag}")
     if wave:
-        print("PARALLEL WAVE (safe to dispatch together):")
+        if len(wave) == 1 and not active and not external_active:
+            print("Ready (single task — Lead builds directly):")
+        else:
+            print("Parallel wave (safe to dispatch together):")
         for t in wave:
             owns = _task_owns(t)
-            scope = ", ".join(owns) if owns else "no owns: declared (single Engineer only)"
+            scope = ", ".join(owns) if owns else "no owns: declared (build directly)"
             print(f"  - {t.id} [{t.status}] {t.meta.get('title')} (owns: {scope})")
     if waiting:
-        print("WAIT (overlapping or undeclared owns):")
+        print("Waiting (overlap, undeclared owns, or slot cap):")
         for t, msg in waiting:
             print(f"  - {t.id} {t.meta.get('title')} — {msg}")
     if blocked:
-        print("BLOCKED:")
+        print("Blocked:")
         for t, probs in blocked:
             print(f"  - {t.id} {t.meta.get('title')} — {probs[0]}")
     return 0 if (active or wave) else 1
@@ -1045,20 +1402,44 @@ def cmd_ready(project, args):
 
 def cmd_brief(project, args):
     warn_broken(project)
-    task = project.task(args.id)
     role = args.role
+    if not args.id:
+        if role != "scout":
+            raise ChimeraError(f"brief --role {role} requires a TASK-ID")
+        question = getattr(args, "question", None)
+        if not is_text(question):
+            raise ChimeraError("taskless scout brief requires --question \"...\"")
+        topic = " ".join(re.findall(r"[A-Za-z0-9]+", question)[:2]) or "Discovery"
+        proj_path = project.root / "PROJECT.md"
+        proj_snippet = proj_path.read_text(encoding="utf-8")[:1200].strip() if proj_path.is_file() else ""
+        lines = [
+            f"# Subagent Brief — Scout ({topic})",
+            f"Subagent name: Scout {topic}",
+            "Model profile: One capability tier below Lead (same provider, medium effort); see references/coordinate.md.",
+            "Writable scope: READ-ONLY (no repository file edits).",
+            f"Question: {question.strip()}",
+            "Boundary rules: Do not edit files, create tasks, or run merges. Answer from direct file evidence.",
+            "Report format: Compact reading map — exact files, symbols, callers, contracts, tests, constraints, and unresolved gaps.",
+        ]
+        if proj_snippet:
+            lines.extend(["", "## PROJECT.md (excerpt)", proj_snippet])
+        print("\n".join(lines))
+        return 0
+
+    task = project.task(args.id)
     owns = _task_owns(task)
     ctx_text, code = render(project, task.id, args.max_chars)
+    local_wf = project.policy.workflow == "local"
+    rev_tag = None
+    if local_wf and role == "verifier":
+        from .local_work import task_revision_tag
+        rev_tag = task_revision_tag(project, task)
 
-    support_tier = (
-        "Explicitly select the current-generation model one capability tier below Coordinator from the same provider "
-        "and connection at medium reasoning effort (check active catalog and known tier order; fallback to Coordinator's "
-        "exact model at medium effort, or Coordinator's effort if medium is unsupported). Never silently switch providers."
-    )
+    support_tier = "One capability tier below Lead (same provider, medium effort); fallback to Lead model at medium effort. See references/coordinate.md."
     worktree_note = None
     if role == "engineer":
-        model_tier = "Same model and reasoning effort as Coordinator (always match the main model unless the user asks otherwise)."
-        writable = (", ".join(owns) if owns else "UNDECLARED — Coordinator must set owns: on the task before parallel dispatch.")
+        model_tier = "Same model and reasoning effort as Lead (always match the main model unless user asks otherwise)."
+        writable = (", ".join(owns) if owns else "UNDECLARED — set owns: on the task before parallel dispatch.")
         write_rules = "Edit only files inside owns:. Never edit tasks/**, knowledge/**, or chimera.yml. Work in an isolated Git worktree when in Git and commit locally before handback."
         report = "Return changed files, checks executed with results, commit hash/worktree path (in Git), and any blockers or assumptions."
         if is_git(project.root):
@@ -1086,27 +1467,46 @@ def cmd_brief(project, args):
             "and criterion sources) before start and keep them frozen; reconcile affected ARCH/OPS records during the task "
             "before finish (update the record or list it under reconciled:)."
         )
-        report = "Return updated knowledge/PROJECT.md paths, summary of recorded truth, and any semantic conflicts for Coordinator."
+        report = "Return updated knowledge/PROJECT.md paths, summary of recorded truth, and any semantic conflicts for Lead."
     else:  # verifier
-        model_tier = support_tier + " Use a fresh independent context."
+        model_tier = support_tier + " Fresh independent context."
         writable = "READ-ONLY on repository files (temporary test/QA outputs outside the repo or under .chimera/local/ only)."
         write_rules = "Never edit source code, tests, knowledge/**, or tasks/**. Test against frozen inputs using real behavior, not mocks of the target."
-        report = (
-            "Return PASS or FAIL per acceptance criterion, exact commands/trials executed, observed results, and evidence limits. "
-            f'Record manual criterion outcomes in the main repo with: python3 tools/chimera.py observe {task.id} <AC-ID> pass|fail "<what was observed>" --by verifier'
-        )
+        if local_wf:
+            run_data = parallel_run.load_run(project.root)
+            if run_data and run_data.get("status") != "landed" and task.id in (run_data.get("tasks") or {}):
+                worktree_note = (
+                    f"{task.id} is staged in unlanded run {run_data['run_id']}; run `python3 tools/chimera.py land` "
+                    "BEFORE verifying so the tested revision matches the landed working tree."
+                )
+            rev_flag = f" --revision {rev_tag}" if rev_tag else ""
+            report = (
+                "Return PASS or FAIL per acceptance criterion, exact commands/trials executed, observed results, and evidence limits. "
+                f'Record manual criterion outcomes in the main repo with: python3 tools/chimera.py observe {task.id} <AC-ID> pass|fail "<what was observed>" --by verifier{rev_flag}'
+            )
+        else:
+            report = (
+                "Return PASS or FAIL per acceptance criterion, exact commands/trials executed, observed results, and evidence limits. "
+                "In GitHub mode, submit an independent pull request review and attach required evidence files."
+            )
 
     role_label = role.capitalize()
     lines = [
         f"# Subagent Brief — {role_label} ({task.id})",
         f"Subagent name: {role_label} {task.id}",
         f"Task: {task.id} — {task.meta.get('title')}",
-        f"Mode: {task.meta.get('mode', 'standard')} · Status: {task.status}",
+        f"Mode: {task.meta.get('mode', 'standard')} · Status: {task.status} · Workflow: {project.policy.workflow}",
+    ]
+    if rev_tag:
+        lines.append(f"Tested revision: {rev_tag}")
+    lines.extend([
         f"Model profile: {model_tier}",
         f"Writable scope: {writable}",
         f"Boundary rules: {write_rules}",
         "Resource boundary: Use an isolated temporary directory, ephemeral server port, and private browser profile so parallel agents never collide.",
-    ]
+    ])
+    if getattr(args, "question", None):
+        lines.append(f"Question: {args.question.strip()}")
     if worktree_note:
         lines.append(f"Worktree note: {worktree_note}")
     out_of_scope = task.meta.get("out_of_scope") or []
@@ -1144,108 +1544,29 @@ def cmd_check_scope(project, args):
     return 0
 
 
-def _git_dir_path(root):
-    raw = git(root, "rev-parse", "--git-dir").strip()
-    p = Path(raw)
-    return p.resolve() if p.is_absolute() else (root / p).resolve()
-
-
-def _git_common_dir(root):
-    raw = git(root, "rev-parse", "--git-common-dir").strip()
-    p = Path(raw)
-    return p.resolve() if p.is_absolute() else (root / p).resolve()
-
-
 def cmd_integrate(project, args):
     task = project.task(args.task)
     owns = _task_owns(task)
     if not owns:
         raise ChimeraError(f"{task.id} has no owns: patterns; declare owns: before integrating")
+    if is_git(project.root):
+        return parallel_run.integrate_git(
+            project, task, owns, args.source,
+            no_merge=args.no_merge,
+            commit_merge=args.commit,
+            direct=args.direct,
+            staged=args.staged,
+        )
+    return parallel_run.integrate_nongit_atomic(project, task, owns, args.source, no_merge=args.no_merge)
 
-    root = project.root.resolve()
-    if is_git(root):
-        gdir = _git_dir_path(root)
-        for marker in ("MERGE_HEAD", "CHERRY_PICK_HEAD", "REVERT_HEAD", "rebase-apply", "rebase-merge", "sequencer", "index.lock"):
-            if (gdir / marker).exists():
-                raise ChimeraError(f"unfinished Git operation in {root} ({marker}); finish or abort it before integrating")
-        src_candidate = Path(args.source)
-        if src_candidate.is_dir():
-            src_dir = src_candidate.resolve()
-            if not is_git(src_dir):
-                raise ChimeraError(f"source directory is not a Git worktree: {src_dir}")
-            if _git_common_dir(src_dir) != _git_common_dir(root):
-                raise ChimeraError(f"source worktree does not belong to this Git repository: {src_dir}")
-            dirty = git(src_dir, "status", "--porcelain=v1", "--untracked-files=normal")
-            if dirty.strip():
-                raise ChimeraError(f"worktree {src_dir} has uncommitted changes; commit inside the worktree before integrating")
-            commit = git(src_dir, "rev-parse", "HEAD").strip()
-        else:
-            commit = git(root, "rev-parse", "--verify", f"{args.source}^{{commit}}").strip()
 
-        merge_base = git(root, "merge-base", "HEAD", commit).strip()
-        raw_changed = git(root, "diff", "--name-only", "--no-renames", "-z", merge_base, commit)
-        changed = sorted(f for f in raw_changed.split("\0") if f)
-        if not changed:
-            print(f"No file changes to integrate from {args.source} for {task.id}.")
-            return 0
-        bad = [f for f in changed if not matches_owns(f, owns)]
-        if bad:
-            for f in bad:
-                print(f"OUT OF SCOPE {f}")
-            print(f"Integrate BLOCKED for {task.id}: {len(bad)} file(s) outside owns ({', '.join(owns)}). Working tree unchanged.")
-            return 1
-        if args.no_merge:
-            print(f"SCOPE OK for {task.id}: {len(changed)} file(s) inside owns (dry run; not merged).")
-            return 0
-        merge_cmd = ["git", "merge", "--no-ff", "--no-edit", commit] if args.commit else ["git", "merge", "--squash", commit]
-        proc = subprocess.run(merge_cmd, cwd=root, capture_output=True, text=True)
-        if proc.returncode != 0:
-            if proc.stdout.strip():
-                print(proc.stdout.strip())
-            if proc.stderr.strip():
-                print(proc.stderr.strip(), file=sys.stderr)
-            print(f"Integrate STOPPED for {task.id}: Git merge reported conflicts or dirty overlapping files. Resolve manually; never auto-pick sides.", file=sys.stderr)
-            return 1
-        mode_note = "merged and committed" if args.commit else "squashed into working tree"
-        print(f"INTEGRATED {task.id} ({len(changed)} file(s) {mode_note}): {', '.join(changed[:10])}"
-              + (f" (+{len(changed) - 10} more)" if len(changed) > 10 else ""))
-        return 0
-
-    # Git-optional fallback: integrate from a separate staging directory into project root.
-    src_dir = Path(args.source).resolve()
-    if not src_dir.is_dir():
-        raise ChimeraError("outside Git, integrate requires a source directory path (or use check-scope --files ...)")
-    if src_dir == root:
-        raise ChimeraError("source directory is the project root itself; use check-scope --files ... instead")
-    rel_files = []
-    for dirpath, dirnames, filenames in os.walk(src_dir):
-        dirnames[:] = sorted(d for d in dirnames if d not in PRUNE_DIRS)
-        for fname in sorted(filenames):
-            if fname == ".DS_Store":
-                continue
-            full = Path(dirpath) / fname
-            if full.is_symlink():
-                raise ChimeraError(f"symlinks are not supported: {full}")
-            rel_files.append(full.relative_to(src_dir).as_posix())
-    if not rel_files:
-        print(f"No files found in {src_dir} for {task.id}.")
-        return 0
-    bad = [f for f in rel_files if not matches_owns(f, owns)]
-    if bad:
-        for f in bad:
-            print(f"OUT OF SCOPE {f}")
-        print(f"Integrate BLOCKED for {task.id}: {len(bad)} file(s) outside owns ({', '.join(owns)}).")
-        return 1
-    if args.no_merge:
-        print(f"SCOPE OK for {task.id}: {len(rel_files)} file(s) inside owns (dry run; not copied).")
-        return 0
-    for rel in rel_files:
-        dst = root / rel
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src_dir / rel, dst)
-    print(f"INTEGRATED {task.id} ({len(rel_files)} file(s) copied in non-Git mode): {', '.join(rel_files[:10])}"
-          + (f" (+{len(rel_files) - 10} more)" if len(rel_files) > 10 else ""))
-    return 0
+def cmd_land(project, args):
+    return parallel_run.land_run(
+        project,
+        commit_merge=args.commit,
+        keep_worktrees=args.keep_worktrees,
+        abort=args.abort,
+    )
 
 
 def build_parser():
@@ -1271,16 +1592,19 @@ def build_parser():
     s.add_argument("--max-chars", type=int)
     for name, text in (("history", "decision lineage"),
                        ("check", "run the task's checks locally (Git-based provisional preview)"),
-                       ("status", "task state and whether the last local run is still fresh"),
                        ("claim", "claim a ready task under your identity and start it")):
         s = sub.add_parser(name, help=text)
         s.add_argument("id")
-    s = sub.add_parser("ready", help="check readiness for one task or list parallel waves (--all)")
+    s = sub.add_parser("status", help="run board (omit ID) or one task's freshness and revision")
     s.add_argument("id", nargs="?")
-    s.add_argument("--all", action="store_true", help="list active, parallel-ready, overlapping, and blocked tasks")
-    s = sub.add_parser("brief", help="generate a self-contained subagent brief for a task")
-    s.add_argument("id")
+    s = sub.add_parser("ready", help="check readiness for one task, a request wave, or all open tasks")
+    s.add_argument("ids", nargs="*")
+    s.add_argument("--all", action="store_true", help="list all active, parallel-ready, waiting, and blocked tasks")
+    s.add_argument("--slots", type=int, help="cap number of parallel tasks selected in this wave")
+    s = sub.add_parser("brief", help="generate a self-contained subagent brief (ID optional for scout)")
+    s.add_argument("id", nargs="?")
     s.add_argument("--role", choices=("scout", "engineer", "maintainer", "verifier"), required=True)
+    s.add_argument("--question", help="bounded question (required for taskless scout briefs)")
     s.add_argument("--max-chars", type=int)
     s = sub.add_parser("check-scope", help="verify changed files stay within a task's owns: patterns")
     s.add_argument("id")
@@ -1290,30 +1614,41 @@ def build_parser():
     s.add_argument("source", help="Git worktree path, branch/commit ref, or non-Git staging directory")
     s.add_argument("--task", required=True, help="task ID whose owns: patterns govern this integration")
     s.add_argument("--no-merge", action="store_true", help="check scope only without merging or copying")
-    s.add_argument("--commit", action="store_true", help="create a Git merge commit instead of squashing into working tree")
-    s = sub.add_parser("impact", help="records that may be affected by a record or a file")
+    s.add_argument("--commit", action="store_true", help="create a Git merge commit instead of squashing (direct mode)")
+    s.add_argument("--direct", action="store_true", help="merge directly into main checkout instead of a run integration worktree")
+    s.add_argument("--staged", action="store_true", help="force using a run-owned integration worktree even for one task")
+    s = sub.add_parser("land", help="land a staged integration run into the main checkout and retire clean worktrees")
+    s.add_argument("--commit", action="store_true", help="fast-forward commit instead of squashing into working tree")
+    s.add_argument("--keep-worktrees", action="store_true", help="preserve run worktrees instead of auto-retiring clean merged ones")
+    s.add_argument("--abort", action="store_true", help="discard a staged integration run safely without touching main or worker worktrees")
+    s = sub.add_parser("impact", help="affected records, path-matched rules, and suggested playbook sections")
     s.add_argument("id", nargs="?")
-    s.add_argument("--path")
+    s.add_argument("--path", nargs="+", help="one or more project-relative file paths")
+    s.add_argument("--changed", action="store_true", help="inspect all currently changed/untracked files")
+    s.add_argument("--situation", help="describe a mid-task shift to find matching playbook sections")
     sub.add_parser("validate", help="structure of all records (drafts only warn)")
     sub.add_parser("doctor", help="check project setup, policy, skill bridges, and record health")
     s = sub.add_parser("new", help="create a record with the next sequential ID (PREFIX-NNN)")
     s.add_argument("type", choices=sorted(TYPES))
     s.add_argument("title")
+    s.add_argument("--owns", nargs="+", help="task only: path/glob patterns owned by this task")
+    s.add_argument("--depends-on", nargs="+", dest="depends_on", help="task only: prerequisite task IDs")
     s = sub.add_parser("move", help="change a task's status locally")
     s.add_argument("id")
     s.add_argument("state")
-    s = sub.add_parser("start", help="save local requirements before work")
-    s.add_argument("id")
+    s = sub.add_parser("start", help="save local requirements before work (accepts 1+ task IDs)")
+    s.add_argument("ids", nargs="+")
     s.add_argument("--restart", action="store_true", help="archive the saved baseline and save a fresh one")
     s.add_argument("--reason", help="required with --restart: explain why the baseline changed")
-    s = sub.add_parser("finish", help="verify working files (omit ID for direct project checks only)")
-    s.add_argument("id", nargs="?")
+    s = sub.add_parser("finish", help="verify working files (omit IDs for direct project checks; pass 1+ IDs for a wave)")
+    s.add_argument("ids", nargs="*")
     s = sub.add_parser("observe", help="record an actual observation for a manual criterion")
     s.add_argument("id")
     s.add_argument("criterion")
     s.add_argument("result", choices=("pass", "fail"))
     s.add_argument("note", help="what was observed on this revision")
     s.add_argument("--by", help="who performed the trial or supplied the result")
+    s.add_argument("--revision", help="tested 12-char or full revision hash from brief/status; rejects if files changed")
     s = sub.add_parser("gate", help="the acceptance gate (authoritative only in protected CI)")
     s.add_argument("--platform", choices=("local", "github"), default="local")
     s.add_argument("--base")
@@ -1361,10 +1696,13 @@ def main(argv=None):
             if project.policy.workflow != "local":
                 raise ChimeraError("this project selects the GitHub workflow in chimera.yml (add workflow: local to opt in to local mode)")
             if args.command == "start":
-                return local_work.start(project, args.id, restart=args.restart, reason=args.reason)
+                return local_work.start_many(project, args.ids, restart=args.restart, reason=args.reason)
             if args.command == "observe":
-                return local_work.observe(project, args.id, args.criterion, args.result, args.note, by=args.by)
-            return local_work.finish(project, args.id)
+                return local_work.observe(
+                    project, args.id, args.criterion, args.result, args.note,
+                    by=args.by, tested_revision=args.revision,
+                )
+            return local_work.finish_many(project, args.ids)
         if args.command in {"list", "search"}:
             if not 1 <= args.limit <= 200 or args.offset < 0:
                 raise ChimeraError("--limit must be 1..200 and --offset nonnegative")
@@ -1401,6 +1739,8 @@ def main(argv=None):
             return cmd_check_scope(project, args)
         elif args.command == "integrate":
             return cmd_integrate(project, args)
+        elif args.command == "land":
+            return cmd_land(project, args)
         elif args.command == "new":
             cmd_new(project, args)
         elif args.command == "check":

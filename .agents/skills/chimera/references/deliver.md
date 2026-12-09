@@ -15,7 +15,7 @@
 
 ## integrate
 
-**Integrate** — Prepare focused versioned changes, review dependencies, and integrate verified artifacts.
+**Integrate** — Prepare focused versioned changes, review dependencies, and integrate verified artifacts. *(This playbook covers commits, PRs, and branch merges; for combining parallel Engineer worktrees, use `python3 tools/chimera.py integrate` and `land` in [Coordinate](coordinate.md#delegate).)*
 
 - Keep changes focused and independently reviewable; exclude unrelated edits.
 - Order increments so reviewers can understand the behavior and its evidence. Separate structural changes where useful.
@@ -34,7 +34,7 @@ The intended revision is integrated with required evidence and coherent project 
 
 **Release** — Deploy, publish, roll out, launch or hand over an accepted deliverable and verify it actually reached the people who use it, with a recovery path.
 
-- Confirm release scope, target, prerequisites and owner. Run operate/readiness first for a first or significant release.
+- Confirm release scope, target, prerequisites and owner. Run [operate/readiness](operate.md#readiness) first for a first or significant release.
 - Define recovery or rollback, relevant migration order, and observable failure signals before consequential changes.
 - Include configuration, data, provider dependencies, human readiness, training, and operating instructions needed for real use.
 - Release in controlled increments when consequence or uncertainty warrants it.
@@ -42,7 +42,7 @@ The intended revision is integrated with required evidence and coherent project 
 - Monitor agreed signals and assign ownership of exceptions and recovery.
 - For non-software work, release means publish, roll out with training, launch or hand over; verify that real people can use it, not only that a file was uploaded.
 - Record the delivered version (a release, a published URL plus date, a handover record) in the task's `delivery: {ref: ...}` and move it to `delivered`; note unresolved limitations.
-- Keep delayed business-outcome measurement separate from technical release acceptance, with an owner and observation period.
+- Keep delayed business-outcome measurement separate from technical release acceptance, with an owner and observation period (see [operate/outcomes](operate.md#outcomes)).
 
 ### Completion
 

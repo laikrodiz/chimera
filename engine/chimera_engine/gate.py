@@ -79,7 +79,7 @@ def changed_paths(root, since):
     return sorted(names | set(untracked(root)))
 
 
-def readiness(head, base, task, policy, *, local=False):
+def readiness(head, base, task, policy, *, local=False, check_stale_deps=False, files=None):
     m, out = task.meta, []
     for key in ("owner", "outcome"):
         if not is_text(m.get(key)):
@@ -96,10 +96,50 @@ def readiness(head, base, task, policy, *, local=False):
         if c.get("method") == "manual" and not local and policy.principals and not any(
                 c.get("role") in p.get("roles", []) for p in policy.principals.values()):
             out.append(f"{c.get('id')}: no principal holds role {c.get('role')!r}")
+    snap = files
     for dep in task.links("depends_on"):
         b = base.records.get(dep)
         if not b or b.status not in {"accepted", "delivered"}:
-            out.append(f"dependency {dep} is not accepted on the protected branch")
+            if local:
+                out.append(f"dependency {dep} is not accepted yet")
+            else:
+                out.append(f"dependency {dep} is not accepted on the protected branch")
+        elif local and check_stale_deps and b.status == "accepted" and task.status in {"proposed", "ready"}:
+            dep_owns = [p for p in (b.meta.get("owns") or []) if is_text(p)] if isinstance(b.meta.get("owns"), list) else []
+            if dep_owns:
+                from .local_work import finish_status, is_legacy_start, working_files
+                from .records import matches_owns
+                if not is_legacy_start(head, b):
+                    if snap is None:
+                        snap = working_files(head)
+                    last, fresh = finish_status(head, b, files=snap)
+                    if last is not None and not fresh:
+                        evolved = False
+                        b_vfiles = last.get("verified_files")
+                        if isinstance(b_vfiles, dict):
+                            changed_in_b = [
+                                p
+                                for p in (snap.keys() | b_vfiles.keys())
+                                if matches_owns(p, dep_owns) and snap.get(p) != b_vfiles.get(p)
+                            ]
+                            if changed_in_b:
+                                for other in head.records.values():
+                                    if (
+                                        other.type == "task"
+                                        and other.status in {"accepted", "delivered"}
+                                        and b.id in other.links("depends_on")
+                                        and isinstance(other.meta.get("owns"), list)
+                                    ):
+                                        other_owns = [p for p in other.meta["owns"] if is_text(p)]
+                                        if (
+                                            other_owns
+                                            and all(matches_owns(p, other_owns) for p in changed_in_b)
+                                            and finish_status(head, other, files=snap)[1]
+                                        ):
+                                            evolved = True
+                                            break
+                        if not evolved:
+                            out.append(f"dependency {dep} verification is stale; rerun finish {dep}")
     out += closure(head, task.id).problems
     return out
 

@@ -10,29 +10,29 @@ Run from the project root: `python3 tools/chimera.py <command>`. Exit codes: 0 o
 
 | Command | Behavior |
 |---|---|
-| `start T-ID` | Save the original requirements, applicable record text, required check definitions and existing acceptance-test fingerprints. Mark the task active. Repeating `start` preserves the original. |
+| `start T-ID [T-ID ...]` | Save the original requirements, applicable record text (including path-matched rules), required check definitions, and existing acceptance-test fingerprints. Mark each task active; multiple IDs share one snapshot. Repeating `start` preserves the original. |
 | `start --restart T-ID --reason "..."` | Archive the prior baseline, save a fresh one, and record the reason and diff permanently in all subsequent finish reports. Use only for legitimate check, test, or contract fixes. |
-| `finish` | Run direct project-wide checks against working files only. Never marks a pending task accepted; prints pending tasks as a note. |
-| `finish T-ID` | Rerun project checks (once per check), original automated criteria, known-defect checks and added criteria. Check manual observations, component/process drift, and file coverage. Mark a verified task accepted. |
-| `observe T-ID AC-ID pass "observation" [--by NAME]` | Record an actual observation for a manual criterion with timestamp and observer attribution. Use `fail` for an observed failure. State who performed the trial and what happened. |
-| `status T-ID` | Show the last local finish result and whether its inputs changed. |
+| `finish` | Run direct project-wide checks against working files only. Surfaces active global policies and path-scoped rules (blocking if a hit rule is `critical: true`). Never marks a pending task accepted; prints pending tasks as a note. |
+| `finish T-ID [T-ID ...]` | Rerun project checks, original automated criteria, known-defect checks, and added criteria. Check manual observations, component/process/rule drift, and file coverage (scoped to `owns:` when declared). Multiple IDs share one snapshot and deduplicate identical checks. Mark each verified task accepted. |
+| `observe T-ID AC-ID pass "observation" [--by NAME] [--revision REV]` | Record an actual observation for a manual criterion with timestamp and observer attribution. Use `fail` for an observed failure. Pass `--revision` (from `brief --role verifier` or `status`) to reject observations recorded against a stale workspace. |
+| `status [T-ID]` | With no ID, print the run board (active/ready/blocked tasks, integration branch status, and next action). With an ID, show the last local finish result, current revision tag, and whether inputs changed. |
 
-Configure real project commands under `always`. A `command` check covers only the paths declared in `covers: [...]` (use `covers: ["*"]` when a project-wide suite intentionally covers all files); a command without `covers` verifies its own criterion without claiming coverage over unrelated changed files. File-based checks cover only the exact files they actually matched. Manual observations verify their criterion and cover their declared `evidence` and optional `covers` paths, never arbitrary unrelated files. With Git, direct completion checks changed paths, including new files. Without Git history, direct completion conservatively checks coverage for all present project files. For an exact before-and-after comparison, use a named task.
+Configure real project commands under `always`. A `command` check covers only the paths declared in `covers: [...]` (use `covers: ["*"]` when a project-wide suite intentionally covers all files); a command without `covers` verifies its own criterion without claiming coverage over unrelated changed files. File-based checks cover only the exact files they actually matched. Manual observations verify their criterion and cover their declared `evidence` and optional `covers` paths, never arbitrary unrelated files. When a task declares `owns:`, its local evidence, revision hash, and drift checks stay scoped to `owns:` (plus manual `covers`/`evidence` and baseline `acceptance_tests`), while active out-of-owns edits are flagged as `changed outside owns` unless accounted for by an active started sibling (or a finished sibling at its verified hash); cancelling that sibling revokes the exemption. Later edits outside an accepted task's `owns:` leave it current and are verified by direct `finish` or the owning task. With Git, direct completion checks changed paths, including new files. Without Git history, direct completion conservatively checks coverage for all present project files. For an exact before-and-after comparison, use a named task.
 
-Add criteria and test files as needed. Keep the saved criteria, their source records, governing rules and original acceptance tests intact while completing that task. For an intentional change to the original requirements, open a new task or run `start --restart T-ID --reason "..."`. Record observations after writing the evidence files. Repeat an observation if deliverables, governing rules, or evidence files change (editing excluded docs or reconciling a component record does not invalidate an observation). Moving a local task to `delivered` requires a fresh `VERIFIED` finish and `delivery.ref`.
+Add criteria and test files as needed. Keep the saved criteria, their source records, governing rules, `owns:` patterns, and original acceptance tests intact while completing that task. For an intentional change to the original requirements, open a new task or run `start --restart T-ID --reason "..."`. Record observations after writing the evidence files. Repeat an observation if deliverables, governing rules, or evidence files change (editing excluded docs or reconciling a component record does not invalidate an observation). Moving a local task to `delivered` requires a fresh `VERIFIED` finish and `delivery.ref`.
 
-Local state is stored in `.chimera/local/work/`. The finish report includes tested criteria and evidence gaps. A saved report documents one run. Run finish again after further changes. Files ignored by Git are outside the default artifact set.
+Local state is stored in `.chimera/local/work/` and `.chimera/local/run.json`. The finish report includes tested criteria, evidence gaps, and targeted hints (such as `security/supply-chain` on lockfile edits or `diagnose/root-cause` on repeated check failures). A saved report documents one run. Run finish again after further changes. Files ignored by Git are outside the default artifact set.
 
 ## Find and read
 
 | Command | Does |
 |---|---|
-| `context T-ID` | Everything the task needs, grouped by relationship type; fails if mandatory content is missing or too large |
+| `context T-ID` | Everything the task needs (including path-scoped rules matching `owns:` and selected `component`/`process` paths), grouped by relationship type; fails if mandatory content is missing or too large |
 | `show ID [--section Heading]` | One record or one section |
 | `list [--type task] [--all]` | Current records (finished and superseded hidden unless `--all`) |
 | `search "words" [--all]` | Text search for discovery |
 | `history ID` | Decision lineage |
-| `impact ID` / `impact --path FILE` | Records that may be affected |
+| `impact ID` / `impact --path FILE ...` / `impact --changed [--situation "..."]` | Live mid-task reorientation: prints `Must follow here` (matching rules/policies/decisions), `Reconcile` (`component`/`process` records), `Suggested playbook sections` (from `--situation`), and `Candidates to review` |
 | `due [--days 14]` | Reviews, outcome measurements and waivers coming due |
 
 Broken or draft files are skipped with a warning; they never stop you reading other records.
@@ -41,16 +41,17 @@ Broken or draft files are skipped with a warning; they never stop you reading ot
 
 | Command | Does |
 |---|---|
-| `new task "Title"` | New record with the next sequential ID (`TASK-001-title.md`), from the template |
-| `ready [TASK-ID] [--all]` | Check one task's readiness, or list active, parallel-ready, overlapping, and blocked tasks |
-| `brief TASK-ID --role scout\|engineer\|maintainer\|verifier` | Generate a self-contained subagent brief with role boundaries, model profile, and context |
+| `new TYPE "Title" [--owns PATH ...] [--depends-on ID ...]` | New record with the next sequential ID (`TASK-001-title.md`), from the template; `--owns` and `--depends-on` pre-fill task fields |
+| `ready [TASK-ID ...] [--all] [--slots N]` | Check one task, a request-scoped list of tasks, or all open tasks; shows active, parallel-ready waves (with Lead-builds-directly guidance when only 1 task is ready), overlapping `owns:`, and blocked tasks (including stale prerequisites) |
+| `brief [TASK-ID] --role scout\|engineer\|maintainer\|verifier [--question "..."] [--max-chars N]` | Generate a compact, workflow-aware subagent brief with role boundaries, model profile, tested revision (for Verifier), and context. `--role scout` can run without a `TASK-ID` using `--question` |
 | `check-scope TASK-ID [--files PATH ...] [--base REF]` | Verify changed files stay within the task's `owns:` patterns |
-| `integrate SOURCE --task TASK-ID [--no-merge] [--commit]` | Check `owns:` scope and integrate a Git worktree/branch (or non-Git staging folder) safely |
+| `integrate SOURCE --task TASK-ID [--staged\|--direct] [--no-merge] [--commit]` | Check `owns:` scope and integrate a Git worktree/branch (into a run-owned `chimera/integrate-<run>` worktree for multi-task waves, or direct squash for a single task) or copy a non-Git staging directory atomically |
+| `land [--commit] [--keep-worktrees] [--abort]` | Land the staged `chimera/integrate-<run>` worktree onto the primary checkout (squashed by default, or `--commit` to fast-forward), preserving unrelated uncommitted user edits, blocking ignored-file overwrites, and auto-retiring clean merged run worktrees (`--abort` safely discards a staged run without touching main or worker worktrees) |
 | `claim TASK-ID` | Set `claimed_by` to you (`CHIMERA_PRINCIPAL`) and status `active` |
 | `check TASK-ID` | Run the task's checks locally (Git-based provisional preview with four fingerprints; in local mode prefer `finish TASK-ID`) |
-| `status TASK-ID` | Is the last local run still fresh? If not, which fingerprint changed and why |
+| `status [TASK-ID]` | Run board with no ID; with an ID, freshness, revision tag, and changed fingerprints |
 | `move TASK-ID STATE` | Change status locally |
-| `validate` | Structure of all records |
+| `validate` | Structure of all records (including `paths:` warnings on blanket `*`/`**` rules) |
 | `doctor` | Read-only check of policy, canonical skill, records, checks, agent bridges, and `.gitignore` |
 
 ## Optional GitHub gate

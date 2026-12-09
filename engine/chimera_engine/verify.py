@@ -16,15 +16,17 @@ Built-in checks (builtin.py) run inside the trusted engine instead of as command
 """
 from __future__ import annotations
 
+import copy
 import os
 import re
 import signal
 import subprocess
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from . import builtin
-from .records import ChimeraError
+from .records import ChimeraError, digest
 
 SAFE_ENV = ("PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "USER", "LOGNAME",
             "SHELL", "TMPDIR", "SYSTEMROOT", "TERM", "SSL_CERT_FILE")
@@ -147,7 +149,7 @@ def critical_sources(project, criterion):
             if s in project.records and project.get(s).meta.get("critical") is True]
 
 
-def verify_task(project, task_id, run_root=None):
+def verify_task(project, task_id, run_root=None, shared_cache=None):
     """Run every automated criterion of a task under `project.policy` and judge the outcome."""
     policy, task = project.policy, project.task(task_id)
     root = run_root or project.root
@@ -161,7 +163,14 @@ def verify_task(project, task_id, run_root=None):
             if spec is None:
                 cache[key] = CheckResult(check_id, "missing")
             else:
-                cache[key] = (run_sensitivity if sensitivity else run_check)(root, check_id, spec)
+                shared_key = (str(Path(root).resolve()), check_id, sensitivity, digest(spec))
+                if shared_cache is not None and shared_key in shared_cache:
+                    raw_res = copy.deepcopy(shared_cache[shared_key])
+                else:
+                    raw_res = (run_sensitivity if sensitivity else run_check)(root, check_id, spec)
+                    if shared_cache is not None:
+                        shared_cache[shared_key] = copy.deepcopy(raw_res)
+                cache[key] = raw_res
                 if not sensitivity and cache[key].state in {"flaky", "invalid"}:
                     waiver, expired = policy.waiver(check_id, task_id, project.today)
                     if waiver and not expired:

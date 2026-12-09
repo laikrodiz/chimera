@@ -78,7 +78,7 @@ Consumers can use and test the boundary without understanding its internals, and
 - Define idempotency around the business effect, including external side effects. Specify duplicate identifiers, retry scope, and expiration.
 - Reconcile actual state with desired state after interruption. Detect incomplete work and abandoned resources.
 - Specify ordering, cancellation, retry limits, compensation, and recovery ownership where relevant.
-- Test duplicate delivery, concurrent requests, partial failure, and restart at meaningful boundaries. Do not equate repeated local success with safe distributed execution.
+- Test duplicate delivery, concurrent requests, partial failure, and restart at meaningful boundaries. Do not equate repeated local success with safe distributed execution. When critical transition or concurrency invariants still leave material uncertainty, route to [verify/formal](verify.md#formal).
 
 ### Completion
 
@@ -95,7 +95,7 @@ State ownership, legal transitions, concurrency invariants, and recovery behavio
 - Compare observed behavior and limitations against the same criteria. Investigate both failures and unexpected convergence.
 - Reconsider the complete design when a new requirement changes its foundations; plan incremental adoption afterward.
 - Select a coherent approach and borrow compatible details deliberately. Record the choice and rejected alternatives only where future reasoning benefits.
-- Use coordinate/compete through its parent when independent workers improve the experiment.
+- Use [coordinate/compete](coordinate.md#compete) when independent workers or prototypes improve the experiment.
 
 ### Completion
 

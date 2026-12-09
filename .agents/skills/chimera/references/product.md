@@ -12,8 +12,7 @@
 | [business](#business) | Business model, stakeholder needs, success measures, or constraints are unclear. |
 | [features](#features) | Add, remove, prioritize, or specify product behavior. |
 | [experience](#experience) | Design journeys, interactions, editorial choices, or usability. |
-| [prioritize](#prioritize) | Decide what to build next; maintain a roadmap. |
-| [estimate](#estimate) | A decision depends on effort or timing. |
+| [prioritize](#prioritize) | Decide what to build next, maintain a roadmap, or estimate effort/timing when a decision depends on it. |
 
 ## business
 
@@ -75,26 +74,16 @@ The main journey and its exceptions are coherent, subjective choices remain trac
 - Score simply (value × confidence ÷ cost) to start a discussion, not to end it. The owner decides.
 - Prefer work that tests the riskiest assumption cheaply, or unblocks several outcomes.
 - Keep a roadmap of now / next / later. Only "now" is detailed into tasks.
+- When a date, budget, or trade-off depends on effort, give ranges with confidence (for example 3–6 days, 80%) and name the biggest unknowns; run a time-boxed spike to narrow wide uncertainty, and never use estimates as acceptance criteria.
 - Revisit after outcomes are measured; drop what did not pay off.
 
 ### Completion
 
-The owner has an ordered, reasoned list, and the "now" items are ready to plan.
+The owner has an ordered, reasoned list (with effort ranges where a decision depends on them), and the "now" items are ready to plan.
 
 ## estimate
 
-**Estimate under uncertainty** — Estimate effort and duration under uncertainty in a way that supports decisions.
-
-- Estimate only when a decision depends on it (commit to a date, choose between options, budget).
-- Give ranges with confidence (e.g. 3–6 days, 80%), not single numbers. Name the biggest unknowns.
-- Break into recognizable pieces; compare with similar past work.
-- Reduce the widest uncertainty with a time-boxed spike before committing.
-- Re-estimate when evidence changes; report the change early.
-- Never use estimates as acceptance criteria or as a measure of people.
-
-### Completion
-
-The decision-maker sees a range, its confidence, and what would narrow it.
+*(Merged into [prioritize](#prioritize).)*
 
 ## Completion
 

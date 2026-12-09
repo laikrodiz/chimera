@@ -14,7 +14,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-from .records import ChimeraError
+from .records import ChimeraError, is_text, path_matching_rules
 
 MUST_FOLLOW_TYPES = {"rule", "policy", "decision"}
 
@@ -72,6 +72,17 @@ def closure(project, task_id):
                  if r.type in {"policy", "decision"} and project.effective(r) and r.id not in selected
                  and ("global" in r.links("scope") or ids.intersection(r.links("scope")))]
         extra = [e for e in extra if project.is_current(project.get(e))]
+        # Also auto-include active rule/policy/decision records whose paths: overlap task owns:
+        # or any selected component/process paths:.
+        scope_pats = []
+        for rec in selected.values():
+            if rec.type == "task":
+                scope_pats.extend(p for p in (rec.meta.get("owns") or []) if is_text(p))
+            elif rec.type in {"component", "process"}:
+                scope_pats.extend(p for p in (rec.meta.get("paths") or []) if is_text(p))
+        for rec, _ in path_matching_rules(project, scope_pats, is_patterns=True):
+            if rec.id not in selected and rec.id not in extra:
+                extra.append(rec.id)
         if not extra:
             break
         for e in extra:

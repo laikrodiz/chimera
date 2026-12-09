@@ -41,7 +41,7 @@ LINK_TARGETS = {
 }
 # Fields that form a task's acceptance contract. Everything else (status, claimed_by,
 # progress, reconciled, delivery, skills, the Markdown body) stays editable.
-CONTRACT_FIELDS = ("outcome", "mode", "acceptance", "out_of_scope", "constrained_by",
+CONTRACT_FIELDS = ("outcome", "mode", "acceptance", "out_of_scope", "owns", "constrained_by",
                    "governed_by", "implements", "depends_on")
 PRUNE_DIRS = {".git", ".chimera", ".venv", "venv", "node_modules", "__pycache__",
               ".pytest_cache", ".mypy_cache", ".ruff_cache", ".tox", ".playwright-cli"}
@@ -344,8 +344,10 @@ class Record:
         value = self.meta.get(name, [])
         return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
 
-    def contract(self):
-        return {k: self.meta.get(k) for k in CONTRACT_FIELDS}
+    def contract(self, *, include_owns=True):
+        if include_owns:
+            return {k: self.meta.get(k) for k in CONTRACT_FIELDS}
+        return {k: self.meta.get(k) for k in CONTRACT_FIELDS if k != "owns"}
 
     def section(self, title):
         lines = self.body.splitlines()
@@ -472,6 +474,8 @@ class Project:
             target.extend(f"{r.id}: {msg}" for msg in self.record_issues(r))
             if r.type == "task":
                 warnings.extend(f"{r.id}: {msg}" for msg in self.task_warnings(r))
+            elif r.type in {"rule", "policy", "decision"}:
+                warnings.extend(f"{r.id}: {msg}" for msg in self.rule_warnings(r))
         for field in ("depends_on", "supersedes", "belongs_to"):
             errors.extend(self.cycles(field))
         for r in self.records.values():
@@ -518,8 +522,29 @@ class Project:
                     out.append(f"{key}: {exc}")
         if r.type == "objective" and "stage" in m and m["stage"] not in OUTCOME_STAGES:
             out.append(f"stage must be one of {sorted(OUTCOME_STAGES)}")
+        if r.type in {"rule", "policy", "decision"} and "paths" in m and m["paths"] is not None:
+            paths = m["paths"]
+            if not isinstance(paths, list) or not all(is_text(p) for p in paths):
+                out.append("paths must be a list of path patterns")
         if r.type == "task":
             out.extend(self.task_issues(r))
+        return out
+
+    def rule_warnings(self, r):
+        out = []
+        paths = r.meta.get("paths")
+        if isinstance(paths, list):
+            broad = []
+            for p in paths:
+                if not is_text(p):
+                    continue
+                norm = normalize_own_pattern(p)
+                if norm in {"*", "**", "**/*", "?*", "**/?*"} or (
+                    matches_owns("a.txt", [p]) and matches_owns("dir/sub/b.txt", [p])
+                ):
+                    broad.append(p)
+            if broad:
+                out.append("paths uses a blanket wildcard (* or **); use narrow paths or scope: [global] to avoid context overflow")
         return out
 
     def task_issues(self, t):
@@ -628,3 +653,46 @@ def find_drift(project, changed, reconciled=()):
                 "listed under reconciled: in the task"
             )
     return messages
+
+
+def path_matching_rules(project, items, *, is_patterns=False):
+    """Return active current rule/policy/decision records whose paths: match files or overlap patterns.
+
+    Returns list of (record, matched_items) sorted by record ID.
+    """
+    clean_items = [str(x) for x in items if is_text(x)]
+    if not clean_items:
+        return []
+    hits_by_id: dict[str, list[str]] = {}
+    for r in sorted(project.records.values(), key=lambda rec: rec.id):
+        if r.type not in {"rule", "policy", "decision"}:
+            continue
+        if not project.effective(r) or not project.is_current(r):
+            continue
+        paths = r.meta.get("paths")
+        if not isinstance(paths, list) or not paths:
+            continue
+        rule_pats = [p for p in paths if is_text(p)]
+        if not rule_pats:
+            continue
+        if is_patterns:
+            matched = [it for it in clean_items if patterns_overlap([it], rule_pats)]
+        else:
+            matched = [it for it in clean_items if matches_owns(it, rule_pats)]
+        if not matched:
+            continue
+        bucket = hits_by_id.setdefault(r.id, [])
+        for m in matched:
+            if m not in bucket:
+                bucket.append(m)
+    return [(project.records[rid], sorted(matched)) for rid, matched in sorted(hits_by_id.items())]
+
+
+def find_rule_drift(project, changed, covered_ids=(), reconciled=()):
+    """Return (record, matched_files) for active path-scoped rules hit by changed files outside covered/reconciled."""
+    covered = set(covered_ids) | set(reconciled)
+    out = []
+    for rec, matched in path_matching_rules(project, sorted(changed), is_patterns=False):
+        if rec.id not in covered:
+            out.append((rec, matched))
+    return out

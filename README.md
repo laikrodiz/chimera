@@ -49,21 +49,24 @@ Every request starts the same way. The agent reads `AGENTS.md`, then `PROJECT.md
 
 ## Multi-agent execution
 
-For `standard` and `rigorous` work, Chimera auto-parallelizes specialist subagents whenever conditions justify it (no user opt-in required), while keeping small reversible edits (`lightweight`) single-agent for speed.
+For `standard` and `rigorous` work, Chimera auto-parallelizes specialist subagents whenever conditions justify it (no user opt-in required), while keeping single-task and small reversible edits (`lightweight`) fast and single-agent.
 
 | Role | What it owns | Auto-trigger | Model tier |
 |---|---|---|---|
-| **Coordinator** (main agent) | Architecture, contracts, pre-allocating sequential IDs (`TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`), wave scheduling, integration, `finish` | Always active | Primary model |
-| **Scout** | Read-only exploration of code, tests, interfaces, and unknowns | Existing repo, unfamiliar tooling, or design uncertainty (1–3 in parallel) | One tier lower (same provider, medium effort) |
-| **Maintainer** | Writing and reconciling `knowledge/**` and `PROJECT.md` | **Before `start`** (settling governing records) and **before `finish`** (reconciling `ARCH`/`OPS` for changed paths) | One tier lower (same provider, medium effort) |
-| **Engineer** | Implementing one task inside its declared `owns:` paths in an isolated Git worktree (or disjoint folder outside Git) | **2+ disjoint tasks** from `ready --all` run in parallel (1 coupled task = 1 Engineer) | Same model and effort as Coordinator |
-| **Verifier** | Independent read-only testing of frozen integrated snapshots (manual trials recorded via `observe --by verifier`) | Independent proof or runtime/browser checks on `standard`/`rigorous` work | One tier lower (same provider, medium effort; fresh session) |
+| **Coordinator** (Lead / main agent) | Architecture, contracts, pre-allocating sequential IDs (`TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`), building single ready tasks directly, wave scheduling, `integrate` → `land`, `finish` | Always active | Primary model |
+| **Scout** | Read-only exploration of code, tests, interfaces, and unknowns (can run without a task via `brief --role scout --question "..."`) | Existing repo, unfamiliar tooling, or design uncertainty (1–3 in parallel; reuse across phases) | One tier lower (same provider, medium effort) |
+| **Maintainer** | Writing and reconciling `knowledge/**` and `PROJECT.md` | **Before `start`** (settling governing records) and **before `finish`** (reconciling `ARCH`/`OPS` and path-scoped rules for changed paths) | One tier lower (same provider, medium effort) |
+| **Engineer** | Implementing one task inside its frozen `owns:` paths in an isolated Git worktree (or disjoint folder outside Git) | **2+ disjoint ready tasks** from `ready` run in parallel (1 ready task = Lead builds directly) | Same model and effort as Coordinator |
+| **Verifier** | Independent read-only testing of frozen integrated snapshots (manual trials bound to `--revision` via `observe --by verifier`) | Independent proof or runtime/browser checks on `standard`/`rigorous` work | One tier lower (same provider, medium effort; fresh session) |
 
-Four CLI helpers enforce these boundaries mechanically across any agent host:
-- `ready --all` lists active tasks, parallel-ready waves, and any overlapping `owns:` paths.
-- `brief TASK-ID --role scout|engineer|maintainer|verifier` prints a compact, self-contained assignment brief.
-- `check-scope TASK-ID` checks that modified files stay inside `owns:`.
-- `integrate SOURCE --task TASK-ID` verifies an Engineer stayed inside `owns:` before merging a worktree, branch, or staging directory.
+CLI helpers enforce these boundaries mechanically across any agent host:
+- `status` prints the run board (active, ready, blocked, staged integration branch, and next action).
+- `ready [ID ...] [--all] [--slots N]` shows active tasks, parallel-ready waves (with single-task guidance), overlapping `owns:`, and blocked tasks (including stale prerequisites).
+- `brief [TASK-ID] --role scout|engineer|maintainer|verifier` prints a compact, workflow-aware assignment brief (and supports taskless Scout questions).
+- `check-scope TASK-ID` verifies modified files stay inside `owns:`.
+- `integrate SOURCE --task TASK-ID` checks `owns:` scope and merges into a run-owned `chimera/integrate-<run>` worktree for multi-task waves (keeping your main checkout clean) or squashes directly for a single task; non-Git copies roll back atomically on error.
+- `land` applies the staged `chimera/integrate-<run>` worktree to your main checkout, preserves unrelated local edits, blocks ignored-file overwrites, and auto-retires clean merged worktrees (`land --abort` safely discards a staged run if main moved).
+- `start ID1 ID2` and `finish ID1 ID2` batch a wave on one snapshot, deduplicating identical checks while scoping each task's evidence to its `owns:` paths.
 
 If a host has no subagent tool, Chimera automatically runs the same task waves sequentially.
 
@@ -204,7 +207,7 @@ If PyYAML is already installed, you can run `python3 tools/chimera.py ...` direc
    python3 tools/chimera.py doctor
    ```
 
-4. Open the project in Codex, Claude Code, or Antigravity and ask for work. As it runs, the agent narrates decisions, checks, and verdicts in plain English with a dedicated line for every created task or knowledge file.
+4. Open the project in Codex, Claude Code, or Antigravity and ask for work. As it runs, the agent gives concise plain-English updates at five moments: plan before editing, route/pivot shifts, parallel wave status, checks and verdicts, and blockers or decisions.
 
 ### Upgrade or add bridges in an existing Chimera project
 

@@ -91,7 +91,7 @@ class MultiAgentAndUpgrade(unittest.TestCase):
             self.assertIn("TASK-002", r_all.stdout)
             self.assertIn("overlaps owns with TASK-001", r_all.stdout)
             self.assertIn("TASK-005 has no owns: declared", r_all.stdout)
-            self.assertIn("BLOCKED:", r_all.stdout)
+            self.assertIn("Blocked:", r_all.stdout)
 
             # Initialize Git before committing records -> brief warns about uncommitted records
             subprocess.run(["git", "init", "-q", "-b", "main"], cwd=repo, check=True)
@@ -144,11 +144,18 @@ class MultiAgentAndUpgrade(unittest.TestCase):
             self.assertEqual(subprocess.run(local + ["integrate", str(wt_bad), "--task", "TASK-001"], cwd=repo, capture_output=True).returncode, 1)
             self.assertFalse((repo / "src/ui/leak.js").exists())
 
-            # Dry run + back-to-back squash merges with dirty task files
+            # Dry run + staged multi-task integration -> land (auto-retires merged worktrees)
             self.assertEqual(subprocess.run(local + ["integrate", str(wt1), "--task", "TASK-001", "--no-merge"], cwd=repo, capture_output=True).returncode, 0)
             self.assertFalse((repo / "src/audio/engine.js").exists())
-            self.assertEqual(subprocess.run(local + ["integrate", str(wt1), "--task", "TASK-001"], cwd=repo, capture_output=True).returncode, 0)
-            self.assertEqual(subprocess.run(local + ["integrate", str(wt2), "--task", "TASK-002"], cwd=repo, capture_output=True).returncode, 0)
+            r_int1 = subprocess.run(local + ["integrate", str(wt1), "--task", "TASK-001"], cwd=repo, capture_output=True, text=True)
+            self.assertEqual(r_int1.returncode, 0, r_int1.stdout + r_int1.stderr)
+            r_int2 = subprocess.run(local + ["integrate", str(wt2), "--task", "TASK-002"], cwd=repo, capture_output=True, text=True)
+            self.assertEqual(r_int2.returncode, 0, r_int2.stdout + r_int2.stderr)
+            # Main checkout stays clean until land runs
+            self.assertFalse((repo / "src/audio/engine.js").exists())
+            self.assertFalse((repo / "src/ui/panel.js").exists())
+            r_land = subprocess.run(local + ["land"], cwd=repo, capture_output=True, text=True)
+            self.assertEqual(r_land.returncode, 0, r_land.stdout + r_land.stderr)
             self.assertTrue((repo / "src/audio/engine.js").is_file())
             self.assertTrue((repo / "src/ui/panel.js").is_file())
 
@@ -158,11 +165,21 @@ class MultiAgentAndUpgrade(unittest.TestCase):
             ng = td / "ng"
             ng.mkdir()
             self.assertEqual(run_cli("--root", str(ng), "init", "--kind", "software").returncode, 0)
-            (ng / "tasks/TASK-001-ng.md").write_text(
-                "---\nid: TASK-001\ntype: task\ntitle: NG\nsummary: NG.\nstatus: active\nowner: lead\n"
-                "mode: standard\noutcome: Ok.\nowns: [\"src/mod/**\"]\nacceptance: []\n---\n",
+            yml = (ng / "chimera.yml").read_text(encoding="utf-8")
+            yml = yml.replace("checks:\n", "checks:\n  ok:\n    command: [python3, -c, \"print('ok')\"]\n    covers: [\"src/**\"]\n")
+            (ng / "chimera.yml").write_text(yml, encoding="utf-8")
+            (ng / "knowledge/features").mkdir(parents=True, exist_ok=True)
+            (ng / "knowledge/features/FEAT-001.md").write_text(
+                "---\nid: FEAT-001\ntype: feature\ntitle: F\nsummary: F.\nstatus: active\nowner: lead\n---\n",
                 encoding="utf-8",
             )
+            (ng / "tasks/TASK-001-ng.md").write_text(
+                "---\nid: TASK-001\ntype: task\ntitle: NG\nsummary: NG.\nstatus: ready\nowner: lead\n"
+                "mode: standard\noutcome: Ok.\nimplements: [FEAT-001]\nowns: [\"src/mod/**\"]\nacceptance:\n"
+                "- id: AC-1\n  source: [FEAT-001]\n  expect: Ok.\n  method: automated\n  check: ok\n---\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(run_cli("--root", str(ng), "start", "TASK-001").returncode, 0)
             ok_stage = td / "ok_stage"
             (ok_stage / "src/mod").mkdir(parents=True)
             (ok_stage / "src/mod/a.py").write_text("x = 1\n", encoding="utf-8")

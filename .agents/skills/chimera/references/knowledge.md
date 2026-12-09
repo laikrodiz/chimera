@@ -9,10 +9,9 @@
 ## Route
 | Section | Situation |
 |---|---|
-| [retrieve](#retrieve) | Establish context, investigate a subsystem, or resume work. |
+| [retrieve](#retrieve) | Establish context, reorient mid-task, assess blast radius, or resume work. |
 | [decisions](#decisions) | Record, interpret, challenge, or supersede a consequential choice. |
 | [maintain](#maintain) | Changes affect documentation, evidence, or current specifications. |
-| [granularity](#granularity) | Create, split, merge, or archive records. |
 
 ## retrieve
 
@@ -20,6 +19,7 @@
 
 - Read `PROJECT.md`, then `python3 tools/chimera.py context TASK-ID`.
 - Read **Must follow** and **Contracts** in full; they are mandatory. Background, references and on-request items are summaries: open them with `show ID` only when the decision needs them.
+- **Mid-task reorientation and impact:** When scope shifts, new files are touched, or an unexpected constraint appears, run `python3 tools/chimera.py impact --changed --situation "<shift>"` (or `--path FILE`) to surface newly applicable rules, affected components, stale evidence, and suggested playbook sections.
 - If context reports a problem (missing, retired or conflicting record) or an overflow, resolve it or split the task. Never act on partial mandatory context.
 - Check you are on the right branch and that uncommitted changes are yours.
 - Use `history ID` only when the reason for a decision matters. Use `search` to discover, never to decide which rule applies.
@@ -62,20 +62,7 @@ Records describe current intent, discrepancies are explicit, and nothing the cha
 
 ## granularity
 
-**Granularity** — Choose the right level for records and prevent document sprawl, duplication, and oversized context.
-
-- Identify the semantic unit: objective explains purpose; capability names a durable business ability; feature describes meaningful behavior; rule defines a constraint; decision preserves a consequential choice; component owns responsibility; task changes something bounded.
-- Search for an existing authoritative record before creating another. Use links for shared facts and relationships.
-- Split features when parts provide independently meaningful behavior. Split tasks when outcomes, dependencies, review, or recovery can be separated usefully.
-- Keep technology-specific steps inside tasks unless they establish a durable system responsibility.
-- Separate independently revisable decisions and independently applicable rules. Keep inseparable exceptions beside their rule.
-- Use one record per coherent subject. Large word counts trigger review, not automatic truncation or arbitrary fragmentation.
-- Keep brief metadata summaries and bounded generated lists. Page through history; never append every task to one project document.
-- Merge duplicates with redirects or preserved identifiers. A missing record must not silently change retrieval.
-
-### Completion
-
-Each record has a distinct purpose, an appropriate lifespan, and a clear reason to be retrieved independently.
+*(Merged into [record model](records.md): see Types, Admission tests, and Size for creating, splitting, or merging records.)*
 
 ## Completion
 

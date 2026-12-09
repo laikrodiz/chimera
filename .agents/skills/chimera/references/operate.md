@@ -10,8 +10,7 @@
 ## Route
 | Section | Situation |
 |---|---|
-| [readiness](#readiness) | Before first release or a significant change goes live |
-| [observe](#observe) | Defining service objectives, signals, alerts and dashboards |
+| [readiness](#readiness) | Before first release or a significant change goes live (including service signals and alerts) |
 | [incident](#incident) | Something is broken or degraded for users now |
 | [postmortem](#postmortem) | After an incident or near miss |
 | [outcomes](#outcomes) | Checking whether delivered work produced the intended business value |
@@ -21,29 +20,19 @@
 **Operational readiness** — Confirm a system can be operated before it goes live.
 
 - Owner and on-call (or responsible person) named; escalation path written down.
-- Signals exist for the main user journey: is it working, how fast, how many errors.
+- Signals and alerts exist for the main user journey: write one or two user-facing service objectives (how fast, how many errors), alert on symptoms users feel rather than noisy internals, give every alert an owner and runbook link, and track queue age and quality for human or AI steps.
 - Rollback or forward-fix path tested; data migrations reversible or protected by backup.
 - Runbook covers start, stop, common failures and who to call. Training done for human operators.
 - Limits and costs known: capacity, quotas, supplier rate limits, spend alerts.
-- Outcome measurement planned: metric, baseline, `measure_at` on the objective.
+- Outcome measurement planned: metric, baseline, `measure_at` on the objective (see [outcomes](#outcomes)).
 
 ### Completion
 
-A named owner could handle the first failure tonight without the builder.
+A named owner could handle the first failure tonight without the builder, and user-facing failures page someone with enough context to act.
 
 ## observe
 
-**Observe** — Define service objectives, signals and alerts that reflect user experience.
-
-- Write one or two service objectives per user journey (e.g. 99.5% of bundles validated within 2 s over 28 days).
-- Alert on symptoms users feel and on fast error-budget burn, not on every internal metric.
-- Every alert has an owner and a runbook link; an alert nobody acts on is removed.
-- For human or AI steps, track queue age, rework rate and quality samples, not only throughput.
-- Keep dashboards few: one per journey, starting with the objective.
-
-### Completion
-
-A failure that matters to users pages someone with enough context to act.
+*(Merged into [readiness](#readiness) to avoid collision with the `chimera observe` CLI command.)*
 
 ## incident
 

@@ -40,13 +40,13 @@ Acceptance `source` records are also loaded in full. Use the weakest link that i
 
 ## Common fields
 
-`id` (stable sequential ID such as `TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`, `RULE-001`, `POL-001`, `OBJ-001`, `CAP-001`; `chimera new` assigns the next unused number), `type`, `title`, `summary` (one sentence), `status`, `owner`. Rules, policies and active decisions also need `authority` and `source`. Decisions need `recorded_at`, optionally `effective_from`. Any record may have `review_by`. Rules may be `critical: true` (their automated criteria then need a sensitivity check, and manual criteria a human judge). Components and processes list `paths` they describe. Objectives carry `stage`, `metric`, `baseline`, `measure_at`.
+`id` (stable sequential ID such as `TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`, `RULE-001`, `POL-001`, `OBJ-001`, `CAP-001`; `chimera new` assigns the next unused number), `type`, `title`, `summary` (one sentence), `status`, `owner`. Rules, policies and active decisions also need `authority` and `source`. Decisions need `recorded_at`, optionally `effective_from`. Any record may have `review_by`. Rules may be `critical: true` (their automated criteria then need a sensitivity check, and manual criteria a human judge). Components and processes list `paths` they describe. Rules, policies, and accepted decisions may also list optional `paths` (specific path globs, not blanket `*` or `**`; use `scope: [global]` for project-wide policies): `context` and `start` load matching path-scoped rules automatically, `impact --changed` surfaces them mid-task, and `finish` flags newly hit rules as drift until reconciled. Objectives carry `stage`, `metric`, `baseline`, `measure_at`.
 
 ## Tasks
 
-Local mode saves contract fields at `start`. GitHub mode protects them at `ready`. Contract fields include `outcome`, `mode`, `acceptance`, `out_of_scope`, `constrained_by`, `governed_by`, `implements`, `depends_on`.
+Local mode saves contract fields at `start`. GitHub mode protects them at `ready`. Contract fields include `outcome`, `mode`, `acceptance`, `out_of_scope`, `constrained_by`, `governed_by`, `implements`, `depends_on`, `owns` (optional list of path/glob patterns that scope parallel writes, local evidence, revision hashes, and drift checks).
 
-Free fields: `status`, `claimed_by`, `progress`, `reconciled`, `delivery`, `owns` (optional list of path/glob patterns an Engineer may modify during parallel execution), `skills`, and the Markdown body.
+Free fields: `status`, `claimed_by`, `progress`, `reconciled`, `delivery`, `skills`, and the Markdown body.
 
 ```yaml
 acceptance:

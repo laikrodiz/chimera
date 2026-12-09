@@ -1,9 +1,17 @@
 ---
 name: chimera
-description: "Plan, produce and change anything a business delivers (software, documents, courses, processes, research, campaigns, events) through routed skills, durable project knowledge, bounded tasks and evidence-based verification. Use for discovery, building or producing, operations, security, incidents, delivery, or improving how the work is done."
+description: "Chimera workflow for software, documents, processes, and research with evidence-based verification (tools/chimera.py). Use ONLY when the user explicitly requests Chimera (for example /chimera or 'use chimera') OR when chimera.yml exists in the current project. Never auto-activate in projects using another workflow or SDLC (such as lean-sdlc, superpowers, pstack, or custom AGENTS.md/CLAUDE.md workflows) unless the user explicitly asks."
 ---
 
 # Chimera — System development lifecycle
+
+## Activation guard (read first)
+
+Run Chimera **only** when one of these two conditions is true:
+1. The user explicitly asked to use Chimera (for example, `/chimera`, *"use chimera"*, or *"run chimera"*).
+2. The current project root already contains `chimera.yml` (and no explicit instruction selects another workflow).
+
+If the current project uses another SDLC or workflow (such as `lean-sdlc`, `superpowers`, `pstack`, `sdlc.yml`, or project-specific `AGENTS.md`/`CLAUDE.md` workflow rules) and the user did **not** explicitly ask for Chimera, stop immediately and do not apply Chimera rules, files, or commands. Never mix Chimera into a project running another workflow unless the user explicitly tells you to.
 
 ## Fundamentals
 

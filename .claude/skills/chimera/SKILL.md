@@ -1,6 +1,6 @@
 ---
 name: chimera
-description: "Plan, produce and change anything a business delivers (software, documents, courses, processes, research, campaigns, events) through routed skills, durable project knowledge, bounded tasks and evidence-based verification. Use for discovery, building or producing, operations, security, incidents, delivery, or improving how the work is done."
+description: "Chimera workflow for software, documents, processes, and research with evidence-based verification (tools/chimera.py). Use ONLY when the user explicitly requests Chimera (for example /chimera or 'use chimera') OR when chimera.yml exists in the current project. Never auto-activate in projects using another workflow or SDLC (such as lean-sdlc, superpowers, pstack, or custom AGENTS.md/CLAUDE.md workflows) unless the user explicitly asks."
 ---
 
 Read and follow `.agents/skills/chimera/SKILL.md`. Resolve its relative links from `.agents/skills/chimera/`.

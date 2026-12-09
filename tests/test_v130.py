@@ -1609,6 +1609,119 @@ class Chimera130Tests(unittest.TestCase):
             self.assertEqual(imp_fp.returncode, 0, imp_fp.stdout + imp_fp.stderr)
             self.assertNotIn("product/intent", imp_fp.stdout, f"false positive product/intent for: {unrelated}")
 
+    def test_v133_cross_check_streak_verifier_tiers_wave_siblings_and_diagnose(self):
+        # 1. Anti-wandering guidance in diagnose/root-cause
+        diag = (PACKAGE / ".agents/skills/chimera/references/diagnose.md").read_text(encoding="utf-8")
+        self.assertIn("Time-box passive code reading", diag)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(run_cli("--root", tmp, "init", "--kind", "software").returncode, 0)
+            git_init(root)
+            check_a = "import pathlib, sys; sys.exit(0 if 'OK' in pathlib.Path('src/a/x.py').read_text() else 1)"
+            check_b = "import pathlib, sys; sys.exit(0 if 'OK' in pathlib.Path('src/b/y.py').read_text() else 1)"
+            yml = (root / "chimera.yml").read_text(encoding="utf-8")
+            yml = (
+                yml.replace(
+                    "checks:\n",
+                    "checks:\n"
+                    f"  check-a:\n    command: [python3, -c, {json.dumps(check_a)}]\n    covers: [\"src/a/**\"]\n"
+                    f"  check-b:\n    command: [python3, -c, {json.dumps(check_b)}]\n    covers: [\"src/b/**\"]\n",
+                )
+                .replace("always: []", "always: [check-a, check-b]")
+            )
+            (root / "chimera.yml").write_text(yml, encoding="utf-8")
+            (root / "src/a").mkdir(parents=True)
+            (root / "src/b").mkdir(parents=True)
+            (root / "src/a/x.py").write_text("OK\n", encoding="utf-8")
+            (root / "src/b/y.py").write_text("OK\n", encoding="utf-8")
+            (root / "knowledge/features").mkdir(parents=True, exist_ok=True)
+            (root / "knowledge/features/FEAT-001.md").write_text(
+                "---\nid: FEAT-001\ntype: feature\ntitle: F\nsummary: F.\nstatus: active\nowner: lead\n---\n",
+                encoding="utf-8",
+            )
+            (root / "tasks/TASK-001-a.md").write_text(
+                "---\nid: TASK-001\ntype: task\ntitle: Audio presets\nsummary: Store presets.\nstatus: ready\nowner: lead\n"
+                "mode: standard\noutcome: Presets saved.\nimplements: [FEAT-001]\nowns: [\"src/a/**\"]\n"
+                "skills: [build/implement, verify/tests]\nacceptance:\n"
+                "- id: AC-1\n  source: [FEAT-001]\n  expect: A passes.\n  method: automated\n  check: check-a\n---\n",
+                encoding="utf-8",
+            )
+            (root / "tasks/TASK-002-b.md").write_text(
+                "---\nid: TASK-002\ntype: task\ntitle: Preset UI\nsummary: Render presets.\nstatus: ready\nowner: lead\n"
+                "mode: rigorous\noutcome: UI renders presets.\nimplements: [FEAT-001]\nowns: [\"src/b/**\"]\n"
+                "skills: [build/implement, verify/tests]\nacceptance:\n"
+                "- id: AC-1\n  source: [FEAT-001]\n  expect: B passes.\n  method: automated\n  check: check-b\n---\n",
+                encoding="utf-8",
+            )
+            (root / "tasks/TASK-003-sec.md").write_text(
+                "---\nid: TASK-003\ntype: task\ntitle: Security review\nsummary: Check auth.\nstatus: ready\nowner: lead\n"
+                "mode: standard\noutcome: Auth verified.\nimplements: [FEAT-001]\nowns: [\"src/c/**\"]\n"
+                "skills: [security/threat-model, verify/review]\nacceptance:\n"
+                "- id: AC-1\n  source: [FEAT-001]\n  expect: A passes.\n  method: automated\n  check: check-a\n---\n",
+                encoding="utf-8",
+            )
+            git_commit_all(root, "base")
+
+            # 2. Cross-check failing revisions (check-a -> check-b -> check-a) trigger 3-revision fallback hint
+            (root / "src/a/x.py").write_text("BAD1\n", encoding="utf-8")
+            r1 = run_cli("--root", tmp, "finish")
+            self.assertEqual(r1.returncode, 1)
+            self.assertNotIn("consecutive revisions", r1.stdout)
+            # No-change rerun stays at 1
+            r1_same = run_cli("--root", tmp, "finish")
+            self.assertEqual(r1_same.returncode, 1)
+            self.assertNotIn("consecutive revisions", r1_same.stdout)
+            # Rev 2: fix check-a, break check-b (neither check alone is at streak 2)
+            (root / "src/a/x.py").write_text("OK\n", encoding="utf-8")
+            (root / "src/b/y.py").write_text("BAD2\n", encoding="utf-8")
+            r2 = run_cli("--root", tmp, "finish")
+            self.assertEqual(r2.returncode, 1)
+            self.assertNotIn("3 consecutive revisions", r2.stdout)
+            # Rev 3: fix check-b, break check-a -> cross-check streak hits 3!
+            (root / "src/b/y.py").write_text("OK\n", encoding="utf-8")
+            (root / "src/a/x.py").write_text("BAD3\n", encoding="utf-8")
+            r3 = run_cli("--root", tmp, "finish")
+            self.assertEqual(r3.returncode, 1)
+            self.assertIn("checks failed across 3 consecutive revisions", r3.stdout)
+            self.assertIn("open a recorded task", r3.stdout)
+            # Passing run resets any_failure_streak cleanly
+            (root / "src/a/x.py").write_text("OK\n", encoding="utf-8")
+            self.assertEqual(run_cli("--root", tmp, "finish").returncode, 0)
+            (root / "src/a/x.py").write_text("BAD4\n", encoding="utf-8")
+            r_after = run_cli("--root", tmp, "finish")
+            self.assertEqual(r_after.returncode, 1)
+            self.assertNotIn("consecutive revisions", r_after.stdout)
+            (root / "src/a/x.py").write_text("OK\n", encoding="utf-8")
+
+            # 3. Verifier model tier scales by task while staying one Verifier role
+            vb_std = run_cli("--root", tmp, "brief", "TASK-001", "--role", "verifier")
+            self.assertEqual(vb_std.returncode, 0, vb_std.stdout + vb_std.stderr)
+            self.assertIn("Lower tier (1–2 capability tiers below Lead", vb_std.stdout)
+            self.assertIn("Check model tier before reusing any Verifier", vb_std.stdout)
+
+            vb_rig = run_cli("--root", tmp, "brief", "TASK-002", "--role", "verifier")
+            self.assertEqual(vb_rig.returncode, 0, vb_rig.stdout + vb_rig.stderr)
+            self.assertIn("Lead's tier (flagship, high effort", vb_rig.stdout)
+            self.assertIn("Never reuse a lower-tier Verifier", vb_rig.stdout)
+
+            vb_sec = run_cli("--root", tmp, "brief", "TASK-003", "--role", "verifier")
+            self.assertEqual(vb_sec.returncode, 0, vb_sec.stdout + vb_sec.stderr)
+            self.assertIn("Lead's tier (flagship, high effort", vb_sec.stdout)
+
+            # 4. Engineer brief lists active wave siblings + shared-interface note only when siblings are active
+            self.assertEqual(run_cli("--root", tmp, "start", "TASK-001").returncode, 0)
+            eb_solo = run_cli("--root", tmp, "brief", "TASK-001", "--role", "engineer")
+            self.assertEqual(eb_solo.returncode, 0, eb_solo.stdout + eb_solo.stderr)
+            self.assertNotIn("Active wave siblings:", eb_solo.stdout)
+
+            self.assertEqual(run_cli("--root", tmp, "start", "TASK-002").returncode, 0)
+            eb_wave = run_cli("--root", tmp, "brief", "TASK-001", "--role", "engineer")
+            self.assertEqual(eb_wave.returncode, 0, eb_wave.stdout + eb_wave.stderr)
+            self.assertIn("Active wave siblings:", eb_wave.stdout)
+            self.assertIn("TASK-002: Preset UI | owns: src/b/** | outcome: UI renders presets.", eb_wave.stdout)
+            self.assertIn("Disjoint owns: does not guarantee independent behavior", eb_wave.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

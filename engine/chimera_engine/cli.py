@@ -1440,11 +1440,19 @@ def cmd_brief(project, args):
 
     support_tier = "One capability tier below Lead (same provider, medium effort); fallback to Lead model at medium effort. See references/coordinate.md."
     worktree_note = None
+    active_siblings = []
     if role == "engineer":
         model_tier = "Same model and reasoning effort as Lead (always match the main model unless user asks otherwise)."
         writable = (", ".join(owns) if owns else "UNDECLARED — set owns: on the task before parallel dispatch.")
         write_rules = "Edit only files inside owns:. Never edit tasks/**, knowledge/**, or chimera.yml. Work in an isolated Git worktree when in Git and commit locally before handback."
         report = "Return changed files, checks executed with results, commit hash/worktree path (in Git), and any blockers or assumptions."
+        for other in sorted(project.records.values(), key=lambda r: r.id):
+            if other.type == "task" and other.id != task.id and other.status == "active":
+                sib_owns = ", ".join(_task_owns(other)) or "(none)"
+                sib_outcome = str(other.meta.get("outcome") or other.summary or "").strip()
+                active_siblings.append(
+                    f"  - {other.id}: {other.meta.get('title')} | owns: {sib_owns} | outcome: {sib_outcome}"
+                )
         if is_git(project.root):
             c = closure(project, task.id)
             rec_paths = [task.path] + [project.get(i).path for i in c.full if i in project.records]
@@ -1472,7 +1480,24 @@ def cmd_brief(project, args):
         )
         report = "Return updated knowledge/PROJECT.md paths, summary of recorded truth, and any semantic conflicts for Lead."
     else:  # verifier
-        model_tier = support_tier + " Fresh independent context."
+        task_mode = str(task.meta.get("mode", "standard")).lower()
+        task_skills = [str(s).lower() for s in task.links("skills")]
+        needs_flagship = task_mode == "rigorous" or any(
+            s == "verify/review" or s.startswith(("security/", "design/")) for s in task_skills
+        )
+        if needs_flagship:
+            model_tier = (
+                "Lead's tier (flagship, high effort, fresh independent context; cross-provider only when the user names one) "
+                "— required for rigorous, architecture, design, or security verification. Never reuse a lower-tier Verifier "
+                "for this task. See references/coordinate.md."
+            )
+        else:
+            model_tier = (
+                "Lower tier (1–2 capability tiers below Lead, same provider, medium effort, fresh independent context) "
+                "for scripted tests and walkthrough trials; upgrade to Lead's tier (fresh session) if verification requires "
+                "architectural, security, or complex design judgment. Check model tier before reusing any Verifier. "
+                "See references/coordinate.md."
+            )
         writable = "READ-ONLY on repository files (temporary test/QA outputs outside the repo or under .chimera/local/ only)."
         write_rules = "Never edit source code, tests, knowledge/**, or tasks/**. Test against frozen inputs using real behavior, not mocks of the target."
         if local_wf:
@@ -1512,6 +1537,13 @@ def cmd_brief(project, args):
         lines.append(f"Question: {args.question.strip()}")
     if worktree_note:
         lines.append(f"Worktree note: {worktree_note}")
+    if active_siblings:
+        lines.append("Active wave siblings:")
+        lines.extend(active_siblings)
+        lines.append(
+            "Shared interface note: Disjoint owns: does not guarantee independent behavior. Keep shared interfaces, "
+            "data shapes, and runtime invariants aligned with the settled contracts below; flag any interface assumption to Lead."
+        )
     out_of_scope = task.meta.get("out_of_scope") or []
     if out_of_scope:
         lines.append("Out of scope: " + "; ".join(str(x) for x in out_of_scope))

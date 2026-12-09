@@ -1051,25 +1051,66 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
             count = 1
         failure_streaks[base_name] = {"count": count, "last_revision": version}
     active_failing = {k: v for k, v in failure_streaks.items() if k in failing_names}
+    prev_any = (
+        prev_report.get("any_failure_streak")
+        if isinstance(prev_report, dict)
+        and isinstance(prev_report.get("failure_streaks"), dict)
+        and isinstance(prev_report.get("any_failure_streak"), dict)
+        else None
+    )
+    prev_any_failed = any(
+        isinstance(v, dict) and v.get("state") == "failing" for v in prev_checks.values()
+    )
+    any_failure_streak = None
+    if failing_names:
+        if prev_any and isinstance(prev_any.get("count"), int) and prev_any["count"] >= 1:
+            any_count = prev_any["count"] if prev_any.get("last_revision") == version else prev_any["count"] + 1
+        elif prev_any_failed:
+            any_count = 1 if prev_rev == version else 2
+        else:
+            any_count = 1
+        any_failure_streak = {"count": any_count, "last_revision": version}
+    elif errors and prev_any and isinstance(prev_any.get("count"), int) and prev_any["count"] >= 1:
+        any_failure_streak = {
+            "count": prev_any["count"],
+            "last_revision": prev_any.get("last_revision"),
+        }
+
     if active_failing:
         top_name, top_info = min(active_failing.items(), key=lambda kv: (-kv[1]["count"], kv[0]))
         streak = top_info["count"]
-        if streak == 2:
-            hints.append(
-                f"Hint: {top_name} failed on 2 consecutive revisions; stop guessing and read diagnose/root-cause."
-            )
-        elif streak >= 3:
+        any_count = any_failure_streak["count"] if any_failure_streak else 0
+        if streak >= 3:
             if task is not None:
                 hints.append(
-                    f"Hint: {top_name} failed on {streak} consecutive revisions; stop speculative edits, "
-                    "note ruled-out hypotheses in the task body, test the underlying premise directly "
+                    f"Hint: {top_name} failed on {streak} consecutive revisions; if you are still chasing the same cause, "
+                    "stop speculative edits, note ruled-out hypotheses in the task body, test the underlying premise directly "
                     "(diagnose/root-cause), or escalate for an independent review."
                 )
             else:
                 hints.append(
                     f"Hint: {top_name} failed on {streak} consecutive revisions on the direct path; "
-                    "stop speculative edits, open a recorded task (`new task`), and investigate under diagnose/root-cause."
+                    "if you are still chasing the same cause, stop speculative edits, open a recorded task (`new task`), "
+                    "and investigate under diagnose/root-cause."
                 )
+        elif any_count >= 3:
+            failing_list = ", ".join(sorted(failing_names))
+            if task is not None:
+                hints.append(
+                    f"Hint: checks failed across {any_count} consecutive revisions ({failing_list}); "
+                    "if these failures share an underlying cause, stop speculative edits, note ruled-out hypotheses in the "
+                    "task body, test the underlying premise directly (diagnose/root-cause), or escalate for an independent review."
+                )
+            else:
+                hints.append(
+                    f"Hint: checks failed across {any_count} consecutive revisions on the direct path ({failing_list}); "
+                    "if these failures share an underlying cause, stop speculative edits, open a recorded task (`new task`), "
+                    "and investigate under diagnose/root-cause."
+                )
+        elif streak == 2:
+            hints.append(
+                f"Hint: {top_name} failed on 2 consecutive revisions; stop guessing and read diagnose/root-cause."
+            )
 
     after_files = working_files(project)
     after_checked, after_links = _checked_inputs(project, after_files, task)
@@ -1115,6 +1156,8 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
     }
     if failure_streaks:
         report["failure_streaks"] = failure_streaks
+    if any_failure_streak:
+        report["any_failure_streak"] = any_failure_streak
     if verdict == "verified" and task is not None:
         owns = _task_scope_patterns(task)
         if owns:

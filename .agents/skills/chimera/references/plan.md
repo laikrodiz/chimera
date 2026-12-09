@@ -22,7 +22,7 @@
 - Include technical, editorial, training, operational, and external-provider work required for the outcome.
 - Create shared foundations first only when they materially unblock later tasks. Avoid planning entire technical layers before useful behavior appears.
 - Mark real prerequisite dependencies and distinguish them from merely related work. Check the graph for cycles and unresolved interfaces.
-- Parallelize tasks with independent mutations and stable contracts. Assign explicit integration and system-level verification responsibility.
+- Parallelize tasks with independent mutations and stable contracts. Disjoint `owns:` alone does not guarantee independent behavior: freeze shared interfaces, data shapes, and runtime invariants before starting a parallel wave, or serialize producer and consumer tasks with `depends_on:`. Assign explicit integration and system-level verification responsibility.
 - Split tasks that cannot be reviewed or recovered coherently; merge fragments that have no independently useful result.
 - Keep backlog detail proportionate to certainty. Refine near-term tasks; avoid specifying distant hypothetical work.
 

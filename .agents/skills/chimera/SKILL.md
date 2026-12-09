@@ -28,7 +28,7 @@ Read `workflow` in `chimera.yml` (default when omitted: `github`; `init` writes 
 
 ## Multi-agent execution (auto-parallelize when earned)
 
-**Lead** (main agent) builds single tasks directly — never spawn 1 Engineer for 1 coupled task. Launch parallel **Engineers** automatically (no opt-in needed) whenever `ready` returns **2+ disjoint tasks** for the current request, and dispatch **Scout**, **Maintainer**, and **Verifier** only when they have a distinct result to produce (support roles explicitly select one capability tier below Lead from the same provider at medium effort; always prefix subagent titles with the exact role: `Scout Audio`, `Engineer TASK-001`, `Maintainer Docs`, `Verifier TASK-001`). See [Coordinate](references/coordinate.md#delegate) for the full wave, `integrate` → `land`, and reuse protocol.
+**Lead** (main agent) builds single tasks directly — never spawn 1 Engineer for 1 coupled task. Launch parallel **Engineers** automatically (no opt-in needed) whenever `ready` returns **2+ disjoint tasks** with settled shared interfaces for the current request, and dispatch **Scout**, **Maintainer**, and **Verifier** only when they have a distinct result to produce (`Scout` and `Maintainer` select one tier below Lead from the same provider at medium effort; `Verifier` is task-matched — 1–2 tiers below Lead for routine tests/trials, or Lead's flagship tier for `rigorous`, architecture, design, or security review; always prefix subagent titles with the exact role: `Scout Audio`, `Engineer TASK-001`, `Maintainer Docs`, `Verifier TASK-001`). See [Coordinate](references/coordinate.md#delegate) for the full wave, `integrate` → `land`, and reuse protocol.
 
 ## User feedback (five clear moments)
 

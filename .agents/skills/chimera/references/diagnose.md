@@ -18,6 +18,7 @@
 **Root cause** — Find and correct the causal source of defects, failed verification, and operational breakdowns.
 
 - Capture the smallest representative reproduction, expected behavior, observed behavior, and environment.
+- Time-box passive code reading: if reading files has not quickly narrowed the suspect area into a testable hypothesis, stop reading blindly—run a minimal reproduction or trace to observe real runtime state, dispatch a read-only Scout to map real callers and entry points, or ask the user to confirm the right area.
 - Trace backward from the symptom to the earliest invalid state or decision. Instrument missing evidence.
 - Form competing hypotheses and choose experiments that distinguish them. Consider common characteristics across failures, not only their magnitude.
 - After repeated failure of the same approach, test the underlying premise directly. Note ruled-out hypotheses and key evidence in the task body so they survive context resets.

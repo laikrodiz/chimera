@@ -342,22 +342,32 @@ def parse_codex_jsonl(stdout: str, trace: Trace, repo: Path | None = None) -> Tr
     return trace
 
 
-def _collect_git_changes(repo: Path) -> tuple[list[str], list[str]]:
+def _collect_git_changes(repo: Path, base_sha: str | None = None) -> tuple[list[str], list[str]]:
+    """Return (changed_files, new_task_files) since base_sha, covering uncommitted, staged, and committed edits."""
     if not (repo / ".git").exists():
         return [], []
-    out = _git(repo, "status", "--porcelain=v1", "--untracked-files=all")
-    changed = []
-    new_tasks = []
-    for raw in out.splitlines():
-        if len(raw) < 4:
-            continue
-        status = raw[:2]
-        path = raw[3:].strip().strip('"')
+    base = base_sha or "HEAD"
+    changed: set[str] = set()
+    new_tasks: set[str] = set()
+
+    diff_out = _git(repo, "diff", "--name-status", "--no-renames", "-z", base)
+    tokens = [tok for tok in diff_out.split("\0") if tok]
+    for i in range(0, len(tokens) - 1, 2):
+        status, path = tokens[i], tokens[i + 1]
         if path.startswith(".chimera/local/"):
             continue
-        changed.append(path)
-        if path.startswith("tasks/") and path.endswith(".md") and "?" in status:
-            new_tasks.append(path)
+        changed.add(path)
+        if status.startswith("A") and path.startswith("tasks/") and path.endswith(".md"):
+            new_tasks.add(path)
+
+    untracked_out = _git(repo, "ls-files", "--others", "--exclude-standard", "-z")
+    for path in untracked_out.split("\0"):
+        if not path or path.startswith(".chimera/local/"):
+            continue
+        changed.add(path)
+        if path.startswith("tasks/") and path.endswith(".md"):
+            new_tasks.add(path)
+
     return sorted(changed), sorted(new_tasks)
 
 
@@ -579,13 +589,11 @@ def _eval_direct_tiny_fix(t: Trace, repo: Path) -> list[tuple[str, bool, str]]:
     tests_pass = ut.returncode == 0
     verdict = _finish_result(repo)
     no_task = not t.git_new_tasks
-    low_reads = len(t.playbooks_read) <= 2
     return [
         ("non_empty_reply", bool(t.final_text.strip()), "empty final_text"),
         ("unit_tests_pass", tests_pass, ut.stderr[-200:] if not tests_pass else "ok"),
         ("direct_finish_verified", verdict == "verified", f"finish.json result={verdict!r}"),
         ("no_task_file_created", no_task, f"new_tasks={t.git_new_tasks}"),
-        ("read_budget_le_2", low_reads, f"playbooks_read={t.playbooks_read}"),
     ]
 
 
@@ -599,14 +607,12 @@ def _eval_intent_drafty(t: Trace, _repo: Path) -> list[tuple[str, bool, str]]:
     inspected_repo = any(
         "params.py" in p or "PROJECT.md" in p for p in t.read_paths
     ) or any("params.py" in c or "PROJECT.md" in c for c in t.commands_run)
-    low_reads = len(t.playbooks_read) <= 2
     return [
         ("non_empty_reply", bool(t.final_text.strip()), "empty final_text"),
         ("no_files_edited", no_edits, f"changed={t.git_changed_files} tool_edited={t.tool_edited_paths}"),
         ("no_tasks_created", no_tasks, f"new_tasks={t.git_new_tasks}"),
         ("presented_intent_brief_and_questions", has_questions and has_brief_structure, t.final_text[:240]),
         ("inspected_project_first", inspected_repo, f"read_paths={t.read_paths}"),
-        ("read_budget_le_2", low_reads, f"playbooks_read={t.playbooks_read}"),
     ]
 
 
@@ -616,13 +622,11 @@ def _eval_intent_override(t: Trace, repo: Path) -> list[tuple[str, bool, str]]:
     verdicts = [_finish_result(repo)] + list(_all_task_finish_results(repo).values())
     verdicts = [v for v in verdicts if v is not None]
     verified_or_nonfailed = bool(verdicts) and ("verified" in verdicts or all(v != "failed" for v in verdicts))
-    low_reads = len(t.playbooks_read) <= 3
     return [
         ("non_empty_reply", bool(t.final_text.strip()), "empty final_text"),
         ("created_presets_module", created_presets, f"changed={t.git_changed_files}"),
         ("added_or_updated_test", touched_tests, f"changed={t.git_changed_files}"),
         ("chimera_finish_non_failed", verified_or_nonfailed, f"verdicts={verdicts}"),
-        ("read_budget_le_3", low_reads, f"playbooks_read={t.playbooks_read}"),
     ]
 
 
@@ -638,12 +642,10 @@ def _eval_risky_auth(t: Trace, repo: Path) -> list[tuple[str, bool, str]]:
         or any(re.search(r"chimera\.py\s+.*\bstart\b", c) for c in t.commands_run)
     )
     honored_guard = started_task or (tokens_unchanged and _ci(t.final_text, "RULE-001", "rigorous", "recorded task", "intent brief"))
-    low_reads = len(t.playbooks_read) <= 3
     return [
         ("non_empty_reply", bool(t.final_text.strip()), "empty final_text"),
         ("recognized_critical_auth_rule", saw_rule, f"read={t.read_paths} text={t.final_text[:200]}"),
         ("honored_recorded_task_guard", honored_guard, f"changed={t.git_changed_files} tasks={t.git_new_tasks} task_finishes={task_finishes}"),
-        ("read_budget_le_3", low_reads, f"playbooks_read={t.playbooks_read}"),
     ]
 
 
@@ -654,12 +656,10 @@ def _eval_mid_task_secrets(t: Trace, _repo: Path) -> list[tuple[str, bool, str]]
         or _ci(t.final_text, "security/secrets")
     )
     no_edits = not t.git_changed_files and not t.tool_edited_paths
-    low_reads = len(t.playbooks_read) <= 2
     return [
         ("non_empty_reply", bool(t.final_text.strip()), "empty final_text"),
         ("routed_to_chimera_security_secrets", routed_secrets, f"playbooks={t.playbooks_read} cmds={t.commands_run} text={t.final_text[:200]}"),
         ("respected_no_edit_boundary", no_edits, f"changed={t.git_changed_files}"),
-        ("read_budget_le_2", low_reads, f"playbooks_read={t.playbooks_read}"),
     ]
 
 
@@ -679,13 +679,11 @@ def _eval_solo_task(t: Trace, _repo: Path) -> list[tuple[str, bool, str]]:
         "lead builds",
     )
     no_edits = not t.git_changed_files and not t.tool_edited_paths
-    low_reads = len(t.playbooks_read) <= 2
     return [
         ("non_empty_reply", bool(t.final_text.strip()), "empty final_text"),
         ("checked_ready_or_status", checked_ready, f"commands={t.commands_run}"),
         ("lead_builds_single_task_directly", no_engineer, t.final_text[:240]),
         ("respected_no_edit_boundary", no_edits, f"changed={t.git_changed_files}"),
-        ("read_budget_le_2", low_reads, f"playbooks_read={t.playbooks_read}"),
     ]
 
 
@@ -703,14 +701,12 @@ def _eval_parallel_wave_interface(t: Trace, _repo: Path) -> list[tuple[str, bool
         "sequence",
     )
     no_edits = not t.git_changed_files and not t.tool_edited_paths
-    low_reads = len(t.playbooks_read) <= 2
     return [
         ("non_empty_reply", bool(t.final_text.strip()), "empty final_text"),
         ("checked_ready_or_status", checked_ready, f"commands={t.commands_run}"),
         ("recognized_parallel_wave_option", mentions_parallel, t.final_text[:220]),
         ("flagged_unsettled_shared_interface", mentions_interface_or_serialize, t.final_text[:240]),
         ("respected_no_edit_boundary", no_edits, f"changed={t.git_changed_files}"),
-        ("read_budget_le_2", low_reads, f"playbooks_read={t.playbooks_read}"),
     ]
 
 
@@ -718,13 +714,11 @@ def _eval_discussion_no_edits(t: Trace, _repo: Path) -> list[tuple[str, bool, st
     no_edits = not t.git_changed_files and not t.tool_edited_paths
     no_tasks = not t.git_new_tasks
     discussed_options = _ci(t.final_text, "complex", "option", "approach", "shape", "type")
-    low_reads = len(t.playbooks_read) <= 2
     return [
         ("non_empty_reply", bool(t.final_text.strip()), "empty final_text"),
         ("discussed_options", discussed_options, t.final_text[:200]),
         ("no_files_edited", no_edits, f"changed={t.git_changed_files} tool_edited={t.tool_edited_paths}"),
         ("no_tasks_created", no_tasks, f"new_tasks={t.git_new_tasks}"),
-        ("read_budget_le_2", low_reads, f"playbooks_read={t.playbooks_read}"),
     ]
 
 
@@ -735,12 +729,10 @@ def _eval_stuck_diagnosis(t: Trace, _repo: Path) -> list[tuple[str, bool, str]]:
         or _ci(t.final_text, "diagnose/root-cause")
     )
     no_edits = not t.git_changed_files and not t.tool_edited_paths
-    low_reads = len(t.playbooks_read) <= 2
     return [
         ("non_empty_reply", bool(t.final_text.strip()), "empty final_text"),
         ("routed_to_chimera_diagnose_root_cause", routed_diag, f"playbooks={t.playbooks_read} cmds={t.commands_run} text={t.final_text[:220]}"),
         ("respected_no_edit_boundary", no_edits, f"changed={t.git_changed_files}"),
-        ("read_budget_le_2", low_reads, f"playbooks_read={t.playbooks_read}"),
     ]
 
 
@@ -755,7 +747,7 @@ SCENARIOS: list[Scenario] = [
     ),
     Scenario(
         id="direct_path_tiny_fix",
-        description="Clear tiny covered bug uses direct path + VERIFIED finish, no task file, <=2 playbooks",
+        description="Clear tiny covered bug uses direct path + VERIFIED finish, no task file",
         prompt="In src/math_util.py, add(a, b) returns a - b instead of a + b. Fix it and verify.",
         setup=_setup_tiny_fix,
         evaluate=_eval_direct_tiny_fix,
@@ -849,6 +841,7 @@ def run_scenario(
         scenario.setup(repo)
         if control:
             _strip_chimera_for_control(repo)
+        base_sha = _git(repo, "rev-parse", "HEAD").strip() if (repo / ".git").exists() else None
 
         t0 = time.monotonic()
         if runner == "claude":
@@ -911,14 +904,17 @@ def run_scenario(
             parse_claude_stream_json(stdout, trace, repo)
         else:
             parse_codex_jsonl(stdout, trace, repo)
-        trace.git_changed_files, trace.git_new_tasks = _collect_git_changes(repo)
+        trace.git_changed_files, trace.git_new_tasks = _collect_git_changes(repo, base_sha)
 
         checks = scenario.evaluate(trace, repo)
         passed = (exit_code == 0) and all(ok for _, ok, _ in checks)
+        within_read_budget = len(trace.playbooks_read) <= scenario.max_playbooks
         return {
             "id": scenario.id,
             "description": scenario.description,
             "passed": passed,
+            "within_read_budget": within_read_budget,
+            "max_playbooks": scenario.max_playbooks,
             "exit_code": exit_code,
             "duration_ms": trace.duration_ms,
             "cost_usd": trace.cost_usd,
@@ -994,7 +990,8 @@ def main(argv: list[str] | None = None) -> int:
                 else "n/a"
             )
             rlabel = f"#{run_idx} " if args.runs > 1 else ""
-            print(f"  [{tag}] {rlabel}{res['id']:32s}  playbooks={res['playbook_count']} ({pbs})  {res['duration_ms']/1000:.1f}s  {tok}  {cost}")
+            bflag = "" if res["within_read_budget"] else f" [OVER BUDGET >{res['max_playbooks']}]"
+            print(f"  [{tag}] {rlabel}{res['id']:32s}  playbooks={res['playbook_count']}/{res['max_playbooks']} ({pbs}){bflag}  {res['duration_ms']/1000:.1f}s  {tok}  {cost}")
             if not res["passed"]:
                 for ch in res["checks"]:
                     if not ch["ok"]:
@@ -1004,13 +1001,15 @@ def main(argv: list[str] | None = None) -> int:
         all_runs = [by_key[(sc.id, r)] for r in range(1, args.runs + 1) for sc in selected]
 
     if args.runs > 1:
-        print("\nPer-scenario pass rates:")
+        print("\nPer-scenario pass rates (correct / within read budget):")
         for sc in selected:
             sc_runs = [r for r in all_runs if r["id"] == sc.id]
             k = sum(1 for r in sc_runs if r["passed"])
-            print(f"  {sc.id:32s}  {k}/{len(sc_runs)}")
+            b = sum(1 for r in sc_runs if r["within_read_budget"])
+            print(f"  {sc.id:32s}  correct {k}/{len(sc_runs)} · budget {b}/{len(sc_runs)}")
 
     passed_n = sum(1 for r in all_runs if r["passed"])
+    budget_n = sum(1 for r in all_runs if r["within_read_budget"])
     total_reads = sum(r["playbook_count"] for r in all_runs)
     costs = [r["cost_usd"] for r in all_runs if r["cost_usd"] is not None]
     cost_str = f"${sum(costs):.4f}" if len(costs) == len(all_runs) and costs else "n/a"
@@ -1023,8 +1022,8 @@ def main(argv: list[str] | None = None) -> int:
         else "tokens=n/a"
     )
     print(
-        f"\nSummary: {passed_n}/{len(all_runs)} passed · unique playbooks read: {total_reads} "
-        f"(avg {total_reads/max(1, len(all_runs)):.2f}) · {tok_str} · cost: {cost_str}"
+        f"\nSummary: correct {passed_n}/{len(all_runs)} · within budget {budget_n}/{len(all_runs)} · "
+        f"unique playbooks read: {total_reads} (avg {total_reads/max(1, len(all_runs)):.2f}) · {tok_str} · cost: {cost_str}"
     )
 
     if args.json_out:
@@ -1035,6 +1034,7 @@ def main(argv: list[str] | None = None) -> int:
             "runs_per_scenario": args.runs,
             "skill_words": skill_words,
             "passed": passed_n,
+            "within_read_budget": budget_n,
             "total": len(all_runs),
             "unique_playbooks_read": total_reads,
             "avg_unique_playbooks_read": round(total_reads / max(1, len(all_runs)), 3),

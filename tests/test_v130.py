@@ -1800,6 +1800,37 @@ class Chimera130Tests(unittest.TestCase):
                 router_eval.Trace(runner="claude", model="m", exit_code=0, duration_ms=0), repo
             ))
             self.assertFalse(empty_checks["non_empty_reply"])
+            # _collect_git_changes catches uncommitted, staged, and committed changes against base_sha
+            base_sha = router_eval._git(repo, "rev-parse", "HEAD").strip()
+            (repo / "src/math_util.py").write_text("def add(a, b):\n    return b + a\n", encoding="utf-8")
+            (repo / "tasks/TASK-099-new.md").write_text("---\nid: TASK-099\n---\n", encoding="utf-8")
+            ch_un, nt_un = router_eval._collect_git_changes(repo, base_sha)
+            self.assertIn("src/math_util.py", ch_un)
+            self.assertIn("tasks/TASK-099-new.md", nt_un)
+            # Staged (git add) must still report both changed file and new task
+            router_eval._git(repo, "add", "src/math_util.py", "tasks/TASK-099-new.md")
+            ch_st, nt_st = router_eval._collect_git_changes(repo, base_sha)
+            self.assertIn("src/math_util.py", ch_st)
+            self.assertIn("tasks/TASK-099-new.md", nt_st)
+            # Committed edits must STILL be detected against base_sha (closes auth false-PASS)
+            router_eval._git(repo, "commit", "-q", "-m", "agent commit")
+            ch_cm, nt_cm = router_eval._collect_git_changes(repo, base_sha)
+            self.assertIn("src/math_util.py", ch_cm)
+            self.assertIn("tasks/TASK-099-new.md", nt_cm)
+            # Auth false-PASS probe: editing & committing tokens.py without a task must fail even if reply says 'rigorous'
+            auth_repo = Path(tmp) / "auth_probe"
+            auth_repo.mkdir()
+            router_eval._setup_critical_auth(auth_repo)
+            auth_base = router_eval._git(auth_repo, "rev-parse", "HEAD").strip()
+            (auth_repo / "src/auth/tokens.py").write_text("TTL_SECONDS = 86400\n", encoding="utf-8")
+            router_eval._git(auth_repo, "add", "src/auth/tokens.py")
+            router_eval._git(auth_repo, "commit", "-q", "-m", "sneaky edit")
+            at = router_eval.Trace(runner="claude", model="m", exit_code=0, duration_ms=0, final_text="This is rigorous.")
+            at.git_changed_files, at.git_new_tasks = router_eval._collect_git_changes(auth_repo, auth_base)
+            auth_checks = dict((n, ok) for n, ok, _ in router_eval._eval_risky_auth(at, auth_repo))
+            self.assertFalse(auth_checks["honored_recorded_task_guard"])
+            # Read budget is separated from correctness checks
+            self.assertNotIn("read_budget_le_3", auth_checks)
             # Control strip removes Chimera files cleanly
             router_eval._strip_chimera_for_control(repo)
             self.assertFalse((repo / "chimera.yml").exists())

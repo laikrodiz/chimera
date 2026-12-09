@@ -937,23 +937,29 @@ def cmd_brief(project, args):
     owns = _task_owns(task)
     ctx_text, code = render(project, task.id, args.max_chars)
 
+    support_tier = (
+        "Explicitly select the current-generation model one capability tier below Coordinator from the same provider "
+        "and connection at medium reasoning effort (check active catalog and known tier order; e.g. Astra->Sol->Terra, "
+        "Opus->Sonnet->Haiku, Pro/flagship->Flash->Flash Lite). If unavailable or uncertain, select Coordinator's exact "
+        "model at medium effort (or Coordinator's effort if medium is unsupported). Never silently switch providers."
+    )
     if role == "engineer":
-        model_tier = "Same model and reasoning effort as Coordinator."
+        model_tier = "Same model and reasoning effort as Coordinator (always match the main model unless the user asks otherwise)."
         writable = (", ".join(owns) if owns else "UNDECLARED — Coordinator must set owns: on the task before parallel dispatch.")
         write_rules = "Edit only files inside owns:. Never edit tasks/**, knowledge/**, or chimera.yml. Work in an isolated Git worktree when in Git and commit locally before handback."
         report = "Return changed files, checks executed with results, commit hash/worktree path (in Git), and any blockers or assumptions."
     elif role == "scout":
-        model_tier = "One capability tier below Coordinator (same provider, medium effort); fallback to Coordinator model at medium effort if unavailable."
+        model_tier = support_tier
         writable = "READ-ONLY (no repository file edits)."
         write_rules = "Do not edit files, create tasks, or run acceptance merges. Answer the bounded question from direct evidence."
         report = "Return a compact reading map: exact files, symbols, callers, contracts, tests, constraints, and unresolved gaps."
     elif role == "maintainer":
-        model_tier = "One capability tier below Coordinator (same provider, medium effort); fallback to Coordinator model at medium effort if unavailable."
+        model_tier = support_tier
         writable = "knowledge/** and PROJECT.md only."
         write_rules = "Never edit source code, tests, tasks/**, or chimera.yml. Keep one authoritative record per durable fact."
         report = "Return updated knowledge/PROJECT.md paths, summary of recorded truth, and any semantic conflicts for Coordinator."
     else:  # verifier
-        model_tier = "One capability tier below Coordinator (same provider, medium effort); fallback to Coordinator model at medium effort if unavailable. Use a fresh independent context."
+        model_tier = support_tier + " Use a fresh independent context."
         writable = "READ-ONLY on repository files (temporary test/QA outputs outside the repo or under .chimera/local/ only)."
         write_rules = "Never edit source code, tests, knowledge/**, or tasks/**. Test against frozen inputs using real behavior, not mocks of the target."
         report = "Return PASS or FAIL per acceptance criterion, exact commands/trials executed, observed results, and evidence limits."

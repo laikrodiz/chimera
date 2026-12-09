@@ -5,4 +5,4 @@ Layers:
   Engine    chimera_engine/          this package: retrieval, validation, verification, gate
   Adapters  chimera_engine/adapters/ identity and approvals (local, GitHub)
 """
-VERSION = "1.1.1"
+VERSION = "1.1.2"

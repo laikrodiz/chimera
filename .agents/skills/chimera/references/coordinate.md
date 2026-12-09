@@ -28,7 +28,15 @@
 | **Maintainer** | `knowledge/**` and `PROJECT.md` only | One capability tier below Coordinator (same provider, medium effort) |
 | **Verifier** | None in repo (temporary test outputs outside repo or under `.chimera/local/` only) | One capability tier below Coordinator (same provider, medium effort; fresh independent context) |
 
-If the exact one-tier-lower model is unavailable or uncertain, keep the Coordinator's model at medium effort. Honor explicit user overrides. Never silently switch providers.
+### Child model profile
+
+- **Engineers** always use the **Coordinator's exact model and reasoning effort** unless the user asks for a different model.
+- **Scout, Maintainer, and Verifier** must **explicitly** select the current-generation model **one capability tier below the Coordinator from the same model provider**, at **medium reasoning effort**, using the host's model and effort controls (do not leave model unset if the host defaults to inheriting the Coordinator's full model):
+  - Keep the Coordinator's provider connection; a gateway is not a model family.
+  - Check the host's active model catalog and known tier relationships (for example: OpenAI/Codex Astra → Sol → Terra; Anthropic Opus → Sonnet → Haiku; Google/Antigravity flagship/Pro → Flash → Flash Lite).
+  - Never infer capability rank from list order, price, or similar names. Reuse the resolved support model until the Coordinator or available catalog changes.
+- **Fallback:** If that exact one-tier-lower profile is unavailable or uncertain, explicitly select the Coordinator's exact model at medium reasoning effort. If that model lacks medium effort, keep the Coordinator's effort.
+- **Overrides and safety:** Honor explicit user overrides for the fields specified. If the host cannot select or reliably inherit the resulting profile, report the blocker — never silently switch providers. A launch request is not proof of the executed model.
 
 ### Pipelined wave protocol (avoid idle waiting)
 

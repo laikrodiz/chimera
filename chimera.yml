@@ -20,7 +20,7 @@ authority:
 
 acceptance_tests: []
 artifacts:
-  exclude: [README.md, PROJECT.md, AGENTS.md, CLAUDE.md, ".claude/**"]
+  exclude: [README.md, PROJECT.md, AGENTS.md, CLAUDE.md, ".claude/**", "docs/**"]
 environment:
   files: [requirements.txt]
   commands: {}

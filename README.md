@@ -1,220 +1,162 @@
 # Chimera
 
-**One method. Any coding agent. A deterministic judge that checks the evidence.**
+**One way of working for any AI coding agent, plus a strict checker that only says "done" when there is proof.**
 
-Chimera is a provider-agnostic agent workflow built on plain Markdown files and a standalone Python verifier (`tools/chimera.py`). It combines routed engineering playbooks, 17 named steering principles, durable project records, and mechanical proof checks — with **zero vendor hooks, zero MCP servers, and zero symlinks**.
+AI agents often say a job is finished when it isn't. Chimera gives every agent the same written method (plain Markdown files) and a small Python program that checks the actual work. You get one clear answer: **VERIFIED**, **UNVERIFIED**, or **FAILED**.
 
-It works across **Codex**, **Claude Code**, **Antigravity**, and other Agent Skills hosts, and covers **software, documents, operating procedures, research, and general business deliverables**.
+It works with Codex, Claude Code, Antigravity, and other agents. It handles software, documents, procedures, research, and other business work. You don't need plugins, background services, or special links between folders.
+
+**On this page:** [How it fits together](#how-it-fits-together) · [How a request is handled](#how-a-request-is-handled) · [The local loop](#the-local-loop) · [What the verdicts mean](#what-the-verdicts-mean) · [Examples](#walkthrough-examples) · [Staying lightweight](#staying-lightweight) · [Quick start](#quick-start)
 
 ---
 
-## 1. Architecture (3 layers, 1 source of truth)
+## How it fits together
 
-Every coding agent reads the same instructions and skills. The standalone Python engine decides whether work is actually proven.
+![Three layers: agent bridges lead every agent to one shared skill, which tells the agent when to run the Python verifier. Every run ends in VERIFIED, UNVERIFIED, or FAILED.](docs/architecture.svg)
 
-```mermaid
-flowchart TD
-    subgraph L1["Layer 1 — Cross-agent bridges (zero symlinks)"]
-        A1["Codex (GPT)<br/>AGENTS.md -> .agents/skills/chimera/"]
-        A2["Antigravity (Gemini)<br/>AGENTS.md -> .agents/skills/chimera/"]
-        A3["Claude Code (Opus)<br/>CLAUDE.md (@AGENTS.md)<br/>+ .claude/skills/chimera/SKILL.md stub"]
-    end
+Chimera has three layers:
 
-    subgraph L2["Layer 2 — Canonical skill (.agents/skills/chimera/ · 27 files)"]
-        S1["SKILL.md<br/>Router & fundamentals"]
-        S2["references/&lt;branch&gt;.md<br/>12 consolidated playbooks"]
-        S3["references/<br/>4 mechanics docs + principles.md"]
-        S4["assets/templates/<br/>9 editable record templates"]
-    end
+1. **Bridges.** These are small files that each agent reads when it opens the project. They all point to the same place.
+2. **The skill.** This is the method itself, in `.agents/skills/chimera/`. A *skill* is a folder of instructions an agent loads when it needs them.
+3. **The verifier.** `tools/chimera.py` runs your checks and gives the verdict. The rules it uses live in one file, `chimera.yml`.
 
-    subgraph L3["Layer 3 — Deterministic verifier (Python 3.10+ & PyYAML)"]
-        E1["tools/chimera.py<br/>CLI entry point (read-only safe)"]
-        E2["engine/chimera_engine/<br/>Records, context, checks, gate"]
-        E3["chimera.yml<br/>Project policy, checks & authority"]
-    end
+Each agent finds Chimera like this:
 
-    A1 --> S1
-    A2 --> S1
-    A3 --> S1
-    S1 --> S2
-    S1 --> S3
-    S1 --> S4
-    S2 --> E1
-    E1 --> E2
-    E2 --> E3
-```
-
-| Agent host | Instructions file | Skill discovery |
+| Agent | Reads first | Finds the skill at |
 |---|---|---|
-| **Codex** (GPT) | `AGENTS.md` | `.agents/skills/chimera/SKILL.md` |
-| **Antigravity** (Gemini) | `AGENTS.md` | `.agents/skills/chimera/SKILL.md` |
-| **Claude Code** (Opus) | `CLAUDE.md` (`@AGENTS.md`) | `.claude/skills/chimera/SKILL.md` (portable stub pointing to canonical skill) |
-| **Other Agent Skills hosts** (e.g. OpenCode, Cursor) | `AGENTS.md` | `.agents/skills/chimera/SKILL.md` (check host discovery paths) |
+| **Codex** | `AGENTS.md` | `.agents/skills/chimera/SKILL.md` |
+| **Antigravity** | `AGENTS.md` | `.agents/skills/chimera/SKILL.md` |
+| **Claude Code** | `CLAUDE.md`, which loads `AGENTS.md` | `.claude/skills/chimera/SKILL.md`, a short pointer to the shared skill |
+| **Other Agent Skills hosts** (for example OpenCode or Cursor) | `AGENTS.md` | `.agents/skills/chimera/SKILL.md` (check where your tool looks for skills) |
 
-If you use Gemini CLI instead of Antigravity, configure `context.fileName` to include `AGENTS.md`.
+> Using Gemini CLI instead of Antigravity? Set `context.fileName` so it includes `AGENTS.md`.
 
 ---
 
-## 2. Master decision tree
+## How a request is handled
 
-Every request moves down the same clear tree — fast and lightweight for routine covered edits, structured and locked for larger or riskier work.
+![Decision tree: after orienting, chimera.yml picks the workflow. Local work takes the direct path or the recorded-task path and ends in VERIFIED, UNVERIFIED, or FAILED. The optional GitHub gate ends in PASS or BLOCKED.](docs/decision-tree.svg)
 
-```mermaid
-flowchart TD
-    U["User requests work"] --> O["Orient: AGENTS.md -> PROJECT.md -> SKILL.md<br/>(run doctor anytime for a read-only health check)"]
-    O --> W{"workflow in chimera.yml?"}
+Every request starts the same way. The agent reads `AGENTS.md`, then `PROJECT.md`, then the skill. Then it takes one of three paths.
 
-    W -- "local (default)" --> F{"Routine, reversible edit<br/>covered by always checks?"}
-    F -- "YES (direct path)" --> D1["Edit files directly<br/>(typo, small bug fix, routine refactor)"]
-    D1 --> D2["Run: python3 tools/chimera.py finish<br/>(no task file needed)"]
+- **Direct path: small, safe edits.** Use it for a typo, a small fix, or a routine cleanup. The agent edits the files and runs `finish`. You don't need a task file.
+- **Recorded task: new or risky work.** Use it for a new feature, work that spans several sessions, or anything that needs a person to try it. The agent writes down the goal first, locks it with `start`, and checks it at the end with `finish TASK-ID`.
+- **Protected GitHub gate (optional).** This is for teams and agents working unsupervised. GitHub runs the checks itself, using the rules from your main branch, and blocks the merge until the right people approve.
 
-    F -- "NO (recorded task)" --> T1["Create or open task record<br/>Run: context TASK-ID"]
-    T1 --> T2["Pick rigor: lightweight / standard / rigorous"]
-    T2 --> T3["Load only needed references/&lt;branch&gt;.md section<br/>(+ principles.md when a principle changes a decision)"]
-    T3 --> T4["Record acceptance criteria<br/>Run: start TASK-ID (locks baseline)"]
-    T4 --> T5["Build deliverable + record real trials with observe"]
-    T5 --> T6["Run: finish TASK-ID"]
+**What "covered" means:** A *check* is a test Chimera runs, such as a link checker or your test suite. A file is *covered* when a check listed under `always` in `chimera.yml` watches it. If you change a file that no check watches, the direct path stops at **UNVERIFIED**. Chimera won't call work verified when nothing was checked.
 
-    D2 --> V1["VERIFIED (exit 0)<br/>Checks passed &amp; files covered"]
-    D2 --> V2["UNVERIFIED (exit 1)<br/>Missing coverage or evidence"]
-    D2 --> V3["FAILED (exit 1)<br/>Check or requirement failed"]
+---
 
-    T6 --> V1
-    T6 --> V2
-    T6 --> V3
+## The local loop
 
-    W -- "github (or omitted)" --> G1["Protected-branch workflow (references/guide.md)"]
-    G1 --> G2["Contract merged first + claim task on PR branch"]
-    G2 --> G3["Protected CI runs gate from base branch<br/>(checks + authority classes + independent reviews)"]
-    G3 --> GP["PASS (may merge)"]
-    G3 --> GB["BLOCKED (missing approval, weak check, or failure)"]
+![The local loop: doctor, context, start, build, finish. finish leads to one of three outcomes: record a real trial and run finish again, restart on purpose and build again, or VERIFIED.](docs/lifecycle.svg)
+
+A recorded task moves through five steps:
+
+| Step | Command | What it does |
+|---|---|---|
+| 1 | `doctor` | Checks that the setup is healthy. It only reads and never changes anything. |
+| 2 | `context TASK-ID` | Shows the agent only the rules and notes this task needs. |
+| 3 | `start TASK-ID` | Saves the goal, the checks, and the starting files, so the goal can't be quietly weakened later. |
+| 4 | *(build)* | The agent does the work: code, a document, a process, and so on. |
+| 5 | `finish TASK-ID` | Runs every check and gives a verdict. |
+
+Some goals need a real person to try something, like a newcomer following a guide. Record what actually happened with `observe`. Never record a trial that didn't happen. If the goal itself really changes, restart the task with `start --restart TASK-ID --reason "..."`. The old version is archived, and the reason shows in every later report.
+
+## What the verdicts mean
+
+![VERIFIED means everything was checked and passed. UNVERIFIED means nothing broke but proof is missing. FAILED means something was checked and failed.](docs/verdicts.svg)
+
+- **VERIFIED:** Everything that should be checked was checked, and it all passed. It doesn't prove your tests cover every case.
+- **UNVERIFIED:** Nothing failed, but some proof is missing. Maybe a changed file has no check, or a required trial hasn't happened yet. It doesn't mean your work is broken.
+- **FAILED:** Something was checked and it failed. Fix the cause and run `finish` again.
+
+The *exit code* is the number a program reports when it stops. It lets scripts tell the verdicts apart: `0` means VERIFIED, and `1` means UNVERIFIED or FAILED.
+
+---
+
+## Walkthrough examples
+
+> These examples are illustrations. They show what you would see in a typical project. The example projects are not included in this repository.
+
+### Example A: three small edits, three different answers
+
+Imagine a help guide in `guide/`. Two checks watch it: one for formatting and one that tests every link.
+
+| You change… | Chimera says | Why |
+|---|---|---|
+| A typo in `guide/faq.md` | **VERIFIED** | A check covers the file and everything passed. No task file was needed. |
+| A link in `faq.md` so it points to `faqs.md`, a file that doesn't exist | **FAILED** | The link check found the broken link. |
+| A new file, `marketing/launch.md` | **UNVERIFIED** | Nothing failed, but no check watches this file. Chimera names the file so you can add a check for it or exclude it on purpose. |
+
+```sh
+python3 tools/chimera.py finish
 ```
 
-**Key rule at the fork:** "Covered" means a check listed under `always` in `chimera.yml` matches every changed file (via explicit `covers:` paths for command checks, or exact matched files for built-in checks). If a changed file is not covered, direct `finish` stops at **UNVERIFIED**.
+### Example B: a guide that needs a real person to test it
 
----
+Imagine a customer onboarding guide, recorded as task `T-GUIDE`. It must contain the exact refund wording. A newcomer must also be able to follow it; that is criterion `AC-6`. A *criterion* is one condition the work has to meet.
 
-## 3. Local lifecycle loop
+1. `context T-GUIDE` shows the agent only the rules and playbook sections this task needs.
+2. `start T-GUIDE` locks the goal and the starting files.
+3. The agent writes the guide. `finish T-GUIDE` runs the automatic checks: required sections, required wording, links, and word count. One check uses a deliberately broken sample with the refund wording removed. That check must fail on the sample, which proves it really looks. All the checks pass, but the result is **UNVERIFIED** because nobody has tried the guide yet.
+4. A real newcomer follows the guide. You record what happened, then finish:
 
-```mermaid
-flowchart LR
-    DOC["doctor<br/>Read-only setup check"] --> CTX["context TASK-ID<br/>Load rules, contracts &amp; routes"]
-    CTX --> ST["start TASK-ID<br/>Lock criteria, checks &amp; baseline"]
-    ST --> BLD["Build / Produce<br/>Edit working files"]
-    BLD --> FIN["finish TASK-ID<br/>Run checks, coverage &amp; drift"]
-    FIN -- "Manual criterion needed" --> OBS["observe TASK-ID AC-ID pass|fail<br/>Record real trial + who ran it"]
-    OBS --> FIN
-    FIN -- "Legitimate requirement change" --> RST["start --restart TASK-ID --reason ...<br/>Archive old baseline permanently"]
-    RST --> BLD
-    FIN -- "All proof complete" --> DONE["VERIFIED (exit 0)<br/>Task status -> accepted"]
-```
-
-What `start` and `finish` protect automatically:
-- **Locked requirements:** Repeating `start` preserves the original saved contract so an agent cannot quietly weaken acceptance criteria mid-task. Legitimate contract changes use `start --restart TASK-ID --reason "..."`, which stays visible in every future report.
-- **No fake checks:** Sensitive rules pair with known-bad samples (`against:` or mutant scripts) that **must fail** to prove the check can actually detect defects.
-- **Honest manual trials:** `observe` records who ran a real trial and what happened. Editing deliverables, governing rules, or declared evidence files automatically marks the observation stale until re-verified.
-- **Drift detection:** Changing files owned by a `component` or `process` record without updating or reconciling that record flags drift.
-
----
-
-## 4. Worked examples
-
-### Example A — Small reversible edit (direct path, no task file)
-
-Suppose a project has `workflow: local` and `always: [guide-clean, guide-links]` covering `guide/*.md`.
-
-1. **Typo fixed in a covered file (`guide/faq.md`):**
-   ```sh
-   python3 tools/chimera.py finish
-   # VERIFIED · project checks (exit 0)
-   ```
-   No task record, no `start`, no ceremony.
-2. **Broken Markdown link introduced (`faq.md` -> `faqs.md`):**
-   ```sh
-   python3 tools/chimera.py finish
-   # FAILED · project checks (exit 1)
-   #   always/guide-links: failing (broken link "faqs.md")
-   ```
-3. **New file added outside configured checks (`marketing/launch.md`):**
-   ```sh
-   python3 tools/chimera.py finish
-   # UNVERIFIED · project checks (exit 1)
-   #   no project check covers marketing/launch.md
-   ```
-   Nothing failed, so Chimera refuses to lie and tells you exactly which file lacks `covers:` or exclusion.
-
-### Example B — Recorded document task with a real-world trial (`T-GUIDE`)
-
-Suppose you are publishing a customer onboarding guide (`standard` rigor) with exact required refund wording and a mandatory newcomer walkthrough (`AC-6`).
-
-1. **Load focused context:** `python3 tools/chimera.py context T-GUIDE` prints only the governing rules, contracts, and the exact 3 playbook sections (`build.md##produce`, `verify.md##review`, `knowledge.md##maintain`).
-2. **Lock baseline:** `python3 tools/chimera.py start T-GUIDE` snapshots the requirements, check definitions, and starting files.
-3. **Edit & run first finish:** `python3 tools/chimera.py finish T-GUIDE` runs 5 automated built-in checks (`sections`, `phrases`, `links`, `words`, plus a known-bad sample `no-refund.md` that must fail). All 5 pass, and Chimera returns **`UNVERIFIED` (exit 1)** because `AC-6` still needs a real walkthrough.
-4. **Record real trial & finish:** After a real person walks through the guide:
    ```sh
    python3 tools/chimera.py observe T-GUIDE AC-6 pass "Newcomer completed setup in 8 minutes" --by sam
-   python3 tools/chimera.py finish T-GUIDE
-   # VERIFIED (exit 0) -> task status becomes accepted
+   python3 tools/chimera.py finish T-GUIDE    # VERIFIED, and the task is marked accepted
    ```
-5. **Later edit protection:** If someone edits `guide/onboarding.md` afterward, `status T-GUIDE` immediately reports **STALE** and `finish` flips back to **UNVERIFIED** until the observation is repeated on the new revision.
 
-### Example C — Team software & protected GitHub gate (`workflow: github`)
+5. If someone edits the guide later, the old trial no longer counts. `status T-GUIDE` reports it as stale, and `finish` returns **UNVERIFIED** until someone tries the guide again.
 
-When bypass resistance matters (shared repos or autonomous agents), switch `chimera.yml` to `workflow: github` and copy [chimera-gate.yml](integrations/github/chimera-gate.yml) into `.github/workflows/chimera-gate.yml`.
+### Example C: the GitHub gate stops shortcuts
 
-On every pull request, GitHub Actions checks out the **trusted engine and `chimera.yml` from the base branch** and evaluates the candidate pull request against it:
-- **Agent approves its own PR:** `BLOCKED` (self-approval never counts).
-- **Agent breaks a rule and commits a forged pass file:** `BLOCKED` (the gate ignores committed evidence and reruns checks itself).
-- **Agent weakens an acceptance test:** `BLOCKED` (requires `verifier` approval, and the sensitivity mutant passes instead of failing, proving the test is blind).
-- **Agent edits a business rule instead of the code:** `BLOCKED` (requires `product-owner` approval under `authority.intent`).
-- **Honest code change reviewed by an independent reviewer (`verifier`):** `PASS`.
+For a shared repository, or for agents working unsupervised, set `workflow: github` in `chimera.yml`. Then copy [chimera-gate.yml](integrations/github/chimera-gate.yml) to `.github/workflows/`. GitHub then checks every pull request using the trusted rules from your main branch, not the copy inside the pull request.
 
----
-
-## 5. What each verdict guarantees
-
-| Verdict | Exit code | What it proves | Common cause | What it does **not** prove |
-|---|---|---|---|---|
-| **VERIFIED** | `0` | All applicable checks ran and passed, sensitivity checks caught their known defects, changed deliverables are covered, and manual observations are current. | Honest, complete work. | That your test suite itself is exhaustive or that subjective prose is brilliant. |
-| **UNVERIFIED** | `1` | Nothing failed, but required proof is missing. | Uncovered file, missing `covers:`, component/process drift, or missing/stale `observe`. | Does not mean your code is broken — it means evidence is incomplete. |
-| **FAILED** | `1` | An acceptance criterion, project check, sensitivity check, or observation failed. | Broken behavior, missing required phrase/section, weakened check, or failed trial. | Does not auto-fix the issue; fix the root cause and rerun `finish`. |
-
----
-
-## 6. Lean context: 12 playbooks & 17 steering principles
-
-Agents load `SKILL.md` first, then open **only** the single branch playbook and `## <leaf>` section the current step needs — never all files at once.
-
-| Branch playbook | Load when |
+| What the agent tries | Gate result |
 |---|---|
-| [knowledge.md](.agents/skills/chimera/references/knowledge.md) | Entering/resuming, retrieving context, recording decisions, reconciling records |
-| [product.md](.agents/skills/chimera/references/product.md) | Value, scope, prioritization, estimates, user experience |
-| [design.md](.agents/skills/chimera/references/design.md) | Rules, processes, contracts, state transitions, architecture choices |
-| [security.md](.agents/skills/chimera/references/security.md) | Threats, privacy, secrets, dependencies, permissions, compliance |
-| [plan.md](.agents/skills/chimera/references/plan.md) | Splitting work, dependencies, acceptance contracts |
-| [build.md](.agents/skills/chimera/references/build.md) | Coding, producing documents/deliverables, refactoring, migrating, automating |
-| [verify.md](.agents/skills/chimera/references/verify.md) | Automated tests, runtime trials, reviews, formal checks, impact |
-| [diagnose.md](.agents/skills/chimera/references/diagnose.md) | Root-cause debugging, benchmarking, 5-point number audit |
-| [coordinate.md](.agents/skills/chimera/references/coordinate.md) | Delegating, competing prototypes, unattended runs |
-| [deliver.md](.agents/skills/chimera/references/deliver.md) | Integration, releases, rollouts, handovers |
-| [operate.md](.agents/skills/chimera/references/operate.md) | Readiness, monitoring, incidents, recovery, postmortems, outcomes |
-| [improve.md](.agents/skills/chimera/references/improve.md) | Repeated mistakes, weak tooling, encoding lessons in structure |
-
-### 17 named steering principles ([principles.md](.agents/skills/chimera/references/principles.md))
-
-Use a principle name to steer an agent mid-task in one sentence (for example, *"use Subtract Before You Add"* or *"apply Attack the Premise"*). **Rule:** cite a principle only when it actually changed a non-trivial decision.
-
-- **Scope & design:** Laziness Protocol · Subtract Before You Add · Foundational Thinking · Redesign from First Principles · Attack the Premise · Minimize Reader Load · Experience First · Exhaust the Design Space · Build the Lever
-- **Architecture & state:** Model the Domain · Boundary Discipline · Make Operations Idempotent · Separate Before Serializing
-- **Verification & improvement:** Prove It Works · Fix Root Causes · Explain the Number · Encode Lessons in Structure
+| Approves its own pull request | **BLOCKED**. Self-approval never counts. |
+| Commits a fake "passed" file | **BLOCKED**. The gate ignores it and runs the checks itself. |
+| Weakens a test so it always passes | **BLOCKED**. It needs a verifier's approval, and the deliberately broken sample now slips through, which shows the test can no longer catch problems. |
+| Changes a business rule instead of fixing the code | **BLOCKED**. It needs the product owner's approval. |
+| Makes an honest change that an independent reviewer approves | **PASS** |
 
 ---
 
-## 7. Quick start
+## Staying lightweight
 
-Requires **Python 3.10+** and **`PyYAML>=6.0,<7.0`**.
+Agents don't read the whole method at once. They read `SKILL.md`, then open **one section of one playbook** for the step they are on. This keeps their working memory small and focused.
 
-### Verify this repository directly
+| Playbook | Open it for |
+|---|---|
+| [knowledge](.agents/skills/chimera/references/knowledge.md) | Starting or resuming, finding context, recording decisions |
+| [product](.agents/skills/chimera/references/product.md) | Value, scope, priorities, estimates, user experience |
+| [design](.agents/skills/chimera/references/design.md) | Rules, processes, contracts, architecture choices |
+| [security](.agents/skills/chimera/references/security.md) | Threats, privacy, secrets, dependencies, permissions |
+| [plan](.agents/skills/chimera/references/plan.md) | Splitting work, dependencies, acceptance criteria |
+| [build](.agents/skills/chimera/references/build.md) | Writing code or documents, refactoring, migrating, automating |
+| [verify](.agents/skills/chimera/references/verify.md) | Tests, real-world trials, reviews |
+| [diagnose](.agents/skills/chimera/references/diagnose.md) | Finding root causes, measuring, checking numbers |
+| [coordinate](.agents/skills/chimera/references/coordinate.md) | Delegating, comparing approaches, unsupervised runs |
+| [deliver](.agents/skills/chimera/references/deliver.md) | Releases, rollouts, handovers |
+| [operate](.agents/skills/chimera/references/operate.md) | Monitoring, incidents, recovery, measuring results |
+| [improve](.agents/skills/chimera/references/improve.md) | Repeated mistakes, weak tools, turning lessons into checks |
+
+### 17 steering principles
+
+The [principles](.agents/skills/chimera/references/principles.md) are short names you can use to redirect an agent in one sentence. For example: *"use Subtract Before You Add"* or *"apply Attack the Premise."* An agent names a principle only when it actually changed a decision, never just to look thorough.
+
+- **Scope and design:** Laziness Protocol · Subtract Before You Add · Foundational Thinking · Redesign from First Principles · Attack the Premise · Minimize Reader Load · Experience First · Exhaust the Design Space · Build the Lever
+- **Architecture and state:** Model the Domain · Boundary Discipline · Make Operations Idempotent · Separate Before Serializing
+- **Verification and improvement:** Prove It Works · Fix Root Causes · Explain the Number · Encode Lessons in Structure
+
+---
+
+## Quick start
+
+You need **Python 3.10 or newer** and **PyYAML** (`>=6.0,<7.0`).
+
+### Check this repository
 
 ```sh
 python3 -m venv .venv
@@ -223,42 +165,46 @@ python3 -m venv .venv
 .venv/bin/python tools/chimera.py finish
 ```
 
-If `PyYAML` is already installed in your `python3`, run `python3 tools/chimera.py ...` directly. On Windows, use `py -3` or `python` if `python3` is unavailable.
+If PyYAML is already installed, you can run `python3 tools/chimera.py ...` directly. On Windows, use `py -3` or `python` if `python3` doesn't work.
 
 ### Use Chimera in a new project
 
-1. Copy `.agents/skills/chimera/`, `engine/chimera_engine/`, and `tools/chimera.py` into your project.
-2. Initialize a starter policy and cross-agent bridges (choose `software`, `document`, `process`, `research`, or `general`):
+1. Copy three things into your project: `.agents/skills/chimera/`, `engine/chimera_engine/`, and `tools/chimera.py`.
+2. Create a starter rulebook and the agent bridges. Choose the kind of project: `software`, `document`, `process`, `research`, or `general`.
+
    ```sh
    python3 tools/chimera.py init --kind software
    ```
-3. Describe your project in `PROJECT.md` and configure real checks (with explicit `covers:` paths) under `checks` and `always` in `chimera.yml`.
-4. Run a read-only health check:
+
+3. Describe your project in `PROJECT.md`. In `chimera.yml`, add real checks under `checks` and list them under `always`. Give each check `covers:` paths that say which files it watches.
+4. Check the setup:
+
    ```sh
    python3 tools/chimera.py doctor
    ```
+
 5. Open the project in Codex, Claude Code, or Antigravity and ask for work.
 
 ### Add bridges to an existing Chimera project
 
-Do not run `init --kind` on a project that already has `chimera.yml`. Run:
+If the project already has a `chimera.yml`, don't run `init --kind`. Run this instead:
 
 ```sh
 python3 tools/chimera.py init --bridges
 python3 tools/chimera.py doctor
 ```
 
-`init --bridges` adds missing `AGENTS.md`, `CLAUDE.md`, `.claude/skills/chimera/SKILL.md`, and `.gitignore` entries without touching `chimera.yml`.
+It adds any missing `AGENTS.md`, `CLAUDE.md`, `.claude/skills/chimera/SKILL.md`, and `.gitignore` entries. It doesn't touch `chimera.yml`.
 
-### Optional GitHub protected gate
+### Optional: GitHub protected gate
 
 ```sh
-python3 tools/chimera.py init --workflow github --kind software   # or --solo YOUR_GITHUB_LOGIN
+python3 tools/chimera.py init --workflow github --kind software   # or: --solo YOUR_GITHUB_LOGIN
 python3 tools/chimera.py codeowners > .github/CODEOWNERS
 ```
 
-Copy [integrations/github/chimera-gate.yml](integrations/github/chimera-gate.yml) to `.github/workflows/chimera-gate.yml`, configure branch protection on GitHub, and see the [GitHub guide](.agents/skills/chimera/references/guide.md).
+Then copy [integrations/github/chimera-gate.yml](integrations/github/chimera-gate.yml) to `.github/workflows/chimera-gate.yml` and turn on branch protection in GitHub. The [GitHub guide](.agents/skills/chimera/references/guide.md) has the details.
 
 ---
 
-[Agent entry point](AGENTS.md) · [CLI commands](.agents/skills/chimera/references/cli.md) · [Steering principles](.agents/skills/chimera/references/principles.md) · [Record model](.agents/skills/chimera/references/records.md) · [Project kinds](.agents/skills/chimera/references/kinds.md)
+**More:** [Agent entry point](AGENTS.md) · [All commands](.agents/skills/chimera/references/cli.md) · [Steering principles](.agents/skills/chimera/references/principles.md) · [Record model](.agents/skills/chimera/references/records.md) · [Kinds of project](.agents/skills/chimera/references/kinds.md)

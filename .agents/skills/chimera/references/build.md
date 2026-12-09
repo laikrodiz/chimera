@@ -46,6 +46,11 @@ The smallest complete artifact satisfies the task's intended behavior and is rea
 - Separate objective requirements (sections, exact statements, required fields, length, links, no placeholders) from judgment (clarity, tone, persuasiveness, fitness for the audience). Objective ones become built-in checks; judgment becomes a manual criterion with a role and evidence.
 - Gather evidence for judgment while producing: a walkthrough by a newcomer, a pilot run of a procedure, a sample of data rows checked against their source, quotes from the people affected.
 - Remove drafts, alternatives, filler prose, and placeholders before review. Do not leave two versions of the truth.
+- Keep prose concrete and free of AI filler:
+  - Cut empty openers/closers, vague attributions, and stock buzzwords (*delve*, *crucial*, *landscape*, *showcase*, *underscore*, *leverage*, *utilize*).
+  - Use plain words, active voice, and one idea per sentence; say *is/has* instead of *serves as/stands as/features*.
+  - Avoid trailing `-ing` clauses that add no fact, forced lists of three, *"not just X, but Y"* framing, and abstract metaphor nouns (*substrate*, *flywheel*, *paradigm*, *north star*).
+  - Name the mechanism, source, or number; cut any sentence that could appear unchanged in another project's docs.
 - When a check fails, fix the deliverable. Changing a check, a sample or a rule is a different change that needs its owner.
 
 ### Completion

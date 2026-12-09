@@ -55,7 +55,7 @@ The intended users or operators can use the delivered system, and responsible pe
 - Lead with the outcome and implications for the intended reader.
 - Explain what changed, why it matters, supporting evidence, and material limitations. Distinguish facts, inference, and unresolved questions.
 - Separate learning tutorials, task-oriented guides, reference facts, and design explanations when those purposes differ.
-- Preserve intent, contracts, unusual constraints, and consequential reasoning. Avoid narrating obvious implementation details.
+- Preserve intent, contracts, unusual constraints, and consequential reasoning. Avoid narrating obvious implementation details, and apply the concrete prose discipline in [build/produce](build.md#produce) to cut filler and AI phrasing.
 - Prefer clear names and structure over comments that compensate for avoidable complexity. Keep comments explaining unavoidable external constraints.
 - Link authoritative records and detailed evidence rather than copying them. Generate inventories from metadata.
 - Keep handover sufficient for a fresh worker: current outcome, pending work, required context, and practical next step.

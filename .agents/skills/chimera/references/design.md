@@ -55,6 +55,7 @@ Produce a readable process contract with ownership, failure paths, cross-step pr
 **Contracts** — Define domain types, component responsibilities, APIs, and replaceable boundaries with explicit system obligations.
 
 - Start from consumer usage: write a realistic example before committing to an interface.
+- For non-trivial boundaries, sketch two distinct shapes (types, signatures, module boundaries) before coding and pick the one with single state ownership and minimal caller knowledge; redesign instead of patching when workarounds repeat.
 - Establish data structures suited to actual access patterns. Derive types from authoritative schemas and distinguish semantically different identifiers.
 - Give each responsibility and mutable fact one clear owner. Keep public interfaces small and explicit.
 - Define inputs, outputs, preconditions, errors, side effects, timing, and relevant invariants. Specify what a replacement must preserve.

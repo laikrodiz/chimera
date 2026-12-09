@@ -37,7 +37,7 @@ checks:
     files: [".agents/skills/chimera/*.md", ".agents/skills/chimera/references/*.md"]
   unit-tests:
     command: [python3, -m, unittest, discover, -s, tests, -t, tests]
-    covers: ["engine/**", "tools/**", "tests/test_*.py", "tests/helpers.py", ".agents/skills/chimera/**", "chimera.yml"]
+    covers: ["engine/**", "tools/**", "evals/**", "tests/test_*.py", "tests/helpers.py", ".agents/skills/chimera/**", "chimera.yml"]
     timeout: 180
   adversarial-tests:
     command: [python3, -m, unittest, discover, -s, tests/adversarial]

@@ -1722,6 +1722,53 @@ class Chimera130Tests(unittest.TestCase):
             self.assertIn("TASK-002: Preset UI | owns: src/b/** | outcome: UI renders presets.", eb_wave.stdout)
             self.assertIn("Disjoint owns: does not guarantee independent behavior", eb_wave.stdout)
 
+    def test_v134_design_shapes_anti_slop_and_router_eval_offline(self):
+        # 1. Design two-shape rule (A) and build/produce + deliver/communicate anti-slop rule (B)
+        design_md = (PACKAGE / ".agents/skills/chimera/references/design.md").read_text(encoding="utf-8")
+        self.assertIn("sketch two distinct shapes", design_md)
+        build_md = (PACKAGE / ".agents/skills/chimera/references/build.md").read_text(encoding="utf-8")
+        self.assertIn("free of AI filler", build_md)
+        deliver_md = (PACKAGE / ".agents/skills/chimera/references/deliver.md").read_text(encoding="utf-8")
+        self.assertIn("build/produce", deliver_md)
+
+        # 2. Offline verification of evals/router_eval.py (--list and JSONL parsers)
+        sys.path.insert(0, str(PACKAGE / "evals"))
+        import router_eval  # noqa: E402
+
+        lst = subprocess.run(
+            [sys.executable, str(PACKAGE / "evals/router_eval.py"), "--list"],
+            cwd=PACKAGE,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(lst.returncode, 0, lst.stderr)
+        self.assertIn("activation_guard_other_sdlc", lst.stdout)
+        self.assertIn("intent_gate_drafty_feature", lst.stdout)
+
+        claude_jsonl = "\n".join([
+            json.dumps({
+                "type": "assistant",
+                "message": {"content": [
+                    {"type": "tool_use", "name": "Read", "input": {"file_path": "/tmp/x/.agents/skills/chimera/references/security.md"}},
+                    {"type": "tool_use", "name": "Bash", "input": {"command": "python3 tools/chimera.py finish"}},
+                ]},
+            }),
+            json.dumps({"type": "result", "result": "Rotate the secret under security/secrets.", "total_cost_usd": 0.05, "num_turns": 2, "duration_ms": 1200}),
+        ])
+        ct = router_eval.parse_claude_stream_json(claude_jsonl, router_eval.Trace(runner="claude", model="m", exit_code=0, duration_ms=0))
+        self.assertEqual(ct.playbooks_read, ["security.md"])
+        self.assertEqual(ct.commands_run, ["python3 tools/chimera.py finish"])
+        self.assertEqual(ct.cost_usd, 0.05)
+        self.assertIn("security/secrets", ct.final_text)
+
+        codex_jsonl = "\n".join([
+            json.dumps({"type": "item.completed", "item": {"type": "command_execution", "command": "cat .agents/skills/chimera/references/diagnose.md"}}),
+            json.dumps({"type": "item.completed", "item": {"type": "agent_message", "text": "Use diagnose/root-cause."}}),
+        ])
+        xt = router_eval.parse_codex_jsonl(codex_jsonl, router_eval.Trace(runner="codex", model="m", exit_code=0, duration_ms=0))
+        self.assertEqual(xt.playbooks_read, ["diagnose.md"])
+        self.assertEqual(xt.final_text, "Use diagnose/root-cause.")
+
 
 if __name__ == "__main__":
     unittest.main()

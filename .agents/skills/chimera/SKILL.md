@@ -39,16 +39,16 @@ In GitHub mode, follow the role and approval rules in the [GitHub guide](referen
 
 ## Live Chimera narration (keep work visible)
 
-As you work, send brief **one-line** visible updates to the user whenever Chimera makes a choice, uses knowledge, or runs a check — do not stay silent across long sequences of tool calls:
+As you work, tell the user what is happening in plain, human-readable **story chapters** — never stay silent across long sequences of tool calls, and never write robotic log prefixes (`Chimera · route:`) or dump raw slash-route names (`design/contracts`) mid-sentence.
 
-- `Chimera · setup:` init/doctor status (for example: `bootstrapped project; doctor OK (0 warnings)`)
-- `Chimera · route:` exact `branch/leaf` sections loaded and why (emit again whenever you reroute)
-- `Chimera · knowledge:` records read, created, or updated (`F-`, `R-`, `C-`, `D-`, `T-`, or `impact` hits)
-- `Chimera · design:` key architecture, data-model, or trade-off choice made before coding
-- `Chimera · start:` `<TASK-ID>` baseline locked (`<N>` automated, `<M>` manual criteria; `skills:` populated)
-- `Chimera · principle:` `<Principle Name>` — `<exact decision it changed>` *(only when a principle actually changed a decision; never cite one that changed nothing)*
-- `Chimera · check:` real test/trial result, plus any `UNVERIFIED` or `FAILED` catch and how you resolved it
-- `Chimera · finish:` final verdict (`VERIFIED` | `UNVERIFIED` | `FAILED`), reconciled components, and any remaining gap
+- Start each milestone with a short bold stage label followed by `:` and 1–2 plain sentences explaining what you decided or verified and why:
+  - `**Setting up:**` workspace ready and how you will verify the real deliverable
+  - `**Shaping the design:**` key architecture, data-model, or trade-off choice made before coding (and again if the design changes)
+  - `**Locking the goal:**` acceptance checks locked with `start` before building
+  - `**Design check:**` when a steering principle actually changed a decision — bold the principle name naturally inside the sentence (never cite one that changed nothing)
+  - `**Testing:**` real test or browser trial results, including any `UNVERIFIED` or `FAILED` catch and how you resolved it
+  - `**Verified:**` (or `**Unverified:**` / `**Failed:**`) final verdict, reconciled components, and any remaining gap
+- **Dedicated line for every created record:** Whenever Chimera creates a task or any knowledge file (feature, rule, component, decision, policy, process, objective, capability), give it its own separate plain-English line that says what it captures and links to the file (for example: `Created the feature record for play-and-shape behavior (knowledge/product/F-9P3Q-play-and-shape.md).`).
 
 ## Start and route
 

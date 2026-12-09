@@ -182,7 +182,7 @@ If PyYAML is already installed, you can run `python3 tools/chimera.py ...` direc
    python3 tools/chimera.py doctor
    ```
 
-4. Open the project in Codex, Claude Code, or Antigravity and ask for work. As it runs, the agent narrates key choices in short one-line updates (`Chimera · setup:`, `Chimera · route:`, `Chimera · knowledge:`, `Chimera · design:`, `Chimera · start:`, `Chimera · principle:`, `Chimera · check:`, `Chimera · finish:`).
+4. Open the project in Codex, Claude Code, or Antigravity and ask for work. As it runs, the agent narrates progress in plain story chapters (`**Setting up:**`, `**Shaping the design:**`, `**Locking the goal:**`, `**Testing:**`, `**Verified:**`) with a dedicated line for every created task or knowledge file.
 
 ### Add bridges to an existing Chimera project
 

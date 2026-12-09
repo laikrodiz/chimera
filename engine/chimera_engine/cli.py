@@ -32,8 +32,19 @@ def warn_broken(project):
         print(f"WARN skipped {path}: {msg}", file=sys.stderr)
 
 
-def new_id(kind):
+def new_id(kind, existing=()):
+    for _ in range(32):
+        ident = f"{PREFIX[kind]}-{base64.b32encode(secrets.token_bytes(3)).decode()[:4]}"
+        if ident not in existing:
+            return ident
     return f"{PREFIX[kind]}-{base64.b32encode(secrets.token_bytes(4)).decode()[:6]}"
+
+
+def _slugify(title, max_len=40):
+    slug = re.sub(r"[^a-z0-9]+", "-", str(title).lower()).strip("-")
+    if len(slug) > max_len:
+        slug = slug[:max_len].rstrip("-")
+    return slug
 
 
 def _find_bundled_sources():
@@ -89,7 +100,7 @@ def _bootstrap_runtime(root, skills_root):
 
 def cmd_new(project, args):
     kind = args.type
-    ident = new_id(kind)
+    ident = new_id(kind, project.records)
     folder = Path(RECORD_FOLDERS[kind])
     template = project.root / project.policy.skills_root / "assets" / "templates" / f"{kind}.md"
     if template.is_file():
@@ -107,7 +118,9 @@ def cmd_new(project, args):
             text = f"---\nid: X\ntype: {kind}\ntitle: X\nsummary: One factual sentence.\nstatus: draft\n---\n\n# X\n"
     text = re.sub(r"^id: .*$", f"id: {ident}", text, count=1, flags=re.M)
     text = re.sub(r"^title: .*$", "title: " + json.dumps(args.title, ensure_ascii=False), text, count=1, flags=re.M)
-    target = project.root / folder / f"{ident}.md"
+    slug = _slugify(args.title)
+    filename = f"{ident}-{slug}.md" if slug else f"{ident}.md"
+    target = project.root / folder / filename
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(text, encoding="utf-8")
     print(f"Created {target.relative_to(project.root)} ({ident}). Fill it in; it stays a draft until you activate it.")

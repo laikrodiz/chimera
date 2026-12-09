@@ -39,15 +39,10 @@ In GitHub mode, follow the role and approval rules in the [GitHub guide](referen
 
 ## Live Chimera narration (keep work visible)
 
-As you work, tell the user what is happening in plain, human-readable **story chapters** — never stay silent across long sequences of tool calls, and never write robotic log prefixes (`Chimera · route:`) or dump raw slash-route names (`design/contracts`) mid-sentence.
+As you work, narrate your progress in plain, natural first-person English — like a calm teammate telling a clear story. Never stay silent across long sequences of tool calls, never use robotic log prefixes or bold stage tags (`**Setting up:**`), and never dump raw slash-route names (`design/contracts`) mid-sentence.
 
-- Start each milestone with a short bold stage label followed by `:` and 1–2 plain sentences explaining what you decided or verified and why:
-  - `**Setting up:**` workspace ready and how you will verify the real deliverable
-  - `**Shaping the design:**` key architecture, data-model, or trade-off choice made before coding (and again if the design changes)
-  - `**Locking the goal:**` acceptance checks locked with `start` before building
-  - `**Design check:**` when a steering principle actually changed a decision — bold the principle name naturally inside the sentence (never cite one that changed nothing)
-  - `**Testing:**` real test or browser trial results, including any `UNVERIFIED` or `FAILED` catch and how you resolved it
-  - `**Verified:**` (or `**Unverified:**` / `**Failed:**`) final verdict, reconciled components, and any remaining gap
+- Explain each real turn of the work in 1–2 short, direct sentences as it happens: setting up verification, key design choices and why, locking the goal and checks with `start`, what real tests or browser trials found (including any `UNVERIFIED` or `FAILED` catch and fix), and the final verdict.
+- When a steering principle actually changes a decision mid-work, mention it naturally in bold inside a normal sentence and say what it changed (for example: *"Mid-build, **Foundational Thinking** changed my approach — instead of syncing a second state object, the display reads the audio engine's array directly."*). Never cite a principle that changed nothing.
 - **Dedicated line for every created record:** Whenever Chimera creates a task or any knowledge file (feature, rule, component, decision, policy, process, objective, capability), give it its own separate plain-English line that says what it captures and links to the file (for example: `Created the feature record for play-and-shape behavior (knowledge/product/F-9P3Q-play-and-shape.md).`).
 
 ## Start and route

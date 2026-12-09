@@ -22,7 +22,7 @@ It works with Codex, Claude Code, Antigravity, and other agents. It handles soft
 
 ## How it fits together
 
-![Three layers: agent bridges lead every agent to one shared skill, whose router holds the intent gate, the routes, the helper roles, and a mid-task shift table, backed by 12 playbooks. The skill tells the agent when to run the Python verifier. The verifier reads chimera.yml and path-scoped rules, shows the status board, and ends every run in VERIFIED, UNVERIFIED, or FAILED.](docs/architecture.svg)
+![Three layers: agent bridges lead every agent to one shared skill, whose router holds the intent gate, the routes, the helper roles, and a mid-task shift table, backed by 12 playbooks. An on-demand Router Eval, evals/router_eval.py, runs 10 scenarios to test that Claude Code or Codex follows SKILL.md; it is not an always check. The skill tells the agent when to run the Python verifier. The verifier reads chimera.yml and path-scoped rules, shows the status board, and ends every run in VERIFIED, UNVERIFIED, or FAILED.](docs/architecture.svg)
 
 Chimera has three layers:
 
@@ -238,22 +238,30 @@ For a shared repository, or for agents working unsupervised, set `workflow: gith
 
 ## Staying lightweight
 
-Agents don't read the whole method at once. They read `SKILL.md`, then open **one section of one playbook** for the step they're on. When the work shifts, they switch using `SKILL.md`'s shift table or `impact --changed --situation "..."`. An automated test makes sure every playbook section can be reached, so working memory stays small without losing anything.
+Agents don't read the whole method at once. They read `SKILL.md`, then open **one section of one playbook** for the step they're on. When the work shifts, they switch using `SKILL.md`'s shift table or `impact --changed --situation "..."`. An automated test makes sure every playbook section can be reached, so working memory stays small without losing anything. `SKILL.md` itself is about 1,200 words.
 
 | Playbook | Open it for |
 |---|---|
 | [knowledge](.agents/skills/chimera/references/knowledge.md) | Starting or resuming, mid-task impact, decisions, reconciling records |
 | [product](.agents/skills/chimera/references/product.md) | Aligning on intent (the Intent Brief), business value, scope, priorities and effort ranges, user experience |
-| [design](.agents/skills/chimera/references/design.md) | Rules, processes, contracts, state, architecture choices |
+| [design](.agents/skills/chimera/references/design.md) | Rules, processes, contracts, state, architecture choices. Before coding a non-trivial boundary, sketch two different shapes and keep the one where one place owns each piece of state and callers need to know the least. |
 | [security](.agents/skills/chimera/references/security.md) | Threats, privacy, secrets, supply chain, risk |
 | [plan](.agents/skills/chimera/references/plan.md) | Splitting work, dependencies, shared interfaces, acceptance criteria |
-| [build](.agents/skills/chimera/references/build.md) | Writing code or documents, refactoring, migrating, automating |
+| [build](.agents/skills/chimera/references/build.md) | Writing code or documents, refactoring, migrating, automating. Documents follow a short plain-prose checklist: plain words, active voice, one idea per sentence, and no stock AI phrases. |
 | [verify](.agents/skills/chimera/references/verify.md) | Tests, real-world trials, reviews, formal checks |
 | [diagnose](.agents/skills/chimera/references/diagnose.md) | Finding root causes (without endless code reading), measuring, checking numbers |
 | [coordinate](.agents/skills/chimera/references/coordinate.md) | Multi-agent waves, model tiers for each helper, competition, unattended runs |
-| [deliver](.agents/skills/chimera/references/deliver.md) | Commits and pull requests, releases, rollouts, handover |
+| [deliver](.agents/skills/chimera/references/deliver.md) | Commits and pull requests, releases, rollouts, handover. Reports and handover notes use the same plain-prose checklist as documents. |
 | [operate](.agents/skills/chimera/references/operate.md) | Readiness and signals, incidents, postmortems, measuring outcomes |
 | [improve](.agents/skills/chimera/references/improve.md) | Structural prevention, evaluating prompts and models, skill updates |
+
+**Testing the router.** The `always` checks confirm that every link works and every playbook section can be reached. They can't show that a real agent follows the router. When you change `SKILL.md`, a playbook, or the model, run the Router Eval:
+
+```sh
+python3 evals/router_eval.py --runner claude --model claude-sonnet-5-5   # or: --runner codex
+```
+
+It runs a real Claude Code or Codex session in a throwaway repository for each of 10 scenarios. Each scenario checks one routing rule: staying out of a project that uses another workflow, the direct path for a tiny fix, the Intent Brief pause, *"just build it,"* a critical auth rule, a secret found mid-task, a single task the Lead builds, a wave with an unsettled shared interface, a discussion with no edits, and a fix that keeps failing. It also counts how many playbooks the agent opened. On `claude-sonnet-5-5`, the 1.3.4 router passed 10 of 10 and averaged 0.3 playbook reads per scenario. The eval calls a paid model, so it isn't an `always` check; `unit-tests` covers only its offline trace parser. Use `--list` to see the scenarios and `--scenarios` to run some of them.
 
 ### Plain-English updates
 

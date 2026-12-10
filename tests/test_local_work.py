@@ -126,7 +126,7 @@ class LocalWork(unittest.TestCase):
 
     def test_manual_observation_is_specific_to_working_files_and_attributed(self):
         m = Project(self.root).task("T-MUTE").meta
-        m["acceptance"].append({"id": "AC-2", "method": "manual", "expect": "No sound on the device",
+        m["acceptance"].append({"id": "AC-2", "method": "manual", "role": "product-owner", "expect": "No sound on the device",
                                 "source": ["R-MUTE"], "evidence": ["evidence/log.txt"]})
         self.record(self.task, **m)
         self.cli("start", "T-MUTE")
@@ -184,7 +184,7 @@ class LocalWork(unittest.TestCase):
         m = Project(self.root).task("T-MUTE").meta
         m["acceptance"] = [
             {"id": "AC-1", "method": "automated", "expect": "a passes", "source": ["R-MUTE"], "check": "check-a"},
-            {"id": "AC-2", "method": "manual", "expect": "walkthrough of a", "source": ["R-MUTE"]},
+            {"id": "AC-2", "method": "manual", "role": "product-owner", "expect": "walkthrough of a", "source": ["R-MUTE"]},
         ]
         self.record(self.task, **m)
         self.cli("start", "T-MUTE")
@@ -275,7 +275,7 @@ class LocalWork(unittest.TestCase):
                     title="Audio", summary="Audio output", owner="project", paths=["src/*.txt"])
         m = Project(self.root).task("T-MUTE").meta
         m["implements"] = ["C-AUDIO"]
-        m["acceptance"].append({"id": "AC-2", "method": "manual", "expect": "Checked sound", "source": ["R-MUTE"]})
+        m["acceptance"].append({"id": "AC-2", "method": "manual", "role": "product-owner", "expect": "Checked sound", "source": ["R-MUTE"]})
         self.record(self.task, **m)
         self.cli("start", "T-MUTE")
         self.write("src/audio.txt", "muted v2\n")
@@ -376,7 +376,7 @@ class LocalWork(unittest.TestCase):
         m["delivery"] = {"ref": "release-3"}
         m["acceptance"] = [
             {"id": "AC-1", "method": "automated", "expect": "readme checked", "source": ["R-MUTE"], "check": "cmd-readme"},
-            {"id": "AC-2", "method": "manual", "expect": "readme read", "source": ["R-MUTE"], "covers": ["README.md"]},
+            {"id": "AC-2", "method": "manual", "role": "product-owner", "expect": "readme read", "source": ["R-MUTE"], "covers": ["README.md"]},
         ]
         self.record(self.task, **m)
         self.cli("start", "T-MUTE")

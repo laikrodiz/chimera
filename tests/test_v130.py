@@ -1936,5 +1936,180 @@ class Chimera130Tests(unittest.TestCase):
             self.assertEqual(fin.returncode, 0, fin.stdout + fin.stderr)
 
 
+    def test_v137_narration_lines_default_verifier_and_code_coverage(self):
+        # 1. SKILL.md keeps narration and the greenfield intent trigger in the top 25 lines
+        skill_lines = (PACKAGE / ".agents/skills/chimera/SKILL.md").read_text(encoding="utf-8").splitlines()
+        top25 = "\n".join(skill_lines[:25])
+        self.assertIn("Narrate milestones", top25)
+        self.assertIn("Tell the user:", top25)
+        self.assertIn("new app/product", top25)
+
+        task_md = (
+            "---\nid: TASK-001\ntype: task\ntitle: Tracker\nsummary: Playable tracker.\nstatus: ready\nowner: lead\n"
+            "mode: standard\noutcome: Tracker plays.\nimplements: [FEAT-001]\nowns: [\"src/**\", \"tests/**\"]\n"
+            "skills: [build/implement, verify/runtime]\nacceptance:\n"
+            "- id: AC-1\n  source: [FEAT-001]\n  expect: Chrome plays the loop.\n  method: manual\n  covers: [\"src/**\"]\n"
+            "---\n"
+        )
+        feat_md = "---\nid: FEAT-001\ntype: feature\ntitle: Tracker\nsummary: Playable tracker.\nstatus: active\nowner: lead\n---\n"
+
+        def setup(tmp, flag):
+            root = Path(tmp)
+            self.assertEqual(run_cli("--root", tmp, "init", "--kind", "software").returncode, 0)
+            yml = (root / "chimera.yml").read_text(encoding="utf-8")
+            self.assertIn("code_requires_command_check: true", yml)
+            if not flag:
+                yml = yml.replace("code_requires_command_check: true", "code_requires_command_check: false")
+                (root / "chimera.yml").write_text(yml, encoding="utf-8")
+            (root / "knowledge/product").mkdir(parents=True, exist_ok=True)
+            (root / "knowledge/product/FEAT-001.md").write_text(feat_md, encoding="utf-8")
+            (root / "tasks/TASK-001-t.md").write_text(task_md, encoding="utf-8")
+            st = run_cli("--root", tmp, "start", "TASK-001")
+            self.assertEqual(st.returncode, 0, st.stdout + st.stderr)
+            self.assertIn('Tell the user: starting TASK-001 "Tracker"', st.stdout)
+            self.assertIn("AC-1 (Chrome plays the loop.)", st.stdout)
+            (root / "src").mkdir()
+            (root / "src/app.js").write_text("export const ok = true;\n", encoding="utf-8")
+            rev = re.search(r"rev ([0-9a-f]{12})", run_cli("--root", tmp, "status", "TASK-001").stdout).group(1)
+            return root, rev
+
+        # 2. Manual criteria without role: default to independent verification
+        with tempfile.TemporaryDirectory() as tmp:
+            root, rev = setup(tmp, flag=True)
+            for bad in (["--by", "Codex", "--revision", rev], ["--by", "verifier"], ["--revision", rev]):
+                r = run_cli("--root", tmp, "observe", "TASK-001", "AC-1", "pass", "self check", *bad)
+                self.assertEqual(r.returncode, 2, f"{bad}: {r.stdout} {r.stderr}")
+                self.assertIn("default for manual criteria", r.stderr)
+            br = run_cli("--root", tmp, "brief", "TASK-001", "--role", "verifier")
+            self.assertEqual(br.returncode, 0, br.stderr)
+            self.assertIn("Tell the user: dispatching a fresh Verifier for TASK-001", br.stderr)
+            ob = run_cli("--root", tmp, "observe", "TASK-001", "AC-1", "pass", "Loop played in Chrome", "--by", "verifier", "--revision", rev)
+            self.assertEqual(ob.returncode, 0, ob.stdout + ob.stderr)
+            self.assertIn("Tell the user: TASK-001/AC-1 recorded PASS by verifier", ob.stdout)
+
+            # 3. With code_requires_command_check, a manual covers: cannot cover code -> UNVERIFIED with fix hint
+            fin = run_cli("--root", tmp, "finish", "TASK-001")
+            self.assertEqual(fin.returncode, 1, fin.stdout)
+            self.assertIn("UNVERIFIED", fin.stdout)
+            self.assertIn("no project check covers src/app.js", fin.stdout)
+            self.assertIn("covers: do not count", fin.stdout)
+            self.assertIn("Tell the user: TASK-001 UNVERIFIED", fin.stdout)
+            self.assertIn("gaps (", fin.stdout)
+
+            # A committed command check that covers the code makes it VERIFIED
+            (root / "tests").mkdir(exist_ok=True)
+            (root / "tests/check_app.py").write_text("import pathlib, sys\nsys.exit(0 if pathlib.Path('src/app.js').is_file() else 1)\n", encoding="utf-8")
+            yml = (root / "chimera.yml").read_text(encoding="utf-8")
+            yml = yml.replace("checks:\n", "checks:\n  app-trial:\n    command: [python3, tests/check_app.py]\n    covers: [\"src/**\", \"tests/**\"]\n", 1)
+            yml = yml.replace("always: []", "always: [app-trial]")
+            (root / "chimera.yml").write_text(yml, encoding="utf-8")
+            rev2 = re.search(r"rev ([0-9a-f]{12})", run_cli("--root", tmp, "status", "TASK-001").stdout).group(1)
+            ob2 = run_cli("--root", tmp, "observe", "TASK-001", "AC-1", "pass", "Loop played again", "--by", "verifier", "--revision", rev2)
+            self.assertEqual(ob2.returncode, 0, ob2.stdout + ob2.stderr)
+            fin2 = run_cli("--root", tmp, "finish", "TASK-001")
+            self.assertEqual(fin2.returncode, 0, fin2.stdout + fin2.stderr)
+            self.assertIn("Tell the user: TASK-001 VERIFIED", fin2.stdout)
+            self.assertIn("gaps: none reported by Chimera", fin2.stdout)
+
+        # 4. Without the flag (existing projects), a manual covers: still counts
+        with tempfile.TemporaryDirectory() as tmp:
+            root, rev = setup(tmp, flag=False)
+            self.assertEqual(
+                run_cli("--root", tmp, "observe", "TASK-001", "AC-1", "pass", "Loop played", "--by", "verifier", "--revision", rev).returncode, 0
+            )
+            fin = run_cli("--root", tmp, "finish", "TASK-001")
+            self.assertEqual(fin.returncode, 0, fin.stdout + fin.stderr)
+
+        # 5. `new task` narrates the plan; invalid coverage flag is rejected
+        with tempfile.TemporaryDirectory() as tmp:
+            self.assertEqual(run_cli("--root", tmp, "init", "--kind", "software").returncode, 0)
+            nt = run_cli("--root", tmp, "new", "task", "Build tracker", "--owns", "src/**")
+            self.assertEqual(nt.returncode, 0, nt.stderr)
+            self.assertIn('Tell the user: planned TASK-001 "Build tracker" (owns src/**)', nt.stdout)
+            yml = Path(tmp, "chimera.yml").read_text(encoding="utf-8").replace(
+                "code_requires_command_check: true", "code_requires_command_check: yes-please")
+            Path(tmp, "chimera.yml").write_text(yml, encoding="utf-8")
+            bad = run_cli("--root", tmp, "doctor")
+            self.assertNotEqual(bad.returncode, 0)
+            self.assertIn("code_requires_command_check", bad.stdout + bad.stderr)
+
+    def test_v137_signoff_role_loopholes_and_evidence_globs(self):
+        feat_md = "---\nid: FEAT-001\ntype: feature\ntitle: Tracker\nsummary: Playable tracker.\nstatus: active\nowner: lead\n---\n"
+
+        def crit(i, extra):
+            return f"- id: AC-{i}\n  source: [FEAT-001]\n  expect: Check {i}.\n  method: manual\n{extra}"
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(run_cli("--root", tmp, "init", "--kind", "software").returncode, 0)
+            (root / "knowledge/product").mkdir(parents=True, exist_ok=True)
+            (root / "knowledge/product/FEAT-001.md").write_text(feat_md, encoding="utf-8")
+            (root / "tasks/TASK-001-t.md").write_text(
+                "---\nid: TASK-001\ntype: task\ntitle: Tracker\nsummary: s.\nstatus: ready\nowner: lead\n"
+                "mode: standard\noutcome: o.\nimplements: [FEAT-001]\nowns: [\"src/**\"]\n"
+                "skills: [build/implement]\nacceptance:\n"
+                + crit(1, '  role: ""\n') + crit(2, "  role: builder\n") + crit(3, "  role: none\n")
+                + crit(4, "  role: product-owner\n") + crit(5, '  evidence: ["src/**"]\n')
+                + "---\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(run_cli("--root", tmp, "start", "TASK-001").returncode, 0)
+            (root / "src").mkdir()
+            (root / "src/app.js").write_text("x\n", encoding="utf-8")
+
+            # Empty / unknown / builder roles still require an independent Verifier
+            for ac in ("AC-1", "AC-2", "AC-3"):
+                r = run_cli("--root", tmp, "observe", "TASK-001", ac, "pass", "self", "--by", "Codex")
+                self.assertEqual(r.returncode, 2, f"{ac}: {r.stdout} {r.stderr}")
+                self.assertIn("independent Verifier", r.stderr)
+
+            # Human sign-off rejects agent/model/builder names and a missing --by, accepts a person
+            for bad in (["--by", "Codex"], ["--by", "gpt-6.2-astra"], ["--by", "lead"], ["--by", "Claude Code"]):
+                r = run_cli("--root", tmp, "observe", "TASK-001", "AC-4", "pass", "looks good", *bad)
+                self.assertEqual(r.returncode, 2, f"{bad}: {r.stdout} {r.stderr}")
+                self.assertIn("human sign-off", r.stderr)
+            self.assertEqual(run_cli("--root", tmp, "observe", "TASK-001", "AC-4", "pass", "Felt right", "--by", "alice").returncode, 0)
+
+            # evidence: globs cannot launder code coverage under code_requires_command_check
+            rev = re.search(r"rev ([0-9a-f]{12})", run_cli("--root", tmp, "status", "TASK-001").stdout).group(1)
+            for ac in ("AC-1", "AC-2", "AC-3", "AC-5"):
+                ok = run_cli("--root", tmp, "observe", "TASK-001", ac, "pass", "Verified", "--by", "verifier", "--revision", rev)
+                self.assertEqual(ok.returncode, 0, ok.stdout + ok.stderr)
+            fin = run_cli("--root", tmp, "finish", "TASK-001")
+            self.assertEqual(fin.returncode, 1, fin.stdout)
+            self.assertIn("no project check covers src/app.js", fin.stdout)
+            self.assertIn("manual observations only, no automated check ran", fin.stdout)
+
+            # brief prints its Tell-the-user line on stderr, outside the pasteable subagent prompt
+            br = run_cli("--root", tmp, "brief", "TASK-001", "--role", "verifier")
+            self.assertNotIn("Tell the user:", br.stdout)
+            self.assertIn("Tell the user: dispatching a fresh Verifier", br.stderr)
+
+    def test_v137_literal_evidence_cannot_cover_code(self):
+        feat_md = "---\nid: FEAT-001\ntype: feature\ntitle: T\nsummary: s.\nstatus: active\nowner: lead\n---\n"
+        for owns_line in ("", 'owns: ["tests/**"]\n'):
+            with tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                self.assertEqual(run_cli("--root", tmp, "init", "--kind", "software").returncode, 0)
+                self.assertIn('"evidence/**"', (root / "chimera.yml").read_text(encoding="utf-8"))
+                (root / "knowledge/product").mkdir(parents=True, exist_ok=True)
+                (root / "knowledge/product/FEAT-001.md").write_text(feat_md, encoding="utf-8")
+                (root / "tasks/TASK-001-t.md").write_text(
+                    "---\nid: TASK-001\ntype: task\ntitle: T\nsummary: s.\nstatus: ready\nowner: lead\n"
+                    "mode: standard\noutcome: o.\nimplements: [FEAT-001]\n" + owns_line
+                    + "skills: [build/implement]\nacceptance:\n- id: AC-1\n  source: [FEAT-001]\n  expect: e.\n"
+                    "  method: manual\n  evidence: [\"src/app.js\"]\n---\n",
+                    encoding="utf-8",
+                )
+                self.assertEqual(run_cli("--root", tmp, "start", "TASK-001").returncode, 0)
+                (root / "src").mkdir()
+                (root / "src/app.js").write_text("x\n", encoding="utf-8")
+                rev = re.search(r"rev ([0-9a-f]{12})", run_cli("--root", tmp, "status", "TASK-001").stdout).group(1)
+                ob = run_cli("--root", tmp, "observe", "TASK-001", "AC-1", "pass", "ok", "--by", "verifier", "--revision", rev)
+                self.assertEqual(ob.returncode, 0, ob.stdout + ob.stderr)
+                fin = run_cli("--root", tmp, "finish", "TASK-001")
+                self.assertEqual(fin.returncode, 1, f"owns={owns_line!r}: {fin.stdout}")
+                self.assertIn("src/app.js", fin.stdout)
+
 if __name__ == "__main__":
     unittest.main()

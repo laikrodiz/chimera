@@ -481,6 +481,30 @@ def _ensure_active_status(project, task):
     return False
 
 
+
+def tell_user(text, *, stderr=False):
+    """Print one deterministic user-facing milestone line (read even when SKILL.md is skimmed)."""
+    import sys
+    print(f"Tell the user: {text}", file=sys.stderr if stderr else sys.stdout)
+
+
+def _short(text, limit=140):
+    text = " ".join(str(text or "").split())
+    return text if len(text) <= limit else text[: limit - 1].rstrip() + "…"
+
+
+def task_plan_summary(task):
+    """One line naming a task, its owned files, and its acceptance criteria."""
+    owns = task.meta.get("owns") or []
+    owns_txt = ", ".join(str(o) for o in owns) if isinstance(owns, list) and owns else "(no owns: declared)"
+    crit = []
+    for c in task.meta.get("acceptance") or []:
+        if isinstance(c, dict) and c.get("id"):
+            crit.append(f"{c['id']} ({_short(c.get('expect'), 110)})")
+    crit_txt = "; ".join(crit) if crit else "no acceptance criteria yet"
+    return f"{task.id} \"{task.meta.get('title') or task.id}\" — owns {owns_txt}; success = {crit_txt}"
+
+
 def start(project, task_id, *, restart=False, reason=None, files=None):
     task = project.task(task_id)
     path = state_dir(project) / task.id / "start.json"
@@ -520,6 +544,7 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
         save(path, saved, first=False)
         set_field(project.root / task.path, "status", "active")
         print(f"Restarted {task.id}. Archived previous requirements and recorded reason.")
+        tell_user(f"restarted {task.id} ({_short(reason, 120)}); current plan: {task_plan_summary(project.task(task.id))}.")
         return 0
     try:
         save(path, saved, first=True)
@@ -529,6 +554,7 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
         return 0
     set_field(project.root / task.path, "status", "active")
     print(f"Started {task.id}. Saved the local requirements.")
+    tell_user(f"starting {task_plan_summary(task)}.")
     return 0
 
 
@@ -628,24 +654,44 @@ def observe(project, task_id, criterion, result, note, *, by=None, tested_revisi
 
     def _criterion_roles(c):
         raw = c.get("role")
-        if isinstance(raw, list):
-            return {str(r).strip().lower() for r in raw if r is not None}
-        return {str(raw).strip().lower()} if raw is not None else set()
+        items = raw if isinstance(raw, list) else [raw]
+        return {str(r).strip().lower() for r in items if r is not None and str(r).strip()}
 
-    requires_verifier = any("verifier" in _criterion_roles(c) for c in matched)
+    # 1.3.7: independent verification is the default. Only an explicit human sign-off role
+    # (product-owner, the contract role, or a configured acceptance human_role) opts out;
+    # empty, unknown, or builder-ish roles still require a Verifier.
+    policy = project.policy
+    human_roles = {"product-owner", str(policy.contract_role).strip().lower()}
+    for rules in (policy.acceptance or {}).values():
+        if isinstance(rules, dict) and is_text(rules.get("human_role")):
+            human_roles.add(rules["human_role"].strip().lower())
+    obs_tokens = set(re.findall(r"[a-z0-9]+", observer.casefold()))
+    forbidden_roles = {"lead", "builder", "engineer", "author", "self"}
+    requires_verifier = any(
+        "verifier" in _criterion_roles(c) or not (_criterion_roles(c) & human_roles) for c in matched
+    )
+    if not requires_verifier:
+        # Human sign-off: the building agent must not record it under its own or a model/harness name.
+        agent_names = {"codex", "claude", "gpt", "gemini", "opus", "sonnet", "haiku", "fable",
+                       "antigravity", "agent", "assistant", "ai", "llm", "unspecified"}
+        if obs_tokens & (forbidden_roles | agent_names):
+            raise ChimeraError(
+                f"{criterion} is a human sign-off ({', '.join(sorted(set().union(*map(_criterion_roles, matched))))}); "
+                f"record it with `--by <person's name>` only after that person actually judged it. "
+                f"Agents and builders cannot sign off for the user — ask the user, or use role: verifier and a fresh Verifier."
+            )
     if requires_verifier:
         if tested_revision is None:
             raise ChimeraError(
-                f"{criterion} requires an independent Verifier (role: verifier); pass --revision <rev> "
+                f"{criterion} requires an independent Verifier (role: verifier, the default for manual criteria); pass --revision <rev> "
                 f"from `brief {task.id} --role verifier` or `status {task.id}`"
             )
         if not is_text(by):
             raise ChimeraError(
-                f"{criterion} requires an independent Verifier (role: verifier); pass explicit "
-                f"`--by verifier --revision <rev>` (or a verifier/reviewer attribution)."
+                f"{criterion} requires an independent Verifier (role: verifier, the default for manual criteria); pass explicit "
+                f"`--by verifier --revision <rev>` (or a verifier/reviewer attribution). "
+                f"For a criterion the user signs off personally, set `role: product-owner` on it."
             )
-        obs_tokens = set(re.findall(r"[a-z0-9]+", observer.casefold()))
-        forbidden_roles = {"lead", "builder", "engineer", "author", "self"}
         verifier_principals = {
             name.casefold()
             for name, info in (project.policy.principals or {}).items()
@@ -655,7 +701,7 @@ def observe(project, task_id, criterion, result, note, *, by=None, tested_revisi
         is_verifier_principal = observer.casefold() in verifier_principals
         if (obs_tokens & forbidden_roles) or not (has_verifier_tag or is_verifier_principal):
             raise ChimeraError(
-                f"{criterion} requires an independent Verifier (role: verifier); Lead/builders must not self-certify. "
+                f"{criterion} requires an independent Verifier (role: verifier, the default for manual criteria); Lead/builders must not self-certify. "
                 f"Run `brief {task.id} --role verifier`, spawn a fresh Verifier subagent, and record with "
                 f"`--by verifier --revision <rev>` (or `--by \"Name (verifier)\"` / a configured verifier principal)."
             )
@@ -685,6 +731,7 @@ def observe(project, task_id, criterion, result, note, *, by=None, tested_revisi
     if task.status == "accepted":
         set_field(project.root / task.path, "status", "active")
     print(f"Recorded {result} for {task.id}/{criterion} (by {observer}, rev {current_rev[:12]}, at {at}).")
+    tell_user(f"{task.id}/{criterion} recorded {result.upper()} by {observer} at rev {current_rev[:12]} — {_short(note, 160)}")
     return 0
 
 
@@ -814,6 +861,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
     errors, warnings = project.issues()
     gaps, notes, hints, results = [], [], [], {}
     covered_files, covered_patterns, observed_evidence = set(), [], []
+    manual_cover_ignored = False
     failed_covered_files, failed_covered_patterns = set(), []
     any_evidence = False
     restarts = []
@@ -898,7 +946,10 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
                     any_evidence = True
                     observed_evidence.extend(c.get("evidence") or [])
                     if c.get("covers"):
-                        covered_patterns.extend(c["covers"])
+                        if policy.code_requires_command_check:
+                            manual_cover_ignored = True
+                        else:
+                            covered_patterns.extend(c["covers"])
                 elif state == "failed":
                     errors.append(f"{c['id']}: {detail}")
                 else:
@@ -990,7 +1041,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
             + knowledge
             + project.policy.artifacts_exclude
             + project.policy.acceptance_tests
-            + observed_evidence
+            + _evidence_exemptions(project, task, observed_evidence)
         )
         uncovered = []
         all_covered_files = covered_files | failed_covered_files
@@ -999,6 +1050,13 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
             if p not in all_covered_files and not matches(p, all_covered_patterns):
                 uncovered.append(p)
                 gaps.append(f"no project check covers {p}")
+        if uncovered and policy.code_requires_command_check:
+            hints.append(
+                "This project requires a command check for code (coverage.code_requires_command_check)"
+                + ("; manual observations' covers: do not count" if manual_cover_ignored else "")
+                + ". Save your trial/test script under tests/, add it to checks: with covers:, and list it in always:. "
+                "Manual evidence files belong under evidence/ (excluded); other non-code assets can go in artifacts.exclude."
+            )
         if uncovered:
             hints.append(
                 "To cover files with a command check, set covers: (for example, covers: [\"src/**\"] or "
@@ -1228,7 +1286,35 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
             print("  " + message)
             printed.add(message)
     print(f"  Evidence: {(folder / 'finish.json').relative_to(project.root)}")
+    tell_user(_finish_summary(verdict, task_id, results, errors, gaps))
     return 0 if verdict == "verified" else 1
+
+
+def _evidence_exemptions(project, task, observed_evidence):
+    """Manual `evidence:` files are exempt from coverage. Under code_requires_command_check they are
+    not: evidence belongs under artifacts.exclude (init writes evidence/**) or a knowledge dir, so a
+    manual criterion can never launder coverage for code."""
+    if project.policy.code_requires_command_check:
+        return []
+    return list(observed_evidence)
+
+
+def _finish_summary(verdict, task_id, results, errors, gaps):
+    evidence = []
+    for name, r in results.items():
+        evidence.append(f"{name} {r.get('state', '')}")
+    parts = [f"{task_id or 'project checks'} {verdict.upper()}"]
+    parts.append("evidence: " + (", ".join(evidence[:6]) + (" …" if len(evidence) > 6 else "") if evidence else "none"))
+    manual_only = bool(results) and all(r.get("state") == "observed" for r in results.values())
+    if manual_only:
+        parts.append("manual observations only, no automated check ran")
+    problems = [*errors, *gaps]
+    if problems:
+        parts.append(f"gaps ({len(problems)}): " + "; ".join(_short(p, 90) for p in problems[:3]) + (" …" if len(problems) > 3 else ""))
+    else:
+        parts.append("gaps: none reported by Chimera")
+    text = " — ".join(parts)
+    return text if text.endswith(("…", ".")) else text + "."
 
 
 def finish_many(project, task_ids):

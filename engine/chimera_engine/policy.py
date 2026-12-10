@@ -51,6 +51,7 @@ DEFAULTS = {
     "checks": {},
     "waivers": [],
     "context": {"max_chars": 16000},
+    "coverage": {"code_requires_command_check": False},
 }
 
 
@@ -101,6 +102,11 @@ class Policy:
         elif not isinstance(waivers, list):
             raise ChimeraError("chimera.yml: waivers must be a list")
         self.waivers = waivers
+        coverage_cfg = self._mapping("coverage")
+        flag = coverage_cfg.get("code_requires_command_check", False)
+        if not isinstance(flag, bool):
+            raise ChimeraError("chimera.yml: coverage.code_requires_command_check must be true or false")
+        self.code_requires_command_check = flag
         context = self._mapping("context")
         raw_max = context.get("max_chars", 16000)
         if isinstance(raw_max, bool) or not isinstance(raw_max, int) or raw_max <= 0:

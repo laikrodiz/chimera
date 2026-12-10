@@ -36,7 +36,7 @@ Another worker can execute a ready task from its records, and the combined tasks
 
 - Derive each criterion from a rule, feature or decision (`source`). Write the expected result before implementation, independently of it.
 - Automate objective behavior: `method: automated` with a `check` defined in `chimera.yml`. Put the test under the protected acceptance-test paths.
-- For a real-world observation, use `method: manual` and describe the trial. Local mode uses the recorded result. GitHub mode also requires a judge role.
+- For a real-world observation, use `method: manual` and describe the trial. Local mode uses the recorded result; without `role:` it requires an independent Verifier (`role: product-owner` for the user's own sign-off). GitHub mode also requires a judge role. Script any repeatable trial of code as a command check in `tests/`.
 - Objective requirements of non-code deliverables use built-in checks, no program needed: `builtin: exists | sections | phrases | links | words | table` in `chimera.yml`. They run inside the trusted engine.
 - For judgment, list `evidence:` files the judge needs (walkthrough notes, pilot results, source extracts). The gate blocks acceptance if they are missing.
 - For critical rules, add a `sensitivity` check that must be caught: a mutant or bad fixture for code, or `against: <check>` with a known-bad sample file for a built-in check. If a criterion calls for a human judgment, record the actual human observation.

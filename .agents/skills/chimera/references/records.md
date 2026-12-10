@@ -53,7 +53,7 @@ acceptance:
 - id: AC-1
   source: [R-UNIQUE]
   expect: A sequence repeating M-01 is rejected with a sequence error.
-  method: automated        # or manual + role: product-owner
+  method: automated        # or manual (defaults to an independent Verifier; role: product-owner for the user's sign-off)
   check: bundle-repeat     # defined in chimera.yml
   sensitivity: mutant-x    # optional; required when a source rule is critical
 - id: AC-2
@@ -83,6 +83,8 @@ checks:
 ```
 
 Phrases match whole words, ignoring case and line breaks. `allow_none: true` passes when no file matches (useful for `always` checks before anything exists).
+
+`coverage: {code_requires_command_check: true}` (written by `init --kind software`) means a manual criterion's `covers:` no longer covers changed files: code needs a passing command check (put trial scripts in `tests/` and list them under `always`), manual `evidence:` no longer exempts files (keep it under `evidence/`, excluded by `init`), and other non-code assets go in `artifacts.exclude`.
 
 ## Size
 

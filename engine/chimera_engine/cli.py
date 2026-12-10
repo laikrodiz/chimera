@@ -244,6 +244,11 @@ def cmd_new(project, args):
     if getattr(args, "depends_on", None):
         set_field(target, "depends_on", list(args.depends_on))
     print(f"Created {target.relative_to(project.root)} ({ident}). Fill it in; it stays a draft until you activate it.")
+    if kind == "task":
+        from .local_work import tell_user
+        owns_txt = ("owns " + ", ".join(args.owns)) if getattr(args, "owns", None) else "no owns: declared yet"
+        tell_user(f"planned {ident} {json.dumps(args.title, ensure_ascii=False)} ({owns_txt}); "
+                  "share its acceptance criteria with the user once written, before `start`.")
 
 
 def cmd_list(project, args):
@@ -1551,6 +1556,14 @@ def cmd_brief(project, args):
     lines.append("")
     lines.append(ctx_text.rstrip())
     print("\n".join(lines))
+    if role in {"verifier", "engineer"}:
+        from .local_work import tell_user
+        if role == "verifier":
+            rev_txt = f" at rev {rev_tag}" if rev_tag else ""
+            tell_user(f"dispatching a fresh Verifier for {task.id}{rev_txt} to check its acceptance criteria independently.",
+                      stderr=True)
+        else:
+            tell_user(f"dispatching Engineer {task.id} (owns {', '.join(owns) or 'UNDECLARED'}).", stderr=True)
     return code
 
 

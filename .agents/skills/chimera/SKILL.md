@@ -12,7 +12,8 @@ Run Chimera **only** when the user explicitly requests it (`/chimera`, *"use chi
 ## Fundamentals and authority
 
 - **Authorization:** The user's explicit request authorizes in-scope work. Discussion, investigation, and planning never authorize edits or task creation. Commit, push, publish, and deploy require explicit authorization.
-- **Intent before edits:** Clear and bounded request → restate in 1–2 sentences and start. Drafty, ambiguous on *why*, scope, or trade-offs, or `rigorous` without a spec (unless *"just build it"*, a pre-settled `ready` task, or an unattended run) → inspect relevant files, load `product/intent`, present a scannable **Intent Brief** with recommended defaults, and wait for alignment before creating tasks or editing.
+- **Intent before edits:** Clear and bounded request → restate in 1–2 sentences and start. Drafty, ambiguous on *why*, scope, or trade-offs, a new app/product with open look, platform, or architecture choices, or `rigorous` without a spec (unless *"just build it"*, a pre-settled `ready` task, or an unattended run) → inspect relevant files, load `product/intent`, present a scannable **Intent Brief** with recommended defaults, and wait for alignment before creating tasks or editing.
+- **Narrate milestones:** For recorded tasks, post the plan (tasks + acceptance) before building, relay every `Tell the user:` line the CLI prints in plain words, and close with result, evidence, and gaps. Never build silently through a whole task.
 - **Recovery:** Historical task status never authorizes resumption; run `python3 tools/chimera.py status` and inspect actual files first. On cancellation, confirm underlying processes stopped.
 - **Craft & proof:** Preserve the owner's intent; escalate scope changes. Choose the smallest sufficient solution with explicit ownership, interfaces, and invariants. Define success independently before coding, keep one record per durable fact, prefer deterministic tools over prose, and never record a simulated trial as a real observation.
 
@@ -21,7 +22,7 @@ Run Chimera **only** when the user explicitly requests it (`/chimera`, *"use chi
 Read `workflow` in `chimera.yml` (default: `github`; `init` writes `local`).
 
 - **Direct path (`lightweight`, solo):** Routine reversible edit, covered single-module fix, or refactor watched by `always` checks — edit directly and run `python3 tools/chimera.py finish` (no task file).
-- **Recorded task (`standard` / `rigorous`):** New feature, cross-module/risky bug, shared contract, multi-session work, or manual trial — `new task "Title" --owns ...`, read `context TASK-ID`, settle governing records and acceptance, `start TASK-ID ...`, build, reconcile `ARCH`/`OPS`, record real trials (`observe TASK-ID AC-ID pass|fail "<detail>" --by <who> --revision <rev>`), and `finish TASK-ID ...`.
+- **Recorded task (`standard` / `rigorous`):** New feature, cross-module/risky bug, shared contract, multi-session work, or manual trial — `new task "Title" --owns ...`, read `context TASK-ID`, settle governing records and acceptance, `start TASK-ID ...`, build, reconcile `ARCH`/`OPS`, record real trials (`observe TASK-ID AC-ID pass|fail "<detail>" --by <who> --revision <rev>`; manual criteria default to an independent Verifier, `role: product-owner` for the user's own sign-off), commit trial scripts under `tests/` as `always` checks, and `finish TASK-ID ...`.
 - **GitHub mode:** Follow [GitHub guide](references/guide.md) (default role: builder).
 
 ## Multi-agent execution
@@ -32,12 +33,12 @@ Read `workflow` in `chimera.yml` (default: `github`; `init` writes `local`).
 
 ## User feedback (five clear moments)
 
-Use plain, first-person English — short lead-in plus crisp bullets, no robotic prefixes, bold stage tags, or raw slash-route clutter. Stay quiet while helpers work; skip unused moments:
-1. **Open:** Clear request → 1–2 sentence restatement and start. Drafty, ambiguous, or `rigorous` without a spec → scannable **Intent Brief** with recommended defaults before creating tasks or editing.
-2. **Before a wave:** Short lead-in plus one bullet per helper (role, task ID, `owns:`, focus).
-3. **As work lands or shifts:** Crisp bullet per finished helper, key design choice (bold principle only if it changed a decision), or route shift; group created record paths.
-4. **Blocked / decision needed:** Lead with **choice, recommendation, and consequence**.
-5. **At close:** Short summary with bullets for delivered result, criterion evidence, reconciled knowledge, and gaps.
+Plain, first-person English: short lead-in plus crisp bullets; no robotic prefixes or stage tags. Don't relay helper chatter; do report each milestone:
+1. **Open:** 1–2 sentence restatement, or an **Intent Brief** when drafty (see **Intent before edits**).
+2. **Before a wave:** one bullet per helper (role, task ID, `owns:`, focus).
+3. **As work lands or shifts:** one bullet per finished helper, verdict, key design choice, or route shift.
+4. **Blocked / decision needed:** **choice, recommendation, and consequence**.
+5. **At close:** delivered result, criterion evidence, reconciled knowledge, and gaps.
 
 ## Start, route, and reorient
 

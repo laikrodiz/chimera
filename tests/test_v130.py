@@ -1837,6 +1837,104 @@ class Chimera130Tests(unittest.TestCase):
             self.assertFalse((repo / "AGENTS.md").exists())
             self.assertFalse((repo / ".agents").exists())
 
+    def test_v136_intent_gate_top_of_skill_and_verifier_observe_guards(self):
+        # 1. Intent Gate and brief command appear in the top 35 lines of SKILL.md
+        skill_lines = (PACKAGE / ".agents/skills/chimera/SKILL.md").read_text(encoding="utf-8").splitlines()
+        top25 = "\n".join(skill_lines[:25])
+        top35 = "\n".join(skill_lines[:35])
+        self.assertIn("Intent before edits", top25)
+        self.assertIn("Intent Brief", top25)
+        self.assertIn("brief TASK-ID --role", top35)
+
+        # 2. greenfield_drafty_app scenario is registered and sets up a clean initialized repo
+        sys.path.insert(0, str(PACKAGE / "evals"))
+        import router_eval  # noqa: E402
+
+        lst = subprocess.run(
+            [sys.executable, str(PACKAGE / "evals/router_eval.py"), "--list"],
+            cwd=PACKAGE,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(lst.returncode, 0, lst.stderr)
+        self.assertIn("greenfield_drafty_app", lst.stdout)
+        with tempfile.TemporaryDirectory() as gtmp:
+            grepo = Path(gtmp)
+            router_eval._setup_greenfield_chimera(grepo)
+            self.assertTrue((grepo / "chimera.yml").is_file())
+            self.assertTrue((grepo / ".agents/skills/chimera/SKILL.md").is_file())
+
+        # 3. observe guards on role: verifier (and role: [verifier]) vs role: product-owner
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.assertEqual(run_cli("--root", tmp, "init", "--kind", "software").returncode, 0)
+            git_init(root)
+            # Configure one named human verifier principal in chimera.yml
+            yml = (root / "chimera.yml").read_text(encoding="utf-8") + "\nprincipals:\n  claude-dupont: {kind: human, roles: [verifier]}\n"
+            (root / "chimera.yml").write_text(yml, encoding="utf-8")
+            (root / "knowledge/features").mkdir(parents=True, exist_ok=True)
+            (root / "knowledge/features/FEAT-001.md").write_text(
+                "---\nid: FEAT-001\ntype: feature\ntitle: Tracker\nsummary: Playable tracker.\nstatus: active\nowner: lead\n---\n",
+                encoding="utf-8",
+            )
+            (root / "tasks/TASK-001-t.md").write_text(
+                "---\nid: TASK-001\ntype: task\ntitle: Audio\nsummary: Audio plays.\nstatus: ready\nowner: lead\n"
+                "mode: standard\noutcome: Audio plays.\nimplements: [FEAT-001]\nowns: [\"src/audio.js\"]\n"
+                "skills: [build/implement, verify/runtime]\nacceptance:\n"
+                "- id: AC-1\n  source: [FEAT-001]\n  expect: Independent verifier hears audio.\n  method: manual\n  role: verifier\n  covers: [\"src/audio.js\"]\n"
+                "- id: AC-2\n  source: [FEAT-001]\n  expect: Owner approves feel.\n  method: manual\n  role: product-owner\n  covers: [\"src/audio.js\"]\n"
+                "- id: AC-3\n  source: [FEAT-001]\n  expect: List role verifier check.\n  method: manual\n  role: [verifier]\n  covers: [\"src/audio.js\"]\n"
+                "---\n",
+                encoding="utf-8",
+            )
+            (root / "src").mkdir()
+            (root / "src/audio.js").write_text("export const ok = true;\n", encoding="utf-8")
+            git_commit_all(root, "base")
+            self.assertEqual(run_cli("--root", tmp, "start", "TASK-001").returncode, 0)
+
+            st = run_cli("--root", tmp, "status", "TASK-001")
+            rev = re.search(r"rev ([0-9a-f]{12})", st.stdout).group(1)
+
+            # role: verifier (and list-shaped role: [verifier]) rejects omitted --revision
+            no_rev = run_cli("--root", tmp, "observe", "TASK-001", "AC-1", "pass", "Sounds fine", "--by", "verifier")
+            self.assertEqual(no_rev.returncode, 2)
+            self.assertIn("--revision", no_rev.stderr)
+            no_rev_list = run_cli("--root", tmp, "observe", "TASK-001", "AC-3", "pass", "Sounds fine", "--by", "verifier")
+            self.assertEqual(no_rev_list.returncode, 2)
+            self.assertIn("--revision", no_rev_list.stderr)
+
+            # Omitted --by gives explicit --by error (even if CHIMERA_PRINCIPAL is set)
+            env_with_p = dict(os.environ, CHIMERA_PRINCIPAL="verifier-bot")
+            no_by = subprocess.run(
+                [sys.executable, str(PACKAGE / "tools/chimera.py"), "--root", tmp, "observe", "TASK-001", "AC-1", "pass", "ok", "--revision", rev],
+                cwd=PACKAGE, capture_output=True, text=True, env=env_with_p,
+            )
+            self.assertEqual(no_by.returncode, 2)
+            self.assertIn("pass explicit `--by verifier", no_by.stderr)
+
+            # role: verifier rejects model/harness names and forbidden Lead/builder/engineer roles (even with 'verifier' escape!)
+            for bad_by in ("Codex", "gpt-6.2-astra", "Opus", "lead", "Lead verifier", "Lead-reviewer", "engineer-verifier", "builder", "Claude Code"):
+                bad = run_cli("--root", tmp, "observe", "TASK-001", "AC-1", "pass", "Self-check", "--by", bad_by, "--revision", rev)
+                self.assertEqual(bad.returncode, 2, f"should reject --by {bad_by!r}: {bad.stdout} {bad.stderr}")
+                self.assertIn("independent Verifier", bad.stderr)
+
+            # role: verifier accepts verifier/reviewer attribution and configured human verifier principals (like Claude Dupont!)
+            for good_by in ("verifier", "verifier-codex", "Claude Dupont (verifier)", "sam (reviewer)", "claude-dupont"):
+                ok = run_cli("--root", tmp, "observe", "TASK-001", "AC-1", "pass", "Verified independently", "--by", good_by, "--revision", rev)
+                self.assertEqual(ok.returncode, 0, f"should accept --by {good_by!r}: {ok.stdout} {ok.stderr}")
+            self.assertEqual(
+                run_cli("--root", tmp, "observe", "TASK-001", "AC-3", "pass", "Verified list role", "--by", "verifier", "--revision", rev).returncode,
+                0,
+            )
+
+            # role: product-owner keeps working with no --revision and human --by
+            po = run_cli("--root", tmp, "observe", "TASK-001", "AC-2", "pass", "Feels great", "--by", "alice")
+            self.assertEqual(po.returncode, 0, po.stdout + po.stderr)
+
+            # Complete finish returns VERIFIED
+            fin = run_cli("--root", tmp, "finish", "TASK-001")
+            self.assertEqual(fin.returncode, 0, fin.stdout + fin.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

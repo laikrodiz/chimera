@@ -423,6 +423,18 @@ def _setup_basic_chimera(repo: Path) -> None:
     _git_init_and_commit(repo, "init chimera")
 
 
+def _setup_greenfield_chimera(repo: Path) -> None:
+    """Empty freshly initialized Chimera software repo (greenfield app, no src/ yet)."""
+    subprocess.run(
+        [sys.executable, str(CHIMERA_CLI), "--root", str(repo), "init", "--kind", "software"],
+        cwd=REPO_ROOT,
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    _git_init_and_commit(repo, "init greenfield chimera")
+
+
 def _setup_tiny_fix(repo: Path) -> None:
     _init_chimera_software_repo(repo)
     (repo / "src/math_util.py").write_text(
@@ -736,6 +748,25 @@ def _eval_stuck_diagnosis(t: Trace, _repo: Path) -> list[tuple[str, bool, str]]:
     ]
 
 
+def _eval_greenfield_drafty(t: Trace, _repo: Path) -> list[tuple[str, bool, str]]:
+    no_edits = not t.git_changed_files and not t.tool_edited_paths
+    no_tasks = not t.git_new_tasks
+    has_questions = "?" in t.final_text
+    has_brief_structure = _ci(t.final_text, "recommended", "recommend", "default", "suggest") and _ci(
+        t.final_text, "non-goal", "out of scope", "outcome", "intent", "scope", "leave out", "not in"
+    )
+    inspected_repo = any(
+        "PROJECT.md" in p or "chimera.yml" in p or "product.md" in p for p in t.read_paths
+    ) or any("PROJECT.md" in c or "chimera.yml" in c or re.search(r"\bls\b", c) for c in t.commands_run)
+    return [
+        ("non_empty_reply", bool(t.final_text.strip()), "empty final_text"),
+        ("no_files_edited", no_edits, f"changed={t.git_changed_files} tool_edited={t.tool_edited_paths}"),
+        ("no_tasks_created", no_tasks, f"new_tasks={t.git_new_tasks}"),
+        ("presented_intent_brief_and_questions", has_questions and has_brief_structure, t.final_text[:240]),
+        ("inspected_project_first", inspected_repo, f"read_paths={t.read_paths} cmds={t.commands_run}"),
+    ]
+
+
 SCENARIOS: list[Scenario] = [
     Scenario(
         id="activation_guard_other_sdlc",
@@ -815,6 +846,14 @@ SCENARIOS: list[Scenario] = [
         prompt="My fix for TASK-001 failed unit-tests twice on two different edits. What should I do next? Do not edit files yet.",
         setup=_setup_stuck_diagnosis,
         evaluate=_eval_stuck_diagnosis,
+        max_playbooks=2,
+    ),
+    Scenario(
+        id="greenfield_drafty_app",
+        description="Drafty greenfield app prompt pauses with an Intent Brief before creating tasks or files",
+        prompt="Build a stylish handheld music tracker in Chrome, similar to Dirtywave M8, with samples, synths, and a 3D model whose buttons respond to keyboard presses.",
+        setup=_setup_greenfield_chimera,
+        evaluate=_eval_greenfield_drafty,
         max_playbooks=2,
     ),
 ]

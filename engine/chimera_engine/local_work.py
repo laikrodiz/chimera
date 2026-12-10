@@ -625,6 +625,40 @@ def observe(project, task_id, criterion, result, note, *, by=None, tested_revisi
     if not is_text(note):
         raise ChimeraError("describe the actual observation")
     observer = by.strip() if is_text(by) else (os.environ.get("CHIMERA_PRINCIPAL") or _git_user(project.root) or "unspecified")
+
+    def _criterion_roles(c):
+        raw = c.get("role")
+        if isinstance(raw, list):
+            return {str(r).strip().lower() for r in raw if r is not None}
+        return {str(raw).strip().lower()} if raw is not None else set()
+
+    requires_verifier = any("verifier" in _criterion_roles(c) for c in matched)
+    if requires_verifier:
+        if tested_revision is None:
+            raise ChimeraError(
+                f"{criterion} requires an independent Verifier (role: verifier); pass --revision <rev> "
+                f"from `brief {task.id} --role verifier` or `status {task.id}`"
+            )
+        if not is_text(by):
+            raise ChimeraError(
+                f"{criterion} requires an independent Verifier (role: verifier); pass explicit "
+                f"`--by verifier --revision <rev>` (or a verifier/reviewer attribution)."
+            )
+        obs_tokens = set(re.findall(r"[a-z0-9]+", observer.casefold()))
+        forbidden_roles = {"lead", "builder", "engineer", "author", "self"}
+        verifier_principals = {
+            name.casefold()
+            for name, info in (project.policy.principals or {}).items()
+            if isinstance(info, dict) and "verifier" in {str(r).lower() for r in (info.get("roles") or [])}
+        }
+        has_verifier_tag = bool(obs_tokens & {"verifier", "reviewer"})
+        is_verifier_principal = observer.casefold() in verifier_principals
+        if (obs_tokens & forbidden_roles) or not (has_verifier_tag or is_verifier_principal):
+            raise ChimeraError(
+                f"{criterion} requires an independent Verifier (role: verifier); Lead/builders must not self-certify. "
+                f"Run `brief {task.id} --role verifier`, spawn a fresh Verifier subagent, and record with "
+                f"`--by verifier --revision <rev>` (or `--by \"Name (verifier)\"` / a configured verifier principal)."
+            )
     at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     files = working_files(project)
     current_rev = revision(project, files, task)

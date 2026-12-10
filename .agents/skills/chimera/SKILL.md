@@ -12,6 +12,7 @@ Run Chimera **only** when the user explicitly requests it (`/chimera`, *"use chi
 ## Fundamentals and authority
 
 - **Authorization:** The user's explicit request authorizes in-scope work. Discussion, investigation, and planning never authorize edits or task creation. Commit, push, publish, and deploy require explicit authorization.
+- **Intent before edits:** Clear and bounded request → restate in 1–2 sentences and start. Drafty, ambiguous on *why*, scope, or trade-offs, or `rigorous` without a spec (unless *"just build it"*, a pre-settled `ready` task, or an unattended run) → inspect relevant files, load `product/intent`, present a scannable **Intent Brief** with recommended defaults, and wait for alignment before creating tasks or editing.
 - **Recovery:** Historical task status never authorizes resumption; run `python3 tools/chimera.py status` and inspect actual files first. On cancellation, confirm underlying processes stopped.
 - **Craft & proof:** Preserve the owner's intent; escalate scope changes. Choose the smallest sufficient solution with explicit ownership, interfaces, and invariants. Define success independently before coding, keep one record per durable fact, prefer deterministic tools over prose, and never record a simulated trial as a real observation.
 
@@ -27,7 +28,7 @@ Read `workflow` in `chimera.yml` (default: `github`; `init` writes `local`).
 
 - **Lead** builds single tasks directly — never spawn 1 Engineer for 1 task. Auto-launch parallel **Engineers** (same model/effort as Lead) whenever `ready` finds **2+ disjoint tasks** with settled shared interfaces.
 - Dispatch **Scout** and **Maintainer** (one tier below Lead, same provider, medium effort) only for distinct outputs. **Verifier** is task-matched (fresh context): 1–2 tiers below Lead for routine tests/trials, or Lead's flagship tier for `rigorous`, architecture, design, or security review.
-- Prefix subagent titles with the exact role (`Scout Audio`, `Engineer TASK-001`, `Maintainer Docs`, `Verifier TASK-001`). See [Coordinate](references/coordinate.md#delegate) for waves, `integrate` → `land`, and reuse guards.
+- Generate subagent assignments with `brief TASK-ID --role engineer|verifier` and prefix subagent titles with the exact role (`Scout Audio`, `Engineer TASK-001`, `Maintainer Docs`, `Verifier TASK-001`). See [Coordinate](references/coordinate.md#delegate) for waves, `integrate` → `land`, and reuse guards.
 
 ## User feedback (five clear moments)
 
@@ -41,7 +42,7 @@ Use plain, first-person English — short lead-in plus crisp bullets, no robotic
 ## Start, route, and reorient
 
 1. Read `PROJECT.md` (plus `context TASK-ID` for a task; read **Must follow** and **Contracts** in full) and inspect relevant files.
-2. **Align intent first:** Clear and bounded → start. Drafty, ambiguous on *why*/scope/trade-offs, or `rigorous` without a spec (unless pre-settled `ready` task, unattended run, or *"just build it"*) → load `product/intent` before creating tasks or editing.
+2. Confirm intent is clear (see **Intent before edits** / `product/intent`) before creating tasks or editing.
 3. Pick deliverable kind (`software`, `document`, `process`, `research`, `other`; load [kinds](references/kinds.md) if non-software) and rigor (`lightweight`, `standard`, `rigorous`).
 4. Load **only** the branch playbook and `## <leaf>` needed right now (avoid bulk-reading unrelated playbooks); reorient on shifts via `python3 tools/chimera.py impact --changed --situation "<shift>"`:
 

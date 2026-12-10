@@ -14,6 +14,8 @@ It works with Codex, Claude Code, Antigravity, and other agents. It handles soft
 - **Rules that follow the files.** Rules can name the paths they apply to (`paths:`). Agents see them automatically, and can reorient mid-task with `impact --changed --situation "..."`.
 - **Safe parallel work.** Two or more independent tasks run in parallel, each in its own isolated copy, once any interfaces they share are settled. Chimera stages them, lands them onto your files without losing your edits, verifies the result independently, and closes the batch together.
 - **The right model for each helper.** Builders match the main agent's model. Routine test runs use a cheaper model, while rigorous, design, and security reviews get the main agent's top model in a fresh session.
+- **Updates you can follow.** At each milestone (task planned, started, Verifier sent, trial recorded, verdict), the checker prints one `Tell the user:` line built from the saved records, and the agent passes it on in plain words. Updates no longer depend on how much of the method an agent happened to read.
+- **Proof the builder can't fake.** In new software projects, code counts as checked only when a saved command check covers it, so a trial script goes into `tests/` instead of being thrown away. A manual check needs an independent Verifier by default; your own sign-off is marked `role: product-owner` and can't be recorded under an agent's or model's name.
 - **No endless guessing.** When checks keep failing on new versions of the files (the same check, or different ones in turn), `finish` suggests stepping back to find the root cause. While diagnosing, the agent doesn't read code aimlessly: if reading doesn't narrow things down quickly, it reproduces the problem, sends a Scout, or asks you.
 
 **On this page:** [How it fits together](#how-it-fits-together) · [How a request is handled](#how-a-request-is-handled) · [Aligning on intent](#aligning-on-intent) · [Multi-agent waves](#multi-agent-waves) · [The local loop](#the-local-loop) · [What the verdicts mean](#what-the-verdicts-mean) · [Examples](#walkthrough-examples) · [Staying lightweight](#staying-lightweight) · [Quick start](#quick-start)
@@ -76,7 +78,7 @@ Agents often build the wrong thing quickly. Chimera adds one short step before t
 |---|---|
 | Clear and bounded (*"Fix the typo in the FAQ heading"*) | Restates it in one or two sentences and starts. |
 | Mostly clear, with small gaps that are cheap to fix later | Restates it, lists its assumptions, and starts. |
-| Drafty, ambiguous, or `rigorous` with no spec | Pauses **once** with an Intent Brief before creating tasks or editing files. |
+| Drafty, ambiguous, or `rigorous` with no spec, or a new app or product with open choices about its look, platform, or architecture | Pauses **once** with an Intent Brief before creating tasks or editing files. |
 
 **What an Intent Brief contains.** It's a short list of bullets, not an essay:
 
@@ -163,7 +165,14 @@ Some goals need a real person or an independent Verifier to try something, like 
 python3 tools/chimera.py observe TASK-ID AC-ID pass "what happened" --by <who> --revision <rev>
 ```
 
-Get `<rev>` from `status TASK-ID` or `brief TASK-ID --role verifier`. If the files changed since then, Chimera rejects the observation. Criteria marked `role: verifier` go further: they require `--revision` and a `--by` that names a verifier or reviewer (or a `chimera.yml` principal with the `verifier` role), and they always reject Lead or builder self-attribution such as `lead`, `builder`, `engineer`, `author`, or `self`. Never record a trial that didn't happen.
+Get `<rev>` from `status TASK-ID` or `brief TASK-ID --role verifier`. If the files changed since then, Chimera rejects the observation. Who may record it depends on the criterion's `role:`:
+
+- **No `role:`, `role: verifier`, or any role that isn't a human sign-off** (the default since 1.3.7): an independent Verifier. Chimera requires `--revision` and a `--by` that names a verifier or reviewer (or a `chimera.yml` principal with the `verifier` role), and it always rejects Lead or builder self-attribution such as `lead`, `builder`, `engineer`, `author`, or `self`.
+- **`role: product-owner`** (or your policy's contract or human role): a real person's sign-off. Chimera rejects agent, model, and builder names such as `Codex`, `Claude Code`, `gpt-…`, or `lead`, so an agent can't sign off for you.
+
+Never record a trial that didn't happen.
+
+**Code needs a saved check.** `init --kind software` writes `coverage: {code_requires_command_check: true}`. With it on, a manual criterion's `covers:` or `evidence:` no longer counts as a check for changed files. Code has to be covered by a passing command check, so save the browser, CLI, or API trial script in `tests/` and list it under `always`. Put walkthrough notes and other evidence files under `evidence/`, which `init` excludes. Existing projects keep the old behavior until they turn the setting on.
 
 If the goal itself really changes, restart the task with `start --restart TASK-ID --reason "..."`. The old version is archived, and the reason shows in every later report. Run `status` at any time for the full run board.
 
@@ -238,7 +247,7 @@ For a shared repository, or for agents working unsupervised, set `workflow: gith
 
 ## Staying lightweight
 
-Agents don't read the whole method at once. They read `SKILL.md`, then open **one section of one playbook** for the step they're on. When the work shifts, they switch using `SKILL.md`'s shift table or `impact --changed --situation "..."`. An automated test makes sure every playbook section can be reached, so working memory stays small without losing anything. `SKILL.md` itself is about 1,230 words.
+Agents don't read the whole method at once. They read `SKILL.md`, then open **one section of one playbook** for the step they're on. When the work shifts, they switch using `SKILL.md`'s shift table or `impact --changed --situation "..."`. An automated test makes sure every playbook section can be reached, so working memory stays small without losing anything. `SKILL.md` itself is about 1,260 words.
 
 | Playbook | Open it for |
 |---|---|
@@ -268,13 +277,14 @@ Results on `claude-sonnet-5-5` for the 1.3.5 suite of 10 scenarios (re-derived f
 
 - **With Chimera, two runs each (20 trials):** 18 of 20 passed correctness, 18 of 20 stayed within the per-scenario playbook read budget, and 16 of 20 met both. Seven scenarios passed both runs cleanly; the secret found mid-task and the single Lead-built task passed one of two runs each. On the critical auth rule, the agent caught `RULE-001` and opened a recorded task both times (passing the recorded-task check 2/2, though task `finish` returned `failed` both times and each run opened four or more reference files). Agents opened 1.25 unique playbooks per run on average, using 285k input, 1.47M cached, and 30.7k output tokens, for $1.59 (about $0.08 a run).
 - **Bare agent (`--control`, 10 trials):** `--control` is a **discrimination check**, not a framework-neutral engineering benchmark: four of the 10 scenarios cannot pass by construction once Chimera is stripped (they require `finish.json` or `chimera.py`), and two route scenarios depend on no Chimera install being reachable (an earlier control run before stripping Chimera mentions from prompts and `PROJECT.md` scored 3 of 10 by reading `~/.agents/skills/chimera/references/diagnose.md` from disk). Once those references were stripped, the bare agent scored 2 of 10—passing the two no-Chimera guards (staying out of another workflow, brainstorming with no edits) and going **0 of 2** on the two behavioral tests a bare agent could pass (it wrote code immediately on the drafty request, and edited `TTL_SECONDS` without checking `RULE-001` or running tests). All 10 control runs used 88.4k input, 600k cached, and 12.1k output tokens, for $0.53 (about $0.05 a run).
-- **1.3.6 greenfield scenario:** `greenfield_drafty_app`, added in 1.3.6, has one live run so far on `claude-sonnet-5-5`. It passed (1 of 1): the agent opened the `product.md` playbook, replied with an Intent Brief, and created no files or tasks, for $0.08. That single run is a smoke check, not a rate; the figures above have not been re-run on the 11-scenario suite.
+- **Greenfield scenario:** `greenfield_drafty_app`, added in 1.3.6, passed one run on `claude-sonnet-5-5` ($0.08) and, on 1.3.7, two of two runs on Codex. Each time the agent opened only the `product.md` playbook, replied with an Intent Brief, and created no files or tasks. These are smoke checks, not rates; the figures above have not been re-run on the 11-scenario suite.
+- **A real 1.3.7 project run (not part of the eval):** asked in Codex to *"use chimera to build a stylish handheld tracker"* in an empty folder, the agent paused with an Intent Brief and one decision, relayed each `Tell the user:` milestone, saved a headless-Chrome acceptance test as `tests/trial.cjs` under `always`, and finished VERIFIED on that test. Before 1.3.7, two runs of the same prompt skipped the brief, and one reached VERIFIED on a single manual observation with its test script left in `/tmp`.
 
 The eval calls a paid model, so it isn't an `always` check; `unit-tests` covers only its offline parts. `--runs N` repeats each scenario and reports correctness and read-budget rates separately, `--control` strips Chimera's files for the discrimination check, `--max-budget-usd` caps Claude spend per scenario (default $0.50), `--list` shows the scenarios, and `--scenarios` runs some of them.
 
 ### Plain-English updates
 
-While it works, the agent speaks up at five moments and stays quiet otherwise. Each update is a short lead-in followed by bullets you can scan, not a wall of text:
+While it works, the agent reports at each milestone and doesn't pass on its helpers' chatter. Each update is a short lead-in followed by bullets you can scan, not a wall of text. The checker helps: `new task`, `start`, `brief`, `observe`, and `finish` each end with one `Tell the user:` line (the task, the files it owns and its success criteria, the Verifier being sent, the recorded trial, or the verdict with its evidence and gaps), and the agent relays it in plain words. `brief` prints this line separately (on stderr), so it isn't pasted into a helper's instructions.
 
 1. **Open:** who needs what, and what must stay true, in one or two sentences. If the request is unclear, this is where the Intent Brief appears.
 2. **Before a wave:** one bullet per helper: its role, task ID, the files it owns, and its focus.

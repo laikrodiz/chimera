@@ -20,7 +20,7 @@ States: knowledge `draft | active | retired`; decisions `proposed | accepted | r
 
 ## Templates
 
-`python3 tools/chimera.py new <type> "Title"` copies the matching starter template from `assets/templates/<type>.md` with the next sequential ID (`TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`, `RULE-001`, `POL-001`, `OBJ-001`, `CAP-001`) and a readable filename (`PREFIX-NNN-<slug>.md`). Every template starts in a draft state (`draft`, or `proposed` for tasks and decisions), so an unfinished record only warns. Replace every placeholder before activating it. Edit the files under `assets/templates/` to customize templates for your project.
+`python3 .chimera/chimera.py new <type> "Title"` copies the matching starter template from `assets/templates/<type>.md` with the next sequential ID (`TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`, `RULE-001`, `POL-001`, `OBJ-001`, `CAP-001`) and a readable filename (`PREFIX-NNN-<slug>.md`). Every template starts in a draft state (`draft`, or `proposed` for tasks and decisions), so an unfinished record only warns. Replace every placeholder before activating it. Edit the files under `assets/templates/` to customize templates for your project.
 
 ## Relationships decide what an agent reads
 

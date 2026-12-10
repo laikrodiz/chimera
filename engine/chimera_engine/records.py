@@ -19,6 +19,15 @@ RECORD_FOLDERS = {
     "process": "knowledge/processes", "policy": "knowledge/policies", "task": "tasks",
 }
 TYPES = set(RECORD_FOLDERS)
+# Chimera's own runtime inside a project (1.4.0 layout); never a deliverable.
+MACHINERY = [".chimera/chimera.py", ".chimera/chimera_engine/**"]
+
+
+def record_folder(kind, policy=None):
+    """Folder for new records. Since 1.4.0, projects without a top-level `tasks` knowledge dir keep tasks in knowledge/tasks."""
+    if kind == "task" and policy is not None and "tasks" not in [d.strip("/") for d in policy.knowledge_dirs]:
+        return "knowledge/tasks"
+    return RECORD_FOLDERS[kind]
 CHAIN = ["proposed", "ready", "active", "verified", "accepted", "delivered"]
 TASK_STATES = set(CHAIN) | {"cancelled"}
 FINISHED = {"accepted", "delivered", "cancelled"}
@@ -272,8 +281,14 @@ class WorkTree:
                 continue
             for dirpath, dirnames, filenames in os.walk(base):
                 kept = []
+                here = Path(dirpath).resolve()
+                in_machinery = here == (self.root / ".chimera").resolve()
                 for name in sorted(dirnames):
-                    if name in PRUNE_DIRS:
+                    if in_machinery:
+                        if name == "chimera_engine":
+                            kept.append(name)
+                        continue
+                    if name in PRUNE_DIRS and not (name == ".chimera" and here == self.root.resolve()):
                         continue
                     rel_dir = (Path(dirpath) / name).relative_to(self.root).as_posix()
                     if not has_negation and _gitignore_matches(rel_dir, True, rules):
@@ -281,7 +296,7 @@ class WorkTree:
                     kept.append(name)
                 dirnames[:] = kept
                 for filename in filenames:
-                    if filename == ".DS_Store":
+                    if filename == ".DS_Store" or (in_machinery and filename != "chimera.py"):
                         continue
                     rel = (Path(dirpath) / filename).relative_to(self.root).as_posix()
                     if _gitignore_matches(rel, False, rules):
@@ -386,11 +401,19 @@ class Project:
         self.root = Path(root).resolve()
         self.source = source or WorkTree(self.root)
         self.policy = policy or Policy.load(self.source)
+        # A top-level tasks/ folder holding TASK-*.md records (pre-1.4 habit) is still read, but only those
+        # record files: an application's own tasks/ code stays ordinary, covered project code.
+        dirs = [d.strip("/") for d in self.policy.knowledge_dirs]
+        self.legacy_tasks = "tasks" not in dirs and any((self.root / "tasks").glob("TASK-*.md"))
+        self.record_globs = [d + "/**" for d in dirs] + (["tasks/TASK-*.md"] if self.legacy_tasks else [])
         self.today = today or dt.date.today()
         self.records: dict[str, Record] = {}
         self.broken: dict[str, str] = {}
-        for name in self.source.files(self.policy.knowledge_dirs):
+        scan = list(self.policy.knowledge_dirs) + (["tasks"] if self.legacy_tasks else [])
+        for name in self.source.files(scan):
             if not name.endswith(".md") or Path(name).name.upper().startswith("README"):
+                continue
+            if not matches(name, self.record_globs):
                 continue
             try:
                 record = parse(name, self.source.read(name))
@@ -608,9 +631,6 @@ class Project:
     def task_warnings(self, t):
         out, policy = [], self.policy
         skills = t.meta.get("skills", [])
-        if not t.is_draft and t.status not in FINISHED and t.meta.get("mode", "standard") in {"standard", "rigorous"}:
-            if not (isinstance(skills, list) and skills):
-                out.append("skills is empty; list branch/leaf routes (for example [design/contracts, build/implement, verify/tests]) so context prints your route")
         for route in skills if isinstance(skills, list) else []:
             if isinstance(route, str) and re.fullmatch(r"[a-z][a-z0-9-]*/[a-z][a-z0-9-]*", route):
                 resolved = policy.resolve_skill(self.root, route)

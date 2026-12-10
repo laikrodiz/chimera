@@ -36,9 +36,11 @@ jobs:
       - name: Authority, lifecycle, drift, and approvals (no candidate code executed)
         env:
           GITHUB_TOKEN: ${{ github.token }}
-        run: >
-          python trusted/tools/chimera.py --root candidate gate --platform github --no-checks
-          --base ${{ github.event.pull_request.base.sha }} --report gate-governance-report.json
+        run: |
+          # Base branches from before Chimera 1.4 keep the checker at tools/chimera.py.
+          cli=trusted/.chimera/chimera.py; [ -f "$cli" ] || cli=trusted/tools/chimera.py
+          python "$cli" --root candidate gate --platform github --no-checks \
+            --base ${{ github.event.pull_request.base.sha }} --report gate-governance-report.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:
@@ -70,9 +72,11 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install "PyYAML>=6.0,<7.0"
       - name: Candidate checks (isolated runner, no GITHUB_TOKEN passed)
-        run: >
-          python trusted/tools/chimera.py --root candidate gate --platform github --checks-only
-          --base ${{ github.event.pull_request.base.sha }} --report gate-checks-report.json
+        run: |
+          # Base branches from before Chimera 1.4 keep the checker at tools/chimera.py.
+          cli=trusted/.chimera/chimera.py; [ -f "$cli" ] || cli=trusted/tools/chimera.py
+          python "$cli" --root candidate gate --platform github --checks-only \
+            --base ${{ github.event.pull_request.base.sha }} --report gate-checks-report.json
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         if: always()
         with:

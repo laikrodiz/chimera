@@ -6,7 +6,7 @@ AI agents often say a job is finished when it isn't. Chimera gives every agent t
 
 It works with Codex, Claude Code, Antigravity, and other agents. It handles software, documents, procedures, research, and other business work. You don't need plugins, background services, or special links between folders.
 
-**What's distinct in 1.3**
+**What's distinct in 1.4**
 
 - **Any agent, one method.** Small bridge files point every agent at the same skill, and one Python verifier judges the proof.
 - **Questions only when they matter.** Clear requests start right away. When a request is drafty, ambiguous, or `rigorous` with no spec, the agent first reads your project, then pauses once with a short **Intent Brief**: the goal, the boundaries, and at most three decisions, each with a recommended default.
@@ -16,6 +16,8 @@ It works with Codex, Claude Code, Antigravity, and other agents. It handles soft
 - **The right model for each helper.** Builders match the main agent's model. Routine test runs use a cheaper model, while rigorous, design, and security reviews get the main agent's top model in a fresh session.
 - **Updates you can follow.** At each milestone (task planned, started, Verifier sent, trial recorded, verdict), the checker prints one `Tell the user:` line built from the saved records, and the agent passes it on in plain words. Updates no longer depend on how much of the method an agent happened to read.
 - **Proof the builder can't fake.** In new software projects, code counts as checked only when a saved command check covers it, so a trial script goes into `tests/` instead of being thrown away. A manual check needs an independent Verifier by default; your own sign-off is marked `role: product-owner` and can't be recorded under an agent's or model's name.
+- **One folder for Chimera's machinery.** A project gets one hidden `.chimera/` folder for the checker and its run state, and tasks live with the other records in `knowledge/tasks/`. There's no top-level `tools/`, `engine/`, or `tasks/` folder to collide with your own. `init --upgrade` moves older projects over once their open tasks are finished, and leaves a small forwarder so `python3 tools/chimera.py` keeps working.
+- **Checks that can't be quietly bypassed.** A task still holding template placeholders can't start. Editing Chimera's own checker or skill files during a task shows up as a gap, even if Git ignores them. A restart reports what changed. A Verifier's observation counts only after a verifier brief at that exact version of the files. `start` also lists the records you haven't been shown yet.
 - **No endless guessing.** When checks keep failing on new versions of the files (the same check, or different ones in turn), `finish` suggests stepping back to find the root cause. While diagnosing, the agent doesn't read code aimlessly: if reading doesn't narrow things down quickly, it reproduces the problem, sends a Scout, or asks you.
 
 **On this page:** [How it fits together](#how-it-fits-together) · [How a request is handled](#how-a-request-is-handled) · [Aligning on intent](#aligning-on-intent) · [Multi-agent waves](#multi-agent-waves) · [The local loop](#the-local-loop) · [What the verdicts mean](#what-the-verdicts-mean) · [Examples](#walkthrough-examples) · [Staying lightweight](#staying-lightweight) · [Quick start](#quick-start)
@@ -30,7 +32,7 @@ Chimera has three layers:
 
 1. **Bridges.** These are small files that each agent reads when it opens the project. They all point to the same place.
 2. **The skill.** This is the method itself, in `.agents/skills/chimera/`. A *skill* is a folder of instructions an agent loads when it needs them. Its router, `SKILL.md`, decides whether a request needs an Intent Brief and which route to take. Behind it are 12 playbooks and a table that says which one to open when the work shifts.
-3. **The verifier.** `tools/chimera.py` runs your checks and gives the verdict. Its rules live in one file, `chimera.yml`, plus any path-scoped rules in your records.
+3. **The verifier.** `.chimera/chimera.py` runs your checks and gives the verdict. Its rules live in one file, `chimera.yml`, plus any path-scoped rules in your records.
 
 Each agent finds Chimera like this:
 
@@ -162,7 +164,7 @@ Before step 1, the task already holds what was agreed: its `outcome`, its `out_o
 Some goals need a real person or an independent Verifier to try something, like a newcomer following a guide. Record what actually happened:
 
 ```sh
-python3 tools/chimera.py observe TASK-ID AC-ID pass "what happened" --by <who> --revision <rev>
+python3 .chimera/chimera.py observe TASK-ID AC-ID pass "what happened" --by <who> --revision <rev>
 ```
 
 Get `<rev>` from `status TASK-ID` or `brief TASK-ID --role verifier`. If the files changed since then, Chimera rejects the observation. Who may record it depends on the criterion's `role:`:
@@ -212,7 +214,7 @@ Imagine a help guide in `guide/`. Two checks watch it: one for formatting and on
 | A new file, `marketing/launch.md` | **UNVERIFIED** | Nothing failed, but no check watches this file. Chimera names the file so you can add a check for it or exclude it on purpose. |
 
 ```sh
-python3 tools/chimera.py finish
+python3 .chimera/chimera.py finish
 ```
 
 ### Example B: a guide that needs a real person to test it
@@ -225,8 +227,8 @@ Imagine a customer onboarding guide, recorded as task `TASK-001`. It must contai
 4. A real newcomer follows the guide. You record what happened against the current revision (from `status TASK-001`), then finish:
 
    ```sh
-   python3 tools/chimera.py observe TASK-001 AC-2 pass "Newcomer completed setup in 8 minutes" --by sam --revision <rev>
-   python3 tools/chimera.py finish TASK-001    # VERIFIED, and the task is marked accepted
+   python3 .chimera/chimera.py observe TASK-001 AC-2 pass "Newcomer completed setup in 8 minutes" --by sam --revision <rev>
+   python3 .chimera/chimera.py finish TASK-001    # VERIFIED, and the task is marked accepted
    ```
 
 5. If someone edits the guide later, the old trial no longer counts. `status TASK-001` reports it as stale, and `finish` returns **UNVERIFIED** until someone tries the guide again. Edits to unrelated files outside `TASK-001`'s `owns:` leave it current.
@@ -311,11 +313,11 @@ You need **Python 3.10 or newer** and **PyYAML** (`>=6.0,<7.0`).
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python tools/chimera.py doctor
-.venv/bin/python tools/chimera.py finish
+.venv/bin/python .chimera/chimera.py doctor
+.venv/bin/python .chimera/chimera.py finish
 ```
 
-If PyYAML is already installed, you can run `python3 tools/chimera.py ...` directly. On Windows, use `py -3` or `python` if `python3` doesn't work.
+If PyYAML is already installed, you can run `python3 .chimera/chimera.py ...` directly. On Windows, use `py -3` or `python` if `python3` doesn't work.
 
 ### Use Chimera in a new project
 
@@ -325,38 +327,40 @@ If PyYAML is already installed, you can run `python3 tools/chimera.py ...` direc
    python3 /path/to/chimera/tools/chimera.py --root . init --kind software
    ```
 
-   This writes `chimera.yml`, `PROJECT.md`, and the agent bridges. When you run it from a separate Chimera copy, it also copies `tools/chimera.py`, `engine/chimera_engine/`, and `.agents/skills/chimera/` into your project. Add `--no-bootstrap` to skip that copy.
+   This writes `chimera.yml`, `PROJECT.md`, and the agent bridges. When you run it from a separate Chimera copy, it also copies `.chimera/chimera.py`, `.chimera/chimera_engine/`, and `.agents/skills/chimera/` into your project. Add `--no-bootstrap` to skip that copy.
+
+   Chimera keeps its own machinery in one hidden folder, `.chimera/`: the checker (`.chimera/chimera.py`, `.chimera/chimera_engine/`) is committed with the project, and `.chimera/local/` holds per-machine run state that Git ignores. Your records live in `knowledge/`, with tasks in `knowledge/tasks/`.
 
 2. Describe your project in `PROJECT.md`. In `chimera.yml`, add real checks under `checks` and list them under `always`. Give each command check `covers:` paths that say which files it watches.
 3. Check the setup:
 
    ```sh
-   python3 tools/chimera.py doctor
+   python3 .chimera/chimera.py doctor
    ```
 
 4. Open the project in Codex, Claude Code, or Antigravity and ask for work.
 
 ### Upgrade or add bridges in an existing project
 
-If the project already has a `chimera.yml`, don't run `init --kind`. Instead, upgrade the engine, CLI, and skill files from a newer Chimera copy. This keeps `chimera.yml`, `PROJECT.md`, `tasks/`, `knowledge/`, and your custom templates, and tasks started under 1.2.0 or earlier still finish correctly. Running it twice is safe.
+If the project already has a `chimera.yml`, don't run `init --kind`. Instead, upgrade the engine, CLI, and skill files from a newer Chimera copy. This keeps `chimera.yml`, `PROJECT.md`, `tasks/`, `knowledge/`, and your custom templates, and tasks started under 1.2.0 or earlier still finish correctly. Running it twice is safe. Projects from before 1.4 have `engine/chimera_engine/` and `tools/chimera.py`; the upgrade moves them into `.chimera/` once no started task is waiting for a VERIFIED finish, and leaves a small `tools/chimera.py` that forwards old commands. An existing `tasks/` folder stays where it is.
 
 ```sh
 python3 /path/to/newer/chimera/tools/chimera.py --root . init --upgrade
-python3 tools/chimera.py doctor
+python3 .chimera/chimera.py doctor
 ```
 
 To add only missing agent bridge files (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/chimera/SKILL.md`) and recommended `.gitignore` entries:
 
 ```sh
-python3 tools/chimera.py init --bridges
-python3 tools/chimera.py doctor
+python3 .chimera/chimera.py init --bridges
+python3 .chimera/chimera.py doctor
 ```
 
 ### Optional: GitHub protected gate
 
 ```sh
-python3 tools/chimera.py init --workflow github --kind software   # or: --solo YOUR_GITHUB_LOGIN
-python3 tools/chimera.py codeowners > .github/CODEOWNERS
+python3 .chimera/chimera.py init --workflow github --kind software   # or: --solo YOUR_GITHUB_LOGIN
+python3 .chimera/chimera.py codeowners > .github/CODEOWNERS
 ```
 
 Then copy [integrations/github/chimera-gate.yml](integrations/github/chimera-gate.yml) to `.github/workflows/chimera-gate.yml`. On your protected branch, require **both** the `gate-governance` and `gate-checks` status checks. The pull request's own code runs in a separate job without a GitHub token. The [GitHub guide](.agents/skills/chimera/references/guide.md) has the details.

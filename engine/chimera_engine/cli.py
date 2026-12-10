@@ -1,4 +1,4 @@
-"""Command line for Chimera. Run `python3 tools/chimera.py --help`."""
+"""Command line for Chimera. Run `python3 .chimera/chimera.py --help` (the Chimera source checkout: tools/chimera.py)."""
 from __future__ import annotations
 
 import argparse
@@ -22,7 +22,7 @@ from . import profiles
 from . import parallel_run
 from .policy import Policy, _fence_transition
 from .records import (
-    CHAIN, FINISHED, LINKS, PRUNE_DIRS, RECORD_FOLDERS, TYPES, Project, ChimeraError,
+    CHAIN, FINISHED, LINKS, PRUNE_DIRS, RECORD_FOLDERS, TYPES, Project, ChimeraError, record_folder,
     as_date, find_drift, find_rule_drift, git, is_git, is_text, load_yaml, matches,
     matches_owns, path_matching_rules, patterns_overlap, set_field,
 )
@@ -40,7 +40,7 @@ def warn_broken(project):
         print(f"WARN skipped {path}: {msg}", file=sys.stderr)
 
 
-def new_id(kind, existing=(), root=None):
+def new_id(kind, existing=(), root=None, folder=None):
     prefix = PREFIX[kind]
     id_pat = re.compile(rf"^{re.escape(prefix)}-(\d+)\Z")
     stem_pat = re.compile(rf"^{re.escape(prefix)}-(\d+)(?:-|\Z)")
@@ -51,9 +51,9 @@ def new_id(kind, existing=(), root=None):
         if m:
             max_num = max(max_num, int(m.group(1)))
     if root is not None:
-        folder = Path(root) / RECORD_FOLDERS[kind]
-        if folder.is_dir():
-            for path in folder.glob("*.md"):
+        scan = Path(root) / (folder or RECORD_FOLDERS[kind])
+        if scan.is_dir():
+            for path in scan.glob("*.md"):
                 m = stem_pat.match(path.stem)
                 if m:
                     max_num = max(max_num, int(m.group(1)))
@@ -75,13 +75,18 @@ def _slugify(title, max_len=40):
 def _find_bundled_sources():
     """Locate bundled engine, CLI, and canonical skill files relative to this engine package."""
     engine_pkg = Path(__file__).resolve().parent
-    cli_src = engine_pkg.parents[1] / "tools" / "chimera.py"
+    cli_src = None
+    # .chimera/chimera.py (project) or a flat install first; tools/chimera.py (source repo, older installs) next.
+    for candidate in (engine_pkg.parent / "chimera.py", engine_pkg.parents[1] / "tools" / "chimera.py"):
+        if candidate.is_file():
+            cli_src = candidate
+            break
     skill_src = None
-    for candidate in (engine_pkg.parents[2], engine_pkg.parents[1] / ".agents" / "skills" / "chimera"):
+    for candidate in (engine_pkg.parent, engine_pkg.parents[1] / ".agents" / "skills" / "chimera", engine_pkg.parents[2]):
         if (candidate / "SKILL.md").is_file() and (candidate / "references").is_dir():
             skill_src = candidate
             break
-    return engine_pkg, cli_src if cli_src.is_file() else None, skill_src
+    return engine_pkg, cli_src, skill_src
 
 
 def _bootstrap_runtime(root, skills_root, *, upgrade=False):
@@ -90,7 +95,14 @@ def _bootstrap_runtime(root, skills_root, *, upgrade=False):
     engine_pkg, cli_src, skill_src = _find_bundled_sources()
     ignore = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
     root_resolved = Path(root).resolve()
-    eng_dst = root / "engine" / "chimera_engine"
+    migrated = []
+    if upgrade:
+        migrated = _migrate_legacy_layout(root, engine_pkg)
+        updated.extend(migrated)
+    eng_dst = root / ".chimera" / "chimera_engine"
+    legacy_eng = root / "engine" / "chimera_engine"
+    if legacy_eng.is_dir() and not eng_dst.exists():
+        eng_dst = legacy_eng  # migration deferred (active tasks) or the Chimera source checkout itself
     if upgrade and eng_dst.is_symlink():
         raise ChimeraError(f"refusing to upgrade symlinked engine directory: {eng_dst}")
     same_eng = eng_dst.exists() and engine_pkg.resolve() == eng_dst.resolve()
@@ -116,16 +128,20 @@ def _bootstrap_runtime(root, skills_root, *, upgrade=False):
             shutil.rmtree(backup, ignore_errors=True)
         else:
             shutil.copytree(engine_pkg, eng_dst, ignore=ignore)
-        updated.append("engine/chimera_engine/")
+        if not (upgrade and migrated):
+            updated.append(eng_dst.relative_to(root).as_posix() + "/")
     if cli_src is not None:
-        cli_dst = root / "tools" / "chimera.py"
+        cli_dst = root / ".chimera" / "chimera.py"
+        if eng_dst == legacy_eng:
+            cli_dst = root / "tools" / "chimera.py"
         if upgrade and cli_dst.is_symlink():
             raise ChimeraError(f"refusing to upgrade symlinked CLI file: {cli_dst}")
         same_cli = cli_dst.exists() and cli_src.resolve() == cli_dst.resolve()
         if not same_cli and (upgrade or not cli_dst.exists()):
             cli_dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(cli_src, cli_dst)
-            updated.append("tools/chimera.py")
+            if not (upgrade and migrated):
+                updated.append(cli_dst.relative_to(root).as_posix())
     if skill_src is not None:
         skills_clean = profiles.normalize_skills_root(skills_root)
         skill_dst = root / skills_clean
@@ -143,7 +159,7 @@ def _bootstrap_runtime(root, skills_root, *, upgrade=False):
             skill_text = (skill_src / "SKILL.md").read_text(encoding="utf-8")
             # Strip global-install-only CLI note when copying into a self-contained project.
             skill_text = re.sub(
-                r"\nIf the current project does not have `tools/chimera\.py` yet[^\n]*\n",
+                r"\nIf the current project does not have `\.chimera/chimera\.py` yet[^\n]*\n",
                 "\n",
                 skill_text,
                 count=1,
@@ -169,6 +185,124 @@ def _bootstrap_runtime(root, skills_root, *, upgrade=False):
                     shutil.copytree(src_sub, dst_sub, ignore=ignore)
             updated.append(f"{skills_clean}/")
     return updated
+
+
+FORWARDER_MARK = "chimera-forwarder"
+FORWARDER = f"""#!/usr/bin/env python3
+# {FORWARDER_MARK}: Chimera 1.4 moved its runtime to .chimera/. This file forwards old commands; delete it any time.
+import runpy, sys
+from pathlib import Path
+target = Path(__file__).resolve().parents[1] / ".chimera" / "chimera.py"
+sys.argv[0] = str(target)
+runpy.run_path(str(target), run_name="__main__")
+"""
+
+
+def _active_tasks(root):
+    """Started tasks whose latest start has no later VERIFIED finish (cancelled/accepted records excluded)."""
+    work = Path(root) / ".chimera" / "local" / "work"
+    if not work.is_dir():
+        return []
+    closed, known = set(), None
+    try:
+        from .records import Project
+        tasks = [r for r in Project(Path(root)).records.values() if r.type == "task"]
+        closed = {r.id for r in tasks if r.status in {"cancelled", "accepted"}}
+        known = {r.id for r in tasks}
+    except Exception:
+        pass
+    active = []
+    for start in sorted(work.glob("*/start.json")):
+        task_id = start.parent.name
+        if task_id in closed or (known is not None and task_id not in known):
+            continue  # finished/cancelled, or the record no longer exists
+        fin = start.parent / "finish.json"
+        try:
+            result = json.loads(fin.read_text(encoding="utf-8")).get("result") if fin.is_file() else None
+            fresh = fin.is_file() and fin.stat().st_mtime >= start.stat().st_mtime
+        except (OSError, ValueError, AttributeError):
+            result, fresh = None, False
+        if not (result == "verified" and fresh):
+            active.append(task_id)
+    return active
+
+
+def _migrate_legacy_layout(root, engine_pkg):
+    """Move engine/chimera_engine and tools/chimera.py into .chimera/ (1.4.0). Never in the source checkout."""
+    root = Path(root)
+    legacy_eng = root / "engine" / "chimera_engine"
+    legacy_cli = root / "tools" / "chimera.py"
+    if not legacy_eng.is_dir() or legacy_eng.is_symlink() or legacy_eng.resolve() == engine_pkg.resolve():
+        return []
+    rerun = "rerun `init --upgrade` from a newer Chimera copy (python3 /path/to/chimera/tools/chimera.py --root . init --upgrade)"
+    active = _active_tasks(root)
+    if active:
+        print(f"Layout migration to .chimera/ postponed: started tasks without a VERIFIED finish ({', '.join(active)}). "
+              f"Their saved baselines name the old paths. Until then keep using `python3 tools/chimera.py`. "
+              f"Finish or cancel them, then {rerun}.")
+        return []
+    if legacy_cli.is_symlink():
+        print(f"Layout migration to .chimera/ skipped: tools/chimera.py is a symlink. Replace it with a regular file, then {rerun}.")
+        return []
+    dst = root / ".chimera" / "chimera_engine"
+    cli_dst = root / ".chimera" / "chimera.py"
+    if dst.exists():
+        raise ChimeraError(f"both {legacy_eng} and {dst} exist; remove one before upgrading")
+    notes = _unignore_runtime(root)
+    if _in_git_worktree(root) and _git_ignores(root, ".chimera/chimera_engine/__init__.py"):
+        for note in notes:
+            print(note)
+        print("Layout migration to .chimera/ postponed: Git would ignore .chimera/chimera_engine/ (check .gitignore, "
+              f".git/info/exclude, and your global excludes with `git check-ignore -v .chimera/chimera_engine/__init__.py`). "
+              f"Ignore only .chimera/local/, then {rerun}.")
+        return []
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    os.replace(legacy_eng, dst)
+    moved = ["engine/chimera_engine/ -> .chimera/chimera_engine/"]
+    if legacy_cli.is_file():
+        try:
+            os.replace(legacy_cli, cli_dst)
+            legacy_cli.write_text(FORWARDER, encoding="utf-8")
+        except OSError:
+            if cli_dst.is_file() and not legacy_cli.exists():
+                os.replace(cli_dst, legacy_cli)
+            os.replace(dst, legacy_eng)
+            raise
+        moved.append("tools/chimera.py -> .chimera/chimera.py (tools/chimera.py now forwards)")
+    engine_dir = root / "engine"
+    leftovers = [p for p in engine_dir.iterdir() if p.name not in {"__pycache__", ".DS_Store"}] if engine_dir.is_dir() else []
+    if engine_dir.is_dir() and not leftovers:
+        shutil.rmtree(engine_dir, ignore_errors=True)
+    for note in notes:
+        print(note)
+    if _in_git_worktree(root):
+        print("Commit the moved runtime (.chimera/, engine/, tools/chimera.py) so clones and worktrees get the new layout.")
+    return moved
+
+
+def _unignore_runtime(root):
+    """Before moving the checker into .chimera/, make sure .gitignore ignores only .chimera/local/."""
+    ignore = Path(root) / ".gitignore"
+    if not ignore.is_file() or ignore.is_symlink():
+        return []
+    try:
+        text = ignore.read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError):
+        return []
+    lines = text.splitlines()
+    whole = {".chimera/", ".chimera", "/.chimera/", "/.chimera", ".chimera/*", ".chimera/**"}
+    if not any(ln.strip() in whole for ln in lines):
+        return []
+    kept, added = [], any(ln.strip() in {".chimera/local/", "/.chimera/local/"} for ln in lines)
+    for ln in lines:
+        if ln.strip() in whole:
+            if not added:
+                kept.append(".chimera/local/")
+                added = True
+            continue
+        kept.append(ln)
+    ignore.write_text("\n".join(kept) + "\n", encoding="utf-8")
+    return [".gitignore: replaced the whole-folder .chimera/ ignore with .chimera/local/ so the checker is committed."]
 
 
 @contextmanager
@@ -204,7 +338,7 @@ def _id_lock(root, timeout=10.0, stale_after=60.0):
 
 def cmd_new(project, args):
     kind = args.type
-    folder = Path(RECORD_FOLDERS[kind])
+    folder = Path(record_folder(kind, project.policy))
     template = project.root / project.policy.skills_root / "assets" / "templates" / f"{kind}.md"
     if template.is_file():
         template_text = template.read_text(encoding="utf-8")
@@ -228,7 +362,7 @@ def cmd_new(project, args):
     with _id_lock(project.root):
         taken = set(project.records)
         while True:
-            ident = new_id(kind, taken, root=project.root)
+            ident = new_id(kind, taken, root=project.root, folder=folder.as_posix())
             filename = f"{ident}-{slug}.md" if slug else f"{ident}.md"
             target = project.root / folder / filename
             text = re.sub(r"^id: .*$", f"id: {ident}", template_text, count=1, flags=re.M)
@@ -628,9 +762,9 @@ def _print_run_board(project):
             )
             non_empty_hollow = ipath.exists() and not valid_wt and (not ipath.is_dir() or any(ipath.iterdir()))
             if valid_wt or (has_branch and not non_empty_hollow):
-                needs_me.append(f"land run {run['run_id']} when ready (`python3 tools/chimera.py land`)")
+                needs_me.append(f"land run {run['run_id']} when ready (`python3 .chimera/chimera.py land`)")
             else:
-                needs_me.append(f"integration checkout for run {run['run_id']} is invalid; inspect or run `python3 tools/chimera.py land --abort`")
+                needs_me.append(f"integration checkout for run {run['run_id']} is invalid; inspect or run `python3 .chimera/chimera.py land --abort`")
         for item in run.get("preserved", []):
             needs_me.append(f"inspect preserved worktree ({item['task']}): {item['path']} ({item['reason']})")
 
@@ -1191,6 +1325,32 @@ def cmd_doctor(root, today=None):
         else:
             warn("gitignore: .gitignore missing; add .chimera/local/, __pycache__/, and .claude/settings.local.json (or run init --bridges)")
 
+    runtime = root / ".chimera" / "chimera_engine"
+    if runtime.is_dir():
+        hidden = None
+        if in_git is True:
+            hidden = _git_ignores(root, ".chimera/chimera_engine/__init__.py")
+        elif ignore.is_file():
+            try:
+                lines = {ln.strip().lstrip("/") for ln in ignore.read_text(encoding="utf-8-sig").splitlines()}
+            except (OSError, UnicodeError):
+                lines = set()
+            hidden = bool(lines & {".chimera/", ".chimera", ".chimera/*", ".chimera/**"})
+        if hidden:
+            warn("gitignore: .chimera/ is ignored as a whole, so the project's checker (.chimera/chimera.py, "
+                 ".chimera/chimera_engine/) is never committed; ignore only .chimera/local/")
+    legacy = [p for p in ("engine/chimera_engine", "tools/chimera.py") if (root / p).exists()]
+    forwarder = root / "tools" / "chimera.py"
+    if forwarder.is_file():
+        try:
+            if FORWARDER_MARK in forwarder.read_text(encoding="utf-8"):
+                legacy.remove("tools/chimera.py")
+        except (OSError, UnicodeError):
+            pass
+    if legacy and not runtime.is_dir() and not (root / ".chimera" / "chimera.py").is_file():
+        warn(f"layout: pre-1.4 runtime at {', '.join(legacy)}; to move it into .chimera/, run "
+             "`python3 /path/to/newer/chimera/tools/chimera.py --root . init --upgrade` from a newer Chimera copy")
+
     if errors:
         print(f"Doctor: FAILED ({len(errors)} error(s), {len(warnings)} warning(s)).")
         return 1
@@ -1233,7 +1393,8 @@ def cmd_init(root, args):
         print(f"Upgraded Chimera runtime to {VERSION} without modifying chimera.yml, PROJECT.md, tasks/, or knowledge/: {', '.join(all_changes)}.")
         if agents_differs:
             print("Note: AGENTS.md was preserved and differs from the latest Chimera template; review AGENTS.md if you want the updated workflow guidance.")
-        print("Run `python3 tools/chimera.py doctor` to confirm health.")
+        cli_rel = ".chimera/chimera.py" if (root / ".chimera" / "chimera.py").is_file() else "tools/chimera.py"
+        print(f"Run `python3 {cli_rel} doctor` to confirm health.")
         return 0
     if args.bridges:
         if not target.is_file():
@@ -1257,11 +1418,14 @@ def cmd_init(root, args):
         raise ChimeraError("--solo configures GitHub identities. Omit it for local mode.")
     workflow = args.workflow or ("github" if args.solo else "local")
     text = profiles.render(args.kind, args.solo, skills_root, workflow, root=root)
+    engine_pkg, _, _ = _find_bundled_sources()
+    running_outside = root.resolve() not in engine_pkg.resolve().parents
+    if (root / "engine" / "chimera_engine").is_dir() and not (root / ".chimera" / "chimera_engine").exists():
+        # Runtime copied in the pre-1.4 layout: protect and exclude the paths actually in use.
+        text = text.replace('".chimera/chimera.py", ".chimera/chimera_engine/**"', '"tools/chimera.py", "engine/chimera_engine/**"')
     Policy(load_yaml(text, "generated chimera.yml"))  # refuse to write a policy the engine would reject
     root.mkdir(parents=True, exist_ok=True)
     created = []
-    engine_pkg, _, _ = _find_bundled_sources()
-    running_outside = root.resolve() not in engine_pkg.resolve().parents
     if not args.no_bootstrap and (args.bootstrap or running_outside):
         created.extend(_bootstrap_runtime(root, skills_root))
     target.write_text(text, encoding="utf-8")
@@ -1270,12 +1434,14 @@ def cmd_init(root, args):
         (root / "PROJECT.md").write_text(profiles.project_md(args.kind, args.title or root.name, skills_root), encoding="utf-8")
         created.append("PROJECT.md")
     created.extend(_write_agent_bridges(root, skills_root))
-    for d in ("knowledge", "tasks"):
-        (root / d).mkdir(exist_ok=True)
+    new_policy = Policy(load_yaml(target.read_text(encoding="utf-8"), "chimera.yml"))
+    for d in ("knowledge", record_folder("task", new_policy)):
+        (root / d).mkdir(parents=True, exist_ok=True)
         if not any((root / d).iterdir()):
             (root / d / ".gitkeep").write_text("", encoding="utf-8")
     shape = f"solo ({args.solo} holds every human role)" if args.solo else "team (fill in principals)"
-    print(f"Initialized a {args.kind} project, {shape if workflow == 'github' else 'local'}: {', '.join(created)}, knowledge/, tasks/.")
+    task_dir = record_folder("task", new_policy)
+    print(f"Initialized a {args.kind} project, {shape if workflow == 'github' else 'local'}: {', '.join(created)}, knowledge/ (tasks in {task_dir}/).")
     if workflow == "local":
         print("Local workflow: configure project checks in chimera.yml and run finish after changes.")
     else:
@@ -1440,8 +1606,9 @@ def cmd_brief(project, args):
     local_wf = project.policy.workflow == "local"
     rev_tag = None
     if local_wf and role == "verifier":
-        from .local_work import task_revision_tag
+        from .local_work import record_verifier_brief, task_revision_tag
         rev_tag = task_revision_tag(project, task)
+        record_verifier_brief(project, task)
 
     support_tier = "One capability tier below Lead (same provider, medium effort); fallback to Lead model at medium effort. See references/coordinate.md."
     worktree_note = None
@@ -1509,13 +1676,13 @@ def cmd_brief(project, args):
             run_data = parallel_run.load_run(project.root)
             if run_data and run_data.get("status") != "landed" and task.id in (run_data.get("tasks") or {}):
                 worktree_note = (
-                    f"{task.id} is staged in unlanded run {run_data['run_id']}; run `python3 tools/chimera.py land` "
+                    f"{task.id} is staged in unlanded run {run_data['run_id']}; run `python3 .chimera/chimera.py land` "
                     "BEFORE verifying so the tested revision matches the landed working tree."
                 )
             rev_flag = f" --revision {rev_tag}" if rev_tag else ""
             report = (
                 "Return PASS or FAIL per acceptance criterion, exact commands/trials executed, observed results, and evidence limits. "
-                f'Record manual criterion outcomes in the main repo with: python3 tools/chimera.py observe {task.id} <AC-ID> pass|fail "<what was observed>" --by verifier{rev_flag}'
+                f'Record manual criterion outcomes in the main repo with: python3 .chimera/chimera.py observe {task.id} <AC-ID> pass|fail "<what was observed>" --by verifier{rev_flag}'
             )
         else:
             report = (
@@ -1709,18 +1876,23 @@ def build_parser():
     s = sub.add_parser("init", help="write a starter chimera.yml and PROJECT.md for a kind of project")
     s.add_argument("--kind", choices=sorted(profiles.KINDS))
     s.add_argument("--bridges", action="store_true", help="add missing agent bridge files without modifying chimera.yml")
-    s.add_argument("--upgrade", action="store_true", help="upgrade tools/chimera.py, engine, and skill files while preserving chimera.yml and project records")
+    s.add_argument("--upgrade", action="store_true", help="upgrade .chimera/chimera.py, the engine, and skill files (moving a pre-1.4 engine/ and tools/ layout into .chimera/) while preserving chimera.yml and project records")
     s.add_argument("--workflow", choices=("local", "github"), help="default: local (--solo implies github)")
     s.add_argument("--solo", metavar="LOGIN", help="you work alone with agents; LOGIN is your platform login")
     s.add_argument("--title")
     s.add_argument("--skills-root", default=None)
-    s.add_argument("--bootstrap", action="store_true", help="copy tools/chimera.py, engine/chimera_engine/, and skills into the project")
+    s.add_argument("--bootstrap", action="store_true", help="copy .chimera/chimera.py, .chimera/chimera_engine/, and skills into the project")
     s.add_argument("--no-bootstrap", action="store_true", help="do not copy runtime files when initializing from an external install")
     s.add_argument("--force", action="store_true")
     return p
 
 
 def main(argv=None):
+    for stream in (sys.stdout, sys.stderr):
+        try:  # legacy consoles (cp1252) must not crash on arrows or dashes in messages
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     args = build_parser().parse_args(argv)
     try:
         today = as_date(args.as_of) if args.as_of else None

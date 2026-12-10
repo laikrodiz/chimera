@@ -1,6 +1,6 @@
 ---
 name: chimera
-description: "Chimera workflow for software, documents, processes, and research with evidence-based verification (tools/chimera.py). Use ONLY when the user explicitly requests Chimera (for example /chimera or 'use chimera') OR when chimera.yml exists in the current project. Never auto-activate in projects using another workflow or SDLC (such as lean-sdlc, superpowers, pstack, or custom AGENTS.md/CLAUDE.md workflows) unless the user explicitly asks."
+description: "Chimera workflow for software, documents, processes, and research with evidence-based verification (.chimera/chimera.py). Use ONLY when the user explicitly requests Chimera (for example /chimera or 'use chimera') OR when chimera.yml exists in the current project. Never auto-activate in projects using another workflow or SDLC (such as lean-sdlc, superpowers, pstack, or custom AGENTS.md/CLAUDE.md workflows) unless the user explicitly asks."
 ---
 
 # Chimera — System development lifecycle
@@ -14,14 +14,14 @@ Run Chimera **only** when the user explicitly requests it (`/chimera`, *"use chi
 - **Authorization:** The user's explicit request authorizes in-scope work. Discussion, investigation, and planning never authorize edits or task creation. Commit, push, publish, and deploy require explicit authorization.
 - **Intent before edits:** Clear and bounded request → restate in 1–2 sentences and start. Drafty, ambiguous on *why*, scope, or trade-offs, a new app/product with open look, platform, or architecture choices, or `rigorous` without a spec (unless *"just build it"*, a pre-settled `ready` task, or an unattended run) → inspect relevant files, load `product/intent`, present a scannable **Intent Brief** with recommended defaults, and wait for alignment before creating tasks or editing.
 - **Narrate milestones:** For recorded tasks, post the plan (tasks + acceptance) before building, relay every `Tell the user:` line the CLI prints in plain words, and close with result, evidence, and gaps. Never build silently through a whole task.
-- **Recovery:** Historical task status never authorizes resumption; run `python3 tools/chimera.py status` and inspect actual files first. On cancellation, confirm underlying processes stopped.
+- **Recovery:** Historical task status never authorizes resumption; run `python3 .chimera/chimera.py status` and inspect actual files first. On cancellation, confirm underlying processes stopped.
 - **Craft & proof:** Preserve the owner's intent; escalate scope changes. Choose the smallest sufficient solution with explicit ownership, interfaces, and invariants. Define success independently before coding, keep one record per durable fact, prefer deterministic tools over prose, and never record a simulated trial as a real observation.
 
 ## Select the project workflow
 
 Read `workflow` in `chimera.yml` (default: `github`; `init` writes `local`).
 
-- **Direct path (`lightweight`, solo):** Routine reversible edit, covered single-module fix, or refactor watched by `always` checks — edit directly and run `python3 tools/chimera.py finish` (no task file).
+- **Direct path (`lightweight`, solo):** Routine reversible edit, covered single-module fix, or refactor watched by `always` checks — edit directly and run `python3 .chimera/chimera.py finish` (no task file).
 - **Recorded task (`standard` / `rigorous`):** New feature, cross-module/risky bug, shared contract, multi-session work, or manual trial — `new task "Title" --owns ...`, read `context TASK-ID`, settle governing records and acceptance, `start TASK-ID ...`, build, reconcile `ARCH`/`OPS`, record real trials (`observe TASK-ID AC-ID pass|fail "<detail>" --by <who> --revision <rev>`; manual criteria default to an independent Verifier, `role: product-owner` for the user's own sign-off), commit trial scripts under `tests/` as `always` checks, and `finish TASK-ID ...`.
 - **GitHub mode:** Follow [GitHub guide](references/guide.md) (default role: builder).
 
@@ -45,7 +45,7 @@ Plain, first-person English: short lead-in plus crisp bullets; no robotic prefix
 1. Read `PROJECT.md` (plus `context TASK-ID` for a task; read **Must follow** and **Contracts** in full) and inspect relevant files.
 2. Confirm intent is clear (see **Intent before edits** / `product/intent`) before creating tasks or editing.
 3. Pick deliverable kind (`software`, `document`, `process`, `research`, `other`; load [kinds](references/kinds.md) if non-software) and rigor (`lightweight`, `standard`, `rigorous`).
-4. Load **only** the branch playbook and `## <leaf>` needed right now (avoid bulk-reading unrelated playbooks); reorient on shifts via `python3 tools/chimera.py impact --changed --situation "<shift>"`:
+4. Load **only** the branch playbook and `## <leaf>` needed right now (avoid bulk-reading unrelated playbooks); reorient on shifts via `python3 .chimera/chimera.py impact --changed --situation "<shift>"`:
 
 | Branch | Load when |
 |---|---|
@@ -77,7 +77,7 @@ Plain, first-person English: short lead-in plus crisp bullets; no robotic prefix
 
 ### When the work shifts mid-task
 
-Append the route to `skills:` (or open directly) and run `impact --changed`:
+Optionally append the route to `skills:` (or open directly) and run `impact --changed`:
 
 | Mid-task shift | Open |
 |---|---|

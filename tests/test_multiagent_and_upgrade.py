@@ -32,7 +32,7 @@ class MultiAgentAndUpgrade(unittest.TestCase):
                 ids.append(ident)
             self.assertEqual(sorted(ids), [f"TASK-{i:03d}" for i in range(1, 7)])
             # Broken draft on disk reserves TASK-007 -> next must be TASK-008.
-            (root / "tasks" / "TASK-007-corrupt.md").write_text("not yaml", encoding="utf-8")
+            (root / "knowledge" / "tasks" / "TASK-007-corrupt.md").write_text("not yaml", encoding="utf-8")
             res8 = run_cli("--root", tmp, "new", "task", "After Broken")
             self.assertEqual(res8.returncode, 0, res8.stdout + res8.stderr)
             self.assertIn("(TASK-008)", res8.stdout)
@@ -52,7 +52,7 @@ class MultiAgentAndUpgrade(unittest.TestCase):
             repo = td / "proj"
             repo.mkdir()
             self.assertEqual(run_cli("--root", str(repo), "init", "--kind", "software").returncode, 0)
-            local = [sys.executable, str(repo / "tools" / "chimera.py")]
+            local = [sys.executable, str(repo / ".chimera" / "chimera.py")]
 
             # Configure real check
             yml = (repo / "chimera.yml").read_text(encoding="utf-8")
@@ -66,12 +66,18 @@ class MultiAgentAndUpgrade(unittest.TestCase):
             (repo / "chimera.yml").write_text(yml, encoding="utf-8")
             subprocess.run(local + ["new", "feature", "Play Sound"], cwd=repo, check=True, capture_output=True)
             feat = repo / "knowledge/product/FEAT-001-play-sound.md"
-            feat.write_text(feat.read_text(encoding="utf-8").replace("status: draft", "status: active"), encoding="utf-8")
+            feat.write_text(
+                feat.read_text(encoding="utf-8").replace("status: draft", "status: active")
+                .replace("summary: One sentence.", "summary: Pressing play produces sound.")
+                .replace("Actor, trigger, observable outcome, exceptions.", "The player presses play and hears the loop.")
+                .replace("Behavioral examples, including failure cases.", "Play starts audio; a muted track stays silent."),
+                encoding="utf-8",
+            )
 
             def write_task(tid, fname, title, owns, deps=()):
                 o = "[" + ", ".join(f'"{x}"' for x in owns) + "]" if owns else "[]"
                 d = "[" + ", ".join(deps) + "]" if deps else "[]"
-                (repo / "tasks" / fname).write_text(
+                (repo / "knowledge" / "tasks" / fname).write_text(
                     f"---\nid: {tid}\ntype: task\ntitle: {title}\nsummary: {title}.\nstatus: ready\nowner: lead\n"
                     f"mode: standard\noutcome: Works.\nimplements: [FEAT-001]\nconstrained_by: []\ndepends_on: {d}\n"
                     f"owns: {o}\nskills: [build/implement, verify/tests]\nacceptance:\n"
@@ -173,7 +179,7 @@ class MultiAgentAndUpgrade(unittest.TestCase):
                 "---\nid: FEAT-001\ntype: feature\ntitle: F\nsummary: F.\nstatus: active\nowner: lead\n---\n",
                 encoding="utf-8",
             )
-            (ng / "tasks/TASK-001-ng.md").write_text(
+            (ng / "knowledge/tasks/TASK-001-ng.md").write_text(
                 "---\nid: TASK-001\ntype: task\ntitle: NG\nsummary: NG.\nstatus: ready\nowner: lead\n"
                 "mode: standard\noutcome: Ok.\nimplements: [FEAT-001]\nowns: [\"src/mod/**\"]\nacceptance:\n"
                 "- id: AC-1\n  source: [FEAT-001]\n  expect: Ok.\n  method: automated\n  check: ok\n---\n",
@@ -201,7 +207,7 @@ class MultiAgentAndUpgrade(unittest.TestCase):
                 "---\nid: RULE-001\ntype: rule\ntitle: Clean\nsummary: Clean.\nstatus: active\nauthority: Owner\nsource: Policy\n---\n",
                 encoding="utf-8",
             )
-            task_file = root / "tasks/TASK-001-doc.md"
+            task_file = root / "knowledge/tasks/TASK-001-doc.md"
             task_file.write_text(
                 "---\nid: TASK-001\ntype: task\ntitle: Doc\nsummary: Write doc.\nstatus: ready\nowner: owner\n"
                 "mode: standard\noutcome: Clean doc.\nskills: [build/produce]\nacceptance:\n"
@@ -250,11 +256,11 @@ class MultiAgentAndUpgrade(unittest.TestCase):
             custom_tpl = root / ".agents/skills/chimera/assets/templates/custom_note.md"
             custom_tpl.write_text("# Keep me\n", encoding="utf-8")
             # Simulate older engine version
-            (root / "engine/chimera_engine/__init__.py").write_text('VERSION = "0.9.0"\n', encoding="utf-8")
+            (root / ".chimera/chimera_engine/__init__.py").write_text('VERSION = "0.9.0"\n', encoding="utf-8")
 
             up1 = run_cli("--root", tmp, "init", "--upgrade")
             self.assertEqual(up1.returncode, 0, up1.stdout + up1.stderr)
-            self.assertIn(f'VERSION = "{VERSION}"', (root / "engine/chimera_engine/__init__.py").read_text(encoding="utf-8"))
+            self.assertIn(f'VERSION = "{VERSION}"', (root / ".chimera/chimera_engine/__init__.py").read_text(encoding="utf-8"))
             self.assertEqual((root / "chimera.yml").read_text(encoding="utf-8"), orig_yml)
             self.assertEqual((root / "PROJECT.md").read_text(encoding="utf-8"), orig_proj)
             self.assertTrue(custom_tpl.is_file())

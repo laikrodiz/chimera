@@ -17,7 +17,7 @@ The lifecycle is the same for any deliverable: agree what done means, produce it
 
 ## Setting up a project
 
-`python3 tools/chimera.py init --kind software|document|process|research|general [--workflow github]` writes a starter `chimera.yml` with useful built-in checks for that kind. Mixed projects pick the main kind and add checks for the rest.
+`python3 .chimera/chimera.py init --kind software|document|process|research|general [--workflow github]` writes a starter `chimera.yml` with useful built-in checks for that kind. Mixed projects pick the main kind and add checks for the rest.
 
 ## Rules of thumb
 

@@ -104,7 +104,7 @@ class Init(unittest.TestCase):
             policy_text = (Path(tmp) / "chimera.yml").read_text()
             self.assertIn("author_may_fill: true", policy_text)
             self.assertIn(".agents/skills/chimera/**", policy_text)
-            self.assertIn("engine/chimera_engine/**", policy_text)
+            self.assertIn(".chimera/chimera_engine/**", policy_text)
             self.assertIn("start TASK-ID", (Path(tmp) / "AGENTS.md").read_text())
             self.assertEqual((Path(tmp) / "CLAUDE.md").read_text(), "@AGENTS.md\n")
             self.assertTrue((Path(tmp) / ".claude/skills/chimera/SKILL.md").is_file())

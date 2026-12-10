@@ -26,7 +26,7 @@ class LocalWork(unittest.TestCase):
         self.root = Path(tmp.name)
         self.cli("init", "--kind", "software", "--skills-root", str(PACKAGE / ".agents/skills/chimera"))
         self.rule = "knowledge/rules/R-MUTE.md"
-        self.task = "tasks/T-MUTE.md"
+        self.task = "knowledge/tasks/T-MUTE.md"
         self.record(self.rule, id="R-MUTE", type="rule", title="Mute", summary="Mute the output.",
                     status="active", authority="Owner", source="User request")
         self.ac = {"id": "AC-1", "method": "automated", "expect": "Output is muted",
@@ -257,7 +257,7 @@ class LocalWork(unittest.TestCase):
         self.assertIn("accepted → delivered", self.cli("move", "T-MUTE", "delivered"))
 
     def test_dependency_status_change_invalidates_freshness(self):
-        self.record("tasks/T-DEP.md", id="T-DEP", type="task", status="accepted", title="Dep",
+        self.record("knowledge/tasks/T-DEP.md", id="T-DEP", type="task", status="accepted", title="Dep",
                     summary="Dependency", owner="project", outcome="Done.", mode="standard", acceptance=[self.ac])
         m = Project(self.root).task("T-MUTE").meta
         m["depends_on"] = ["T-DEP"]
@@ -266,7 +266,7 @@ class LocalWork(unittest.TestCase):
         self.cli("finish", "T-MUTE")
         self.assertIn("current inputs", self.cli("status", "T-MUTE"))
         # Change dependency status from accepted back to active -> freshness goes stale.
-        dep_path = self.root / "tasks/T-DEP.md"
+        dep_path = self.root / "knowledge/tasks/T-DEP.md"
         dep_path.write_text(dep_path.read_text().replace("status: accepted", "status: active"))
         self.assertIn("STALE", self.cli("status", "T-MUTE"))
 

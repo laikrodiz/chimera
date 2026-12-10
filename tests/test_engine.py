@@ -267,7 +267,7 @@ class Package(unittest.TestCase):
                 "---\nid: R-ONE\ntype: rule\ntitle: One\nsummary: One.\nstatus: active\nauthority: Owner\nsource: Policy\n---\n",
                 encoding="utf-8",
             )
-            task = root / "tasks" / "T-ROUTE.md"
+            task = root / "knowledge" / "tasks" / "T-ROUTE.md"
             task.write_text(
                 "---\nid: T-ROUTE\ntype: task\ntitle: Routes\nsummary: Check routes.\nstatus: ready\nowner: owner\n"
                 "outcome: Works.\nskills: [build/implement, custom/leaf]\nacceptance:\n"
@@ -516,7 +516,7 @@ class Package(unittest.TestCase):
                 "---\nid: R-N\ntype: rule\ntitle: N\nsummary: N.\nstatus: active\nauthority: O\nsource: P\n---\n",
                 encoding="utf-8",
             )
-            (null_env_dir / "tasks" / "T-N.md").write_text(
+            (null_env_dir / "knowledge" / "tasks" / "T-N.md").write_text(
                 "---\nid: T-N\ntype: task\ntitle: N\nsummary: N.\nstatus: ready\nowner: o\noutcome: ok\n"
                 "acceptance:\n- id: AC-1\n  source: [R-N]\n  expect: ok\n  method: manual\n---\n",
                 encoding="utf-8",

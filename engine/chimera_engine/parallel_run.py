@@ -81,7 +81,7 @@ def load_run(root):
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         raise ChimeraError(
-            f"corrupt integration manifest {path}: {exc}. Inspect it or run `python3 tools/chimera.py land --abort`."
+            f"corrupt integration manifest {path}: {exc}. Inspect it or run `python3 .chimera/chimera.py land --abort`."
         ) from exc
     req_str = ("run_id", "status", "branch", "base", "integration_branch", "integration_path")
     if (
@@ -90,7 +90,7 @@ def load_run(root):
         or not isinstance(data.get("tasks"), dict)
     ):
         raise ChimeraError(
-            f"malformed integration manifest {path}. Inspect it or run `python3 tools/chimera.py land --abort`."
+            f"malformed integration manifest {path}. Inspect it or run `python3 .chimera/chimera.py land --abort`."
         )
     return data
 
@@ -159,7 +159,7 @@ def _reattach_or_verify_integration(root, existing):
         else:
             raise ChimeraError(
                 f"integration path {ipath} exists but is not a valid linked Git worktree; "
-                "inspect or remove it, or run `python3 tools/chimera.py land --abort`"
+                "inspect or remove it, or run `python3 .chimera/chimera.py land --abort`"
             )
     int_branch = existing["integration_branch"]
     chk = subprocess.run(
@@ -175,7 +175,7 @@ def _reattach_or_verify_integration(root, existing):
     tasks = ", ".join(sorted(existing.get("tasks", {}).keys())) or "none"
     raise ChimeraError(
         f"active run {existing['run_id']} integration checkout and branch '{int_branch}' are missing "
-        f"(integrated tasks: {tasks}); recover from git reflog or run `python3 tools/chimera.py land --abort`"
+        f"(integrated tasks: {tasks}); recover from git reflog or run `python3 .chimera/chimera.py land --abort`"
     )
 
 
@@ -187,7 +187,7 @@ def _require_started_in_local(project, task):
     if not start_file.is_file():
         raise ChimeraError(
             f"cannot integrate {task.id}: missing start baseline. "
-            f"Run `python3 tools/chimera.py start {task.id}` before building and integrating."
+            f"Run `python3 .chimera/chimera.py start {task.id}` before building and integrating."
         )
 
 
@@ -283,7 +283,7 @@ def integrate_git(project, task, owns, source, *, no_merge=False, commit_merge=F
     if direct and active_run is not None:
         raise ChimeraError(
             f"active integration run {active_run['run_id']} is open; "
-            "run `python3 tools/chimera.py land` or `land --abort` before using --direct"
+            "run `python3 .chimera/chimera.py land` or `land --abort` before using --direct"
         )
     use_staged = (not direct) and (
         staged
@@ -291,7 +291,7 @@ def integrate_git(project, task, owns, source, *, no_merge=False, commit_merge=F
         or _open_task_count(project) >= 2
     )
     if use_staged and commit_merge and not no_merge:
-        raise ChimeraError("--commit applies only with --direct or on `python3 tools/chimera.py land --commit`")
+        raise ChimeraError("--commit applies only with --direct or on `python3 .chimera/chimera.py land --commit`")
 
     # For dry-run (--no-merge), check scope against existing integration HEAD or main HEAD without creating worktrees.
     if no_merge:
@@ -483,13 +483,13 @@ def land_run(project, *, commit_merge=False, keep_worktrees=False, abort=False):
     if cur_branch != run["branch"]:
         raise ChimeraError(
             f"destination branch changed ({cur_branch} != {run['branch']}); "
-            "switch back before landing, or run `python3 tools/chimera.py land --abort` to discard the staged run"
+            "switch back before landing, or run `python3 .chimera/chimera.py land --abort` to discard the staged run"
         )
     if cur_head != run["base"]:
         raise ChimeraError(
             f"destination HEAD moved ({cur_head[:10]} != {run['base'][:10]}); "
             f"integration checkout preserved at {int_path}. "
-            "Run `python3 tools/chimera.py land --abort` to discard the staged run and re-integrate onto the new HEAD"
+            "Run `python3 .chimera/chimera.py land --abort` to discard the staged run and re-integrate onto the new HEAD"
         )
 
     tip = _git_head(int_path)

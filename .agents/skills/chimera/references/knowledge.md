@@ -17,9 +17,9 @@
 
 **Retrieve** — Establish project or task context, investigate behavior, and resume after a handoff or context reset.
 
-- Read `PROJECT.md`, then `python3 tools/chimera.py context TASK-ID`.
+- Read `PROJECT.md`, then `python3 .chimera/chimera.py context TASK-ID`.
 - Read **Must follow** and **Contracts** in full; they are mandatory. Background, references and on-request items are summaries: open them with `show ID` only when the decision needs them.
-- **Mid-task reorientation and impact:** When scope shifts, new files are touched, or an unexpected constraint appears, run `python3 tools/chimera.py impact --changed --situation "<shift>"` (or `--path FILE`) to surface newly applicable rules, affected components, stale evidence, and suggested playbook sections. Records map intent and known boundaries, not the whole codebase; search for real callers and references before changing a shared interface.
+- **Mid-task reorientation and impact:** When scope shifts, new files are touched, or an unexpected constraint appears, run `python3 .chimera/chimera.py impact --changed --situation "<shift>"` (or `--path FILE`) to surface newly applicable rules, affected components, stale evidence, and suggested playbook sections. Records map intent and known boundaries, not the whole codebase; search for real callers and references before changing a shared interface.
 - If context reports a problem (missing, retired or conflicting record) or an overflow, resolve it or split the task. Never act on partial mandatory context.
 - Check you are on the right branch and that uncommitted changes are yours.
 - Use `history ID` only when the reason for a decision matters. Use `search` to discover, never to decide which rule applies.

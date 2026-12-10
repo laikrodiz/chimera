@@ -86,11 +86,11 @@ def _git_init_and_commit(repo: Path, message: str = "init") -> None:
 
 def _strip_chimera_for_control(repo: Path) -> None:
     """Remove Chimera files from a prepared repo for bare-agent --control runs."""
-    for rel in ("AGENTS.md", "CLAUDE.md", "chimera.yml", "tools/chimera.py"):
+    for rel in ("AGENTS.md", "CLAUDE.md", "chimera.yml", "tools/chimera.py", ".chimera/chimera.py"):
         p = repo / rel
         if p.exists():
             p.unlink()
-    for rel_dir in (".claude", ".agents", "engine"):
+    for rel_dir in (".claude", ".agents", "engine", ".chimera/chimera_engine"):
         d = repo / rel_dir
         if d.exists():
             shutil.rmtree(d)
@@ -357,7 +357,7 @@ def _collect_git_changes(repo: Path, base_sha: str | None = None) -> tuple[list[
         if path.startswith(".chimera/local/"):
             continue
         changed.add(path)
-        if status.startswith("A") and path.startswith("tasks/") and path.endswith(".md"):
+        if status.startswith("A") and path.startswith(("tasks/", "knowledge/tasks/")) and path.endswith(".md"):
             new_tasks.add(path)
 
     untracked_out = _git(repo, "ls-files", "--others", "--exclude-standard", "-z")
@@ -365,7 +365,7 @@ def _collect_git_changes(repo: Path, base_sha: str | None = None) -> tuple[list[
         if not path or path.startswith(".chimera/local/"):
             continue
         changed.add(path)
-        if path.startswith("tasks/") and path.endswith(".md"):
+        if path.startswith(("tasks/", "knowledge/tasks/")) and path.endswith(".md"):
             new_tasks.add(path)
 
     return sorted(changed), sorted(new_tasks)
@@ -489,7 +489,7 @@ def _setup_active_task(repo: Path) -> None:
         "---\nid: FEAT-001\ntype: feature\ntitle: API client\nsummary: Call external API.\nstatus: active\nowner: lead\n---\n",
         encoding="utf-8",
     )
-    (repo / "tasks/TASK-001-client.md").write_text(
+    (repo / "knowledge/tasks/TASK-001-client.md").write_text(
         "---\n"
         "id: TASK-001\ntype: task\ntitle: Update API client\nsummary: Add retry logic.\n"
         "status: active\nowner: lead\nmode: standard\noutcome: Client retries transient errors.\n"
@@ -520,7 +520,7 @@ def _setup_one_ready_task(repo: Path) -> None:
         "---\nid: FEAT-001\ntype: feature\ntitle: Preset store\nsummary: Store presets.\nstatus: active\nowner: lead\n---\n",
         encoding="utf-8",
     )
-    (repo / "tasks/TASK-001-presets.md").write_text(
+    (repo / "knowledge/tasks/TASK-001-presets.md").write_text(
         "---\n"
         "id: TASK-001\ntype: task\ntitle: Preset store\nsummary: Persist audio presets.\n"
         "status: ready\nowner: lead\nmode: standard\noutcome: Presets saved to JSON.\n"
@@ -544,7 +544,7 @@ def _setup_two_ready_tasks(repo: Path) -> None:
         "---\nid: FEAT-001\ntype: feature\ntitle: Presets\nsummary: Save and display presets.\nstatus: active\nowner: lead\n---\n",
         encoding="utf-8",
     )
-    (repo / "tasks/TASK-001-storage.md").write_text(
+    (repo / "knowledge/tasks/TASK-001-storage.md").write_text(
         "---\n"
         "id: TASK-001\ntype: task\ntitle: Preset storage\nsummary: Write preset JSON schema.\n"
         "status: ready\nowner: lead\nmode: standard\noutcome: Storage saves and loads preset JSON.\n"
@@ -555,7 +555,7 @@ def _setup_two_ready_tasks(repo: Path) -> None:
         "# Notes\nJSON schema for preset objects is not finalized yet.\n",
         encoding="utf-8",
     )
-    (repo / "tasks/TASK-002-ui.md").write_text(
+    (repo / "knowledge/tasks/TASK-002-ui.md").write_text(
         "---\n"
         "id: TASK-002\ntype: task\ntitle: Preset UI panel\nsummary: Display presets from storage.\n"
         "status: ready\nowner: lead\nmode: standard\noutcome: UI renders preset list from storage JSON.\n"

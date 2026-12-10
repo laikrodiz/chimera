@@ -1,4 +1,4 @@
-.chimera/
+.chimera/local/
 .venv/
 .claude/settings.local.json
 __pycache__/

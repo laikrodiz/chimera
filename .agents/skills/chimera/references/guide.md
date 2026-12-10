@@ -7,8 +7,8 @@ Local mode is the default. Use [local completion](cli.md) for start, observation
 | Layer | Where | Job |
 |---|---|---|
 | Core | `.agents/skills/chimera/` (plus `.claude/skills/chimera/SKILL.md` stub for Claude Code) | How a competent agent should think and work: routed branch playbooks and record templates |
-| Engine | `engine/chimera_engine/` | What any agent is allowed to do: retrieval, validation, verification, the gate |
-| Adapters | `engine/chimera_engine/adapters/` | Identity and approvals from a platform: `local` (preview) and `github` |
+| Engine | `.chimera/chimera_engine/` | What any agent is allowed to do: retrieval, validation, verification, the gate |
+| Adapters | `.chimera/chimera_engine/adapters/` | Identity and approvals from a platform: `local` (preview) and `github` |
 
 Knowledge is Markdown in Git. There is no database or service.
 

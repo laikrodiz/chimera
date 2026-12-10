@@ -86,6 +86,10 @@ def _git_user(root):
 
 def _is_pruned(path_str):
     parts = Path(path_str).parts
+    if len(parts) >= 2 and parts[0] == ".chimera" and parts[1] in {"chimera.py", "chimera_engine"}:
+        # The project's own checker is hashed (integrity checks) but never a deliverable.
+        rest = parts[2:]
+        return any(part in PRUNE_DIRS for part in rest) or parts[-1] == ".DS_Store"
     return any(part in PRUNE_DIRS for part in parts) or (bool(parts) and parts[-1] == ".DS_Store")
 
 
@@ -106,6 +110,13 @@ def working_files(project):
         if _is_pruned(name):
             continue
         files[name] = _hash_path(project.root, name)
+    # The checker itself is always hashed, even when an ignore rule hides .chimera/ from Git.
+    runtime = project.root / ".chimera"
+    for found in [runtime / "chimera.py", *sorted((runtime / "chimera_engine").rglob("*"))]:
+        if found.is_file() and not found.is_symlink():
+            rel = found.relative_to(project.root).as_posix()
+            if rel not in files and not _is_pruned(rel):
+                files[rel] = _hash_path(project.root, rel)
     return files
 
 
@@ -322,7 +333,7 @@ def _finish_changed(project, raw_changed, task, files):
     owns = _task_scope_patterns(task)
     if not owns or is_legacy_start(project, task):
         return set(raw_changed), [], {}
-    knowledge = [d.rstrip("/") + "/**" for d in project.policy.knowledge_dirs]
+    knowledge = list(project.record_globs)
     controls = ["chimera.yml", ".gitignore", ".gitattributes"]
     allowed = owns + _task_extra_patterns(task)
     vinfo = _verified_snapshot_info(project, task)
@@ -355,7 +366,7 @@ def revision(project, files, task=None):
     # Exclude knowledge dirs and artifacts.exclude so unrelated docs or component updates
     # do not invalidate manual observations, while still hashing governing intent,
     # dependencies, declared evidence files, and explicit manual covers files.
-    knowledge = [d.rstrip("/") + "/**" for d in project.policy.knowledge_dirs]
+    knowledge = list(project.record_globs)
     excluded = knowledge + project.policy.artifacts_exclude
     deliverables = {p: v for p, v in files.items() if not matches(p, excluded)}
     if task is None:
@@ -482,6 +493,164 @@ def _ensure_active_status(project, task):
 
 
 
+_TEMPLATE_FIELDS = ("title", "summary", "outcome")
+_TEMPLATE_TOKENS = {"REPLACE-WITH-RULE-OR-FEATURE-ID", "REPLACE-WITH-PROJECT-CHECK"}
+_TASK_NOTES_LINE = "Free text: plan, progress and findings. Not part of the contract."
+
+
+def _template_placeholders(project):
+    """Sentences copied verbatim from the record templates (they mean 'not filled in yet')."""
+    from .records import FRONT
+    out = set(_TEMPLATE_TOKENS)
+    folder = project.root / project.policy.skills_root / "assets" / "templates"
+    for tpl in sorted(folder.glob("*.md")) if folder.is_dir() else []:
+        m = FRONT.match(tpl.read_text(encoding="utf-8"))
+        if not m:
+            continue
+        try:
+            meta, body = load_yaml(m.group(1), str(tpl)), m.group(2)
+        except ChimeraError:
+            continue
+        if not isinstance(meta, dict):
+            continue
+        for key in _TEMPLATE_FIELDS:
+            if is_text(meta.get(key)):
+                out.add(meta[key].strip())
+        for c in meta.get("acceptance") or []:
+            if isinstance(c, dict) and is_text(c.get("expect")):
+                out.add(c["expect"].strip())
+        for line in body.splitlines():
+            line = line.strip()
+            if line and not line.startswith("#") and line != _TASK_NOTES_LINE:
+                out.add(line)
+    return out
+
+
+def placeholder_issues(project, task):
+    """Template text left in a task or in the records it relies on blocks `start`."""
+    placeholders = _template_placeholders(project)
+
+    def bad(value):
+        if not is_text(value):
+            return False
+        return value.strip() in placeholders
+
+    issues = []
+    for key in ("title", "summary", "outcome"):
+        if bad(task.meta.get(key)):
+            issues.append(f"{task.id}: {key} is still template text ({_short(task.meta[key], 60)})")
+    for c in task.meta.get("acceptance") or []:
+        if not isinstance(c, dict):
+            continue
+        for key in ("expect", "check"):
+            if bad(c.get(key)):
+                issues.append(f"{task.id}/{c.get('id')}: {key} is still template text")
+        for src in c.get("source") or []:
+            if bad(str(src)):
+                issues.append(f"{task.id}/{c.get('id')}: source is still template text")
+    for rid in sorted(set(task.links("implements")) | set(task.links("constrained_by"))):
+        rec = project.records.get(rid)
+        if rec is None or rec.type == "task":
+            continue
+        filled = [ln.strip() for ln in rec.body.splitlines() if ln.strip() and not ln.strip().startswith("#")]
+        leftovers = [ln for ln in filled if bad(ln)]
+        if bad(rec.summary) or leftovers:
+            what = leftovers[0] if leftovers else rec.summary
+            issues.append(f"{rid}: still contains template text ({_short(what, 60)}); write the real content before start")
+    return issues
+
+
+def _announced_path(project):
+    return project.root / ".chimera" / "local" / "announced.json"
+
+
+def _load_announced(project):
+    try:
+        data = json.loads(_announced_path(project).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def unannounced_records(project, task):
+    """Governing records this task relies on that no earlier Tell-the-user line has shown the user."""
+    seen = _load_announced(project)
+    fresh = []
+    for rid in sorted(closure(project, task.id).full):
+        rec = project.records.get(rid)
+        if rec is not None and rec.type != "task" and seen.get(rid) != digest(rec.raw):
+            fresh.append(rec)
+    return fresh
+
+
+def _mark_announced(project, records):
+    try:
+        seen = _load_announced(project)
+        seen.update({r.id: digest(r.raw) for r in records})
+        save(_announced_path(project), seen, first=False)
+    except (OSError, ValueError, ChimeraError):
+        pass  # an announcement must never fail a start
+
+
+def _tell_start(project, task, text):
+    """Print a start/restart Tell line, naming unannounced governing records, then remember them."""
+    try:
+        fresh = unannounced_records(project, task)
+    except Exception:  # noqa: BLE001 - announcing must never break an otherwise valid start
+        fresh = []
+    if fresh:
+        names = ", ".join(f"{r.id} \"{_short(r.meta.get('title') or r.id, 50)}\" ({r.status})" for r in fresh)
+        text += (f" It relies on records you haven't been shown yet: {names}; "
+                 "check that they say what you want.")
+    tell_user(text)
+    if fresh:
+        _mark_announced(project, fresh)
+
+
+def _changed_paths(before, after):
+    return sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p))
+
+
+def record_verifier_brief(project, task):
+    """`brief --role verifier` leaves a marker that `observe` requires for verifier criteria."""
+    folder = state_dir(project) / task.id
+    if not (folder / "start.json").is_file():
+        return None
+    files = working_files(project)
+    rev = revision(project, files, task)
+    save(folder / "verifier-brief.json",
+         {"revision": rev, "at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "files": files},
+         first=False)
+    return rev
+
+
+def checker_integrity_paths(project):
+    return [".chimera/chimera.py", ".chimera/chimera_engine/**", "tools/chimera.py", "engine/chimera_engine/**",
+            f"{project.policy.skills_root}/**", ".claude/skills/chimera/**"]
+
+
+def _checker_files(project, files):
+    pats = checker_integrity_paths(project)
+    return {p: h for p, h in files.items() if matches(p, pats)}
+
+
+def _late_check_scripts(project, task, saved_files, files, policy):
+    """Command-check script files that did not exist (or differed) when the task started."""
+    names = set(task_checks(task)) | set(policy.always)
+    late = []
+    for name in sorted(names):
+        spec = policy.checks.get(name) or {}
+        for arg in spec.get("command") or []:
+            if not isinstance(arg, str):
+                continue
+            rel = arg.replace("\\", "/")
+            while rel.startswith("./"):
+                rel = rel[2:]
+            if rel in files and saved_files.get(rel) != files.get(rel) and rel not in late:
+                late.append(rel)
+    return late
+
+
 def tell_user(text, *, stderr=False):
     """Print one deterministic user-facing milestone line (read even when SKILL.md is skimmed)."""
     import sys
@@ -521,6 +690,7 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
     snap = files if files is not None else working_files(project)
     errors, warnings = project.issues()
     errors += readiness(project, project, task, project.policy, local=True, check_stale_deps=True, files=snap)
+    errors += placeholder_issues(project, task)
     missing = set(project.policy.always) - project.policy.checks.keys()
     errors.extend(f"undefined required check {name}" for name in sorted(missing))
     if errors:
@@ -534,9 +704,19 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
         stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
         save(path.parent / "restarts" / f"{stamp}.json", old, first=False)
         changes = compare_start(old, saved)
+        old_checker = old.get("checker_files")
+        if old_checker is None:
+            old_checker = _checker_files(project, old.get("files") or {})
+        moved_checker = _changed_paths(old_checker, _checker_files(project, snap))
+        if moved_checker:
+            changes.append("Chimera checker/skill files re-baselined: " + ", ".join(moved_checker[:5])
+                           + (f" (+{len(moved_checker) - 5} more)" if len(moved_checker) > 5 else ""))
         # Preserve the original file snapshot from the first start so earlier deliverable
         # changes still require coverage and drift reconciliation after a restart.
         saved["files"] = old["files"]
+        # The checker baseline is refreshed on restart (e.g. after `init --upgrade`); the reason is recorded.
+        saved["checker_files"] = _checker_files(project, snap)
+        (path.parent / "verifier-brief.json").unlink(missing_ok=True)
         saved["restarts"] = [
             *old.get("restarts", []),
             {"at": stamp, "reason": reason.strip(), "changes": changes},
@@ -544,8 +724,12 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
         save(path, saved, first=False)
         set_field(project.root / task.path, "status", "active")
         print(f"Restarted {task.id}. Archived previous requirements and recorded reason.")
-        tell_user(f"restarted {task.id} ({_short(reason, 120)}); current plan: {task_plan_summary(project.task(task.id))}.")
+        change_txt = "; ".join(changes) if changes else "no contract or check changes"
+        _tell_start(project, project.task(task.id),
+                    f"restarted {task.id} because {_short(reason, 120)} — what changed: {_short(change_txt, 220)}; "
+                    f"current plan: {task_plan_summary(project.task(task.id))}.")
         return 0
+    saved["checker_files"] = _checker_files(project, snap)
     try:
         save(path, saved, first=True)
     except FileExistsError:
@@ -554,7 +738,7 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
         return 0
     set_field(project.root / task.path, "status", "active")
     print(f"Started {task.id}. Saved the local requirements.")
-    tell_user(f"starting {task_plan_summary(task)}.")
+    _tell_start(project, task, f"starting {task_plan_summary(task)}.")
     return 0
 
 
@@ -615,7 +799,7 @@ def start_many(project, task_ids, *, restart=False, reason=None):
             continue
         t_errors = readiness(
             project, project, task, project.policy, local=True, check_stale_deps=True, files=snap
-        )
+        ) + placeholder_issues(project, task)
         all_errors.extend(f"{task.id}: {msg}" for msg in t_errors)
     if all_errors:
         raise ChimeraError("cannot start wave:\n" + "\n".join(all_errors))
@@ -639,7 +823,7 @@ def observe(project, task_id, criterion, result, note, *, by=None, tested_revisi
     if run and run.get("status") != "landed" and task.id in (run.get("tasks") or {}):
         raise ChimeraError(
             f"{task.id} is staged in unlanded run {run['run_id']}; "
-            "run `python3 tools/chimera.py land` before verifying and observing so the tested revision matches the working tree"
+            "run `python3 .chimera/chimera.py land` before verifying and observing so the tested revision matches the working tree"
         )
     matched = [
         c
@@ -692,6 +876,12 @@ def observe(project, task_id, criterion, result, note, *, by=None, tested_revisi
                 f"`--by verifier --revision <rev>` (or a verifier/reviewer attribution). "
                 f"For a criterion the user signs off personally, set `role: product-owner` on it."
             )
+        marker_path = folder / "verifier-brief.json"
+        if not marker_path.is_file():
+            raise ChimeraError(
+                f"{criterion} needs an independent Verifier: run `brief {task.id} --role verifier`, hand its output "
+                f"to a fresh Verifier subagent, and let that Verifier record the result with the command in the brief."
+            )
         verifier_principals = {
             name.casefold()
             for name, info in (project.policy.principals or {}).items()
@@ -705,6 +895,12 @@ def observe(project, task_id, criterion, result, note, *, by=None, tested_revisi
                 f"Run `brief {task.id} --role verifier`, spawn a fresh Verifier subagent, and record with "
                 f"`--by verifier --revision <rev>` (or `--by \"Name (verifier)\"` / a configured verifier principal)."
             )
+        marker_rev = str(load(marker_path).get("revision") or "")
+        if tested_revision is not None and not marker_rev.lower().startswith(tested_revision.strip().lower()):
+            raise ChimeraError(
+                f"{criterion}: the Verifier brief was generated at rev {marker_rev[:12]}, not {tested_revision}. "
+                f"Run `brief {task.id} --role verifier` again for the files being tested and re-run the trial."
+            )
     at = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     files = working_files(project)
     current_rev = revision(project, files, task)
@@ -713,9 +909,16 @@ def observe(project, task_id, criterion, result, note, *, by=None, tested_revisi
         if not re.fullmatch(r"[0-9a-f]{7,64}", wanted):
             raise ChimeraError("--revision must be a 7-64 character hexadecimal prefix from brief/status")
         if not current_rev.lower().startswith(wanted):
+            marker = folder / "verifier-brief.json"
+            base = load(marker) if marker.is_file() else (load(folder / "start.json") if (folder / "start.json").is_file() else {})
+            moved = [p for p in _changed_paths(base.get("files") or {}, files) if not p.startswith(".chimera/local/")]
+            shown = ", ".join(moved[:8]) + (f" (+{len(moved) - 8} more)" if len(moved) > 8 else "")
+            since = "the Verifier brief" if marker.is_file() else "start"
             raise ChimeraError(
                 f"files or requirements changed since tested revision {tested_revision} "
-                f"(current: {current_rev[:12]}); re-test the current revision before recording observation"
+                f"(current: {current_rev[:12]}); re-test the current revision before recording observation. "
+                + (f"Changed since {since}: {shown}." if moved else
+                   f"No file changed since {since}; the task or its records changed — compare `status {task.id}`.")
             )
     save(
         folder / "observations" / f"{criterion}.json",
@@ -865,6 +1068,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
     failed_covered_files, failed_covered_patterns = set(), []
     any_evidence = False
     restarts = []
+    late_scripts = []
     has_diff = False
     task_check_results = {}
     saved_record_ids = set()
@@ -876,13 +1080,38 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
         if run and run.get("status") != "landed" and task.id in (run.get("tasks") or {}):
             raise ChimeraError(
                 f"{task.id} is staged in unlanded run {run['run_id']}; "
-                "run `python3 tools/chimera.py land` before running finish"
+                "run `python3 .chimera/chimera.py land` before running finish"
             )
         saved, verifying, changed, out_of_owns, sibling_exempt = saved_requirements(project, task, files)
         legacy = "schema" not in saved
         saved_record_ids = set(saved.get("records", {}))
         policy = verifying.policy
         restarts = saved.get("restarts", [])
+        saved_files = saved.get("files") or {}
+        own_pats = _task_scope_patterns(task)
+        checker_base = saved.get("checker_files")
+        if checker_base is None:
+            checker_base = _checker_files(project, saved_files)
+        tampered = [
+            p for p in _changed_paths(checker_base, _checker_files(project, files))
+            if not (own_pats and matches_owns(p, own_pats))
+        ]
+        if tampered:
+            siblings = _sibling_exemption_state(project, task)
+            tampered = [p for p in tampered if not _sibling_exempts(p, files, siblings)]
+        if tampered:
+            gaps.append(
+                "Chimera's checker or skill files changed during this task: " + ", ".join(tampered[:5])
+                + (f" (+{len(tampered) - 5} more)" if len(tampered) > 5 else "")
+                + f" — restore them, change them in a task that owns them, or after a deliberate `init --upgrade` "
+                f"run `start --restart {task.id} --reason \"upgraded Chimera\"`"
+            )
+        late_scripts = _late_check_scripts(project, task, saved_files, files, policy)
+        if late_scripts:
+            notes.append(
+                "check script(s) written or changed after start: " + ", ".join(late_scripts)
+                + " — confirm each fails on a real defect (sensitivity not shown)"
+            )
         for entry in restarts:
             diff_text = "; ".join(entry.get("changes", [])) or "no contract or check changes"
             notes.append(f"restarted at {entry['at']}: {entry['reason']} ({diff_text})")
@@ -919,8 +1148,8 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
         by_path = {r.path: r.type for r in project.records.values()}
         governing_hits = []
         for p in sorted(changed):
-            if matches(p, project.policy.artifacts_exclude):
-                continue
+            if matches(p, project.policy.artifacts_exclude) or p == "chimera.yml":
+                continue  # chimera.yml weakening is enforced by compare_start/direct_policy
             kind = by_path.get(p)
             roles = project.policy.classify(p, [kind] if kind else [])
             if roles or (kind and kind != "task"):
@@ -1034,7 +1263,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
         else:
             gaps.append("no applicable passing check or observation")
     else:
-        knowledge = [d.rstrip("/") + "/**" for d in project.policy.knowledge_dirs]
+        knowledge = list(project.record_globs)
         controls = ["chimera.yml", ".gitignore", ".gitattributes"]
         exemptions = (
             controls
@@ -1286,7 +1515,8 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
             print("  " + message)
             printed.add(message)
     print(f"  Evidence: {(folder / 'finish.json').relative_to(project.root)}")
-    tell_user(_finish_summary(verdict, task_id, results, errors, gaps))
+    tell_user(_finish_summary(verdict, task_id, results, errors, gaps, restarts=restarts,
+                              late_scripts=late_scripts if task else []))
     return 0 if verdict == "verified" else 1
 
 
@@ -1299,12 +1529,19 @@ def _evidence_exemptions(project, task, observed_evidence):
     return list(observed_evidence)
 
 
-def _finish_summary(verdict, task_id, results, errors, gaps):
+def _finish_summary(verdict, task_id, results, errors, gaps, *, restarts=(), late_scripts=()):
     evidence = []
     for name, r in results.items():
         evidence.append(f"{name} {r.get('state', '')}")
     parts = [f"{task_id or 'project checks'} {verdict.upper()}"]
     parts.append("evidence: " + (", ".join(evidence[:6]) + (" …" if len(evidence) > 6 else "") if evidence else "none"))
+    if restarts:
+        parts.append(f"restarted {len(restarts)}× ("
+                     + "; ".join(_short(f"{r.get('reason')}: {', '.join(r.get('changes') or []) or 'no contract change'}", 110)
+                                 for r in restarts[-2:]) + ")")
+    if late_scripts:
+        parts.append("test script(s) written during the task (Chimera didn't see them fail without the change): "
+                     + ", ".join(late_scripts))
     manual_only = bool(results) and all(r.get("state") == "observed" for r in results.values())
     if manual_only:
         parts.append("manual observations only, no automated check ran")

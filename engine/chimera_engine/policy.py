@@ -12,7 +12,7 @@ import re
 from pathlib import Path
 
 from . import builtin
-from .records import RECORD_FOLDERS, ChimeraError, as_date, is_text, load_yaml, matches
+from .records import MACHINERY, RECORD_FOLDERS, ChimeraError, as_date, is_text, load_yaml, matches
 
 ROUTE_RE = re.compile(r"[a-z][a-z0-9-]*/[a-z][a-z0-9-]*")
 
@@ -91,7 +91,14 @@ class Policy:
         exclude = artifacts.get("exclude", [])
         if not isinstance(exclude, list) or not all(isinstance(v, str) for v in exclude):
             raise ChimeraError("chimera.yml: artifacts.exclude must be a list of strings")
-        self.artifacts_exclude = list(exclude)
+        self.artifacts_exclude = list(exclude) + [m for m in MACHINERY if m not in exclude]
+        # The .chimera/ runtime is the checker itself: it inherits the authority class that protects
+        # the policy or the pre-1.4 runtime paths, so a migrated project keeps its approvals.
+        for spec in self.authority.values():
+            if isinstance(spec, dict) and isinstance(spec.get("paths"), list):
+                held = [p for p in spec["paths"] if isinstance(p, str)]
+                if any(h in {"chimera.yml", "tools/**", "tools/chimera.py", "engine/**", "engine/chimera_engine/**"} for h in held):
+                    spec["paths"] = held + [m for m in MACHINERY if m not in held]
         self.acceptance_tests = self._strings("acceptance_tests")
         self.environment = self._mapping("environment")
         self.checks = self._mapping("checks")
@@ -200,6 +207,8 @@ class Policy:
     def classify(self, path, record_types=()):
         """Authority classes a changed path belongs to, as (class, required role)."""
         paths = {path} | {f"{RECORD_FOLDERS[kind]}/{Path(path).name}" for kind in record_types}
+        if "task" in record_types:
+            paths.add(f"knowledge/tasks/{Path(path).name}")
         return [(name, spec["role"]) for name, spec in self.authority.items()
                 if any(matches(p, spec["paths"]) for p in paths)]
 

@@ -79,7 +79,7 @@ def compute(project, task_id):
     task = project.task(task_id)
     c = closure(project, task_id)
     files = blobs(root)
-    protected = [d.rstrip("/") + "/**" for d in policy.knowledge_dirs] + policy.acceptance_tests + [
+    protected = list(project.record_globs) + policy.acceptance_tests + [
         "chimera.yml", ".chimera/**"] + policy.artifacts_exclude
     parts = {
         "intent": {"task-contract": digest(task.contract()),

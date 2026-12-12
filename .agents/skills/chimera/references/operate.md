@@ -32,7 +32,7 @@ A named owner could handle the first failure tonight without the builder, and us
 
 ## observe
 
-*(Merged into [readiness](#readiness) to avoid collision with the `chimera observe` CLI command.)*
+*(Merged into [readiness](#readiness).)*
 
 ## incident
 
@@ -79,7 +79,7 @@ Delivery and value are separate lifecycles. An objective moves through stages:
 `hypothesis → baseline → measuring → evaluated → retained | revised | retired`.
 
 - Before building: write the metric, owner, baseline (or plan to get one) and observation window on the objective.
-- When supporting work is delivered: set `stage: measuring` and `measure_at`. The gate reminds you; `chimera due` lists what is due.
+- When supporting work is delivered: set `stage: measuring` and `measure_at`. Track follow-up separately from acceptance.
 - Measure honestly: compare with baseline, consider seasonality and other changes, report uncertainty.
 - Decide with the owner: retain, revise the approach, or retire the feature. Record it as a decision.
 - Never present technical acceptance as business success.

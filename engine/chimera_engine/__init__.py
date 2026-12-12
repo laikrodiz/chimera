@@ -1,8 +1,3 @@
-"""Chimera engine: deterministic retrieval, verification and acceptance gate.
+"""Local, evidence-based Chimera workflow."""
 
-Layers:
-  Core      .agents/skills/chimera/  portable skills, record schemas, lifecycle contracts (Codex, Claude Code, Antigravity)
-  Engine    chimera_engine/          this package: retrieval, validation, verification, gate
-  Adapters  chimera_engine/adapters/ identity and approvals (local, GitHub)
-"""
-VERSION = "1.4.0"
+VERSION = "3.4.0"

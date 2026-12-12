@@ -1,0 +1,26 @@
+{
+  "active": {
+    "all": {
+      "cases": 3,
+      "median": 18.16,
+      "uncached": 26223,
+      "total": 324591,
+      "helpers": 0,
+      "external": 6,
+      "possible": 6,
+      "failed_commands": 0,
+      "reviewer_net": 0
+    },
+    "omissions": {
+      "cases": 3,
+      "median": 18.16,
+      "uncached": 26223,
+      "total": 324591,
+      "helpers": 0,
+      "external": 6,
+      "possible": 6,
+      "failed_commands": 0,
+      "reviewer_net": 0
+    }
+  }
+}

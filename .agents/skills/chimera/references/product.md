@@ -23,8 +23,8 @@
 - **Gate by ambiguity (zero slowdown on clear work):**
   - **Clear and bounded:** Restate intent in 1–2 sentences and proceed immediately.
   - **Mostly clear with minor low-cost gaps:** Restate the enriched intent, state your assumptions, and proceed.
-  - **Drafty, ambiguous, or `rigorous` without a spec:** Pause once before creating tasks or editing files. Skip the pause when the user explicitly says *"just build it"* / *"use your judgment"*, when executing a pre-settled `ready` task, or during an unattended run (`coordinate/autonomous`).
-- **Present a scannable Intent Brief (bullet points, no walls of text):**
+  - **When an unresolved choice changes the outcome**, ask once before creating tasks or editing files. For unattended work, keep material assumptions visible and unverified. Skip the pause when the user explicitly says *"just build it"* / *"use your judgment"*, when executing a pre-settled `ready` task, or during an unattended run (`coordinate/autonomous`).
+- **When useful, summarize the open decision in an Intent Brief.**
   - **Why & outcome:** Restate the underlying problem and what working looks like. Separate the goal (*why*) from the user's first sketch of the implementation (*how*), and note if a simpler path fits better.
   - **Enriched shape & non-goals:** Concrete behavior, key edge cases, existing rules that must stay true, and what is intentionally out of scope.
   - **Decisive forks (max 3):** Ask only questions whose answers materially change design, UX, or scope. Pair each with a **(Recommended)** default so the user can reply *"go with defaults"* or brainstorm on the interesting fork.

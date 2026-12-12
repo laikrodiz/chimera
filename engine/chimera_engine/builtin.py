@@ -18,6 +18,7 @@ that Git can see in the candidate, never follow symlinks and never print file co
 A sensitivity check for a built-in check uses `against: <check>` with other `files`: it runs
 the same rule on a known-bad sample, which must fail.
 """
+
 from __future__ import annotations
 
 import csv
@@ -38,33 +39,52 @@ def validate(name, spec, checks):
     if "against" in spec:
         target = checks.get(spec["against"])
         if not isinstance(target, dict) or "builtin" not in target:
-            raise ChimeraError(f"chimera.yml: check {name} is against {spec['against']!r}, which is not a built-in check")
+            raise ChimeraError(
+                f"chimera.yml: check {name} is against {spec['against']!r}, which is not a built-in check"
+            )
         spec = {**target, **{k: v for k, v in spec.items() if k != "against"}}
     kind = spec.get("builtin")
     if kind not in KINDS:
-        raise ChimeraError(f"chimera.yml: check {name} builtin must be one of {sorted(KINDS)}")
+        raise ChimeraError(
+            f"chimera.yml: check {name} builtin must be one of {sorted(KINDS)}"
+        )
     files = spec.get("files")
     if not isinstance(files, list) or not files or not all(is_text(f) for f in files):
-        raise ChimeraError(f"chimera.yml: check {name} needs files: a list of path patterns")
+        raise ChimeraError(
+            f"chimera.yml: check {name} needs files: a list of path patterns"
+        )
     for key in ("require", "forbid", "columns", "nonempty"):
         value = spec.get(key, [])
         if not isinstance(value, list) or not all(is_text(v) for v in value):
-            raise ChimeraError(f"chimera.yml: check {name} {key} must be a list of strings")
+            raise ChimeraError(
+                f"chimera.yml: check {name} {key} must be a list of strings"
+            )
     if kind == "sections" and not spec.get("require"):
-        raise ChimeraError(f"chimera.yml: check {name} needs require: the headings that must exist")
+        raise ChimeraError(
+            f"chimera.yml: check {name} needs require: the headings that must exist"
+        )
     if kind == "phrases" and not (spec.get("require") or spec.get("forbid")):
         raise ChimeraError(f"chimera.yml: check {name} needs require or forbid phrases")
     if kind == "table" and not spec.get("columns"):
         raise ChimeraError(f"chimera.yml: check {name} needs columns")
     for key in ("min", "max", "min_bytes", "min_rows"):
-        if key in spec and (not isinstance(spec[key], int) or isinstance(spec[key], bool) or spec[key] < 0):
-            raise ChimeraError(f"chimera.yml: check {name} {key} must be a nonnegative integer")
+        if key in spec and (
+            not isinstance(spec[key], int)
+            or isinstance(spec[key], bool)
+            or spec[key] < 0
+        ):
+            raise ChimeraError(
+                f"chimera.yml: check {name} {key} must be a nonnegative integer"
+            )
 
 
 def resolve(spec, checks):
     """The effective definition: `against` copies the target's rule and overrides its files."""
     if "against" in spec:
-        return {**checks[spec["against"]], **{k: v for k, v in spec.items() if k != "against"}}
+        return {
+            **checks[spec["against"]],
+            **{k: v for k, v in spec.items() if k != "against"},
+        }
     return spec
 
 
@@ -131,8 +151,12 @@ def run(root, spec):
         for pattern, found in selected.items():
             if not found:
                 problems.append(f"nothing matches {pattern}")
-            elif spec.get("min_bytes") and not any((root / f).stat().st_size >= spec["min_bytes"] for f in found):
-                problems.append(f"{pattern}: every match is smaller than {spec['min_bytes']} bytes")
+            elif spec.get("min_bytes") and not any(
+                (root / f).stat().st_size >= spec["min_bytes"] for f in found
+            ):
+                problems.append(
+                    f"{pattern}: every match is smaller than {spec['min_bytes']} bytes"
+                )
         return not problems, problems or [f"{len(files)} file(s) present"]
     if not spec.get("allow_none"):
         for pattern, found in selected.items():
@@ -158,7 +182,9 @@ def run(root, spec):
                     problems.append(f"{name}: contains forbidden phrase {bad!r}")
         elif kind == "links":
             for target in LINK.findall(text):
-                if re.match(r"[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith("#"):
+                if re.match(r"[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith(
+                    "#"
+                ):
                     continue
                 rel = target.split("#", 1)[0].split("?", 1)[0]
                 if not rel:
@@ -176,14 +202,25 @@ def run(root, spec):
                 problems.append(f"{name}: {count} words, more than {spec['max']}")
         elif kind == "table":
             rows = list(csv.DictReader(io.StringIO(text)))
-            header = [h.strip() for h in (csv.reader(io.StringIO(text)).__next__() if text.strip() else [])]
+            header = [
+                h.strip()
+                for h in (
+                    csv.reader(io.StringIO(text)).__next__() if text.strip() else []
+                )
+            ]
             for col in spec["columns"]:
                 if col not in header:
                     problems.append(f"{name}: missing column {col!r}")
             for col in spec.get("nonempty", []):
-                empty = [i + 2 for i, r in enumerate(rows) if not (r.get(col) or "").strip()]
+                empty = [
+                    i + 2 for i, r in enumerate(rows) if not (r.get(col) or "").strip()
+                ]
                 if col in header and empty:
-                    problems.append(f"{name}: column {col!r} empty on line(s) {', '.join(map(str, empty[:5]))}")
+                    problems.append(
+                        f"{name}: column {col!r} empty on line(s) {', '.join(map(str, empty[:5]))}"
+                    )
             if len(rows) < spec.get("min_rows", 0):
-                problems.append(f"{name}: {len(rows)} rows, fewer than {spec['min_rows']}")
+                problems.append(
+                    f"{name}: {len(rows)} rows, fewer than {spec['min_rows']}"
+                )
     return not problems, problems or [f"{kind}: {len(files)} file(s) pass"]

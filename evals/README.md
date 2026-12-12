@@ -1,0 +1,36 @@
+# Reproduce the 3.4 tests
+
+Use Python 3.10 or later with PyYAML. The live trials also need Git and a configured Codex CLI. They use actual Sol 6.2 tokens. The local telemetry reader uses macOS file creation time and checks session identity and model against the project directories. Only run these fixtures in disposable, trusted workspaces.
+
+## Local checks
+
+Run these commands from the parent directory of a checkout named `chimera-3.4`. Adjust the directory name for your clone. The upgrade test also requires the previous 3.3.0 archive.
+
+```sh
+python3 -B -m unittest discover -s chimera-3.4/tests
+python3 -B chimera-3.4/package.py
+python3 -B chimera-3.4/evals/demo34.py chimera-3.4.0.zip
+python3 -B chimera-3.4/evals/mutations34.py chimera-3.4.0.zip
+python3 -B chimera-3.4/evals/upgrade34.py chimera-3.3.0.zip chimera-3.4.0.zip
+```
+
+For the packaged suite extract the ZIP, set TEST_CHIMERA_TOOL to the absolute path of chimera/scripts/tools/chimera.py and repeat test discovery. Two matrix tests import the source modules. The mutation test uses the extracted package and in-memory jobs. It calls the real check function with a mock journal. The demo uses the CLI with real state.
+
+## Matched trials
+
+See protocol34.md and frozen34.json. Make separate copies of the contents of this directory for full1, full2, active1, active2, challenge and recheck. Place the selected portable ZIP in each directory with the name chimera-3.4.0.zip. Use the paired-build archive for the original comparison and the distribution for the separate receipt recheck. No user-level installation is required.
+
+```sh
+python3 -B full1/live34.py full span display rank guide
+python3 -B active1/live34.py active guide rank display span
+python3 -B full2/live34.py full ribbon meter tokenize access
+python3 -B active2/live34.py active access tokenize meter ribbon
+python3 -B chimera-3.4/evals/score34.py scores full1 full2 active1 active2
+python3 -B challenge/challenge34.py
+python3 -B recheck/live34.py active guide display ribbon
+python3 -B chimera-3.4/evals/score34.py repeat recheck
+```
+
+The two conditions use the same release code. The baseline requests forced audit. The active condition uses the selector and deterministic audit sample. Runs within each directory are sequential. The four directories ran concurrently. Scoring includes subagent usage. Total counts all cached input. Uncached includes output. Time measures the entire CLI invocation. Failed commands can include exploratory probes. The challenge set tests independent reviewers on separate prepared drafts. One draft hit the audit rule before implementation. The review script leaves that case at plan review. The live runner uses bench.py and meter.py. Other inherited experiments in this directory are historical. The portable ZIP excludes this evaluation directory.
+
+New evaluations need new prompts and independently defined acceptance tests. Never use these public cases as blind tests.

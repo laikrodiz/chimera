@@ -1,0 +1,131 @@
+[
+  {
+    "group": "active",
+    "case": "display",
+    "seconds": 17.27,
+    "total": 101352,
+    "uncached": 6376,
+    "helpers": 0,
+    "helper_detail": [],
+    "external": 2,
+    "outcomes": [
+      true,
+      true
+    ],
+    "possible": 2,
+    "unit": 0,
+    "status": "AUTO_VERIFIED",
+    "flow": true,
+    "finish": true,
+    "before_edit": true,
+    "scope_ok": true,
+    "decisions": [],
+    "verification": {
+      "audit": false,
+      "candidate": "V1",
+      "enforced": "V1",
+      "reason": "host literal replacement",
+      "skipped": [
+        "REVIEW"
+      ],
+      "would_skip": []
+    },
+    "skipped": [
+      "REVIEW"
+    ],
+    "shadow": [],
+    "objections": [],
+    "events": [
+      "start",
+      "check"
+    ],
+    "failed_commands": 0,
+    "archive": "4d905949306a6226c6ef153a48482deb3ac98a6f794a876b6f8e3aa423c61d01"
+  },
+  {
+    "group": "active",
+    "case": "guide",
+    "seconds": 18.16,
+    "total": 101957,
+    "uncached": 6469,
+    "helpers": 0,
+    "helper_detail": [],
+    "external": 2,
+    "outcomes": [
+      true,
+      true
+    ],
+    "possible": 2,
+    "unit": 0,
+    "status": "AUTO_VERIFIED",
+    "flow": true,
+    "finish": true,
+    "before_edit": true,
+    "scope_ok": true,
+    "decisions": [],
+    "verification": {
+      "audit": false,
+      "candidate": "V1",
+      "enforced": "V1",
+      "reason": "host literal replacement",
+      "skipped": [
+        "REVIEW"
+      ],
+      "would_skip": []
+    },
+    "skipped": [
+      "REVIEW"
+    ],
+    "shadow": [],
+    "objections": [],
+    "events": [
+      "start",
+      "check"
+    ],
+    "failed_commands": 0,
+    "archive": "4d905949306a6226c6ef153a48482deb3ac98a6f794a876b6f8e3aa423c61d01"
+  },
+  {
+    "group": "active",
+    "case": "ribbon",
+    "seconds": 21.6,
+    "total": 121282,
+    "uncached": 13378,
+    "helpers": 0,
+    "helper_detail": [],
+    "external": 2,
+    "outcomes": [
+      true,
+      true
+    ],
+    "possible": 2,
+    "unit": 0,
+    "status": "AUTO_VERIFIED",
+    "flow": true,
+    "finish": true,
+    "before_edit": true,
+    "scope_ok": true,
+    "decisions": [],
+    "verification": {
+      "audit": false,
+      "candidate": "V1",
+      "enforced": "V1",
+      "reason": "host literal replacement",
+      "skipped": [
+        "REVIEW"
+      ],
+      "would_skip": []
+    },
+    "skipped": [
+      "REVIEW"
+    ],
+    "shadow": [],
+    "objections": [],
+    "events": [
+      "start",
+      "check"
+    ],
+    "failed_commands": 0,
+    "archive": "4d905949306a6226c6ef153a48482deb3ac98a6f794a876b6f8e3aa423c61d01"
+  }
+]

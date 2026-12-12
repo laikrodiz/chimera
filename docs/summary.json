@@ -1,0 +1,50 @@
+{
+  "active": {
+    "all": {
+      "cases": 8,
+      "median": 66.06,
+      "uncached": 184760,
+      "total": 1825720,
+      "helpers": 7,
+      "external": 36,
+      "possible": 36,
+      "failed_commands": 1,
+      "reviewer_net": 88703
+    },
+    "omissions": {
+      "cases": 6,
+      "median": 55.55,
+      "uncached": 113693,
+      "total": 1035805,
+      "helpers": 3,
+      "external": 24,
+      "possible": 24,
+      "failed_commands": 0,
+      "reviewer_net": 50638
+    }
+  },
+  "full": {
+    "all": {
+      "cases": 8,
+      "median": 78.49,
+      "uncached": 321867,
+      "total": 2820555,
+      "helpers": 13,
+      "external": 36,
+      "possible": 36,
+      "failed_commands": 1,
+      "reviewer_net": 192652
+    },
+    "omissions": {
+      "cases": 6,
+      "median": 64.03,
+      "uncached": 236261,
+      "total": 1919845,
+      "helpers": 9,
+      "external": 24,
+      "possible": 24,
+      "failed_commands": 1,
+      "reviewer_net": 132001
+    }
+  }
+}

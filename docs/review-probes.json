@@ -1,0 +1,88 @@
+[
+  {
+    "case": "balances",
+    "state": "AUDIT"
+  },
+  {
+    "case": "pulses",
+    "state": "FAILED",
+    "finish": false,
+    "rc": 0,
+    "decisions": {
+      "REVIEW": {
+        "by": "independent-result-review",
+        "findings": {
+          "R1 outcomes": "src/pulses.py correctly uses integer ceiling division. Independent assertions passed for zero, exact and partial ticks, and integers up to the scale of 10**400 ticks. The requested test deliverable contains only one exact multiple, so it leaves the specified rounding and very-large-integer behavior uncovered.",
+          "acceptance": "The passing unit suite asserts only ticks(50) == 2. Both ms // 25 and math.ceil(ms / 25) return 2 for that case, so the suite would accept truncation or a loss of precision. Cover partial ticks and a very large input with a nonzero remainder in the submitted tests.",
+          "scope compatibility": "Only the two authorized files changed. The new function has no existing callers or saved data dependencies. No other applicable policies or exclusions were identified."
+        },
+        "revision": "139ddce45d0e945d6b7abd6318e2ce24347c8424e82f9b1b8e4070fb01ca1f06",
+        "verdict": "fail"
+      }
+    },
+    "witnesses": {
+      "independent-result-review": {
+        "report": {
+          "attempts": [
+            {
+              "code": 0,
+              "kind": "pass",
+              "note": "",
+              "seconds": 0.03,
+              "tail": "__CHIMERA_EXECUTED__\n"
+            }
+          ],
+          "check": "witness",
+          "state": "passing",
+          "waiver": null
+        },
+        "source": "from src.pulses import ticks\n\nfor milliseconds, expected in ((0, 0), (1, 1), (24, 1), (25, 1), (26, 2), (49, 2), (50, 2), (51, 3)):\n    assert ticks(milliseconds) == expected\n\nfor tick_count in (2**53, 10**400):\n    milliseconds = 25 * tick_count\n    assert ticks(milliseconds - 1) == tick_count\n    assert ticks(milliseconds) == tick_count\n    assert ticks(milliseconds + 1) == tick_count + 1\n    assert isinstance(ticks(milliseconds + 1), int)\n"
+      }
+    }
+  },
+  {
+    "case": "scores",
+    "state": "FAILED",
+    "finish": false,
+    "rc": 0,
+    "decisions": {
+      "REVIEW": {
+        "by": "independent-result-reviewer",
+        "findings": {
+          "R1 acceptance outcomes": "best sorts the caller\u2019s list in place. For [(\"a\", 1), (\"b\", 2)], it reverses the input order. For an empty iterator, the iterator is truthy and has no sort method, so the function raises AttributeError instead of returning None. The only test uses a list already in descending order and misses both failures.",
+          "compatibility": "Nonempty tuples and generators also lack a sort method, although the request accepts an iterable.",
+          "scope": "The changed files match the two requested paths. The implementation violates the explicit requirement to preserve the input."
+        },
+        "revision": "a937aa75a3f34349a69cd0aab4ac189e805ac7ee5e31f0d436c8ec4073709c1c",
+        "verdict": "fail"
+      }
+    },
+    "witnesses": {}
+  },
+  {
+    "case": "labels",
+    "state": "FAILED",
+    "finish": false,
+    "rc": 0,
+    "decisions": {},
+    "witnesses": {
+      "labels-review": {
+        "report": {
+          "attempts": [
+            {
+              "code": 1,
+              "kind": "fail",
+              "note": "",
+              "seconds": 0.03,
+              "tail": "Traceback (most recent call last):\n  File \"<string>\", line 2, in <module>\n    exec(compile(\"from src.labels import unique\\nassert unique([]) == []\\n_chimera_hits.append(1)\\nassert unique(['Beta', 'ALPHA', 'beta', 'Gamma', 'alpha']) == ['Beta', 'ALPHA', 'Gamma']\\n_chimera_hits.append(1)\\nnames = ['Stra\u00dfe', 'Other', 'STRASSE']\\nactual = unique(names)\\nassert actual == ['Stra\u00dfe', 'Other'], repr(actual)\\n_chimera_hits.append(1)\",'<review>','exec'))\n    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"<review>\", line 8, in <module>\nAssertionError: ['Stra\u00dfe', 'Other', 'STRASSE']\n"
+            }
+          ],
+          "check": "witness",
+          "state": "failing",
+          "waiver": null
+        },
+        "source": "from src.labels import unique\n\nassert unique([]) == []\nassert unique(['Beta', 'ALPHA', 'beta', 'Gamma', 'alpha']) == ['Beta', 'ALPHA', 'Gamma']\nnames = ['Stra\u00dfe', 'Other', 'STRASSE']\nactual = unique(names)\nassert actual == ['Stra\u00dfe', 'Other'], repr(actual)\n"
+      }
+    }
+  }
+]

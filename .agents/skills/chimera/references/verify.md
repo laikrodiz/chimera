@@ -99,7 +99,7 @@ Provide the checked property, method, result, assumptions, bounds, and connectio
 
 ## impact
 
-*(Merged into [knowledge/retrieve](knowledge.md#retrieve) and `python3 .chimera/chimera.py impact --changed` to avoid collision with the `impact` CLI command.)*
+See [knowledge retrieval](knowledge.md#retrieve).
 
 ## Completion
 

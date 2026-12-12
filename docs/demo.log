@@ -1,0 +1,23 @@
+{
+  "id": "W1",
+  "status": "AUTO_VERIFIED",
+  "revision": "19d9d9d2581178bf1bc16b1643976ccb5e8dbfc2b54105df29a83d65abf2626d",
+  "changed": [
+    "print.txt"
+  ],
+  "checks": {
+    "no-placeholders": "passing"
+  },
+  "verification": {
+    "audit": false,
+    "candidate": "V1",
+    "enforced": "V1",
+    "reason": "host literal replacement",
+    "skipped": [
+      "REVIEW"
+    ],
+    "would_skip": []
+  },
+  "restored": []
+}
+Changed result blocked.

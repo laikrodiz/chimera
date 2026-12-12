@@ -15,7 +15,7 @@
 
 ## integrate
 
-**Integrate** — Prepare focused versioned changes, review dependencies, and integrate verified artifacts. *(This playbook covers commits, PRs, and branch merges; for combining parallel Engineer worktrees, use `python3 .chimera/chimera.py integrate` and `land` in [Coordinate](coordinate.md#delegate).)*
+**Integrate** — Prepare focused versioned changes, review dependencies, and integrate verified artifacts. *(This playbook covers commits, PRs, and branch merges; for combining parallel work, see [Coordinate](coordinate.md#delegate).)*
 
 - Keep changes focused and independently reviewable; exclude unrelated edits.
 - Order increments so reviewers can understand the behavior and its evidence. Separate structural changes where useful.

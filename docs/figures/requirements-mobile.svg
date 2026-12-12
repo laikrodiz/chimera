@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="1200" viewBox="0 0 400 1200" role="img" aria-labelledby="title description" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif">
+<title id="title">How requirements add up</title>
+<desc id="description">Every change carries the full request and scope. A bug adds reproduction, cause and regression. A privacy risk adds exclusion and risk findings plus plan review. Performance adds baseline and comparison. Nothing is removed.</desc>
+<defs><linearGradient id="canvas" x2="1" y2="1"><stop stop-color="#122235"/><stop offset="1" stop-color="#0b1321"/></linearGradient><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#7895bf" opacity=".13"/></pattern></defs>
+<rect x="0" y="0" width="400" height="1200" rx="18" fill="url(#canvas)" /><rect x="0" y="0" width="400" height="1200" rx="18" fill="url(#dots)" />
+<g transform="translate(20 27) scale(0.77)">
+<path d="M0 0H6C17 0 15 18 26 18H32" stroke="#5ce4c0" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 9H6C17 9 15 9 26 9H32" stroke="#79b5ff" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 18H6C17 18 15 0 26 0H32" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="56" y="42" font-size="21" fill="#f1f5fc" font-weight="650" text-anchor="start" letter-spacing="-.6">How requirements add up</text>
+<path d="M20 64H380" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="20" y="92" font-size="15" fill="#b7c5d8" font-weight="500" text-anchor="start">Fix a report that leaks email</text>
+<text x="20" y="112" font-size="15" fill="#b7c5d8" font-weight="500" text-anchor="start">addresses and make it faster.</text>
+<rect x="20" y="132" width="360" height="174" rx="12" fill="#101b2c" stroke="#2a3a51" stroke-width="1.2"/>
+<rect x="20" y="132" width="5" height="174" rx="2.5" fill="#8398b5"/>
+<text x="40" y="162" font-size="18" fill="#f1f5fc" font-weight="650" text-anchor="start">Every change</text>
+<text x="366" y="162" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="end">always applies</text>
+<rect x="40" y="176" width="152" height="28" rx="14" fill="#8398b5" fill-opacity=".13" stroke="#8398b5" stroke-width="1.4"/>
+<text x="116.0" y="195" font-size="14.5" fill="#f1f5fc" font-weight="600" text-anchor="middle">the full request</text>
+<rect x="200" y="176" width="63" height="28" rx="14" fill="#8398b5" fill-opacity=".13" stroke="#8398b5" stroke-width="1.4"/>
+<text x="231.5" y="195" font-size="14.5" fill="#f1f5fc" font-weight="600" text-anchor="middle">scope</text>
+<text x="40" y="227" font-size="14.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Everything asked for, nothing beyond it</text>
+<path d="M40 242H366" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(49 262) scale(0.5)"><path d="M-14-6L-11-3L-6-10M-14 6L-11 9L-6 2M0-6H13M0 6H13" stroke="#5ce4c0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="66" y="267" font-size="15" fill="#f1f5fc" font-weight="500" text-anchor="start">Only declared files change.</text>
+<text x="66" y="289" font-size="15" fill="#f1f5fc" font-weight="500" text-anchor="start">Project checks must pass.</text>
+<rect x="20" y="318" width="360" height="174" rx="12" fill="#101b2c" stroke="#2a3a51" stroke-width="1.2"/>
+<rect x="20" y="318" width="5" height="174" rx="2.5" fill="#5ce4c0"/>
+<text x="40" y="348" font-size="18" fill="#f1f5fc" font-weight="650" text-anchor="start">+ bug</text>
+<text x="366" y="348" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="end">main work type</text>
+<rect x="40" y="362" width="119" height="28" rx="14" fill="#5ce4c0" fill-opacity=".13" stroke="#5ce4c0" stroke-width="1.4"/>
+<text x="99.5" y="381" font-size="14.5" fill="#f1f5fc" font-weight="600" text-anchor="middle">reproduction</text>
+<rect x="167" y="362" width="63" height="28" rx="14" fill="#5ce4c0" fill-opacity=".13" stroke="#5ce4c0" stroke-width="1.4"/>
+<text x="198.5" y="381" font-size="14.5" fill="#f1f5fc" font-weight="600" text-anchor="middle">cause</text>
+<rect x="238" y="362" width="103" height="28" rx="14" fill="#5ce4c0" fill-opacity=".13" stroke="#5ce4c0" stroke-width="1.4"/>
+<text x="289.5" y="381" font-size="14.5" fill="#f1f5fc" font-weight="600" text-anchor="middle">regression</text>
+<text x="40" y="413" font-size="14.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Defect shown, cause found, test added</text>
+<path d="M40 428H366" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(49 448) scale(0.5)"><path d="M-14-6L-11-3L-6-10M-14 6L-11 9L-6 2M0-6H13M0 6H13" stroke="#5ce4c0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="66" y="453" font-size="15" fill="#f1f5fc" font-weight="500" text-anchor="start">The old code must fail</text>
+<text x="66" y="475" font-size="15" fill="#f1f5fc" font-weight="500" text-anchor="start">the regression test.</text>
+<rect x="20" y="504" width="360" height="174" rx="12" fill="#101b2c" stroke="#2a3a51" stroke-width="1.2"/>
+<rect x="20" y="504" width="5" height="174" rx="2.5" fill="#ff899d"/>
+<text x="40" y="534" font-size="18" fill="#f1f5fc" font-weight="650" text-anchor="start">+ privacy</text>
+<text x="366" y="534" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="end">added risk</text>
+<rect x="40" y="548" width="95" height="28" rx="14" fill="#ff899d" fill-opacity=".13" stroke="#ff899d" stroke-width="1.4"/>
+<text x="87.5" y="567" font-size="14.5" fill="#f1f5fc" font-weight="600" text-anchor="middle">exclusion</text>
+<rect x="143" y="548" width="54" height="28" rx="14" fill="#ff899d" fill-opacity=".13" stroke="#ff899d" stroke-width="1.4"/>
+<text x="170.0" y="567" font-size="14.5" fill="#f1f5fc" font-weight="600" text-anchor="middle">risk</text>
+<text x="40" y="599" font-size="14.5" fill="#b7c5d8" font-weight="500" text-anchor="start">No prohibited data in any output</text>
+<path d="M40 614H366" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(49 634) scale(0.5)"><path d="M-14-6L-11-3L-6-10M-14 6L-11 9L-6 2M0-6H13M0 6H13" stroke="#5ce4c0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="66" y="639" font-size="15" fill="#f1f5fc" font-weight="500" text-anchor="start">Plan approved before edits.</text>
+<text x="66" y="661" font-size="15" fill="#f1f5fc" font-weight="500" text-anchor="start">New reviewer test must pass.</text>
+<rect x="20" y="690" width="360" height="152" rx="12" fill="#101b2c" stroke="#2a3a51" stroke-width="1.2"/>
+<rect x="20" y="690" width="5" height="152" rx="2.5" fill="#79b5ff"/>
+<text x="40" y="720" font-size="18" fill="#f1f5fc" font-weight="650" text-anchor="start">+ performance</text>
+<text x="366" y="720" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="end">added work type</text>
+<rect x="40" y="734" width="87" height="28" rx="14" fill="#79b5ff" fill-opacity=".13" stroke="#79b5ff" stroke-width="1.4"/>
+<text x="83.5" y="753" font-size="14.5" fill="#f1f5fc" font-weight="600" text-anchor="middle">baseline</text>
+<rect x="135" y="734" width="103" height="28" rx="14" fill="#79b5ff" fill-opacity=".13" stroke="#79b5ff" stroke-width="1.4"/>
+<text x="186.5" y="753" font-size="14.5" fill="#f1f5fc" font-weight="600" text-anchor="middle">comparison</text>
+<text x="40" y="785" font-size="14.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Measured before and after, same conditions</text>
+<path d="M40 800H366" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(49 820) scale(0.5)"><path d="M-14-6L-11-3L-6-10M-14 6L-11 9L-6 2M0-6H13M0 6H13" stroke="#5ce4c0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" /></g>
+<text x="66" y="825" font-size="15" fill="#b7c5d8" font-weight="500" text-anchor="start">No extra automatic check.</text>
+<rect x="20" y="854" width="360" height="92" rx="12" fill="#f1f5fc" opacity=".07"/>
+<rect x="20" y="854" width="360" height="92" rx="12" fill="none" stroke="#f1f5fc" stroke-width="1.6"/>
+<text x="40" y="884" font-size="18" fill="#f1f5fc" font-weight="650" text-anchor="start">= Combined</text>
+<text x="40" y="909" font-size="15" fill="#f1f5fc" font-weight="500" text-anchor="start">9 items in each review</text>
+<text x="40" y="931" font-size="15" fill="#f1f5fc" font-weight="500" text-anchor="start">Plan review, then result review</text>
+<text x="20" y="976" font-size="12.5" fill="#b7c5d8" font-weight="700" text-anchor="start" letter-spacing="1.2">WHO CAN ADD A ROW</text>
+<circle cx="28" cy="1004" r="5.5" fill="#101b2c" stroke="#79b5ff" stroke-width="2.8"/>
+<text x="46" y="1009" font-size="15.5" fill="#f1f5fc" font-weight="650" text-anchor="start">Agent</text>
+<text x="46" y="1030" font-size="14.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Picks work types and risks</text>
+<circle cx="28" cy="1058" r="5.5" fill="#101b2c" stroke="#c0a3ff" stroke-width="2.8"/>
+<text x="46" y="1063" font-size="15.5" fill="#f1f5fc" font-weight="650" text-anchor="start">Trusted host</text>
+<text x="46" y="1084" font-size="14.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Can require work types</text>
+<circle cx="28" cy="1112" r="5.5" fill="#101b2c" stroke="#5ce4c0" stroke-width="2.8"/>
+<text x="46" y="1117" font-size="15.5" fill="#f1f5fc" font-weight="650" text-anchor="start">Engine</text>
+<text x="46" y="1138" font-size="14.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Adds risks from paths and rules</text>
+<text x="20" y="1176" font-size="15" fill="#f1f5fc" font-weight="600" text-anchor="start">All four rows apply here.</text>
+</svg>

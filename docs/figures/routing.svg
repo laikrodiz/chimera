@@ -9,7 +9,7 @@
 <path d="M0 18H6C17 18 15 0 26 0H32" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
 </g>
 <text x="84" y="52" font-size="28" fill="#f1f5fc" font-weight="650" text-anchor="start" letter-spacing="-.6">Request routing</text>
-<text x="866" y="49" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="end" letter-spacing="1.8">WORKFLOW   /   01</text>
+<text x="866" y="49" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="end" letter-spacing="1.8">WORKFLOW   /   02</text>
 <path d="M34 79H866" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
 <path d="M66 340V162Q66 123 105 123H164" stroke="#8398b5" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
 <circle cx="165" cy="123" r="5" fill="#8398b5" stroke="none" stroke-width="0"/>

@@ -1,26 +1,53 @@
 # Chimera 3.4
 
-Chimera is a local workflow for AI coding agents. It keeps the original request, limits which files the agent can change, runs project checks, and records the evidence behind each decision.
+Chimera is a local workflow for AI coding agents. It keeps the original request, checks that edits stay within the approved files, runs project checks, and records the evidence behind each decision.
 
 **The agent does the work. A Python program decides which checks and reviews must pass.** An independent reviewer checks meaning, omissions, and behavior that a test might miss.
 
-[Download 3.4.0](https://github.com/laikrodiz/chimera/releases/download/v3.4.0/chimera-3.4.0.zip) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Verification levels](#verification-levels) · [Test results](docs/validation.md)
+[Download 3.4.0](https://github.com/laikrodiz/chimera/releases/download/v3.4.0/chimera-3.4.0.zip) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Routing](#routing) · [Verification levels](#verification-levels) · [Test results](docs/validation.md)
 
 > [!IMPORTANT]
 > **Upgrading from 1.4?** Use a separate copy. The 3.4 installer refused an in-place upgrade of a stock 1.4 project in our release test. This release runs locally. It does not include the old protected GitHub gate or parallel worktree manager. [Read the migration guide](docs/operations.md#upgrading).
 
 ## How it works
 
+Chimera divides the work among three roles.
+
+- **The agent** identifies the work and makes the changes. A trusted host, the program that launches the agent, can specify mandatory work types and files.
+- **The Chimera engine** applies fixed rules to the recorded request, files, and test results. It decides when work can proceed.
+- **An independent reviewer** checks the plan or result against the original request when the engine requires review. If both reviews apply, each needs a different reviewer.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/figures/overview-mobile.svg">
+  <img src="docs/figures/overview.svg" width="100%" alt="The agent declares the work. The engine records it and decides whether a plan review is required. The agent builds only in the declared files. The engine checks the result. A reviewer judges it unless an exact automatic proof applies. The engine confirms the verdict still matches the files. A rejected plan returns to the agent. A new risk stops work and requires a new plan. A failed check, a rejected result, or a later file change sends the work back to be fixed and checked again.">
+</picture>
+
+1. **Declare.** The agent states the work types, the risks, and the files it will change. Some work also needs a written plan. A read-only request ends here with an answer and no edits.
+2. **Record and combine.** The engine saves the exact request and a snapshot of the project. It adds requirements from file paths, project rules, and the host. Then it decides which reviews are required.
+3. **Plan review.** If the engine returns `PLAN`, a reviewer must approve the plan before any edit. Some features need a written plan but can skip this review. A rejected plan goes back to the agent.
+4. **Build.** The agent edits only the declared files. The status is `BUILD`.
+5. **Check.** The engine confirms that only declared files changed. It runs project checks and exact rules, such as a rule to preserve a function signature. For a bug, it restores each affected source file in turn in a temporary copy. A regression test must fail when the defect returns. A failed check returns the work to the agent. A change that reveals a new risk stops the work (`ESCALATED`). The agent must undo the edits and get a new plan approved.
+6. **Result review.** A reviewer inspects the change and records findings that cover every requirement. For software, the reviewer must also run a test. For a simple bug, the reviewer can sometimes rerun a regression test after inspecting it. A rejection returns the work to the agent. Only an exact automatic proof skips this review. See [Verification levels](#verification-levels).
+7. **Finish.** The engine confirms that the verdict still matches the current files. A later change to a tracked input invalidates the verdict. The agent then reports the evidence and any gaps.
+
+### Who decides what
+
+| Role | Decision | Limit |
+| --- | --- | --- |
+| **Agent or host** | Identifies the work, risks, files, and tasks. | If both miss a risk, only a matching path or rule can add it automatically. |
+| **Engine** | Selects checks and reviews. Checks files, test results, reviewer names, and coverage of required items. | It cannot tell whether a finding is true or whether two names belong to different people. |
+| **Reviewer** | Judges whether the work meets the request, respects exclusions, and has enough evidence. | A reviewer can miss an omission or use a test that checks too little. |
+
+Chimera checks for changes outside the declared files when it validates the work. It cannot block a write on its own. A trusted host can run `permit PATH` before each write and block the edit if Chimera denies it. [See host integration and limits](docs/operations.md#host-integration-and-limits).
+
 ### Routing
 
-**Routing determines what to check. Verification determines who must review the work.** Read-only requests stop before editing. For changes, the agent selects a primary route and records other work types and risks. A trusted host can make specific work types mandatory.
+**Routing determines what to check. Verification determines who must review the work.** The agent selects one primary route. It lists other work types and risks alongside it. A trusted host can make specific work types mandatory.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/figures/routing-mobile.svg">
   <img src="docs/figures/routing.svg" width="100%" alt="Read-only requests stop without edits. For changes, Chimera combines the checks for each work type and risk with requirements from the host, file paths, and project rules.">
 </picture>
-
-Chimera adds checks for risks it detects in file paths and project policy. It cannot reliably identify every requirement in prose. If the agent and host both miss a risk and no path or rule reveals it, Chimera can miss the corresponding check.
 
 <details>
 <summary>All 22 routes and their requirements</summary>
@@ -50,18 +77,26 @@ The five routes under **Apply risk controls** can also apply to other work. Chim
 
 </details>
 
-### Example of combined routes
+### How requirements add up
 
-Suppose you ask an agent to fix a report that exposes private email addresses, keep its existing interface, and add tests.
+A request can mix several kinds of work. Chimera combines their requirements and counts each shared requirement once. The strictest review requirement applies to the whole request.
 
-1. **Record the request.** Chimera keeps the complete instruction and a snapshot of the project before edits. The agent declares the files it needs, the type of work, and the risks.
-2. **Combine the checks.** The agent selects `bug` and adds the `privacy` risk. Chimera requires a regression test, a check for prohibited output, and a plan. The agent can add a rule to preserve the function signature.
-3. **Review the plan.** A separate reviewer checks the intended change against the request. The agent must wait for approval before editing.
-4. **Build and test.** Chimera runs the project checks. In a temporary copy it restores each affected original source file in turn. A covering regression test must fail when the defect returns.
-5. **Review the result.** A different reviewer inspects the changes and runs an independent test. The reviewer must provide findings for every required item, including the privacy restriction.
-6. **Confirm completion.** `finish` checks that the evidence still applies to the current files. A later edit invalidates the verdict.
+Suppose you ask an agent to fix a report that exposes private email addresses and to make it faster. The agent selects `bug`, adds the `privacy` risk, and lists `performance` as additional work.
 
-If the request also calls for a speed improvement, the agent lists `performance` in the `also` field. Chimera then requires a baseline and a comparison. The regression and privacy checks still apply.
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/figures/requirements-mobile.svg">
+  <img src="docs/figures/requirements.svg" width="100%" alt="In this software example, each reviewer must cover the full request and its scope. The engine requires that only declared files change and that project checks pass. The bug route adds findings on reproduction, cause, and regression, and the engine requires the old code to fail the regression test. The privacy risk adds findings on exclusion and risk, plan approval before edits, and a new reviewer test. The performance work adds findings on baseline and comparison with no extra automatic check. Both the plan reviewer and the result reviewer must cover nine items. The agent, a trusted host, and the engine can each add requirements.">
+</picture>
+
+Each reviewer must cover **all nine items**. One finding can cover several items. The engine rejects an approval that skips even one item. The privacy risk alone makes plan review mandatory, so the agent must wait for approval before editing. The measurements for `performance` have no automatic check here. The reviewer judges them.
+
+Three sources can add requirements.
+
+- **The agent** selects the route and lists other work types and risks.
+- **A trusted host** can require work types and fix the list of files. The agent cannot drop them.
+- **The engine** adds a risk when a file path points to one. It looks for folder or file names such as `auth`, `permissions`, `migrations`, `privacy`, `personal_data`, `secrets`, and `.env`. It also recognizes common dependency files such as `package.json`, `requirements.txt`, and lock files. Project rules can add risks and checks for the files they cover.
+
+The engine does not read the request for meaning. If the agent and the host both miss a risk, and no path or rule reveals it, Chimera can miss the corresponding check. For this reason the reviewer must also reject a plan or result that omits a work type, risk, or capability.
 
 ### How Chimera handles a whole product
 
@@ -69,11 +104,11 @@ A product needs at least two distinct capabilities. The agent breaks them into o
 
 For example, a lending library might have separate tasks for checkout, returns, and a list of active loans. The integration test checks that a returned book can be borrowed again and appears once in the list. Passing the three individual tests alone cannot complete the product.
 
-Chimera checks each task before the next starts. It runs the task checks again on the combined result and requires a separate integration test. Reviewers assess the complete plan and the finished product. [See the task format](.agents/skills/chimera/references/tasks.md).
+Chimera checks each task before the next starts. It runs the task checks again on the combined result and requires a separate integration test. Reviewers assess the complete plan and the finished product. The engine checks the structure of the task list. It cannot tell whether the list covers every capability you intended or whether a test is superficial. The reviewers must judge that. [See the task format](.agents/skills/chimera/references/tasks.md).
 
 ## Verification levels
 
-All three paths require project checks and current evidence. Each diamond marks a required independent review.
+The level sets which of the two reviews in the overview are required. All three paths require project checks and current evidence. Each diamond marks a required independent review.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/figures/verification-mobile.svg">

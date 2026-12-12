@@ -11,35 +11,57 @@ Chimera is a local workflow for AI coding agents. It keeps the original request,
 
 ## How it works
 
+### Routing
+
+**Routing determines what to check. Verification determines who must review the work.** Read-only requests stop before editing. For changes, the agent selects a primary route and records other work types and risks. A trusted host can make specific work types mandatory.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/figures/routing-mobile.svg">
+  <img src="docs/figures/routing.svg" width="100%" alt="Read-only requests stop without edits. For changes, Chimera combines the checks for each work type and risk with requirements from the host, file paths, and project rules.">
+</picture>
+
+Chimera adds checks for risks it detects in file paths and project policy. It cannot reliably identify every requirement in prose. If the agent and host both miss a risk and no path or rule reveals it, Chimera can miss the corresponding check.
+
+<details>
+<summary>All 22 routes and their requirements</summary>
+
+| Route | What to check or do |
+| --- | --- |
+| `review`, `design`, `priorities`, `outcomes` | Answer without editing. The same restriction applies to the additional intents `discuss`, `plan`, and `investigate`. |
+| `direct` | Limit the change to one existing low-risk file covered by a check. This route cannot combine with other work types. |
+| `bug` | Reproduce the defect, identify its cause, and add a regression test that fails with the original defect. |
+| `feature` | Write a plan. Define the expected behavior, compatibility requirements, and acceptance tests. |
+| `product` | Split capabilities into ordered tasks. Check each task and test the combined result. |
+| `refactor` | Compare behavior before and after the change. |
+| `performance` | Measure a baseline and repeat the measurement under the same conditions. |
+| `maintenance` | Test the failure and a case that must still pass. |
+| `document` | Check the content against the request, including exclusions. |
+| `process` | Run a pilot that covers normal operation and an exception. |
+| `research` | Check sources, method, and findings. |
+| `rule`, `auth` | Test both allowed and denied cases. |
+| `incident` | Check containment, recovery, and prevention. |
+| `release` | Check readiness and explicit authorization to release. |
+| `privacy` | Check that prohibited data stays out of the output. |
+| `secrets` | Check for exposure, including in logs. |
+| `dependency` | Review the dependency, its source, its version, and its effects on the project. |
+| `migration` | Test data preservation and recovery. |
+
+The five routes under **Apply risk controls** can also apply to other work. Chimera [combines the requirements](engine/chimera_engine/routes.py) and [selects the review level](engine/chimera_engine/selection.py). Some requirements need a reviewer to judge the evidence.
+
+</details>
+
+### Example of combined routes
+
 Suppose you ask an agent to fix a report that exposes private email addresses, keep its existing interface, and add tests.
 
 1. **Record the request.** Chimera keeps the complete instruction and a snapshot of the project before edits. The agent declares the files it needs, the type of work, and the risks.
-2. **Combine the checks.** This job is both a defect repair and a privacy change. It needs a regression test, a check for prohibited output, and a plan. The agent can add a rule to preserve the function signature.
+2. **Combine the checks.** The agent selects `bug` and adds the `privacy` risk. Chimera requires a regression test, a check for prohibited output, and a plan. The agent can add a rule to preserve the function signature.
 3. **Review the plan.** A separate reviewer checks the intended change against the request. The agent must wait for approval before editing.
 4. **Build and test.** Chimera runs the project checks. In a temporary copy it restores each affected original source file in turn. A covering regression test must fail when the defect returns.
 5. **Review the result.** A different reviewer inspects the changes and runs an independent test. The reviewer must provide findings for every required item, including the privacy restriction.
 6. **Confirm completion.** `finish` checks that the evidence still applies to the current files. A later edit invalidates the verdict.
 
-The agent must identify the defect and the privacy risk. A trusted host can supply both in advance. Chimera also checks file paths and project policy for risks. It cannot infer every requirement from prose.
-
-```mermaid
-flowchart TD
-    A[Original request] --> B{Does the user want changes?}
-    B -->|No| C[Answer without editing]
-    B -->|Yes| D[Record scope, work types, risks and rules]
-    D --> E{Is plan approval required?}
-    E -->|Yes| F[Independent plan review]
-    F -->|Approved| G[Build within scope]
-    E -->|No| G
-    G --> H[Run checks and test integration]
-    H -->|Failed| G
-    H -->|Passed| I{Is exact automatic proof sufficient?}
-    I -->|No| J[Independent result review]
-    J -->|Changes required| G
-    J -->|Approved| K[Confirm current evidence]
-    I -->|Yes| K
-    K --> L[Report the verdict and any limits]
-```
+If the request also calls for a speed improvement, the agent lists `performance` in the `also` field. Chimera then requires a baseline and a comparison. The regression and privacy checks still apply.
 
 ### How Chimera handles a whole product
 
@@ -50,6 +72,13 @@ For example, a lending library might have separate tasks for checkout, returns, 
 Chimera checks each task before the next starts. It runs the task checks again on the combined result and requires a separate integration test. Reviewers assess the complete plan and the finished product. [See the task format](.agents/skills/chimera/references/tasks.md).
 
 ## Verification levels
+
+All three paths require project checks and current evidence. Each diamond marks a required independent review.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/figures/verification-mobile.svg">
+  <img src="docs/figures/verification.svg" width="100%" alt="V1 requires automatic checks. V2 adds independent result review. V3 also requires independent plan approval before editing.">
+</picture>
 
 | Level | When it applies | What must pass |
 | --- | --- | --- |
@@ -127,6 +156,11 @@ Run `python3 .chimera/chimera.py status` to resume work. Use `evidence` to inspe
 ## What the tests showed
 
 In eight paired Sol 6.2 tasks, full and selective review each passed all 36 external behavior checks. Selective review used 7 independent reviews instead of 13. Uncached input plus output fell by 42.6%. Median time fell by 15.8%. Two tasks ran slower.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/figures/benchmark-mobile.svg">
+  <img src="docs/figures/benchmark.svg" width="100%" alt="Full and selective review passed 36 of 36 checks. Independent reviews fell from 13 to 7, uncached input plus output tokens from 321,867 to 184,760, total tokens from 2,820,555 to 1,825,720, and median time from 78.49 to 66.06 seconds.">
+</picture>
 
 The sample concentrated on eligible changes. Results will vary with the mix of work, model, and cache. [Read the full results and limitations](docs/validation.md) or [reproduce the tests](evals/README.md).
 

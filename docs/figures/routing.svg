@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="670" viewBox="0 0 900 670" role="img" aria-labelledby="title description" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif">
+<title id="title">Request routing</title>
+<desc id="description">Read-only requests exit without edits. For changes, combine the relevant work types, risks and project requirements.</desc>
+<defs><linearGradient id="canvas" x2="1" y2="1"><stop stop-color="#122235"/><stop offset="1" stop-color="#0b1321"/></linearGradient><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#7895bf" opacity=".13"/></pattern></defs>
+<rect x="0" y="0" width="900" height="670" rx="18" fill="url(#canvas)" /><rect x="0" y="0" width="900" height="670" rx="18" fill="url(#dots)" />
+<g transform="translate(34 33) scale(1.04)">
+<path d="M0 0H6C17 0 15 18 26 18H32" stroke="#5ce4c0" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 9H6C17 9 15 9 26 9H32" stroke="#79b5ff" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 18H6C17 18 15 0 26 0H32" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="84" y="52" font-size="28" fill="#f1f5fc" font-weight="650" text-anchor="start" letter-spacing="-.6">Request routing</text>
+<text x="866" y="49" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="end" letter-spacing="1.8">WORKFLOW   /   01</text>
+<path d="M34 79H866" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M66 340V162Q66 123 105 123H164" stroke="#8398b5" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="165" cy="123" r="5" fill="#8398b5" stroke="none" stroke-width="0"/>
+<text x="190" y="119" font-size="20" fill="#f1f5fc" font-weight="650" text-anchor="start" >Read only</text>
+<text x="190" y="145" font-size="17.5" fill="#b7c5d8" font-weight="500" text-anchor="start" >review · design · priorities · outcomes · discuss · plan · investigate</text>
+<text x="865" y="119" font-size="18" fill="#b7c5d8" font-weight="600" text-anchor="end" >No edits</text>
+<path d="M721 113H775" stroke="#8398b5" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<rect x="772" y="107" width="5" height="12" rx="2" fill="#8398b5" />
+<path d="M133 176H864" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M83 368C140 368 111 226 167 226" stroke="#5ce4c0" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="167" cy="226" r="6" fill="#101b2c" stroke="#5ce4c0" stroke-width="3"/>
+<text x="190" y="221" font-size="20" fill="#f1f5fc" font-weight="650" text-anchor="start" >Build and repair</text>
+<text x="190" y="247" font-size="18.3" fill="#b7c5d8" font-weight="500" text-anchor="start" >direct · bug · feature · product</text>
+<circle cx="647" cy="226" r="6" fill="#101b2c" stroke="#5ce4c0" stroke-width="3"/>
+<path d="M653 226C725 226 685 368 760 368H780" stroke="#5ce4c0" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M83 396C140 396 111 538 167 538" stroke="#ff899d" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="167" cy="538" r="6" fill="#101b2c" stroke="#ff899d" stroke-width="3"/>
+<text x="190" y="533" font-size="20" fill="#f1f5fc" font-weight="650" text-anchor="start" >Apply risk controls</text>
+<text x="190" y="559" font-size="18.3" fill="#b7c5d8" font-weight="500" text-anchor="start" >auth · privacy · secrets · dependency · migration</text>
+<circle cx="647" cy="538" r="6" fill="#101b2c" stroke="#ff899d" stroke-width="3"/>
+<path d="M653 538C725 538 685 396 760 396H780" stroke="#ff899d" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M83 375C140 375 111 304 167 304" stroke="#79b5ff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="167" cy="304" r="6" fill="#101b2c" stroke="#79b5ff" stroke-width="3"/>
+<text x="190" y="299" font-size="20" fill="#f1f5fc" font-weight="650" text-anchor="start" >Improve existing work</text>
+<text x="190" y="325" font-size="18.3" fill="#b7c5d8" font-weight="500" text-anchor="start" >refactor · performance · maintenance</text>
+<circle cx="647" cy="304" r="6" fill="#101b2c" stroke="#79b5ff" stroke-width="3"/>
+<path d="M653 304C725 304 685 375 760 375H780" stroke="#79b5ff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M83 389C140 389 111 460 167 460" stroke="#ffc271" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="167" cy="460" r="6" fill="#101b2c" stroke="#ffc271" stroke-width="3"/>
+<text x="190" y="455" font-size="20" fill="#f1f5fc" font-weight="650" text-anchor="start" >Manage operations</text>
+<text x="190" y="481" font-size="18.3" fill="#b7c5d8" font-weight="500" text-anchor="start" >rule · incident · release</text>
+<circle cx="647" cy="460" r="6" fill="#101b2c" stroke="#ffc271" stroke-width="3"/>
+<path d="M653 460C725 460 685 389 760 389H780" stroke="#ffc271" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M83 382C140 382 111 382 167 382" stroke="#c0a3ff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="167" cy="382" r="6" fill="#101b2c" stroke="#c0a3ff" stroke-width="3"/>
+<text x="190" y="377" font-size="20" fill="#f1f5fc" font-weight="650" text-anchor="start" >Create deliverables</text>
+<text x="190" y="403" font-size="18.3" fill="#b7c5d8" font-weight="500" text-anchor="start" >document · process · research</text>
+<circle cx="647" cy="382" r="6" fill="#101b2c" stroke="#c0a3ff" stroke-width="3"/>
+<path d="M653 382C725 382 685 382 760 382H780" stroke="#c0a3ff" stroke-width="3.6" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M66 340V353" stroke="#8398b5" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<circle cx="66" cy="382" r="32" fill="#f1f5fc15" stroke="none" stroke-width="0"/>
+<circle cx="66" cy="382" r="27" fill="#101b2c" stroke="#f1f5fc" stroke-width="2.3"/>
+<g transform="translate(66 382) scale(1.2272727272727273)">
+<path d="M-10-14H4L11-7V14H-10ZM3-13V-6H10M-5 0H6M-5 6H2" stroke="#f1f5fc" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="66" y="442" font-size="18" fill="#f1f5fc" font-weight="600" text-anchor="middle" >Request</text>
+<circle cx="801" cy="382" r="35" fill="#f1f5fc15" stroke="none" stroke-width="0"/>
+<circle cx="801" cy="382" r="30" fill="#101b2c" stroke="#f1f5fc" stroke-width="2.3"/>
+<g transform="translate(801 382) scale(1.3636363636363635)">
+<path d="M0-13L15-6L0 1L-15-6ZM-15 1L0 8L15 1M-15 8L0 15L15 8" stroke="#f1f5fc" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="801" y="446" font-size="19" fill="#f1f5fc" font-weight="650" text-anchor="middle" >Combine</text>
+<text x="801" y="469" font-size="19" fill="#f1f5fc" font-weight="650" text-anchor="middle" >checks</text>
+<path d="M34 591H866" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<g transform="translate(50 630) scale(0.83)">
+<path d="M-10-2H10V13H-10ZM-6-2V-8A6 6 0 1 1 6-8V-2M0 4V7" stroke="#79b5ff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="78" y="637" font-size="19" fill="#b7c5d8" font-weight="500" text-anchor="start" >Host instructions, file paths and project rules can add requirements.</text>
+</svg>

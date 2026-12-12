@@ -13,6 +13,7 @@ class Efficient(unittest.TestCase):
     start = test_precision.Precision.start
     build = test_precision.Precision.build
     approve = test_precision.Precision.approve
+    reviewed_start = test_precision.Precision.reviewed_start
     ready = test_precision.Precision.ready
 
     def test_idle_brief_reads_project_once_without_side_effects(self):
@@ -43,7 +44,7 @@ class Efficient(unittest.TestCase):
         self.assertIn("src/f.py", out["paths"])
 
     def test_review_uses_exact_baseline_not_current_git_head(self):
-        self.start()
+        self.reviewed_start()
         self.build()
         self.cli("check", "--short")
         full = self.cli("review")
@@ -80,13 +81,13 @@ class Efficient(unittest.TestCase):
         self.assertIn("unit", message)
         self.cli("finish", "--short", error=True)
 
-    def test_pending_remains_pending(self):
+    def test_checks_only_receipt_claims_no_review(self):
         self.start(route="direct", owns=["src/f.py"])
         self.file("src/f.py", "def add(x):return 2*x")
         out = self.cli("check", "--short")
         self.assertEqual(out["status"], "CHECKED")
-        self.assertIn("review", out["next"].lower())
-        self.cli("finish", "--short", error=True)
+        self.assertIn("no independent review", out["next"].lower())
+        self.assertEqual(self.cli("finish", "--short")["status"], "CHECKED")
 
     def test_inspection_is_scoped_and_plan_still_requires_distinct_reviewers(self):
         self.file("src/unrelated.py", "unrelated_content")
@@ -118,7 +119,7 @@ class Efficient(unittest.TestCase):
         self.cli("finish", "--short", error=True)
 
     def test_summary_cost_and_retained_proof(self):
-        self.start(request="Deliver this. " + "unchanged constraint " * 200)
+        self.reviewed_start(request="Deliver this. " + "unchanged constraint " * 200)
         self.build()
         brief = self.cli("check", "--short")
         self.assertLess(len(json.dumps(brief)), 750)
@@ -183,7 +184,9 @@ class Efficient(unittest.TestCase):
         self.assertNotIn("print(123)", json.dumps(p))
 
     def test_review_omissions_do_not_invalidate_required_manual_inspection(self):
-        self.start(route="document", owns=["article.md"], request="Deliver a chapter.")
+        self.reviewed_start(
+            route="document", owns=["article.md"], request="Deliver a chapter."
+        )
         self.file("article.md", "a" * 40000)
         self.cli("check", "--short")
         q = self.cli("review", "--inspect")
@@ -197,10 +200,10 @@ class Efficient(unittest.TestCase):
         old = json.loads(manifest.read_text())
         old["version"] = "3.0.0"
         manifest.write_text(json.dumps(old))
-        self.start(route="direct", owns=["src/f.py"])
+        self.reviewed_start(route="direct", owns=["src/f.py"])
         self.assertIn("pending reviews", self.cli("init", "--upgrade", error=True))
         self.file("src/f.py", "def add(x): return x*2")
-        self.assertEqual("CHECKED", self.cli("check", "--short")["status"])
+        self.assertEqual("REVIEW", self.cli("check", "--short")["status"])
         self.assertIn("pending reviews", self.cli("init", "--upgrade", error=True))
         self.assertEqual(old, json.loads(manifest.read_text()))
 

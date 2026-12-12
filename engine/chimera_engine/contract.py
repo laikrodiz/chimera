@@ -30,6 +30,7 @@ FIELDS = {
     "plan",
     "by",
     "intent",
+    "independent_review",
 }
 PLANS = {"feature", "product"}
 COMPLETED = {"VERIFIED", "AUTO_VERIFIED", "CANCELLED", "CHECKED"}
@@ -116,14 +117,18 @@ def configure(project, job, tree):
     )
     if any(record.meta.get("critical") for record in matched):
         job["controlled"] = True
+    review = "on" if job.get("review_requested") else project.policy.independent_review
+    sensitive = bool(
+        job.get("tasks") or job.get("controlled")
+    ) or routes.requires_review(work, job["risks"], spec.mode)
     needs_plan = bool(
-        job.get("tasks") or job.get("controlled") or job.get("plan_floor")
-    ) or any(routes.requires_plan(kind, job["risks"], spec.mode) for kind in work)
+        review == "on" or sensitive or work & PLANS or job.get("plan_floor")
+    )
     job["plan_floor"] = needs_plan
     if needs_plan:
         require(
             is_text(job["plan"]),
-            "Include a nonempty plan string with the proposed change, affected callers and verification before plan review.",
+            "Include a nonempty plan string with the proposed change, affected callers and verification before edits.",
         )
     if work & PLANS:
         controls.extend(["outcomes", "compatibility", "acceptance"])
@@ -161,7 +166,7 @@ def configure(project, job, tree):
         required["impact"] = (
             "Resolve uncertainty and check controlled changes against their authority."
         )
-    selection.select(project, job, needs_plan)
+    selection.select(project, job, needs_plan, review, sensitive)
     job["required"] = required
     job["playbooks"] = list(spec.skills)
     for skill in spec.skills:
@@ -203,6 +208,10 @@ def configure(project, job, tree):
 
 def start(project, journal, data, tree):
     require(not set(data) - FIELDS, "unknown start fields")
+    require(
+        data.get("independent_review", "on") == "on",
+        "requests may only enable independent review",
+    )
     name = data.get("route")
     require(
         name in routes.ROUTES and name not in READ_ONLY,
@@ -222,6 +231,7 @@ def start(project, journal, data, tree):
     job = dict(
         id=f"W{journal.seq + 1}",
         generation=1,
+        review_requested="independent_review" in data,
         route=name,
         also=sequence(data, "also"),
         lead=by.strip().casefold(),
@@ -255,6 +265,18 @@ def amend(project, journal, job, data, tree):
     )
     require(is_text(data.get("reason")), "give the reason for the amendment")
     require(job["status"] != "CANCELLED", "cancelled")
+    if job["status"] == "CLARIFY":
+        require(
+            "request" in data
+            and original(data).strip() not in {m.strip() for m in job["messages"]},
+            "ask the user and amend with their new answer",
+        )
+    if "independent_review" in data:
+        require(
+            data["independent_review"] == "on",
+            "requests may only enable independent review",
+        )
+        job["review_requested"] = True
     delta = guard(project, job, tree)
     if job.get("pending_risks"):
         require(not delta, "restore pre-plan inputs first")
@@ -268,6 +290,7 @@ def amend(project, journal, job, data, tree):
     require(
         "request" in data
         or job["status"] == "ESCALATED"
+        or ("independent_review" in data and job["verification"]["enforced"] != "V3")
         or any(k in data and data[k] != job.get(k) for k in ("tasks", "integration"))
         or data.get("plan", job["plan"]) != job["plan"]
         or any(
@@ -340,6 +363,11 @@ def amend(project, journal, job, data, tree):
 
 
 def guard(project, job, tree):
+    if job["status"] == "CLARIFY":
+        require(
+            current(job, tree) or tree == job["before"],
+            "restore the reviewed inputs or original baseline before clarification",
+        )
     changed = changes(job["before"], tree)
     for name in changed:
         valid_name(name)
@@ -362,7 +390,7 @@ def guard(project, job, tree):
 
 
 def current(job, tree):
-    if job["status"] == "PLAN":
+    if job["status"] == "PLAN" or (job["status"] == "CLARIFY" and not job["proof"]):
         return digest(tree) == job["plan_tree"]
     if job.get("failure"):
         return digest(tree) == job["failure"]["tree"]

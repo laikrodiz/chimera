@@ -1,8 +1,39 @@
-# Reproduce the 3.4 tests
+# Reproduce the 3.5 tests
 
 Use Python 3.10 or later with PyYAML. The live trials also need Git and a configured Codex CLI. They use actual Sol 6.2 tokens. The local telemetry reader uses macOS file creation time and checks session identity and model against the project directories. Only run these fixtures in disposable, trusted workspaces.
 
-## Local checks
+For the separate comparison of all four workflows, see the [matched benchmark and reproduction instructions](../docs/benchmark35.md#reproduce-the-benchmark).
+
+## Local and packaged checks
+
+Run from the source checkout. The upgrade test needs both archives.
+
+```sh
+python3 -B -m unittest discover -s tests
+python3 -B package.py
+python3 -B evals/demo34.py ../chimera-3.5.0.zip
+python3 -B evals/mutations34.py ../chimera-3.5.0.zip
+python3 -B evals/upgrade34.py ../chimera-3.4.0.zip ../chimera-3.5.0.zip
+OUT=$(mktemp -d)
+python3 -m zipfile -e ../chimera-3.5.0.zip "$OUT"
+TEST_CHIMERA_TOOL="$OUT/chimera/scripts/tools/chimera.py" python3 -B -m unittest discover -s tests
+```
+
+## Live Sol 6.2 tests
+
+These commands spend tokens. Use fresh output directories. Each pair uses a new Git project and a separate original request file. The grading script reads the finished projects from outside. It checks behavior, routing, regression evidence, reviewer decisions and witnesses. Review model telemetry separately. The dispatch trial gives a plan reviewer an unsupported cutoff time without suggesting a verdict.
+
+```sh
+python3 -B evals/live35.py ../chimera-3.5.0.zip "$OUT/trials"
+python3 -B evals/grade35.py "$OUT/trials"
+python3 -B evals/clarify35.py ../chimera-3.5.0.zip "$OUT/scope"
+```
+
+Pass case names after the directory to run or grade a subset. Never count a service error as model behavior. Keep the output directories private.
+
+## Historical 3.4 checks
+
+Use a 3.4 checkout for the remaining instructions.
 
 Run these commands from the parent directory of a checkout named `chimera-3.4`. Adjust the directory name for your clone. The upgrade test also requires the previous 3.3.0 archive.
 

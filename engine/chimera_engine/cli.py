@@ -181,6 +181,7 @@ def execute(args):
             elif op == "review":
                 require(
                     job["status"] in ("PLAN", "REVIEW", "CHECKED")
+                    and not selection.checked(job)
                     and contract.current(job, tree),
                     "no current review",
                 )
@@ -201,7 +202,7 @@ def execute(args):
                 )
             elif op == "finish":
                 require(
-                    job["status"] in {"VERIFIED", "AUTO_VERIFIED"}
+                    (job["status"] in {"VERIFIED", "AUTO_VERIFIED"} or selection.checked(job))
                     and contract.current(job, tree),
                     "not verified. Run status",
                 )

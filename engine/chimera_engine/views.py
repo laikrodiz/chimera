@@ -119,6 +119,7 @@ def brief(project, tree, job, inspect):
         "status": ("STALE" if not current(job, tree) else job["status"])
         if job
         else "IDLE",
+        "independent_review": project.policy.independent_review,
         "guide": guide.read_text(),
         "host_request": bool(os.environ.get("CHIMERA_REQUEST_FILE")),
         "routes": list(routes.ROUTES),

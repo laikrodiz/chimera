@@ -68,7 +68,7 @@ class Selective(unittest.TestCase):
             self.start(rules=[["equals", "print.txt", self.output]])["verification"][
                 "candidate"
             ],
-            "V2",
+            "CHECKS",
         )
 
     def test_shadow_needs_real_acceptance(self):
@@ -278,7 +278,9 @@ class Selective(unittest.TestCase):
         self.cli("check", error=True)
 
     def test_work_before_plan_cannot_be_laundered_by_amendment(self):
-        p = self.start(route="feature", plan="Test the boundary")
+        p = self.start(
+            route="feature", plan="Test the boundary", independent_review="on"
+        )
         self.cli("decide", body=self.approve(p, "one"))
         self.cli(
             "amend", body=dict(reason="Scope clarification", plan="Test two boundaries")

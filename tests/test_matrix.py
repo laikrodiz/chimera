@@ -101,7 +101,7 @@ class Routing(unittest.TestCase):
                         plan = bool(
                             risk
                             or route in RIGOROUS
-                            or route in ("dependency", "feature", "product")
+                            or route in ("dependency", "product")
                         )
                         self.assertEqual(job["status"] == "PLAN", plan)
                         if not plan:
@@ -137,14 +137,25 @@ class Routing(unittest.TestCase):
                                 )
 
     def test_all_ordered_work_pairs(self):
-        from itertools import product
-
         from test_product import Product
 
         fixture = Product()
         fixture.setUp()
         self.addCleanup(fixture.doCleanups)
-        project = Project(fixture.root.resolve())
+        policy = fixture.root / "chimera.yml"
+        template = policy.read_text()
+        for setting in ("auto", "off", "on"):
+            policy.write_text(
+                template.replace(
+                    "independent_review: auto", "independent_review: " + setting
+                )
+            )
+            project = Project(fixture.root.resolve())
+            self.check_pairs(project, fixture, setting)
+
+    def check_pairs(self, project, fixture, setting):
+        from itertools import product
+
         tree = snapshot(project)
         j = Mock(job=None, seq=0)
         for primary, additional in product(EXPECTED, repeat=2):
@@ -152,7 +163,7 @@ class Routing(unittest.TestCase):
             data = dict(fixture.job, route=primary, also=[additional])
             if "product" not in work:
                 del data["tasks"], data["integration"]
-            with self.subTest(primary=primary, additional=additional):
+            with self.subTest(primary=primary, additional=additional, setting=setting):
                 job = contract.start(project, j, data, tree)
                 self.assertEqual(set(job["work"]), work)
                 expected = {"scope", "R1"}
@@ -165,10 +176,15 @@ class Routing(unittest.TestCase):
                 if work.intersection(RISK):
                     expected.add("risk")
                 self.assertTrue(expected <= set(job["required"]))
-                plan = bool(
-                    work.intersection(RIGOROUS | {"feature", "product", "dependency"})
+                plan = setting == "on" or (
+                    setting == "auto"
+                    and bool(work.intersection(RIGOROUS | {"product", "dependency"}))
+                )
+                self.assertEqual(job["status"], "PLAN" if plan else "BUILD")
+                self.assertEqual(
+                    job["verification"]["enforced"], "V3" if plan else "CHECKS"
                 )
                 self.assertEqual(
-                    job["verification"]["candidate"], "V3" if plan else "V2"
+                    job["verification"]["candidate"], "V3" if plan else "CHECKS"
                 )
                 self.assertFalse(job["verification"]["would_skip"])

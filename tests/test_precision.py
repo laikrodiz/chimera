@@ -91,8 +91,21 @@ class Precision(unittest.TestCase):
         )
         return {**data, **changes}
 
+    def reviewed_start(self, **changes):
+        p = self.start(
+            independent_review="on",
+            plan="Check callers and verify all requirements.",
+            **changes,
+        )
+        actor = self.env.get("CHIMERA_ACTOR")
+        if actor:
+            self.env["CHIMERA_ACTOR"] = "planner"
+        self.cli("decide", body=self.approve(p, "planner"))
+        if actor:
+            self.env["CHIMERA_ACTOR"] = actor
+
     def ready(self):
-        self.start()
+        self.reviewed_start()
         self.build()
         self.cli("check")
         return self.cli("review")
@@ -154,7 +167,7 @@ class Precision(unittest.TestCase):
         self.start(route="direct", owns=["src/f.py"])
         self.file("src/f.py", "def add(x): return x*2\n")
         self.assertEqual("CHECKED", self.cli("check")["status"])
-        self.cli("finish", error=True)
+        self.assertEqual(self.cli("finish")["status"], "CHECKED")
 
     def test_no_self_approval_and_unexecuted_evidence(self):
         p = self.ready()
@@ -241,7 +254,7 @@ class Precision(unittest.TestCase):
         self.file("config.json", '{"size":16}')
         self.cli("check", error=True)
         self.file("config.json", '{"size":15}')
-        self.assertEqual(self.cli("check")["status"], "REVIEW")
+        self.assertEqual(self.cli("check")["status"], "CHECKED")
 
     def test_correction_retains_history(self):
         p = self.ready()
@@ -348,7 +361,7 @@ class Precision(unittest.TestCase):
         self.cli("start", body=dict(self.job, owns=["src/outside/new"]), error=True)
 
     def test_project_input_required_for_verification(self):
-        self.start(route="maintenance", owns=["src/other.py"])
+        self.reviewed_start(route="maintenance", owns=["src/other.py"])
         self.file("src/other.py", "pass")
         self.cli("check")
         self.cli("decide", body=self.approve(self.cli("review")), error=True)
@@ -357,7 +370,7 @@ class Precision(unittest.TestCase):
         self.cli("start", body='{"route":"document","route":"bug"}', error=True)
 
     def test_review_accepts_grouped_evidence(self):
-        p = self.start(
+        self.reviewed_start(
             route="document", owns=["notice.md"], request="Send only the summary."
         )
         self.file("notice.md", "Send the summary and nothing else.")
@@ -433,7 +446,7 @@ class Precision(unittest.TestCase):
         self.assertEqual(self.cli("status")["status"], "FAILED")
         self.assertTrue(self.cli("evidence")["failure"])
         self.build()
-        self.assertEqual(self.cli("check")["status"], "REVIEW")
+        self.assertEqual(self.cli("check")["status"], "CHECKED")
 
     def test_bad_witness_needs_fresh_reviewer(self):
         p = self.ready()

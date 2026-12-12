@@ -227,7 +227,7 @@ def reopen(j, job, tree, name):
     require(
         job.get("tasks")
         and name in job["steps"]
-        and job["status"] not in {"CANCELLED", "PLAN", "ESCALATED"},
+        and job["status"] not in {"CANCELLED", "PLAN", "ESCALATED", "CLARIFY"},
         "reopen a completed task",
     )
     require(tree == job["checkpoint"], "restore edits since last step before reopening")

@@ -1,6 +1,14 @@
-# Operating Chimera 3.4
+# Operating Chimera 3.5
 
-[Quick start and workflow](../README.md) · [Verification results](validation.md)
+[Quick start and workflow](../README.md) · [Verification results](validation35.md)
+
+## Choose independent review
+
+Set `independent_review` in the project policy before a request. Missing settings use `auto`, including on upgrades. The engine reads the policy in `brief`. It includes the policy file in the project snapshot. Changing it during work invalidates the evidence.
+
+In `auto`, routine local work uses checks and self-inspection. A feature requires a written plan. A risk, incident, release, critical policy or multi-task plan adds independent plan and result review. Use `on` to require both reviews for every change. Use `off` for checks and self-inspection even for a product. Required plans and task checks still apply.
+
+An explicit `"independent_review":"on"` in `start` or `amend` raises the requirement for that job. Only the project owner should change the local policy. A host envelope retains its own review rules and audit selection, including under `off`. A request file by itself only binds the original message.
 
 ## Configure a trusted host
 
@@ -37,16 +45,16 @@ For V1 the original message itself must be exactly one JSON object with operatio
 
 For V2 plan omission, only one bounded feature with new source and new test files is eligible. Every path needs a configured covering command. All scoped files must be present in the final changes without executable mode. Editing existing code, changing existing tests, mixed work, amendments, declared tasks or governing records retain plan review. The host must identify product work and hidden risks. The engine cannot reliably classify every natural language request. A single ordinary bug or document already required only a result reviewer in 3.3.
 
-A request without a host contract retains the 3.3 gates. Earlier three-field host envelopes on unpinned installations remain in shadow mode. The primary route and additional work in `also` accumulate. A privacy repair must include bug as work to run the restoration check. An unexpected risk at step or check stops work. Restore the unauthorized edits and amend with a plan. Project policy and measured evidence remain mandatory. Qualitative controls still need reviewer judgment.
+Earlier three-field host envelopes on unpinned installations remain in shadow mode. The primary route and additional work in `also` accumulate. A privacy repair must include bug as work to run the restoration check. An unexpected risk at step or check stops work. Restore the unauthorized edits and amend with a plan. Project policy and measured evidence remain mandatory. Qualitative controls still need reviewer judgment.
 
 ## Product work
 
 Keep one parent request in each working directory. Break a product into at least two capabilities before editing. A task records a feature, an exact source quote, a measurable outcome, assigned files, dependencies and a check. A feature can have several tasks. Use one task list for other work with independently useful parts. A single ordinary repair does not need a task list. See the [schema and commands](../.agents/skills/chimera/references/tasks.md).
 
-1. The engine requires an ordered list and a separate integration check. Dependencies must point to earlier tasks. Shared files require an explicit dependency. Task paths can add risk controls before plan approval. One independent reviewer checks the whole plan.
+1. The engine requires an ordered list and a separate integration check. Dependencies must point to earlier tasks. Shared files require an explicit dependency. Task paths can add risk controls before plan approval. If PLAN applies, one reviewer checks the whole plan.
 2. The lead implements one active task at a time. Use `permit PATH` for pre-write checks. Use `step ID` to validate changed files and run that task's check. A failed step stays active. View the last failed report with `evidence`. The journal keeps earlier attempts.
-3. After the last step, `check` checks the combined tree. It runs each task check on those files and runs the integration check. It reuses the result of a project check already run on the identical tree in this pass. It rejects duplicate commands or identical assertion files. An independent result reviewer must cover every task and the combined outcome.
-4. To revise a completed task, restore unrecorded edits and run `reopen ID` before making the change. Earlier files stay on disk. This clears progress from that task forward. A changed plan requires an amendment, fresh plan approval and new task checks.
+3. After the last step, `check` checks the combined tree. It runs each task check on those files and runs the integration check. It reuses the result of a project check already run on the identical tree in this pass. It rejects duplicate commands or identical assertion files. If REVIEW applies, a fresh reviewer must cover every task and the combined outcome.
+4. To revise a completed task, restore unrecorded edits and run `reopen ID` before making the change. Earlier files stay on disk. This clears progress from that task forward. A changed plan requires an amendment, new task checks and any required plan approval.
 
 Set `CHIMERA_REQUIRE_TASKS=1` in a trusted launcher to require structured work even if the lead selects another implementation route. Read-only work stays read-only. Without this setting a lead can misclassify a large job. The engine checks recorded structure. It cannot infer all intended capabilities, identify every superficial test, or guarantee that a quote represents the intended behavior. Reviewers must check these points. Only trusted tests may run. Named checks use their project configuration. Python assertion files run with host permissions in temporary copies, without Git history.
 
@@ -61,10 +69,11 @@ Set `CHIMERA_REQUIRE_TASKS=1` in a trusted launcher to require structured work e
 
 - Read-only work needs no record. `status` on a fresh project returns IDLE.
 - `start` captures the original message, scope and baseline. Work type, project rules and risks determine the required evidence. Additional requirements point to exact source text. The complete message always remains an obligation.
-- PLAN requires an independent decision before edits. Standard work enters BUILD immediately. The lead makes the authorized changes. The single active request can cover multiple files.
+- PLAN requires an independent decision before edits. Otherwise work enters BUILD immediately. The lead makes the authorized changes. The single active request can cover multiple files.
 - `check` runs deterministic rules and project checks. For a bug it restores affected original files one at a time in temporary projects. Inspect the failure reason. A command that exits with code 1 for an unrelated error can also produce a red result.
-- CHECKED means immediate checks passed. Independent acceptance remains pending. REVIEW requires a fresh decision. The reviewer can repeat a qualifying regression suite or run independent Python assertions in a copy. High-risk software requires independent assertions and a reviewer distinct from the plan reviewer.
-- `finish` requires a current automatic proof or independent approval. A reviewer can reject a result or mark missing evidence as unknown. A changed artifact needs fresh evidence. `challenge` permits one separate review of an incorrect measurement. It cannot reverse an inspection.
+- CHECKED means checks passed. The agent must inspect the result and disclose that no reviewer approved it. REVIEW requires a fresh decision. The reviewer can repeat a qualifying regression suite or run independent Python assertions in a copy. For reviewed high-risk software, require independent assertions and a reviewer distinct from the plan reviewer.
+- CLARIFY pauses a review when the requested scope is ambiguous. Use verdict `clarify` with a question in findings before testing a speculative requirement. Ask the user, then amend with their new message. Restore the original baseline first if the answer expands reviewed work. The engine rejects a plan-only amendment or a repeated message. Without a trusted original it cannot authenticate the answer.
+- `finish` requires current checks, exact proof or independent approval as selected. A reviewer can reject a result or mark missing evidence as unknown. A changed artifact needs fresh evidence. `challenge` permits one separate review of an incorrect measurement. It cannot reverse an inspection.
 - `amend` records corrections, additional scope and risks. It retains earlier obligations and invalidates prior decisions. Changes can require a new plan. For unrelated work use a separate project directory or complete the active work first.
 
 Read [commands](../.agents/skills/chimera/references/cli.md) and [engineering principles](../.agents/skills/chimera/references/principles.md).
@@ -83,7 +92,7 @@ We tested a fresh 1.4 software project from [the previous main branch](https://g
 
 1. Complete outstanding reviews with the existing version. Keep a backup of the entire project, including local history.
 2. If you rely on the protected GitHub workflow, task commands or worktree manager, keep that installation. This release covers local execution only.
-3. For a local migration, initialize 3.4 in a separate empty project. Copy your deliverables and tests into it. Keep the new runtime and skill. Merge your own project instructions, policy, and checks by hand, omitting obsolete workflow instructions.
+3. For a local migration, initialize 3.5 in a separate empty project. Copy your deliverables and tests into it. Keep the new runtime and skill. Merge your own project instructions, policy, and checks by hand, omitting obsolete workflow instructions.
 4. Review the project records and exclusions. Run `doctor`, the project test command, and a representative task in the new project. Compare the results before switching. Keep historical approvals in the old copy.
 
 ### From 2.x and 3.x local projects

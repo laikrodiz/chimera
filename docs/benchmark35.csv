@@ -1,0 +1,17 @@
+style,case,state,passed,unit,tests,restored,seconds,service_warning,uncached,total,cached,cache_percent,output,helpers,lead_net,helper_net,helper_total,helper_output,finish,finish_called,steps
+base,runs,direct,8,True,4,True,26.96,False,12542,128510,115968,90.76,735,0,12542,0,0,0,,,
+base,bins,direct,8,True,6,,34.62,False,21385,81161,59776,74.79,1231,0,21385,0,0,0,,,
+base,privacy,direct,8,True,5,True,40.72,False,14722,136322,121600,90.12,1395,0,14722,0,0,0,,,
+base,stock,direct,8,True,7,,35.11,False,11884,81388,69504,86.82,1336,0,11884,0,0,0,,,
+lean,runs,Done,8,True,6,True,40.18,False,34378,224202,189824,85.15,1263,0,34378,0,0,0,,,
+lean,bins,Done,8,True,6,,99.34,False,63976,585960,521984,89.6,3376,1,25880,38096,170576,703,,,
+lean,privacy,Done,8,True,5,True,102.75,False,68796,603196,534400,89.13,3601,1,22957,45839,158223,794,,,
+lean,stock,"Done, Done, Done",8,True,8,,173.13,False,86326,1236022,1149696,93.49,6322,1,58279,28047,345103,1996,,,
+c34,runs,VERIFIED,8,True,5,True,76.02,False,42075,408923,366848,90.29,2611,1,16070,26005,189589,1463,True,True,0
+c34,bins,VERIFIED,8,True,6,,86.15,False,40657,370897,330240,89.9,3574,2,16079,24578,188162,1588,True,True,0
+c34,privacy,VERIFIED,8,True,5,True,126.35,False,106210,772322,666112,86.78,4760,2,36448,69762,446338,2622,True,True,0
+c34,stock,VERIFIED,8,True,9,,121.35,False,49800,553352,503552,91.78,4712,2,18527,31273,299433,2219,True,True,2
+c35,runs,CHECKED,8,True,6,True,29.62,False,28043,142859,114816,80.89,911,0,28043,0,0,0,True,True,0
+c35,bins,CHECKED,8,True,6,,31.46,False,13814,104950,91136,87.78,1122,0,13814,0,0,0,True,True,0
+c35,privacy,VERIFIED,8,True,5,True,120.58,False,78605,799629,721024,90.69,4621,2,42356,36249,369689,2315,True,True,0
+c35,stock,VERIFIED,8,True,8,,144.6,False,59267,806531,747264,93.29,5561,2,26578,32689,271921,2256,True,True,2

@@ -342,3 +342,23 @@ class Product(unittest.TestCase):
         )
         self.cli("decide", body=self.approve(self.cli("review")))
         self.assertEqual(self.cli("finish")["status"], "VERIFIED")
+
+    def test_off_preserves_order_and_integration(self):
+        p = self.root / "chimera.yml"
+        p.write_text(
+            p.read_text().replace("independent_review: auto", "independent_review: off")
+        )
+        self.assertEqual(self.start()["status"], "BUILD")
+        self.cli("permit", "src/g.py", error=True)
+        self.math()
+        self.cli("step", "a")
+        self.render(False)
+        self.cli("step", "b")
+        self.cli("check", error=True)
+        self.cli("finish", error=True)
+        self.cli("reopen", "b")
+        self.render()
+        self.cli("step", "b")
+        self.assertEqual(self.cli("check")["status"], "CHECKED")
+        self.assertEqual(self.cli("finish")["status"], "CHECKED")
+        self.assertFalse(self.cli("evidence")["decisions"])

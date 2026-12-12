@@ -80,6 +80,13 @@ class Policy:
         self.workflow = merged.get("workflow", "github")
         if self.workflow not in ("local", "github"):
             raise ChimeraError("workflow must be local or github")
+        # YAML 1.1 loaders decode unquoted on and off as booleans.
+        review = merged.get("independent_review", "auto")
+        if type(review) is bool:
+            review = "on" if review else "off"
+        if review not in ("auto", "on", "off"):
+            raise ChimeraError("independent_review must be off, auto or on")
+        self.independent_review = review
         self.origin = origin
         self.data = merged
         self.knowledge_dirs = self._strings("knowledge_dirs")

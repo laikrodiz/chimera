@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-from . import VERSION, profiles
+from . import VERSION, profiles, selection
 from .journal import require
 from .records import Project, digest
 
@@ -87,7 +87,8 @@ def init(root, kind, upgrade, host_contract=None):
         with locked(root, True) as journal:
             require(
                 not journal.job
-                or journal.job["status"] in {"VERIFIED", "AUTO_VERIFIED", "CANCELLED"},
+                or journal.job["status"] in {"VERIFIED", "AUTO_VERIFIED", "CANCELLED"}
+                or selection.checked(journal.job),
                 "finish existing work and pending reviews before upgrading",
             )
     legacy = json.loads((package / "migration.json").read_text())

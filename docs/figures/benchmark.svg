@@ -1,83 +1,77 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="554" viewBox="0 0 900 554" role="img" aria-labelledby="title description" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif">
-<title id="title">Full versus selective review</title>
-<desc id="description">Across eight paired Sol 6.2 tasks both methods passed 36 checks. Selective review required six fewer reviews.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="798" viewBox="0 0 900 798" role="img" aria-labelledby="title description" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+<title id="title">Sol 6.2 benchmark: four tasks</title>
+<desc id="description">Uncached input plus output tokens across four small Python tasks, one run per task and setup, gpt-6.2-sol at medium effort. Sol alone 60,533; Lean-SDLC 1.48.1 253,476; Chimera 3.4.0 238,742; Chimera 3.5.0 auto 179,729. Each bar splits into the bug fix and feature pair and the privacy and product pair. All four setups passed 32 of 32 hidden checks. Extra sessions were 0, 3, 7 and 4. Median elapsed time was 34.9, 101.0, 103.8 and 76.0 seconds. The setups record different assurance. Not a general quality claim.</desc>
 <defs><linearGradient id="canvas" x2="1" y2="1"><stop stop-color="#122235"/><stop offset="1" stop-color="#0b1321"/></linearGradient><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#7895bf" opacity=".13"/></pattern></defs>
-<rect x="0" y="0" width="900" height="554" rx="18" fill="url(#canvas)" /><rect x="0" y="0" width="900" height="554" rx="18" fill="url(#dots)" />
-<g transform="translate(34 33) scale(1.04)">
-<path d="M0 0H6C17 0 15 18 26 18H32" stroke="#5ce4c0" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M0 9H6C17 9 15 9 26 9H32" stroke="#79b5ff" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M0 18H6C17 18 15 0 26 0H32" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<text x="84" y="52" font-size="28" fill="#f1f5fc" font-weight="650" text-anchor="start" letter-spacing="-.6">Review cost</text>
-<text x="866" y="49" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="end" letter-spacing="1.8">SOL 6.2   /   8 PAIRED TASKS</text>
-<path d="M34 79H866" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<rect x="34" y="109" width="14" height="14" rx="4" fill="#79b5ff" />
-<text x="58" y="121" font-size="18" fill="#b7c5d8" font-weight="550" text-anchor="start" >Full review</text>
-<rect x="208" y="109" width="14" height="14" rx="4" fill="#5ce4c0" />
-<text x="232" y="121" font-size="18" fill="#b7c5d8" font-weight="550" text-anchor="start" >Selective review</text>
-<text x="34" y="177" font-size="18.5" fill="#f1f5fc" font-weight="600" text-anchor="start" >Independent reviews</text>
-<text x="431" y="177" font-size="19" fill="#5ce4c0" font-weight="650" text-anchor="end" >−46.2%</text>
-<rect x="34" y="203" width="289" height="17" rx="4" fill="#233348" />
-<rect x="34" y="203" width="289" height="17" rx="4" fill="#79b5ff" />
-<path d="M56.23 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M78.46 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M100.69 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M122.92 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M145.15 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M167.38 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M189.62 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M211.85 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M234.08 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M256.31 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M278.54 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M300.77 203v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<text x="431" y="219" font-size="18" fill="#f1f5fc" font-weight="600" text-anchor="end" >13</text>
-<rect x="34" y="238" width="289" height="17" rx="4" fill="#233348" />
-<rect x="34" y="238" width="155.62" height="17" rx="4" fill="#5ce4c0" />
-<path d="M56.23 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M78.46 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M100.69 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M122.92 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M145.15 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M167.38 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M189.62 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M211.85 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M234.08 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M256.31 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M278.54 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M300.77 238v17" stroke="#101b2c" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<text x="431" y="254" font-size="18" fill="#f1f5fc" font-weight="600" text-anchor="end" >7</text>
-<text x="469" y="177" font-size="18.5" fill="#f1f5fc" font-weight="600" text-anchor="start" >Uncached input + output tokens</text>
-<text x="866" y="177" font-size="19" fill="#5ce4c0" font-weight="650" text-anchor="end" >−42.6%</text>
-<rect x="469" y="203" width="289" height="17" rx="4" fill="#233348" />
-<rect x="469" y="203" width="289" height="17" rx="4" fill="#79b5ff" />
-<text x="866" y="219" font-size="18" fill="#f1f5fc" font-weight="600" text-anchor="end" >321,867</text>
-<rect x="469" y="238" width="289" height="17" rx="4" fill="#233348" />
-<rect x="469" y="238" width="165.89" height="17" rx="4" fill="#5ce4c0" />
-<text x="866" y="254" font-size="18" fill="#f1f5fc" font-weight="600" text-anchor="end" >184,760</text>
-<text x="34" y="341" font-size="18.5" fill="#f1f5fc" font-weight="600" text-anchor="start" >Total tokens including cache</text>
-<text x="431" y="341" font-size="19" fill="#5ce4c0" font-weight="650" text-anchor="end" >−35.3%</text>
-<rect x="34" y="367" width="289" height="17" rx="4" fill="#233348" />
-<rect x="34" y="367" width="289" height="17" rx="4" fill="#79b5ff" />
-<text x="431" y="383" font-size="18" fill="#f1f5fc" font-weight="600" text-anchor="end" >2,820,555</text>
-<rect x="34" y="402" width="289" height="17" rx="4" fill="#233348" />
-<rect x="34" y="402" width="187.07" height="17" rx="4" fill="#5ce4c0" />
-<text x="431" y="418" font-size="18" fill="#f1f5fc" font-weight="600" text-anchor="end" >1,825,720</text>
-<text x="469" y="341" font-size="18.5" fill="#f1f5fc" font-weight="600" text-anchor="start" >Median time per task</text>
-<text x="866" y="341" font-size="19" fill="#5ce4c0" font-weight="650" text-anchor="end" >−15.8%</text>
-<rect x="469" y="367" width="289" height="17" rx="4" fill="#233348" />
-<rect x="469" y="367" width="289" height="17" rx="4" fill="#79b5ff" />
-<text x="866" y="383" font-size="18" fill="#f1f5fc" font-weight="600" text-anchor="end" >78.49 s</text>
-<rect x="469" y="402" width="289" height="17" rx="4" fill="#233348" />
-<rect x="469" y="402" width="243.23" height="17" rx="4" fill="#5ce4c0" />
-<text x="866" y="418" font-size="18" fill="#f1f5fc" font-weight="600" text-anchor="end" >66.06 s</text>
-<path d="M450 158V431" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M34 291H866" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M34 464H866" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="54" cy="509" r="21" fill="#5ce4c015" stroke="none" stroke-width="0"/>
-<circle cx="54" cy="509" r="16" fill="#101b2c" stroke="#5ce4c0" stroke-width="2.3"/>
-<g transform="translate(54 509) scale(0.7272727272727273)">
-<path d="M-12 0L-4 8L12-9" stroke="#5ce4c0" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<text x="90" y="515" font-size="20" fill="#f1f5fc" font-weight="600" text-anchor="start" >Both workflows passed 36 of 36 behavior checks.</text>
+<rect x="0" y="0" width="900" height="798" rx="18" fill="url(#canvas)"/><rect x="0" y="0" width="900" height="798" rx="18" fill="url(#dots)"/>
+<g transform="translate(34 33) scale(1.04)"><path d="M0 0H6C17 0 15 18 26 18H32" stroke="#5ce4c0" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M0 9H6C17 9 15 9 26 9H32" stroke="#79b5ff" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M0 18H6C17 18 15 0 26 0H32" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round"/></g>
+<text x="84" y="52" font-size="28" fill="#f1f5fc" font-weight="650" letter-spacing="-.6">Sol 6.2 benchmark: four tasks</text>
+<text x="866" y="49" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="end" letter-spacing="1.8">RESULTS   /   3.5</text>
+<path d="M34 79H866" stroke="#2a3a51" stroke-width="1"/>
+<text x="34" y="114" font-size="15" fill="#b7c5d8" font-weight="500" text-anchor="start">Uncached input + output tokens, lead and helper sessions summed. Shorter bars mean fewer tokens.</text>
+<rect x="34" y="140" width="14" height="14" rx="4" fill="#4f95ec"/>
+<text x="56" y="152" font-size="14" fill="#b7c5d8" font-weight="550" text-anchor="start">Bug fix + feature</text>
+<rect x="230" y="140" width="14" height="14" rx="4" fill="#c98a2e"/>
+<text x="252" y="152" font-size="14" fill="#b7c5d8" font-weight="550" text-anchor="start">Privacy fix + product</text>
+<path d="M214 180V428" stroke="#2a3a51" stroke-width="1"/>
+<text x="214" y="446" font-size="12.5" fill="#8398b5" font-weight="500" text-anchor="middle">0</text>
+<path d="M315.538 180V428" stroke="#2a3a51" stroke-width="1"/>
+<text x="315.538" y="446" font-size="12.5" fill="#8398b5" font-weight="500" text-anchor="middle">50k</text>
+<path d="M417.077 180V428" stroke="#2a3a51" stroke-width="1"/>
+<text x="417.077" y="446" font-size="12.5" fill="#8398b5" font-weight="500" text-anchor="middle">100k</text>
+<path d="M518.615 180V428" stroke="#2a3a51" stroke-width="1"/>
+<text x="518.615" y="446" font-size="12.5" fill="#8398b5" font-weight="500" text-anchor="middle">150k</text>
+<path d="M620.154 180V428" stroke="#2a3a51" stroke-width="1"/>
+<text x="620.154" y="446" font-size="12.5" fill="#8398b5" font-weight="500" text-anchor="middle">200k</text>
+<path d="M721.692 180V428" stroke="#2a3a51" stroke-width="1"/>
+<text x="721.692" y="446" font-size="12.5" fill="#8398b5" font-weight="500" text-anchor="middle">250k</text>
+<text x="198" y="211" font-size="15" fill="#b7c5d8" font-weight="550" text-anchor="end">Sol alone</text>
+<rect x="214" y="192" width="68.8979" height="30" rx="4" fill="#4f95ec"/>
+<rect x="284.898" y="192" width="52.0306" height="30" rx="4" fill="#c98a2e"/>
+<text x="346.929" y="213" font-size="15" fill="#f1f5fc" font-weight="600" text-anchor="start">60,533</text>
+<text x="198" y="273" font-size="15" fill="#b7c5d8" font-weight="550" text-anchor="end">Lean-SDLC 1.48.1</text>
+<rect x="214" y="254" width="199.734" height="30" rx="4" fill="#4f95ec"/>
+<rect x="415.734" y="254" width="313.017" height="30" rx="4" fill="#c98a2e"/>
+<text x="738.751" y="275" font-size="15" fill="#f1f5fc" font-weight="600" text-anchor="start">253,476</text>
+<text x="198" y="335" font-size="15" fill="#b7c5d8" font-weight="550" text-anchor="end">Chimera 3.4.0</text>
+<rect x="214" y="316" width="168.01" height="30" rx="4" fill="#4f95ec"/>
+<rect x="384.01" y="316" width="314.82" height="30" rx="4" fill="#c98a2e"/>
+<text x="708.83" y="337" font-size="15" fill="#f1f5fc" font-weight="600" text-anchor="start">238,742</text>
+<text x="198" y="397" font-size="15" fill="#f1f5fc" font-weight="700" text-anchor="end">Chimera 3.5.0 auto</text>
+<rect x="214" y="378" width="85.0019" height="30" rx="4" fill="#4f95ec"/>
+<rect x="301.002" y="378" width="277.986" height="30" rx="4" fill="#c98a2e"/>
+<text x="588.988" y="399" font-size="15" fill="#f1f5fc" font-weight="700" text-anchor="start">179,729</text>
+<text x="34" y="486" font-size="15" fill="#f1f5fc" font-weight="600" text-anchor="start">Chimera 3.5 used 24.7% fewer tokens than 3.4 and 29.1% fewer than Lean. Sol alone used the fewest.</text>
+<text x="34" y="510" font-size="14.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Most of the saving came from the bug fix and feature: 49.4% fewer than 3.4. Privacy and product: 11.6% fewer.</text>
+<text x="34" y="554" font-size="12" fill="#b7c5d8" font-weight="700" text-anchor="start" letter-spacing="1.1">SETUP</text>
+<text x="420" y="554" font-size="12" fill="#b7c5d8" font-weight="700" text-anchor="end" letter-spacing="1.1">HIDDEN CHECKS</text>
+<text x="560" y="554" font-size="12" fill="#b7c5d8" font-weight="700" text-anchor="end" letter-spacing="1.1">EXTRA SESSIONS</text>
+<text x="680" y="554" font-size="12" fill="#b7c5d8" font-weight="700" text-anchor="end" letter-spacing="1.1">MEDIAN TIME</text>
+<text x="866" y="554" font-size="12" fill="#b7c5d8" font-weight="700" text-anchor="end" letter-spacing="1.1">FINAL STATES</text>
+<path d="M34 566H866" stroke="#2a3a51" stroke-width="1"/>
+<text x="34" y="592" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="start">Sol alone</text>
+<text x="420" y="592" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="end">32 / 32</text>
+<text x="560" y="592" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="end">0</text>
+<text x="680" y="592" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="end">34.9 s</text>
+<text x="866" y="592" font-size="14" fill="#b7c5d8" font-weight="550" text-anchor="end">No workflow</text>
+<path d="M34 606H866" stroke="#2a3a51" stroke-width="1"/>
+<text x="34" y="632" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="start">Lean-SDLC 1.48.1</text>
+<text x="420" y="632" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="end">32 / 32</text>
+<text x="560" y="632" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="end">3</text>
+<text x="680" y="632" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="end">101.0 s</text>
+<text x="866" y="632" font-size="14" fill="#b7c5d8" font-weight="550" text-anchor="end">Done · 1 review pending</text>
+<path d="M34 646H866" stroke="#2a3a51" stroke-width="1"/>
+<text x="34" y="672" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="start">Chimera 3.4.0</text>
+<text x="420" y="672" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="end">32 / 32</text>
+<text x="560" y="672" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="end">7</text>
+<text x="680" y="672" font-size="14.5" fill="#f1f5fc" font-weight="550" text-anchor="end">103.8 s</text>
+<text x="866" y="672" font-size="14" fill="#b7c5d8" font-weight="550" text-anchor="end">4 VERIFIED</text>
+<path d="M34 686H866" stroke="#2a3a51" stroke-width="1"/>
+<text x="34" y="712" font-size="14.5" fill="#f1f5fc" font-weight="700" text-anchor="start">Chimera 3.5.0 auto</text>
+<text x="420" y="712" font-size="14.5" fill="#f1f5fc" font-weight="700" text-anchor="end">32 / 32</text>
+<text x="560" y="712" font-size="14.5" fill="#f1f5fc" font-weight="700" text-anchor="end">4</text>
+<text x="680" y="712" font-size="14.5" fill="#f1f5fc" font-weight="700" text-anchor="end">76.0 s</text>
+<text x="866" y="712" font-size="14" fill="#f1f5fc" font-weight="550" text-anchor="end">2 CHECKED · 2 VERIFIED</text>
+<path d="M34 726H866" stroke="#2a3a51" stroke-width="1"/>
+<text x="34" y="752" font-size="13.5" fill="#8398b5" font-weight="500" text-anchor="start">Four small Python tasks, one run each, gpt-6.2-sol at medium effort. The setups record different assurance. These are</text>
+<text x="34" y="769.8" font-size="13.5" fill="#8398b5" font-weight="500" text-anchor="start">measurements for these tasks only, not a general quality, cost or speed claim.</text>
 </svg>

@@ -41,7 +41,7 @@ class Installation(unittest.TestCase):
         initial = {k: (self.root / k).read_bytes() for k in tracked}
         for _ in range(2):
             self.run_tool("init", "--upgrade")
-            self.assertEqual(self.run_tool("doctor")["version"], "3.4.0")
+            self.assertEqual(self.run_tool("doctor")["version"], "3.5.0")
         self.assertEqual(initial, {k: (self.root / k).read_bytes() for k in tracked})
 
     def test_protected_project(self):

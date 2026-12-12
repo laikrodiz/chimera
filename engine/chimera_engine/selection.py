@@ -172,7 +172,16 @@ def exact(job):
     return dict(path=path, after=digest(data["after"].encode()), mode=entry[1])
 
 
-def select(project, job, needs_plan):
+def checked(job):
+    """Old direct jobs used CHECKED for a pending review. Never accept those."""
+    return (
+        job["status"] == "CHECKED"
+        and job.get("proof") is not None
+        and job.get("verification", {}).get("enforced") == "CHECKS"
+    )
+
+
+def select(project, job, needs_plan, review, sensitive):
     prior = job.get("verification", {}).get("candidate", "V1")
     spec = job.get("host") or {}
     if "scope" in spec:
@@ -182,7 +191,14 @@ def select(project, job, needs_plan):
     level = "V3" if needs_plan else "V2"
     reason = "mandatory plan" if needs_plan else "independent judgment"
     job["exact"] = exact(job)
-    if (
+    # A host contract retains its scope, audits and verification floor.
+    # A feature may need a written plan without independent approval.
+    if review == "on":
+        level, reason = "V3", "independent review requested"
+    elif not spec and (review == "off" or not sensitive):
+        level = "CHECKS"
+        reason = "independent review off" if review == "off" else "routine work"
+    elif (
         job["host"]
         and job["host"]["impact"] == "bounded"
         and job["generation"] == 1
@@ -208,11 +224,12 @@ def select(project, job, needs_plan):
                 and len(job["requirements"]) == 1
             ):
                 level, reason = "V1", "host literal replacement"
-    if prior > level:
+    if level != "CHECKS" and prior in ("V2", "V3") and prior > level:
         level, reason = prior, "prior review floor"
     job["verification"] = dict(
         candidate=level,
-        enforced="V3" if needs_plan else "V2",
+        enforced="CHECKS" if level == "CHECKS" else ("V3" if needs_plan else "V2"),
+        independent_review=review,
         reason=reason,
         would_skip=["PLAN"] if needs_plan and level == "V2" else [],
     )

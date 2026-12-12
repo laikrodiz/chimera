@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="828" viewBox="0 0 900 828" role="img" aria-labelledby="title description" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+<title id="title">A product, task by task</title>
+<desc id="description">Example: a lending library request is split into three ordered tasks: checkout, returns and active loans. Each task has an exact quote, an expected result, its files and its own check. The engine runs each task&#x27;s check before the next task starts. At the end it reruns every task check on the combined files and requires a separate integration test. In auto and on, one reviewer approves the whole plan and a fresh reviewer checks every task and the combined result. The engine checks the structure, not whether the list covers everything you meant.</desc>
+<defs><linearGradient id="canvas" x2="1" y2="1"><stop stop-color="#122235"/><stop offset="1" stop-color="#0b1321"/></linearGradient><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#7895bf" opacity=".13"/></pattern></defs>
+<rect x="0" y="0" width="900" height="828" rx="18" fill="url(#canvas)"/><rect x="0" y="0" width="900" height="828" rx="18" fill="url(#dots)"/>
+<g transform="translate(34 33) scale(1.04)"><path d="M0 0H6C17 0 15 18 26 18H32" stroke="#5ce4c0" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M0 9H6C17 9 15 9 26 9H32" stroke="#79b5ff" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M0 18H6C17 18 15 0 26 0H32" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round"/></g>
+<text x="84" y="52" font-size="28" fill="#f1f5fc" font-weight="650" letter-spacing="-.6">A product, task by task</text>
+<text x="866" y="49" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="end" letter-spacing="1.8">WORKFLOW   /   05</text>
+<path d="M34 79H866" stroke="#2a3a51" stroke-width="1"/>
+<rect x="34" y="100" width="832" height="64" rx="12" fill="#101b2c" stroke="#233348" stroke-width="1.4"/>
+<text x="52" y="126" font-size="12" fill="#b7c5d8" font-weight="700" text-anchor="start" letter-spacing="1.3">EXAMPLE REQUEST</text>
+<text x="52" y="149" font-size="16.5" fill="#f1f5fc" font-weight="600" text-anchor="start">“Build a lending library: check out books, return them, list active loans.”</text>
+<path d="M450 166V188" stroke="#a9bbd3" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450 190L445.97 183.5L454.03 183.5Z" fill="#a9bbd3" stroke="#a9bbd3" stroke-width="1.4" stroke-linejoin="round"/>
+<text x="462" y="182" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">The agent splits it into ordered tasks before any edit</text>
+<rect x="34" y="200" width="256" height="180" rx="12" fill="#101b2c" stroke="#79b5ff" stroke-width="1.6"/>
+<rect x="50" y="216" width="31.8575" height="24" rx="12" fill="#79b5ff"/>
+<text x="65.9288" y="232.5" font-size="12.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">T1</text>
+<text x="98" y="237" font-size="17" fill="#f1f5fc" font-weight="680" text-anchor="start">Checkout</text>
+<text x="50" y="270" font-size="14" fill="#79b5ff" font-weight="600" text-anchor="start" font-style="italic">“check out books”</text>
+<text x="50" y="296" font-size="14" fill="#f1f5fc" font-weight="500" text-anchor="start">A member can borrow an</text>
+<text x="50" y="314.5" font-size="14" fill="#f1f5fc" font-weight="500" text-anchor="start">available book.</text>
+<text x="50" y="342" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Own files and own check</text>
+<text x="50" y="364" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">after: none</text>
+<path d="M294 298H318" stroke="#a9bbd3" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M320 298L313.5 302.03L313.5 293.97Z" fill="#a9bbd3" stroke="#a9bbd3" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="322" y="200" width="256" height="180" rx="12" fill="#101b2c" stroke="#79b5ff" stroke-width="1.6"/>
+<rect x="338" y="216" width="35.555" height="24" rx="12" fill="#79b5ff"/>
+<text x="355.777" y="232.5" font-size="12.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">T2</text>
+<text x="386" y="237" font-size="17" fill="#f1f5fc" font-weight="680" text-anchor="start">Returns</text>
+<text x="338" y="270" font-size="14" fill="#79b5ff" font-weight="600" text-anchor="start" font-style="italic">“return them”</text>
+<text x="338" y="296" font-size="14" fill="#f1f5fc" font-weight="500" text-anchor="start">A returned book becomes</text>
+<text x="338" y="314.5" font-size="14" fill="#f1f5fc" font-weight="500" text-anchor="start">available.</text>
+<text x="338" y="342" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Own files and own check</text>
+<text x="338" y="364" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">after: T1</text>
+<path d="M582 298H606" stroke="#a9bbd3" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M608 298L601.5 302.03L601.5 293.97Z" fill="#a9bbd3" stroke="#a9bbd3" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="610" y="200" width="256" height="180" rx="12" fill="#101b2c" stroke="#79b5ff" stroke-width="1.6"/>
+<rect x="626" y="216" width="35.555" height="24" rx="12" fill="#79b5ff"/>
+<text x="643.778" y="232.5" font-size="12.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">T3</text>
+<text x="674" y="237" font-size="17" fill="#f1f5fc" font-weight="680" text-anchor="start">Active loans</text>
+<text x="626" y="270" font-size="14" fill="#79b5ff" font-weight="600" text-anchor="start" font-style="italic">“list active loans”</text>
+<text x="626" y="296" font-size="14" fill="#f1f5fc" font-weight="500" text-anchor="start">The list shows each loan once.</text>
+<text x="626" y="342" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Own files and own check</text>
+<text x="626" y="364" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">after: T1, T2</text>
+<text x="162" y="410" font-size="13.5" fill="#5ce4c0" font-weight="650" text-anchor="middle">step T1: check passes</text>
+<text x="450" y="410" font-size="13.5" fill="#5ce4c0" font-weight="650" text-anchor="middle">step T2: check passes</text>
+<text x="738" y="410" font-size="13.5" fill="#5ce4c0" font-weight="650" text-anchor="middle">step T3: check passes</text>
+<text x="450" y="436" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="middle">A task must pass its check before the next one starts. A failed step stays active.</text>
+<path d="M450 450V470" stroke="#a9bbd3" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450 472L445.97 465.5L454.03 465.5Z" fill="#a9bbd3" stroke="#a9bbd3" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="34" y="478" width="832" height="100" rx="12" fill="#101b2c" stroke="#5ce4c0" stroke-width="1.6"/>
+<text x="52" y="510" font-size="17" fill="#f1f5fc" font-weight="680" text-anchor="start">Combined check</text>
+<text x="52" y="536" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">Reruns every task check on the final files.</text>
+<rect x="390" y="494" width="1" height="68" rx="0" fill="#2a3a51"/>
+<text x="410" y="510" font-size="15" fill="#5ce4c0" font-weight="650" text-anchor="start">Separate integration test</text>
+<text x="410" y="536" font-size="14" fill="#f1f5fc" font-weight="500" text-anchor="start">A returned book can be borrowed again and appears once in</text>
+<text x="410" y="554.5" font-size="14" fill="#f1f5fc" font-weight="500" text-anchor="start">the loan list.</text>
+<path d="M450 582V602" stroke="#a9bbd3" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M450 604L445.97 597.5L454.03 597.5Z" fill="#a9bbd3" stroke="#a9bbd3" stroke-width="1.4" stroke-linejoin="round"/>
+<rect x="34" y="610" width="832" height="96" rx="12" fill="#101b2c" stroke="#ffc271" stroke-width="1.6"/>
+<path d="M58 627L67 636L58 645L49 636Z" fill="#ffc271"/>
+<text x="80" y="641" font-size="16" fill="#f1f5fc" font-weight="680" text-anchor="start">Review in auto and on</text>
+<text x="80" y="665" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">One reviewer approves the whole plan before edits. A fresh reviewer checks every task and the combined</text>
+<text x="80" y="683.5" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">result. With off, the agent inspects the combined result itself.</text>
+<rect x="34" y="728" width="832" height="74" rx="12" fill="#ff899d" opacity="0.07"/>
+<rect x="34" y="728" width="4" height="74" rx="2" fill="#ff899d"/>
+<text x="52" y="758" font-size="15" fill="#ff899d" font-weight="700" text-anchor="start">Limit</text>
+<text x="52" y="782" font-size="14" fill="#f1f5fc" font-weight="500" text-anchor="start">The engine checks order, dependencies, files and checks. People must judge whether the tasks cover everything.</text>
+</svg>

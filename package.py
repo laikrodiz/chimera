@@ -6,7 +6,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile
 
 src = Path(__file__).resolve().parent
-zpath = src.parent / "chimera-3.4.0.zip"
+zpath = src.parent / "chimera-3.5.0.zip"
 with ZipFile(zpath, "w", ZIP_DEFLATED) as z:
     for folder, prefix in [
         (src / ".agents/skills/chimera", "chimera"),

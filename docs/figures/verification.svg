@@ -1,116 +1,107 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="556" viewBox="0 0 900 556" role="img" aria-labelledby="title description" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Arial, sans-serif">
-<title id="title">Verification paths</title>
-<desc id="description">All three levels require a build, checks and current evidence at finish. V2 and V3 add result review. V3 also requires plan review.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="872" viewBox="0 0 900 872" role="img" aria-labelledby="title description" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+<title id="title">Who checks the work</title>
+<desc id="description">The independent_review setting in chimera.yml. With off, every change finishes as CHECKED after project checks and self-inspection; plans are still written where required. With auto, the default, routine changes and features finish as CHECKED, while risks, incidents, releases, products, task lists and critical policies need plan and result review and finish as VERIFIED. With on, every change needs both reviews. Read-only requests never edit. A request can raise review but not lower it. A trusted host contract keeps its own review rules and audits under any setting.</desc>
 <defs><linearGradient id="canvas" x2="1" y2="1"><stop stop-color="#122235"/><stop offset="1" stop-color="#0b1321"/></linearGradient><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#7895bf" opacity=".13"/></pattern></defs>
-<rect x="0" y="0" width="900" height="556" rx="18" fill="url(#canvas)" /><rect x="0" y="0" width="900" height="556" rx="18" fill="url(#dots)" />
-<g transform="translate(34 33) scale(1.04)">
-<path d="M0 0H6C17 0 15 18 26 18H32" stroke="#5ce4c0" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M0 9H6C17 9 15 9 26 9H32" stroke="#79b5ff" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M0 18H6C17 18 15 0 26 0H32" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<text x="84" y="52" font-size="28" fill="#f1f5fc" font-weight="650" text-anchor="start" letter-spacing="-.6">Verification paths</text>
+<rect x="0" y="0" width="900" height="872" rx="18" fill="url(#canvas)"/><rect x="0" y="0" width="900" height="872" rx="18" fill="url(#dots)"/>
+<g transform="translate(34 33) scale(1.04)"><path d="M0 0H6C17 0 15 18 26 18H32" stroke="#5ce4c0" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M0 9H6C17 9 15 9 26 9H32" stroke="#79b5ff" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M0 18H6C17 18 15 0 26 0H32" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round"/></g>
+<text x="84" y="52" font-size="28" fill="#f1f5fc" font-weight="650" letter-spacing="-.6">Who checks the work</text>
 <text x="866" y="49" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="end" letter-spacing="1.8">WORKFLOW   /   04</text>
-<path d="M34 79H866" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<text x="272" y="129" font-size="18.4" fill="#b7c5d8" font-weight="600" text-anchor="middle" >Plan review</text>
-<path d="M272 151V414" stroke="#2a3a51" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 7"/>
-<text x="412" y="129" font-size="18.4" fill="#b7c5d8" font-weight="600" text-anchor="middle" >Build</text>
-<path d="M412 151V414" stroke="#2a3a51" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 7"/>
-<text x="542" y="129" font-size="18.4" fill="#b7c5d8" font-weight="600" text-anchor="middle" >Checks</text>
-<path d="M542 151V414" stroke="#2a3a51" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 7"/>
-<text x="683" y="129" font-size="18.4" fill="#b7c5d8" font-weight="600" text-anchor="middle" >Result review</text>
-<path d="M683 151V414" stroke="#2a3a51" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 7"/>
-<text x="821" y="129" font-size="18.4" fill="#b7c5d8" font-weight="600" text-anchor="middle" >Finish</text>
-<path d="M821 151V414" stroke="#2a3a51" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 7"/>
-<rect x="35" y="171" width="54" height="38" rx="10" fill="#5ce4c0" />
-<text x="62" y="197" font-size="20" fill="#101b2c" font-weight="750" text-anchor="middle" >V1</text>
-<path d="M101 190H812" stroke="#5ce4c0" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M193 185l6 5-6 5" stroke="#5ce4c0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M343 185l6 5-6 5" stroke="#5ce4c0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M471 185l6 5-6 5" stroke="#5ce4c0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M607 185l6 5-6 5" stroke="#5ce4c0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M757 185l6 5-6 5" stroke="#5ce4c0" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="412" cy="190" r="26" fill="#5ce4c015" stroke="none" stroke-width="0"/>
-<circle cx="412" cy="190" r="21" fill="#101b2c" stroke="#5ce4c0" stroke-width="2.3"/>
-<g transform="translate(412 190) scale(0.9545454545454546)">
-<path d="M-7-8L-15 0L-7 8M7-8L15 0L7 8M4-13L-4 13" stroke="#5ce4c0" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<circle cx="542" cy="190" r="26" fill="#5ce4c015" stroke="none" stroke-width="0"/>
-<circle cx="542" cy="190" r="21" fill="#101b2c" stroke="#5ce4c0" stroke-width="2.3"/>
-<g transform="translate(542 190) scale(0.9545454545454546)">
-<path d="M-14-6L-11-3L-6-10M-14 6L-11 9L-6 2M0-6H13M0 6H13" stroke="#5ce4c0" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<circle cx="821" cy="190" r="26" fill="#5ce4c015" stroke="none" stroke-width="0"/>
-<circle cx="821" cy="190" r="21" fill="#101b2c" stroke="#5ce4c0" stroke-width="2.3"/>
-<g transform="translate(821 190) scale(0.9545454545454546)">
-<path d="M-12 0L-4 8L12-9" stroke="#5ce4c0" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<rect x="35" y="269" width="54" height="38" rx="10" fill="#79b5ff" />
-<text x="62" y="295" font-size="20" fill="#101b2c" font-weight="750" text-anchor="middle" >V2</text>
-<path d="M101 288H812" stroke="#79b5ff" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M193 283l6 5-6 5" stroke="#79b5ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M343 283l6 5-6 5" stroke="#79b5ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M471 283l6 5-6 5" stroke="#79b5ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M607 283l6 5-6 5" stroke="#79b5ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M757 283l6 5-6 5" stroke="#79b5ff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<circle cx="412" cy="288" r="26" fill="#79b5ff15" stroke="none" stroke-width="0"/>
-<circle cx="412" cy="288" r="21" fill="#101b2c" stroke="#79b5ff" stroke-width="2.3"/>
-<g transform="translate(412 288) scale(0.9545454545454546)">
-<path d="M-7-8L-15 0L-7 8M7-8L15 0L7 8M4-13L-4 13" stroke="#79b5ff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<circle cx="542" cy="288" r="26" fill="#79b5ff15" stroke="none" stroke-width="0"/>
-<circle cx="542" cy="288" r="21" fill="#101b2c" stroke="#79b5ff" stroke-width="2.3"/>
-<g transform="translate(542 288) scale(0.9545454545454546)">
-<path d="M-14-6L-11-3L-6-10M-14 6L-11 9L-6 2M0-6H13M0 6H13" stroke="#79b5ff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<rect x="662" y="267" width="42" height="42" rx="9" fill="#79b5ff" transform="rotate(45 683 288)"/>
-<g transform="translate(683 288) scale(0.99)">
-<path d="M-16 0Q0-21 16 0Q0 21-16 0ZM5 0A5 5 0 1 1-5 0A5 5 0 1 1 5 0" stroke="#101b2c" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<circle cx="821" cy="288" r="26" fill="#79b5ff15" stroke="none" stroke-width="0"/>
-<circle cx="821" cy="288" r="21" fill="#101b2c" stroke="#79b5ff" stroke-width="2.3"/>
-<g transform="translate(821 288) scale(0.9545454545454546)">
-<path d="M-12 0L-4 8L12-9" stroke="#79b5ff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<rect x="35" y="367" width="54" height="38" rx="10" fill="#ffc271" />
-<text x="62" y="393" font-size="20" fill="#101b2c" font-weight="750" text-anchor="middle" >V3</text>
-<path d="M101 386H812" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M193 381l6 5-6 5" stroke="#ffc271" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M343 381l6 5-6 5" stroke="#ffc271" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M471 381l6 5-6 5" stroke="#ffc271" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M607 381l6 5-6 5" stroke="#ffc271" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<path d="M757 381l6 5-6 5" stroke="#ffc271" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<rect x="251" y="365" width="42" height="42" rx="9" fill="#ffc271" transform="rotate(45 272 386)"/>
-<g transform="translate(272 386) scale(0.99)">
-<path d="M-16 0Q0-21 16 0Q0 21-16 0ZM5 0A5 5 0 1 1-5 0A5 5 0 1 1 5 0" stroke="#101b2c" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<circle cx="412" cy="386" r="26" fill="#ffc27115" stroke="none" stroke-width="0"/>
-<circle cx="412" cy="386" r="21" fill="#101b2c" stroke="#ffc271" stroke-width="2.3"/>
-<g transform="translate(412 386) scale(0.9545454545454546)">
-<path d="M-7-8L-15 0L-7 8M7-8L15 0L7 8M4-13L-4 13" stroke="#ffc271" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<circle cx="542" cy="386" r="26" fill="#ffc27115" stroke="none" stroke-width="0"/>
-<circle cx="542" cy="386" r="21" fill="#101b2c" stroke="#ffc271" stroke-width="2.3"/>
-<g transform="translate(542 386) scale(0.9545454545454546)">
-<path d="M-14-6L-11-3L-6-10M-14 6L-11 9L-6 2M0-6H13M0 6H13" stroke="#ffc271" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<rect x="662" y="365" width="42" height="42" rx="9" fill="#ffc271" transform="rotate(45 683 386)"/>
-<g transform="translate(683 386) scale(0.99)">
-<path d="M-16 0Q0-21 16 0Q0 21-16 0ZM5 0A5 5 0 1 1-5 0A5 5 0 1 1 5 0" stroke="#101b2c" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<circle cx="821" cy="386" r="26" fill="#ffc27115" stroke="none" stroke-width="0"/>
-<circle cx="821" cy="386" r="21" fill="#101b2c" stroke="#ffc271" stroke-width="2.3"/>
-<g transform="translate(821 386) scale(0.9545454545454546)">
-<path d="M-12 0L-4 8L12-9" stroke="#ffc271" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<path d="M34 449H866" stroke="#2a3a51" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-<g transform="translate(50 489) scale(0.83)">
-<path d="M-12-11V-3H-4M-12-3A12 12 0 1 1-10 8" stroke="#5ce4c0" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<text x="77" y="495" font-size="18" fill="#f1f5fc" font-weight="650" text-anchor="start" >Failed checks</text>
-<text x="77" y="522" font-size="17.5" fill="#b7c5d8" font-weight="500" text-anchor="start" >Fix the work and rerun checks.</text>
-<g transform="translate(467 489) scale(0.84)">
-<path d="M0-14L14 12H-14ZM0-4V3M0 8V8.1" stroke="#ffc271" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" />
-</g>
-<text x="494" y="495" font-size="18" fill="#f1f5fc" font-weight="650" text-anchor="start" >New risk</text>
-<text x="494" y="522" font-size="17.5" fill="#b7c5d8" font-weight="500" text-anchor="start" >Stop and get a new plan approved.</text>
+<path d="M34 79H866" stroke="#2a3a51" stroke-width="1"/>
+<text x="34" y="112" font-size="15" fill="#b7c5d8" font-weight="500" text-anchor="start">Set independent_review in chimera.yml. Project checks, scope and regression tests apply in every column.</text>
+<text x="300" y="166" font-size="22" fill="#f1f5fc" font-weight="700" text-anchor="start">off</text>
+<text x="300" y="188" font-size="13.5" fill="#b7c5d8" font-weight="600" text-anchor="start">Agent checks everything</text>
+<rect x="486" y="134" width="194" height="452" rx="14" fill="#5ce4c0" opacity="0.06"/>
+<rect x="486" y="134" width="194" height="452" rx="14" fill="none" stroke="#5ce4c0" stroke-width="1.4"/>
+<text x="494" y="166" font-size="22" fill="#f1f5fc" font-weight="700" text-anchor="start">auto</text>
+<text x="494" y="188" font-size="13.5" fill="#5ce4c0" font-weight="600" text-anchor="start">Default</text>
+<text x="688" y="166" font-size="22" fill="#f1f5fc" font-weight="700" text-anchor="start">on</text>
+<text x="688" y="188" font-size="13.5" fill="#b7c5d8" font-weight="600" text-anchor="start">Two reviews every time</text>
+<path d="M34 212H866" stroke="#2a3a51" stroke-width="1"/>
+<text x="34" y="244" font-size="17" fill="#f1f5fc" font-weight="680" text-anchor="start">Routine change</text>
+<text x="34" y="268" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">bug, refactor, document,</text>
+<text x="34" y="285.8" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">maintenance, direct edit</text>
+<path d="M310 234L320 244L310 254L300 244Z" fill="none" stroke="#ffc271" stroke-width="1.6" opacity=".7"/>
+<path d="M338 234L348 244L338 254L328 244Z" fill="none" stroke="#ffc271" stroke-width="1.6" opacity=".7"/>
+<text x="362" y="249" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="start">No reviewer</text>
+<rect x="300" y="266" width="68.4871" height="22" rx="11" fill="#79b5ff"/>
+<text x="334.244" y="281.14" font-size="11.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">CHECKED</text>
+<path d="M504 234L514 244L504 254L494 244Z" fill="none" stroke="#ffc271" stroke-width="1.6" opacity=".7"/>
+<path d="M532 234L542 244L532 254L522 244Z" fill="none" stroke="#ffc271" stroke-width="1.6" opacity=".7"/>
+<text x="556" y="249" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="start">No reviewer</text>
+<rect x="494" y="266" width="68.4871" height="22" rx="11" fill="#79b5ff"/>
+<text x="528.244" y="281.14" font-size="11.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">CHECKED</text>
+<path d="M698 234L708 244L698 254L688 244Z" fill="#ffc271"/>
+<path d="M726 234L736 244L726 254L716 244Z" fill="#ffc271"/>
+<text x="750" y="249" font-size="14" fill="#f1f5fc" font-weight="600" text-anchor="start">Plan + result</text>
+<rect x="688" y="266" width="68.839" height="22" rx="11" fill="#5ce4c0"/>
+<text x="722.419" y="281.14" font-size="11.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">VERIFIED</text>
+<text x="688" y="310" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Plan approved first</text>
+<path d="M34 324H866" stroke="#2a3a51" stroke-width="1"/>
+<text x="34" y="356" font-size="17" fill="#f1f5fc" font-weight="680" text-anchor="start">Feature</text>
+<text x="34" y="380" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">new behavior in one change</text>
+<path d="M310 346L320 356L310 366L300 356Z" fill="none" stroke="#ffc271" stroke-width="1.6" opacity=".7"/>
+<path d="M338 346L348 356L338 366L328 356Z" fill="none" stroke="#ffc271" stroke-width="1.6" opacity=".7"/>
+<text x="362" y="361" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="start">No reviewer</text>
+<rect x="300" y="378" width="68.4871" height="22" rx="11" fill="#79b5ff"/>
+<text x="334.244" y="393.14" font-size="11.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">CHECKED</text>
+<text x="300" y="422" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Written plan</text>
+<path d="M504 346L514 356L504 366L494 356Z" fill="none" stroke="#ffc271" stroke-width="1.6" opacity=".7"/>
+<path d="M532 346L542 356L532 366L522 356Z" fill="none" stroke="#ffc271" stroke-width="1.6" opacity=".7"/>
+<text x="556" y="361" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="start">No reviewer</text>
+<rect x="494" y="378" width="68.4871" height="22" rx="11" fill="#79b5ff"/>
+<text x="528.244" y="393.14" font-size="11.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">CHECKED</text>
+<text x="494" y="422" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Written plan</text>
+<path d="M698 346L708 356L698 366L688 356Z" fill="#ffc271"/>
+<path d="M726 346L736 356L726 366L716 356Z" fill="#ffc271"/>
+<text x="750" y="361" font-size="14" fill="#f1f5fc" font-weight="600" text-anchor="start">Plan + result</text>
+<rect x="688" y="378" width="68.839" height="22" rx="11" fill="#5ce4c0"/>
+<text x="722.419" y="393.14" font-size="11.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">VERIFIED</text>
+<text x="688" y="422" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Plan approved first</text>
+<path d="M34 436H866" stroke="#2a3a51" stroke-width="1"/>
+<text x="34" y="468" font-size="17" fill="#f1f5fc" font-weight="680" text-anchor="start">Risk or larger change</text>
+<text x="34" y="492" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">auth, privacy, secrets,</text>
+<text x="34" y="509.8" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">dependency, migration, incident,</text>
+<text x="34" y="527.6" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">release, product, task list, critical</text>
+<text x="34" y="545.4" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">policy</text>
+<path d="M310 458L320 468L310 478L300 468Z" fill="none" stroke="#ffc271" stroke-width="1.6" opacity=".7"/>
+<path d="M338 458L348 468L338 478L328 468Z" fill="none" stroke="#ffc271" stroke-width="1.6" opacity=".7"/>
+<text x="362" y="473" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="start">No reviewer</text>
+<rect x="300" y="490" width="68.4871" height="22" rx="11" fill="#79b5ff"/>
+<text x="334.244" y="505.14" font-size="11.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">CHECKED</text>
+<text x="300" y="534" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Written plan</text>
+<path d="M504 458L514 468L504 478L494 468Z" fill="#ffc271"/>
+<path d="M532 458L542 468L532 478L522 468Z" fill="#ffc271"/>
+<text x="556" y="473" font-size="14" fill="#f1f5fc" font-weight="600" text-anchor="start">Plan + result</text>
+<rect x="494" y="490" width="68.839" height="22" rx="11" fill="#5ce4c0"/>
+<text x="528.419" y="505.14" font-size="11.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">VERIFIED</text>
+<text x="494" y="534" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Plan approved first</text>
+<path d="M698 458L708 468L698 478L688 468Z" fill="#ffc271"/>
+<path d="M726 458L736 468L726 478L716 468Z" fill="#ffc271"/>
+<text x="750" y="473" font-size="14" fill="#f1f5fc" font-weight="600" text-anchor="start">Plan + result</text>
+<rect x="688" y="490" width="68.839" height="22" rx="11" fill="#5ce4c0"/>
+<text x="722.419" y="505.14" font-size="11.5" fill="#101b2c" font-weight="750" text-anchor="middle" letter-spacing="0.4">VERIFIED</text>
+<text x="688" y="534" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Plan approved first</text>
+<path d="M34 586H866" stroke="#2a3a51" stroke-width="1"/>
+<text x="34" y="618" font-size="17" fill="#f1f5fc" font-weight="680" text-anchor="start">Read-only request</text>
+<text x="34" y="640" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">review, design, plan, investigate…</text>
+<rect x="300" y="602" width="566" height="44" rx="10" fill="#8398b5" opacity="0.1"/>
+<text x="583" y="629" font-size="14.5" fill="#b7c5d8" font-weight="600" text-anchor="middle">Answer only. No record and no edits, in every setting.</text>
+<path d="M34 670H866" stroke="#2a3a51" stroke-width="1"/>
+<rect x="34" y="692" width="408" height="128" rx="12" fill="#101b2c" stroke="#233348" stroke-width="1.4"/>
+<rect x="34" y="710" width="4" height="30" rx="2" fill="#5ce4c0"/>
+<text x="52" y="730" font-size="16" fill="#f1f5fc" font-weight="680" text-anchor="start">Raise, never lower</text>
+<text x="52" y="756" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">A request can ask for both reviews with</text>
+<text x="52" y="774.5" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">&quot;independent_review&quot;:&quot;on&quot;. The engine rejects any</text>
+<text x="52" y="793" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">attempt to lower it.</text>
+<rect x="458" y="692" width="408" height="128" rx="12" fill="#101b2c" stroke="#233348" stroke-width="1.4"/>
+<rect x="458" y="710" width="4" height="30" rx="2" fill="#c0a3ff"/>
+<text x="476" y="730" font-size="16" fill="#f1f5fc" font-weight="680" text-anchor="start">Trusted host exception</text>
+<text x="476" y="756" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">A host contract keeps its own review rules and</text>
+<text x="476" y="774.5" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">audits, even with off. It can allow exact proof</text>
+<text x="476" y="793" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">(AUTO_VERIFIED) or result-only review.</text>
+<path d="M44 837L51 844L44 851L37 844Z" fill="#ffc271"/>
+<text x="58" y="849" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">One independent review</text>
+<path d="M250 837L257 844L250 851L243 844Z" fill="none" stroke="#ffc271" stroke-width="1.6" opacity=".7"/>
+<text x="264" y="849" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Not required</text>
+<text x="866" y="849" font-size="13.5" fill="#b7c5d8" font-weight="500" text-anchor="end">Reviewers must be distinct from the lead and from each other.</text>
 </svg>

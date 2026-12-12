@@ -217,3 +217,23 @@ class Active(unittest.TestCase):
             str(self.root / "untrusted.json"),
             error=True,
         )
+
+    def test_on_overrides_automatic_proof_but_preserves_exact_bytes(self):
+        self.literal()
+        self.prepare()
+        p = self.start(independent_review="on", plan="Check the exact replacement.")
+        self.assertEqual(p["status"], "PLAN")
+        self.cli("decide", body=self.approve(p, "planner"))
+        self.target.write_text(self.output + "extra")
+        self.cli("check", error=True)
+        self.target.write_text(self.output)
+        self.assertEqual(self.cli("check")["status"], "REVIEW")
+        self.cli("finish", error=True)
+
+    def test_off_cannot_override_a_host_audit(self):
+        p = self.root / "chimera.yml"
+        p.write_text(
+            p.read_text().replace("independent_review: auto", "independent_review: off")
+        )
+        self.feature(audit=True)
+        self.assertEqual(self.start()["status"], "PLAN")

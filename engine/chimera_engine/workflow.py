@@ -9,7 +9,9 @@ from .records import ChimeraError, digest, is_text
 
 
 def packet(job, tree, review=False):
-    stage = job["status"] if current(job, tree) else "STALE"
+    stage = (
+        job["status"] if job["status"] == "CLARIFY" or current(job, tree) else "STALE"
+    )
     out = {
         k: job[k]
         for k in (
@@ -32,6 +34,11 @@ def packet(job, tree, review=False):
         out["work"] = job["work"]
         if not review:
             out["verification"] = job["verification"]
+    if stage == "CLARIFY":
+        out["decision"] = job["outcome"]
+        out["next"] = (
+            "Stop. Ask the user the question in findings. Amend with their exact answer before further edits. Restore the baseline first if scope expands."
+        )
     if stage == "ESCALATED":
         out["next"] = (
             f"Stop. Restore pre-plan inputs. Amend with a plan for {job['pending_risks']} before resuming."
@@ -61,6 +68,7 @@ def packet(job, tree, review=False):
                 if stage == "PLAN"
                 else "Inspect changed files, original messages, evidence and preserved behavior. Check for missing obligations, especially exclusions. "
             )
+            instruction += "Before testing, distinguish required behavior from hypothetical extensions. If scope is materially ambiguous, use verdict clarify with a specific question in findings. Stop before expanding scope. "
             if stage != "PLAN" and proof["software"]:
                 options = evidence.eligible(job)
                 if options:
@@ -97,6 +105,10 @@ def packet(job, tree, review=False):
         out["decision"] = job.get("outcome")
         out["next"] = (
             "Correct the work or resolve the evidence gap. A disputed review requires a reasoned amendment and fresh review."
+        )
+    elif selection.checked(job):
+        out["next"] = (
+            "Compare the result with every original requirement and exclusion. Run finish --short. Report checks and gaps. No independent review."
         )
     elif stage == "CHECKED":
         out["next"] = (
@@ -177,7 +189,9 @@ def check(project, j, job, tree):
         require(results.get("exact") and not results["software"], "missing host proof")
         job["status"] = "AUTO_VERIFIED"
     else:
-        job["status"] = "CHECKED" if job["route"] == "direct" else "REVIEW"
+        job["status"] = (
+            "CHECKED" if job["verification"]["enforced"] == "CHECKS" else "REVIEW"
+        )
     job["witnesses"] = {}
     job["decisions"].pop("REVIEW", None)
     j.save("check", job)
@@ -208,7 +222,9 @@ def reviewer(job, who):
 def witness(project, j, job, tree, who, source, check=None):
     who = reviewer(job, who)
     require(
-        job["status"] in ("CHECKED", "REVIEW") and current(job, tree),
+        job["status"] in ("CHECKED", "REVIEW")
+        and not selection.checked(job)
+        and current(job, tree),
         "current review required",
     )
     if check:
@@ -242,6 +258,7 @@ def decide(j, job, tree, data):
     for saved in job["decisions"].values():
         if saved == data:
             return
+    require(not selection.checked(job), "independent review not requested")
     phase = "REVIEW" if job["status"] == "CHECKED" else job["status"]
     require(
         phase in ("PLAN", "REVIEW") and phase not in job["decisions"],
@@ -251,7 +268,8 @@ def decide(j, job, tree, data):
     who = reviewer(job, data["by"])
     verdict = data["verdict"]
     require(
-        verdict in ("pass", "fail", "unknown"), "verdict must be pass, fail or unknown"
+        verdict in ("pass", "fail", "unknown", "clarify"),
+        "verdict must be pass, fail, unknown or clarify",
     )
     findings = data["findings"]
     require(isinstance(findings, dict) and findings, "record observed evidence")
@@ -281,7 +299,9 @@ def decide(j, job, tree, data):
             job["status"] = "VERIFIED"
     else:
         selection.failed(job)
-        job["status"] = "FAILED" if verdict == "fail" else "UNKNOWN"
+        job["status"] = {"fail": "FAILED", "unknown": "UNKNOWN", "clarify": "CLARIFY"}[
+            verdict
+        ]
         job["outcome"] = dict(data, phase=phase)
     job["decisions"][phase] = data
     j.save("decision", job)

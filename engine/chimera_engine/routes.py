@@ -96,8 +96,8 @@ def combine(name, risks=(), also=()):
     )
 
 
-def requires_plan(name, risks, mode):
-    return bool(name in FEATURES or mode == "rigorous" or risks or name == "dependency")
+def requires_review(work, risks, mode):
+    return bool(mode == "rigorous" or risks or work & {"product", "dependency"})
 
 
 def inferred(project, paths, *, patterns=False):

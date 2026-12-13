@@ -1,0 +1,104 @@
+"""Use the same path links for task boundaries and documentation evidence."""
+
+import json
+import sys
+
+from . import local_work as work
+from .records import ChimeraError, digest, is_text, matches, matches_owns, patterns_overlap
+
+
+def snapshot(project, tasks):
+    owned = [p for task in tasks for p in task.links("owns")]
+    records = {}
+    for record in project.records.values():
+        if record.type not in {"component", "process", "feature", "capability"} or not project.is_current(record):
+            continue
+        paths = record.links("paths")
+        if not paths or not patterns_overlap(paths, owned):
+            continue
+        add(records, record, paths)
+        for key in record.links("implements"):
+            linked = project.records.get(key)
+            if linked and linked.type in {"feature", "capability"} and project.is_current(linked):
+                add(records, linked, paths)
+    return records
+
+
+def add(records, record, paths):
+    item = records.setdefault(
+        record.id, dict(type=record.type, paths=[], text=digest([record.summary, record.body.strip()]))
+    )
+    item["paths"] = sorted(set(item["paths"]) | set(paths))
+
+
+def hits(before, now, changed):
+    affected = {}
+    for records in (before, now):
+        for key, entry in records.items():
+            found = {name for name in changed if matches(name, entry["paths"])}
+            if found:
+                affected.setdefault(key, set()).update(found)
+    return affected
+
+
+def boundaries(tasks, routes, before, now, paths):
+    if not {"feature", "product"}.intersection(routes):
+        return
+    found = {
+        key: files
+        for key, files in hits(before, now, paths).items()
+        if (before.get(key) or now[key])["type"] in {"feature", "capability"}
+    }
+    owners = {
+        key: {t.id for t in tasks if any(matches_owns(p, t.links("owns")) for p in files)}
+        for key, files in found.items()
+    }
+    for key, paths in found.items():
+        for other, more in found.items():
+            if paths.isdisjoint(more) and not owners[key] - owners[other]:
+                raise ChimeraError(
+                    f"{key} and {other} cover separate outcomes. Please split into distinct checked tasks."
+                )
+
+
+def evidence(project, task, files, changed, plan, reasons=None):
+    before = plan["documents"]
+    now = snapshot(project, [task])
+    affected = hits(before, now, changed)
+    descriptions = {}
+    missing = []
+    for key in sorted(affected):
+        record = project.records.get(key)
+        if not record or not project.is_current(record):
+            raise ChimeraError(f"affected record {key} removed or retired. Amend the plan")
+        text = digest([record.summary, record.body.strip()])
+        descriptions[key] = text
+        if key in before and text == before[key]["text"]:
+            missing.append(key)
+    revision = digest([descriptions, {p: files.get(p) for paths in affected.values() for p in paths}])
+    path = work.state_dir(project) / task.id / "reasons.json"
+    if reasons is not None:
+        if (
+            not isinstance(reasons, dict)
+            or set(reasons) != set(missing)
+            or not all(is_text(v) for v in reasons.values())
+        ):
+            raise ChimeraError("give specific reasons for exactly these records: " + ", ".join(missing))
+        work.save(path, dict(revision=revision, reasons=reasons))
+    saved = work.load(path) if path.exists() else {}
+    valid = saved.get("reasons", {}) if saved.get("revision") == revision else {}
+    return dict(descriptions=descriptions, reasons=valid), [k for k in missing if k not in valid]
+
+
+def reconcile(project, tid):
+    from . import planning
+
+    task = project.task(tid)
+    plan = planning.checked(project, tid)
+    if project.policy.workflow != "local" or not plan or "documents" not in plan:
+        raise ChimeraError("reconcile needs a 1.7 local plan")
+    files = work.working_files(project)
+    _, _, changed, _, _ = work.saved_requirements(project, task, files)
+    evidence(project, task, files, changed, plan, json.load(sys.stdin))
+    print("Recorded reasons for " + tid)
+    return 0

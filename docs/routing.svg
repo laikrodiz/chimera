@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="420" viewBox="0 0 900 420" role="img" aria-labelledby="title"><title id="title">One repair, two routes</title>
+<rect x="0" y="0" width="900" height="420" rx="18" fill="#0e1725" stroke="none"/>
+<text x="32" y="32" fill="#6ce2c4" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start">COMBINED ROUTES</text>
+<text x="868" y="32" fill="#879bb1" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="400" text-anchor="end">02 / 04</text>
+<text x="32" y="68" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" text-anchor="start">One repair, two routes</text>
+<text x="32" y="103" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="400" text-anchor="start">“Stop the export from leaking private notes.”</text>
+<rect x="32" y="134" width="392" height="78" rx="11" fill="#172638" stroke="#354b61"/>
+<rect x="33" y="149" width="4" height="48" rx="2" fill="#93bfff" stroke="none"/>
+<text x="49" y="164" fill="#93bfff" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start">bug</text>
+<text x="49" y="189" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">Reproduce it, find the cause and retest.</text>
+<text x="450" y="183" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="29" font-weight="700" text-anchor="middle">+</text>
+<rect x="476" y="134" width="392" height="78" rx="11" fill="#172638" stroke="#354b61"/>
+<rect x="477" y="149" width="4" height="48" rx="2" fill="#f5d477" stroke="none"/>
+<text x="493" y="164" fill="#f5d477" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start">privacy</text>
+<text x="493" y="189" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">Prove private notes stay out of the export.</text>
+<path d="M228 212 V233 H672 V212" fill="none" stroke="#7192b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M450 233 V253" fill="none" stroke="#7192b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M446 247 l4 6 4 -6" fill="none" stroke="#7192b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="32" y="254" width="836" height="78" rx="11" fill="#172638" stroke="#354b61"/>
+<rect x="33" y="269" width="4" height="48" rx="2" fill="#6ce2c4" stroke="none"/>
+<text x="49" y="284" fill="#6ce2c4" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start">Four evidence requirements</text>
+<text x="49" y="309" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">Reproduction   +   cause   +   regression   +   exclusion</text>
+<text x="32" y="379" fill="#ffb187" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start">Auto review</text>
+<text x="165" y="379" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start">One Verifier reviews the plan. A different Verifier reviews the result.</text>
+</svg>

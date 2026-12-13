@@ -5,14 +5,14 @@ from pathlib import Path
 
 sys.dont_write_bytecode = True
 _here = Path(__file__).resolve().parent
-# Installed local engine or source distribution.
+# .chimera/chimera_engine next to this file (projects, 1.4+), else ../engine/chimera_engine (source checkout, older installs).
 for _base in (_here, _here.parent / "engine"):
     if (_base / "chimera_engine").is_dir():
         sys.path.insert(0, str(_base))
         break
 
 try:
-    from chimera_engine.cli import main
+    from chimera_engine.cli import main  # noqa: E402
 except ModuleNotFoundError as exc:
     if exc.name == "yaml":
         print(

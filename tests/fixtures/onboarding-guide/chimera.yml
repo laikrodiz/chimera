@@ -1,0 +1,68 @@
+# The guide uses local verification. The following accounts also support the GitHub demonstration.
+version: 1
+workflow: local
+knowledge_dirs: [knowledge, tasks]
+skills_root: ../../../.agents/skills/chimera
+base: main
+
+principals:
+  sam:          {kind: human, roles: [product-owner, maintainer, verifier, reviewer]}
+  builder-bot:  {kind: agent, roles: [builder]}
+  verifier-bot: {kind: agent, roles: [verifier, reviewer]}
+
+# GitHub demonstration settings. Local finish uses observations and checks.
+# Rigorous work also needs one independent review: sam's if an agent wrote it, the verifier's if sam did.
+acceptance:
+  lightweight: {reviews: 0}
+  standard:    {reviews: 0, human_role: product-owner, author_may_fill: true}
+  rigorous:    {reviews: 1, human_role: product-owner, author_may_fill: true}
+
+authority:
+  intent:
+    role: product-owner
+    paths: [PROJECT.md, "knowledge/business/**", "knowledge/product/**", "knowledge/rules/**",
+            "knowledge/decisions/**", "knowledge/policies/**"]
+  architecture:
+    role: maintainer
+    paths: ["knowledge/components/**", "knowledge/processes/**", "AGENTS.md", "CLAUDE.md", ".claude/skills/**"]
+  verification:
+    role: verifier
+    paths: [chimera.yml, ".github/**", "checks/**"]
+contract_role: product-owner
+
+acceptance_tests: ["checks/**"]
+artifacts:
+  exclude: [README.md, PROJECT.md, AGENTS.md, CLAUDE.md, ".claude/**", "evidence/**"]
+environment:
+  files: []
+  commands: {}
+
+# Built-in checks run inside the trusted engine; no test program is needed for a document.
+checks:
+  guide-sections:
+    builtin: sections
+    files: [guide/onboarding.md]
+    require: [Getting started, Your first project, Refunds, Getting help]
+  refund-statement:
+    builtin: phrases
+    files: [guide/onboarding.md]
+    require: ["Refunds are available within 30 days of purchase."]
+  refund-catches-omission:
+    # Sensitivity: the same rule on a known-bad sample must fail.
+    against: refund-statement
+    files: [checks/samples/no-refund.md]
+  guide-clean:
+    builtin: phrases
+    files: ["guide/*.md"]
+    forbid: [TODO, TBD, XXX, "lorem ipsum"]
+  guide-links:
+    builtin: links
+    files: ["guide/*.md"]
+  guide-length:
+    builtin: words
+    files: [guide/onboarding.md]
+    min: 150
+    max: 1200
+always: [guide-clean, guide-links]
+waivers: []
+context: {max_chars: 16000}

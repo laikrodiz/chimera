@@ -15,6 +15,7 @@ from . import (
     selection,
     tasks,
     views,
+    waves,
     workflow,
 )
 from .journal import locked, require, snapshot, valid_name
@@ -41,6 +42,10 @@ def execute(args):
         "routes",
         "doctor",
     }
+    if root.parts[-4:-1] == (".chimera", "local", "worktrees"):
+        require(
+            readonly, "Engineer worktree. Run workflow commands from the lead project"
+        )
     if op != "start" and contract.host_intent() in contract.READ_ONLY:
         require(readonly and op != "permit", "host requested read-only work")
     if op == "init":
@@ -111,6 +116,8 @@ def execute(args):
         else:
             require(job, "no current request")
             if op in {
+                "wave",
+                "integrate",
                 "step",
                 "reopen",
                 "permit",
@@ -122,6 +129,17 @@ def execute(args):
                 "finish",
             }:
                 selection.confirm(project, job)
+            if op == "release":
+                return waves.release(j, job, args.task)
+            if job.get("workers"):
+                require(
+                    op not in {"amend", "reopen", "step", "permit", "check"},
+                    "integrate or release outstanding workers first",
+                )
+            if op == "wave":
+                return waves.launch(project, j, job, tree, args.tasks)
+            if op == "integrate":
+                return waves.integrate(project, j, job, tree, args.task)
             if op in {"decide", "witness", "permit"}:
                 contract.guard(project, job, tree)
             if op in {"step", "check"} and job["status"] in {
@@ -134,7 +152,9 @@ def execute(args):
                 if contract.escalate(project, j, job, tree):
                     return workflow.packet(job, tree)
             if op == "step":
-                return tasks.advance(project, j, job, tree, args.task)
+                return tasks.advance(
+                    project, j, job, tree, args.task, args.serial_reason
+                )
             if op == "reopen":
                 return tasks.reopen(j, job, tree, args.task)
             if op == "permit":
@@ -202,7 +222,10 @@ def execute(args):
                 )
             elif op == "finish":
                 require(
-                    (job["status"] in {"VERIFIED", "AUTO_VERIFIED"} or selection.checked(job))
+                    (
+                        job["status"] in {"VERIFIED", "AUTO_VERIFIED"}
+                        or selection.checked(job)
+                    )
                     and contract.current(job, tree),
                     "not verified. Run status",
                 )
@@ -266,7 +289,11 @@ def main():
                 action="store_true",
                 help="Compact receipt. Does not change verification.",
             )
-    for name in ("step", "reopen"):
+    sub.add_parser("wave").add_argument("tasks", nargs="*")
+    step = sub.add_parser("step")
+    step.add_argument("task")
+    step.add_argument("--serial-reason", help="Why parallel execution is unavailable")
+    for name in ("reopen", "integrate", "release"):
         sub.add_parser(name).add_argument("task")
     sub.add_parser("permit").add_argument("path")
     witness = sub.add_parser("witness")
@@ -296,7 +323,7 @@ def main():
             and result.get("status") == "ESCALATED"
             and args.action in {"check", "step"}
         )
-        or (args.action == "step" and "error" in result)
+        or (args.action in {"step", "integrate"} and "error" in result)
         or (args.action == "check" and result["status"] == "FAILED")
         or (args.action == "witness" and result["state"] != "passing")
     )

@@ -1,0 +1,16 @@
+case,policy,mode,status,behavior,tasks,peak,pair_overlap_s,elapsed_s,build_to_first_review_s,reviewer_session_s,reopenings,result_reviewers,uncached_input_plus_output,engineer_tokens,reviewer_tokens,sha256
+labels,off,off,VERIFIED,True,2,0,0,114.46,28.66,61.05,0,1,69145,0,49174,add1989029e8b14a7a24cbb4b7b71d4dd9dc4ff94968b4e84e839cd89f74281e
+studio,off,off,VERIFIED,True,4,0,0,211.53,87.08,83.12,0,1,114671,0,53735,add1989029e8b14a7a24cbb4b7b71d4dd9dc4ff94968b4e84e839cd89f74281e
+labels,on,on,VERIFIED,True,2,2,11.52,124.57,53.07,49.54,0,1,64683,25870,24081,add1989029e8b14a7a24cbb4b7b71d4dd9dc4ff94968b4e84e839cd89f74281e
+studio,on,on,VERIFIED,True,4,3,27.77,280.69,150.23,104.94,1,1,166181,32228,63529,add1989029e8b14a7a24cbb4b7b71d4dd9dc4ff94968b4e84e839cd89f74281e
+transit,off,off,VERIFIED,True,4,0,0,303.17,144.8,96.92,0,1,127220,0,58040,add1989029e8b14a7a24cbb4b7b71d4dd9dc4ff94968b4e84e839cd89f74281e
+transit,on,on,VERIFIED,True,4,2,85.45,454.29,241.53,142.05,1,2,,,,add1989029e8b14a7a24cbb4b7b71d4dd9dc4ff94968b4e84e839cd89f74281e
+labels,auto,auto,VERIFIED,True,2,0,0,100.68,28.38,51.45,0,1,54496,0,35204,cfaa6d817797880165b846f28b4eb27a60956ab6b719a9cc731b49494acb7a0d
+studio,auto,auto,VERIFIED,True,4,0,0,228.11,96.54,93.25,0,1,96930,0,38658,cfaa6d817797880165b846f28b4eb27a60956ab6b719a9cc731b49494acb7a0d
+transit,auto,auto,VERIFIED,True,4,0,0,315.3,141.56,135.4,0,1,143928,0,59186,cfaa6d817797880165b846f28b4eb27a60956ab6b719a9cc731b49494acb7a0d
+labels,default,off,VERIFIED,True,2,0,0,121.2,31.08,66.48,0,1,78396,0,35934,cab597b6a8e0f33fffdd243cc6d840ddd0d6df92ba9eb39147956b5eeaa00f92
+studio,default,off,VERIFIED,True,4,0,0,235.08,104.56,91.4,0,1,75268,0,27506,cab597b6a8e0f33fffdd243cc6d840ddd0d6df92ba9eb39147956b5eeaa00f92
+labels,on,on,VERIFIED,True,2,2,8.99,158.65,75.36,63.12,0,1,112616,29613,37325,cab597b6a8e0f33fffdd243cc6d840ddd0d6df92ba9eb39147956b5eeaa00f92
+studio,on,on,VERIFIED,True,4,3,31.07,212.95,92.13,89.84,0,1,119129,19987,61415,cab597b6a8e0f33fffdd243cc6d840ddd0d6df92ba9eb39147956b5eeaa00f92
+transit,default,off,VERIFIED,True,4,0,0,431.81,149.18,254.84,0,2,148844,0,92611,cab597b6a8e0f33fffdd243cc6d840ddd0d6df92ba9eb39147956b5eeaa00f92
+transit,on,on,VERIFIED,True,4,2,39.47,299.63,165.06,95.82,0,1,126849,38068,45211,cab597b6a8e0f33fffdd243cc6d840ddd0d6df92ba9eb39147956b5eeaa00f92

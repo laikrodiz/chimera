@@ -1,3 +1,3 @@
 """Local, evidence-based Chimera workflow."""
 
-VERSION = "3.5.0"
+VERSION = "3.7.0"

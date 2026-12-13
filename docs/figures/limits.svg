@@ -5,7 +5,7 @@
 <rect x="0" y="0" width="900" height="656" rx="18" fill="url(#canvas)"/><rect x="0" y="0" width="900" height="656" rx="18" fill="url(#dots)"/>
 <g transform="translate(34 33) scale(1.04)"><path d="M0 0H6C17 0 15 18 26 18H32" stroke="#5ce4c0" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M0 9H6C17 9 15 9 26 9H32" stroke="#79b5ff" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M0 18H6C17 18 15 0 26 0H32" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round"/></g>
 <text x="84" y="52" font-size="28" fill="#f1f5fc" font-weight="650" letter-spacing="-.6">What Chimera can enforce</text>
-<text x="866" y="49" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="end" letter-spacing="1.8">WORKFLOW   /   06</text>
+<text x="866" y="49" font-size="14" fill="#b7c5d8" font-weight="600" text-anchor="end" letter-spacing="1.8">WORKFLOW   /   07</text>
 <path d="M34 79H866" stroke="#2a3a51" stroke-width="1"/>
 <rect x="34" y="100" width="264" height="446" rx="14" fill="#5ce4c0" opacity="0.055"/>
 <rect x="34" y="100" width="264" height="4" rx="2" fill="#5ce4c0" opacity="0.9"/>

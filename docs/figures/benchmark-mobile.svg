@@ -1,48 +1,81 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="839.5" viewBox="0 0 400 839.5" role="img" aria-labelledby="title description" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
-<title id="title">Sol 6.2 benchmark</title>
-<desc id="description">Mobile version. Uncached input plus output tokens for four tasks: Sol alone 60,533; Lean-SDLC 1.48.1 253,476; Chimera 3.4.0 238,742; Chimera 3.5.0 auto 179,729. All passed 32 of 32 hidden checks.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="961" viewBox="0 0 400 961" role="img" aria-labelledby="title description" font-family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif">
+<title id="title">Sol 6.2 on Chimera 3.7</title>
+<desc id="description">The default uses one Lead. Parallel work used 18.5% more tokens in total. The sequential transit run needed an extra review after a faulty reviewer test.</desc>
 <defs><linearGradient id="canvas" x2="1" y2="1"><stop stop-color="#122235"/><stop offset="1" stop-color="#0b1321"/></linearGradient><pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".8" fill="#7895bf" opacity=".13"/></pattern></defs>
-<rect x="0" y="0" width="400" height="839.5" rx="18" fill="url(#canvas)"/><rect x="0" y="0" width="400" height="839.5" rx="18" fill="url(#dots)"/>
-<g transform="translate(20 27) scale(0.77)"><path d="M0 0H6C17 0 15 18 26 18H32" stroke="#5ce4c0" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M0 9H6C17 9 15 9 26 9H32" stroke="#79b5ff" stroke-width="3.8" fill="none" stroke-linecap="round"/><path d="M0 18H6C17 18 15 0 26 0H32" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round"/></g>
-<text x="56" y="42" font-size="21" fill="#f1f5fc" font-weight="650" letter-spacing="-.5">Sol 6.2 benchmark</text>
-<path d="M20 64H380" stroke="#2a3a51" stroke-width="1"/>
-<text x="20" y="94" font-size="14.5" fill="#b7c5d8" font-weight="500" text-anchor="start">Four tasks, one run each. Uncached input + output</text>
-<text x="20" y="113.1" font-size="14.5" fill="#b7c5d8" font-weight="500" text-anchor="start">tokens. Shorter bars mean fewer tokens.</text>
-<rect x="20" y="134.2" width="13" height="13" rx="4" fill="#4f95ec"/>
-<text x="40" y="145.2" font-size="13.5" fill="#b7c5d8" font-weight="550" text-anchor="start">Bug fix + feature</text>
-<rect x="20" y="158.2" width="13" height="13" rx="4" fill="#c98a2e"/>
-<text x="40" y="169.2" font-size="13.5" fill="#b7c5d8" font-weight="550" text-anchor="start">Privacy fix + product</text>
-<text x="20" y="206.2" font-size="15" fill="#b7c5d8" font-weight="600" text-anchor="start">Sol alone</text>
-<text x="380" y="206.2" font-size="15" fill="#f1f5fc" font-weight="600" text-anchor="end">60,533</text>
-<rect x="20" y="216.2" width="46.9758" height="22" rx="4" fill="#4f95ec"/>
-<rect x="68.9758" y="216.2" width="34.8391" height="22" rx="4" fill="#c98a2e"/>
-<text x="20" y="262.2" font-size="13" fill="#b7c5d8" font-weight="500" text-anchor="start">32/32 checks · 0 extra sessions · 34.9 s</text>
-<text x="20" y="281.2" font-size="13" fill="#b7c5d8" font-weight="500" text-anchor="start">No workflow</text>
-<text x="20" y="318.2" font-size="15" fill="#b7c5d8" font-weight="600" text-anchor="start">Lean-SDLC 1.48.1</text>
-<text x="380" y="318.2" font-size="15" fill="#f1f5fc" font-weight="600" text-anchor="end">253,476</text>
-<rect x="20" y="328.2" width="136.182" height="22" rx="4" fill="#4f95ec"/>
-<rect x="158.182" y="328.2" width="212.784" height="22" rx="4" fill="#c98a2e"/>
-<text x="20" y="374.2" font-size="13" fill="#b7c5d8" font-weight="500" text-anchor="start">32/32 checks · 3 extra sessions · 101.0 s</text>
-<text x="20" y="393.2" font-size="13" fill="#b7c5d8" font-weight="500" text-anchor="start">Done · 1 review pending</text>
-<text x="20" y="430.2" font-size="15" fill="#b7c5d8" font-weight="600" text-anchor="start">Chimera 3.4.0</text>
-<text x="380" y="430.2" font-size="15" fill="#f1f5fc" font-weight="600" text-anchor="end">238,742</text>
-<rect x="20" y="440.2" width="114.552" height="22" rx="4" fill="#4f95ec"/>
-<rect x="136.552" y="440.2" width="214.014" height="22" rx="4" fill="#c98a2e"/>
-<text x="20" y="486.2" font-size="13" fill="#b7c5d8" font-weight="500" text-anchor="start">32/32 checks · 7 extra sessions · 103.8 s</text>
-<text x="20" y="505.2" font-size="13" fill="#b7c5d8" font-weight="500" text-anchor="start">4 VERIFIED</text>
-<text x="20" y="542.2" font-size="15" fill="#f1f5fc" font-weight="700" text-anchor="start">Chimera 3.5.0 auto</text>
-<text x="380" y="542.2" font-size="15" fill="#f1f5fc" font-weight="700" text-anchor="end">179,729</text>
-<rect x="20" y="552.2" width="57.9558" height="22" rx="4" fill="#4f95ec"/>
-<rect x="79.9558" y="552.2" width="188.9" height="22" rx="4" fill="#c98a2e"/>
-<text x="20" y="598.2" font-size="13" fill="#b7c5d8" font-weight="500" text-anchor="start">32/32 checks · 4 extra sessions · 76.0 s</text>
-<text x="20" y="617.2" font-size="13" fill="#f1f5fc" font-weight="600" text-anchor="start">2 CHECKED · 2 VERIFIED</text>
-<path d="M20 640.2H380" stroke="#2a3a51" stroke-width="1"/>
-<text x="20" y="668.2" font-size="14.5" fill="#f1f5fc" font-weight="600" text-anchor="start">Chimera 3.5 used 24.7% fewer tokens than 3.4 and</text>
-<text x="20" y="687.3" font-size="14.5" fill="#f1f5fc" font-weight="600" text-anchor="start">29.1% fewer than Lean. Sol alone used the fewest.</text>
-<text x="20" y="712.4" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">Most of the saving came from the bug fix and</text>
-<text x="20" y="730.9" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">feature: 49.4% fewer than 3.4. Privacy and product:</text>
-<text x="20" y="749.4" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start">11.6% fewer.</text>
-<text x="20" y="777.9" font-size="13" fill="#8398b5" font-weight="500" text-anchor="start">Small Python tasks, gpt-6.2-sol at medium effort. The</text>
-<text x="20" y="795.1" font-size="13" fill="#8398b5" font-weight="500" text-anchor="start">setups record different assurance. Not a general</text>
-<text x="20" y="812.3" font-size="13" fill="#8398b5" font-weight="500" text-anchor="start">quality, cost or speed claim.</text>
+<rect x="0" y="0" width="400" height="961" rx="18" fill="url(#canvas)" stroke="none"/>
+<rect x="0" y="0" width="400" height="961" rx="18" fill="url(#dots)" stroke="none"/>
+<g transform="translate(20 24) scale(0.82)">
+<path d="M0 0H6C17 0 15 18 26 18H32" stroke="#5ce4c0" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 9H6C17 9 15 9 26 9H32" stroke="#79b5ff" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+<path d="M0 18H6C17 18 15 0 26 0H32" stroke="#ffc271" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round" />
+</g>
+<text x="60" y="40" font-size="21" fill="#f1f5fc" font-weight="680" text-anchor="start" letter-spacing="-0.5">Sol 6.2 on Chimera 3.7</text>
+<path d="M20 61H380" fill="none" stroke="#31455e" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="20" y="81" width="13" height="13" rx="3" fill="#5ce4c0" stroke="none"/>
+<text x="41" y="92" font-size="14" fill="#f1f5fc" font-weight="580" text-anchor="start" letter-spacing="0">Sequential · off</text>
+<rect x="182" y="81" width="13" height="13" rx="3" fill="#79b5ff" stroke="none"/>
+<text x="203" y="92" font-size="14" fill="#f1f5fc" font-weight="580" text-anchor="start" letter-spacing="0">Parallel · on</text>
+<rect x="20" y="116" width="360" height="357" rx="12" fill="#101b2c" stroke="#31455e"/>
+<text x="38" y="148" font-size="18" fill="#f1f5fc" font-weight="670" text-anchor="start" letter-spacing="0">Elapsed time</text>
+<text x="38" y="185" font-size="15" fill="#f1f5fc" font-weight="620" text-anchor="start" letter-spacing="0">Two helpers</text>
+<text x="362" y="185" font-size="15" fill="#b7c5d8" font-weight="580" text-anchor="end" letter-spacing="0">+30.9%</text>
+<rect x="38" y="197" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="197" width="64.9093" height="12" rx="3" fill="#5ce4c0" stroke="none"/>
+<text x="362" y="208" font-size="14.5" fill="#5ce4c0" font-weight="620" text-anchor="end" letter-spacing="0">121.20 s</text>
+<rect x="38" y="218" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="218" width="84.9659" height="12" rx="3" fill="#79b5ff" stroke="none"/>
+<text x="362" y="229" font-size="14.5" fill="#79b5ff" font-weight="620" text-anchor="end" letter-spacing="0">158.65 s</text>
+<text x="38" y="272" font-size="15" fill="#f1f5fc" font-weight="620" text-anchor="start" letter-spacing="0">Studio scheduling</text>
+<text x="362" y="272" font-size="15" fill="#b7c5d8" font-weight="580" text-anchor="end" letter-spacing="0">−9.4%</text>
+<rect x="38" y="284" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="284" width="125.898" height="12" rx="3" fill="#5ce4c0" stroke="none"/>
+<text x="362" y="295" font-size="14.5" fill="#5ce4c0" font-weight="620" text-anchor="end" letter-spacing="0">235.08 s</text>
+<rect x="38" y="305" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="305" width="114.047" height="12" rx="3" fill="#79b5ff" stroke="none"/>
+<text x="362" y="316" font-size="14.5" fill="#79b5ff" font-weight="620" text-anchor="end" letter-spacing="0">212.95 s</text>
+<text x="38" y="359" font-size="15" fill="#f1f5fc" font-weight="620" text-anchor="start" letter-spacing="0">Transit planning</text>
+<text x="362" y="359" font-size="15" fill="#b7c5d8" font-weight="580" text-anchor="end" letter-spacing="0">−30.6%</text>
+<rect x="38" y="371" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="371" width="231.258" height="12" rx="3" fill="#5ce4c0" stroke="none"/>
+<text x="362" y="382" font-size="14.5" fill="#5ce4c0" font-weight="620" text-anchor="end" letter-spacing="0">431.81 s</text>
+<rect x="38" y="392" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="392" width="160.469" height="12" rx="3" fill="#79b5ff" stroke="none"/>
+<text x="362" y="403" font-size="14.5" fill="#79b5ff" font-weight="620" text-anchor="end" letter-spacing="0">299.63 s</text>
+<path d="M38 421h324" fill="none" stroke="#31455e" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38" y="451" font-size="15" fill="#f1f5fc" font-weight="640" text-anchor="start" letter-spacing="0">Total</text>
+<text x="254" y="451" font-size="16" fill="#5ce4c0" font-weight="650" text-anchor="end" letter-spacing="0">788.09 s</text>
+<text x="362" y="451" font-size="16" fill="#79b5ff" font-weight="650" text-anchor="end" letter-spacing="0">671.23 s</text>
+<rect x="20" y="488" width="360" height="357" rx="12" fill="#101b2c" stroke="#31455e"/>
+<text x="38" y="520" font-size="18" fill="#f1f5fc" font-weight="670" text-anchor="start" letter-spacing="0">Uncached input + output tokens</text>
+<text x="38" y="557" font-size="15" fill="#f1f5fc" font-weight="620" text-anchor="start" letter-spacing="0">Two helpers</text>
+<text x="362" y="557" font-size="15" fill="#b7c5d8" font-weight="580" text-anchor="end" letter-spacing="0">+43.7%</text>
+<rect x="38" y="569" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="569" width="125.956" height="12" rx="3" fill="#5ce4c0" stroke="none"/>
+<text x="362" y="580" font-size="14.5" fill="#5ce4c0" font-weight="620" text-anchor="end" letter-spacing="0">78,396</text>
+<rect x="38" y="590" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="590" width="180.936" height="12" rx="3" fill="#79b5ff" stroke="none"/>
+<text x="362" y="601" font-size="14.5" fill="#79b5ff" font-weight="620" text-anchor="end" letter-spacing="0">112,616</text>
+<text x="38" y="644" font-size="15" fill="#f1f5fc" font-weight="620" text-anchor="start" letter-spacing="0">Studio scheduling</text>
+<text x="362" y="644" font-size="15" fill="#b7c5d8" font-weight="580" text-anchor="end" letter-spacing="0">+58.3%</text>
+<rect x="38" y="656" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="656" width="120.931" height="12" rx="3" fill="#5ce4c0" stroke="none"/>
+<text x="362" y="667" font-size="14.5" fill="#5ce4c0" font-weight="620" text-anchor="end" letter-spacing="0">75,268</text>
+<rect x="38" y="677" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="677" width="191.401" height="12" rx="3" fill="#79b5ff" stroke="none"/>
+<text x="362" y="688" font-size="14.5" fill="#79b5ff" font-weight="620" text-anchor="end" letter-spacing="0">119,129</text>
+<text x="38" y="731" font-size="15" fill="#f1f5fc" font-weight="620" text-anchor="start" letter-spacing="0">Transit planning</text>
+<text x="362" y="731" font-size="15" fill="#b7c5d8" font-weight="580" text-anchor="end" letter-spacing="0">−14.8%</text>
+<rect x="38" y="743" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="743" width="239.143" height="12" rx="3" fill="#5ce4c0" stroke="none"/>
+<text x="362" y="754" font-size="14.5" fill="#5ce4c0" font-weight="620" text-anchor="end" letter-spacing="0">148,844</text>
+<rect x="38" y="764" width="241" height="12" rx="3" fill="#23344a" stroke="none"/>
+<rect x="38" y="764" width="203.804" height="12" rx="3" fill="#79b5ff" stroke="none"/>
+<text x="362" y="775" font-size="14.5" fill="#79b5ff" font-weight="620" text-anchor="end" letter-spacing="0">126,849</text>
+<path d="M38 793h324" fill="none" stroke="#31455e" stroke-width="1" stroke-dasharray="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38" y="823" font-size="15" fill="#f1f5fc" font-weight="640" text-anchor="start" letter-spacing="0">Total</text>
+<text x="254" y="823" font-size="16" fill="#5ce4c0" font-weight="650" text-anchor="end" letter-spacing="0">302,508</text>
+<text x="362" y="823" font-size="16" fill="#79b5ff" font-weight="650" text-anchor="end" letter-spacing="0">358,594</text>
+<text x="20" y="879" font-size="14" fill="#b7c5d8" font-weight="500" text-anchor="start" letter-spacing="0">Percentages compare parallel to sequential.</text>
+<text x="20" y="909" font-size="14" fill="#f1f5fc" font-weight="620" text-anchor="start" letter-spacing="0">One trial per mode for each project.</text>
+<text x="20" y="932" font-size="14" fill="#ffc271" font-weight="500" text-anchor="start" letter-spacing="0">A faulty test delayed sequential transit review.</text>
 </svg>

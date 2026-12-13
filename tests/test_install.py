@@ -33,6 +33,31 @@ class Installation(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         return json.loads(result.stdout if ok else result.stderr)
 
+    def test_new_project_defaults_to_one_builder_with_automatic_review(self):
+        policy = (self.root / "chimera.yml").read_text()
+        self.assertIn("parallelism: off", policy)
+        self.assertEqual(self.run_tool("brief")["parallelism"], "off")
+        self.assertEqual(self.run_tool("brief")["independent_review"], "auto")
+
+    def test_upgrade_preserves_explicit_parallelism(self):
+        policy = self.root / "chimera.yml"
+        for mode in ("auto", "on", "off"):
+            with self.subTest(mode=mode):
+                lines = policy.read_text().splitlines()
+                policy.write_text(
+                    "\n".join(
+                        f"parallelism: {mode}"
+                        if line.startswith("parallelism:")
+                        else line
+                        for line in lines
+                    )
+                    + "\n"
+                )
+                before = policy.read_bytes()
+                self.run_tool("init", "--upgrade")
+                self.assertEqual(policy.read_bytes(), before)
+                self.assertEqual(self.run_tool("brief")["parallelism"], mode)
+
     def test_preserve_project(self):
         (self.root / "PROJECT.md").write_text("Notes to retain.\n")
         with (self.root / "AGENTS.md").open("a") as f:
@@ -41,7 +66,7 @@ class Installation(unittest.TestCase):
         initial = {k: (self.root / k).read_bytes() for k in tracked}
         for _ in range(2):
             self.run_tool("init", "--upgrade")
-            self.assertEqual(self.run_tool("doctor")["version"], "3.5.0")
+            self.assertEqual(self.run_tool("doctor")["version"], "3.7.0")
         self.assertEqual(initial, {k: (self.root / k).read_bytes() for k in tracked})
 
     def test_protected_project(self):

@@ -231,7 +231,7 @@ def render(
                 pass
     escaped_glob_base = re.sub(r"([?*\[])", r"[\1]", glob_base)
     if workflow == "local":
-        people = "# Independent review for local work. Choose off, auto or on.\nindependent_review: auto"
+        people = "# Independent review for local work. Choose off, auto or on.\nindependent_review: auto\n# Parallel Engineers. Choose off, auto or on.\nparallelism: off"
     elif me:
         width = max(len(me), len("verifier-bot"))
         people = SOLO.format(

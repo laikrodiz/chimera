@@ -68,7 +68,7 @@ def run(d, *cmd):
     return r.stdout
 
 
-def setup(case, style, d):
+def setup(case, style, d, parallelism=None):
     prompt, files = cases[case]
     d.mkdir(parents=True)
 
@@ -120,6 +120,17 @@ def setup(case, style, d):
             )
             .replace("always: [", "always: [unit, ", 1)
         )
+        if parallelism is not None:
+            import re
+
+            assert parallelism in {"off", "auto", "on"}
+            policy, count = re.subn(
+                r"(?m)^parallelism: (auto|on|off)$",
+                f"parallelism: {parallelism}",
+                p.read_text(),
+            )
+            assert count == 1
+            p.write_text(policy)
         p = d / "AGENTS.md"
         p.write_text(
             p.read_text()
@@ -149,10 +160,10 @@ def setup(case, style, d):
     )
 
 
-def trial(case, style):
+def trial(case, style, *, parallelism=None, timeout=540):
     d = b / "runs" / (case + "-" + style)
     prefix = b / "logs" / d.name
-    setup(case, style, d)
+    setup(case, style, d, parallelism)
     cmd = [
         "codex",
         "exec",
@@ -191,7 +202,7 @@ def trial(case, style):
             start_new_session=True,
         )
         try:
-            rc = proc.wait(timeout=540)
+            rc = proc.wait(timeout=timeout)
         except subprocess.TimeoutExpired:
             os.killpg(proc.pid, signal.SIGTERM)
             proc.wait(timeout=30)

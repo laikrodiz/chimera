@@ -8,7 +8,7 @@ Use `brief --inspect` for small, non-sensitive projects. Use `brief` to omit sou
 
 ## Start
 
-For products and multiple capabilities use [ordered tasks](tasks.md). A plan alone is insufficient for a product.
+For products and multiple capabilities use [tasks](tasks.md). The project sets `parallelism` independently of review. For explicit user preferences see [waves](tasks.md#waves). A plan alone is insufficient for a product.
 
 ```json
 {"request":"Exact user task","route":"feature","owns":["src/**","tests/**"],"plan":"Outcome, affected callers, implementation order and checks","risks":[]}

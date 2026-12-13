@@ -43,6 +43,8 @@ def _fence_transition(line, fence_char, fence_len):
 
 DEFAULTS = {
     "version": 1,
+    "parallelism": "off",
+    "independent_review": "auto",
     "knowledge_dirs": ["knowledge", "tasks"],
     "skills_root": ".agents/skills/chimera",
     "base": "main",
@@ -64,6 +66,16 @@ DEFAULTS = {
 }
 
 
+def local_mode(data, key):
+    # YAML 1.1 loaders decode unquoted on and off as booleans.
+    value = data[key]
+    if type(value) is bool:
+        return "on" if value else "off"
+    if value not in ("auto", "on", "off"):
+        raise ChimeraError(f"{key} must be off, auto or on")
+    return value
+
+
 class Policy:
     def __init__(self, data, origin="chimera.yml"):
         if not isinstance(data, dict) or not data:
@@ -80,13 +92,8 @@ class Policy:
         self.workflow = merged.get("workflow", "github")
         if self.workflow not in ("local", "github"):
             raise ChimeraError("workflow must be local or github")
-        # YAML 1.1 loaders decode unquoted on and off as booleans.
-        review = merged.get("independent_review", "auto")
-        if type(review) is bool:
-            review = "on" if review else "off"
-        if review not in ("auto", "on", "off"):
-            raise ChimeraError("independent_review must be off, auto or on")
-        self.independent_review = review
+        self.independent_review = local_mode(merged, "independent_review")
+        self.parallelism = local_mode(merged, "parallelism")
         self.origin = origin
         self.data = merged
         self.knowledge_dirs = self._strings("knowledge_dirs")

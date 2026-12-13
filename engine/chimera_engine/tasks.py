@@ -1,4 +1,4 @@
-"""Ordered product increments. One plan and one combined result review per request."""
+"""Product increments with optional parallel assignments. One plan and one combined result review per request."""
 
 import os
 import re
@@ -159,6 +159,21 @@ def configure(project, job, tree, required):
     job["checkpoint"] = tree
 
 
+def available(job):
+    return unblocked(job) if job["status"] == "BUILD" else []
+
+
+def unblocked(job):
+    """Dependency order only. A preview never authorizes a write."""
+    return [
+        t["id"]
+        for t in job["tasks"]
+        if t["id"] not in job["steps"]
+        and t["id"] not in job.get("workers", {})
+        and set(t["after"]) <= job["steps"].keys()
+    ]
+
+
 def active(job):
     return next((t for t in job["tasks"] if t["id"] not in job["steps"]), None)
 
@@ -185,13 +200,15 @@ def measure(project, tree, task):
 
 
 def diagnosis(report):
+    if report["state"] == "invalid":
+        return f"{report['check']} must execute a Python assertion on an actual result and return normally. Avoid unittest.main() and early exits."
     tail = report["attempts"][-1]["tail"].strip().splitlines()
     return f"{report['check']} {report['state']}: " + (
         tail[-1][-300:] if tail else "see evidence"
     )
 
 
-def advance(project, j, job, tree, name):
+def advance(project, j, job, tree, name, serial_reason=None):
     from .contract import guard
 
     require(
@@ -200,24 +217,41 @@ def advance(project, j, job, tree, name):
     guard(project, job, tree)
     t = active(job)
     require(t and t["id"] == name, "complete the active task first")
+    if job.get("parallelism", "off") != "off" and len(available(job)) > 1:
+        require(
+            is_text(serial_reason),
+            "Multiple tasks ready. Use step ID --serial-reason for sequential work or run wave before editing.",
+        )
     changed = changes(job["checkpoint"], tree)
     require(
         set(changed) <= set(t["owns"]),
         "changes outside active task. Restore them before continuing",
     )
     require(changed or name in job["replay"], "task has no changes")
+    return record(
+        j, job, tree, name, changed, test_step(project, job, tree, name), serial_reason
+    )
+
+
+def test_step(project, job, tree, name):
+    t = next(x for x in job["tasks"] if x["id"] == name)
     distinct(
         project,
         tree,
         [x for x in job["tasks"] if x["id"] in job["steps"] or x["id"] == name],
     )
-    result = measure(project, tree, t)
+    return measure(project, tree, t)
+
+
+def record(j, job, tree, name, changed, result, serial_reason=None):
     if result["state"] != "passing":
         job["step_failure"] = dict(task=name, tree=digest(tree), report=result)
         j.save("failed-step/" + name, job)
         return dict(progress(job), error=diagnosis(result))
     job.pop("step_failure", None)
     job["steps"][name] = dict(tree=digest(tree), changed=changed, report=result)
+    if serial_reason:
+        job["steps"][name]["serial_reason"] = serial_reason
     job["checkpoint"] = tree
     j.save("step/" + name, job)
     return progress(job)
@@ -246,15 +280,47 @@ def reopen(j, job, tree, name):
     return progress(job)
 
 
+def wave_instruction(mode, first):
+    if mode == "on":
+        return "Run wave (python3 .chimera/chimera.py wave) for ready tasks. A read-only .git works. If unavailable, use step ID --serial-reason with the reason."
+    return (
+        f"Prefer sequential work. Edit only {first} and run step {first} --serial-reason with a short reason. "
+        "Only if substantial independent work with stable interfaces clearly saves more time than "
+        "coordination, setup and integration cost, run python3 .chimera/chimera.py wave before editing. "
+        "A read-only .git works."
+    )
+
+
 def progress(job):
     t = active(job)
+    workers = {n: w["root"] for n, w in job.get("workers", {}).items()}
+    ready = available(job)
+    mode = job.get("parallelism", "off")
+    choice = len(ready) > 1 and mode != "off"
+    if workers:
+        action = "Run integrate ID as each Engineer finishes."
+        if ready:
+            action += (
+                " Dispatch newly ready tasks with wave."
+                if mode == "on"
+                else " Add a worker with wave only if the remaining overlap justifies coordination."
+            )
+    elif choice:
+        action = wave_instruction(mode, ready[0])
+    elif t:
+        action = (
+            f"Edit only {t['owns']}. Run python3 .chimera/chimera.py step {t['id']}."
+        )
+    else:
+        action = "Run python3 .chimera/chimera.py check --short for all tasks and integration."
     return dict(
+        parallelism=mode,
         status=job["status"],
+        ready=ready,
+        workers=workers,
         completed=[v["id"] for v in job["tasks"] if v["id"] in job["steps"]],
-        active=t["id"] if t else None,
-        next=f"Edit only {t['owns']}. Run python3 .chimera/chimera.py step {t['id']}."
-        if t
-        else "Run python3 .chimera/chimera.py check --short for all tasks and integration.",
+        active=t["id"] if t and ready and not workers and not choice else None,
+        next=action,
     )
 
 
@@ -305,7 +371,40 @@ def describe(job, out):
         integration=job["integration"],
         active=info["active"],
         completed=info["completed"],
+        ready=info["ready"],
+        parallelism=info["parallelism"],
+        workers=info["workers"],
     )
+    # The Verifier gets the BUILD receipt. The Lead needs the next action before delegation.
+    if out["status"] == "PLAN" and "verifier" in out and info["parallelism"] != "off":
+        pending = unblocked(job)
+        if len(pending) > 1:
+            out["after_approval"] = pending
+            out["next"] += (
+                " After approval, the Lead must choose how to build. "
+                + wave_instruction(info["parallelism"], pending[0])
+            )
+    reasons = {
+        key: step["serial_reason"]
+        for key, step in job["steps"].items()
+        if "serial_reason" in step
+    }
+    if (
+        out["status"] == "PLAN"
+        and "verifier" not in out
+        and info["parallelism"] != "off"
+    ):
+        out["next"] = (
+            "Check dependencies. A final combined test alone does not require sequential work. "
+            "Waves support a read-only .git via a private registry. " + out["next"]
+        )
+    if reasons:
+        out["serial_reasons"] = reasons
+        if out["status"] == "REVIEW" and "verifier" not in out:
+            out["next"] = (
+                "Check serial reasons against the policy and actual work. Waves support a read-only .git. "
+                + out["next"]
+            )
     if job["proof"]:
         out["task_checks"] = {k: v["state"] for k, v in job["proof"]["tasks"].items()}
     if out["status"] == "BUILD":

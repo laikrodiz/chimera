@@ -6,6 +6,11 @@ Sol 6.2 ran four tasks once under each setup. The benchmark used the release pac
 
 ## Totals
 
+<picture>
+  <source media="(max-width: 600px)" srcset="figures/benchmark35-mobile.svg">
+  <img src="figures/benchmark35.svg" width="100%" alt="Bar chart of uncached input plus output tokens for four tasks, each bar split into the bug fix and feature pair and the privacy fix and product pair. Sol alone 60,533. Lean-SDLC 1.48.1 253,476. Chimera 3.4.0 238,742. Chimera 3.5.0 auto 179,729. All setups passed 32 of 32 hidden checks. Extra sessions: 0, 3, 7 and 4. Median time per task: 34.9, 101.0, 103.8 and 76.0 seconds. Final states: no workflow; done with one review pending; four VERIFIED; two CHECKED and two VERIFIED.">
+</picture>
+
 | Setup | Hidden checks | Uncached input + output | All input + output | Output | Input cache hit rate | Extra sessions | Median elapsed |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Sol alone | 32/32 | 60,533 | 427,381 | 4,697 | 86.8% | 0 | 34.9 s |

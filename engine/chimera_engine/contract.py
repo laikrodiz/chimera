@@ -31,6 +31,7 @@ FIELDS = {
     "by",
     "intent",
     "independent_review",
+    "parallelism",
 }
 PLANS = {"feature", "product"}
 COMPLETED = {"VERIFIED", "AUTO_VERIFIED", "CANCELLED", "CHECKED"}
@@ -81,6 +82,12 @@ def add_sources(job, data):
 
 def configure(project, job, tree):
     name = job["route"]
+    mode = job.setdefault("parallelism", project.policy.parallelism)
+    require(mode in ("auto", "off", "on"), "parallelism must be off, auto or on")
+    require(
+        project.policy.parallelism != "off" or mode == "off",
+        "project parallelism is off",
+    )
     owns = job["owns"]
     require(owns and all(valid_name(x) for x in owns), "list owned paths")
     for pattern in owns:
@@ -196,6 +203,7 @@ def configure(project, job, tree):
                 "plan_tree",
                 "tasks",
                 "integration",
+                "parallelism",
             )
         }
     )
@@ -232,6 +240,7 @@ def start(project, journal, data, tree):
         id=f"W{journal.seq + 1}",
         generation=1,
         review_requested="independent_review" in data,
+        parallelism=data.get("parallelism", project.policy.parallelism),
         route=name,
         also=sequence(data, "also"),
         lead=by.strip().casefold(),
@@ -291,7 +300,10 @@ def amend(project, journal, job, data, tree):
         "request" in data
         or job["status"] == "ESCALATED"
         or ("independent_review" in data and job["verification"]["enforced"] != "V3")
-        or any(k in data and data[k] != job.get(k) for k in ("tasks", "integration"))
+        or any(
+            k in data and data[k] != job.get(k)
+            for k in ("tasks", "integration", "parallelism")
+        )
         or data.get("plan", job["plan"]) != job["plan"]
         or any(
             v not in job[k]
@@ -324,6 +336,8 @@ def amend(project, journal, job, data, tree):
         )
         original_item = job["requirements"][int(rid[1:]) - 1]
         original_item["superseded_by"] = len(job["messages"])
+    if "parallelism" in data:
+        job["parallelism"] = data["parallelism"]
     for key in ("plan", "tasks", "integration"):
         if key in data:
             job[key] = data[key]

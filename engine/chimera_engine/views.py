@@ -120,6 +120,7 @@ def brief(project, tree, job, inspect):
         if job
         else "IDLE",
         "independent_review": project.policy.independent_review,
+        "parallelism": project.policy.parallelism,
         "guide": guide.read_text(),
         "host_request": bool(os.environ.get("CHIMERA_REQUEST_FILE")),
         "routes": list(routes.ROUTES),
@@ -202,6 +203,9 @@ def receipt(packet):
             "checks",
             "task_checks",
             "verification",
+            "verifier",
+            "parallelism",
+            "ready",
             "next",
         )
         if k in packet

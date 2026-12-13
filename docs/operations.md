@@ -1,14 +1,44 @@
-# Operating Chimera 3.5
+# Operating Chimera 3.7
 
-[Quick start and workflow](../README.md) · [Verification results](validation35.md)
+[Quick start and workflow](../README.md) · [Verification results](validation37.md)
 
 ## Choose independent review
 
-Set `independent_review` in the project policy before a request. Missing settings use `auto`, including on upgrades. The engine reads the policy in `brief`. It includes the policy file in the project snapshot. Changing it during work invalidates the evidence.
+Set `independent_review` in the project policy before a request. If `independent_review` is missing, it defaults to `auto`, including on upgrades. The engine reads the policy in `brief`. It includes the policy file in the project snapshot. Changing it during work invalidates the evidence.
 
 In `auto`, routine local work uses checks and self-inspection. A feature requires a written plan. A risk, incident, release, critical policy or multi-task plan adds independent plan and result review. Use `on` to require both reviews for every change. Use `off` for checks and self-inspection even for a product. Required plans and task checks still apply.
 
 An explicit `"independent_review":"on"` in `start` or `amend` raises the requirement for that job. Only the project owner should change the local policy. A host envelope retains its own review rules and audit selection, including under `off`. A request file by itself only binds the original message.
+
+When independent review is required, the Lead starts a fresh subagent from the `verifier` assignment in the response. Use `title` for display names (`Verifier Plan`, `Verifier Result`) or `name` for native task names (`verifier_plan`, `verifier_result`). Append a number if a name is taken. Give each Verifier the original task, project root and `review --inspect` command. The reviewer supplies its own findings. Keep the actual host identity for `by` and `witness`. Display names do not authenticate the reviewer. Required reviews remain pending if the host cannot provide a separate reviewer.
+
+## Parallel worktrees
+
+In `chimera.yml`, `parallelism` defaults to `off`, including when an older policy omits the key. Upgrades keep explicit settings. A 3.6 project with `auto` keeps `auto`. To allow Engineers, set `parallelism` to `auto` or `on` before starting work. This does not change `independent_review`. Honor a user's explicit preference by supplying `parallelism` in `start` or `amend`. The project setting `off` blocks parallel work even if a request asks for it.
+
+- `auto` favors sequential work. Use a wave only when the time saved by overlapping work clearly exceeds setup, coordination, integration and likely rework. Consider the remaining work after each step or integration. The number of modules alone cannot establish a benefit.
+- `off` disables the `wave` command. The Lead uses sequential steps.
+- `on` directs the Lead to dispatch all ready tasks that can run together. Use sequential execution only if workers are unavailable or parallel work is unsafe.
+
+For `auto` and `on`, the Lead can see `after_approval` in a plan that will unlock multiple tasks. This preview does not authorize edits. In BUILD, if at least two tasks are ready, use `wave` before editing or supply the actual reason for a sequential step. For example, use `step ID --serial-reason "No available worker slots"` if the host has no free slots. The engine rejects an empty reason and records the reason in the step evidence. The result Verifier sees `serial_reasons` when review applies. Chimera cannot determine whether a reason is true. A single ready task can proceed directly.
+
+In a local Git project with a commit, give each task a unique ID and literal file paths. Use `after` for all prerequisites, including earlier owners of the same files. Settle shared interfaces and allocate separate ports and other shared resources. The engine cannot infer semantic dependencies. Keep one Lead in the original project.
+
+Run these commands from that project with `python3 .chimera/chimera.py`.
+
+| Command | Effect |
+| --- | --- |
+| `status` | Shows completed IDs, ready IDs and outstanding worker paths. |
+| `wave [ID ...]` | In BUILD, reserve a subset or all currently ready tasks. Returns one assignment and working directory per task. |
+| `integrate ID` | After the Engineer stops, validate its changes, test the combined candidate and record a passing step. |
+| `release ID` | Withdraw an assignment and leave its worktree intact. The old worktree cannot submit results. |
+| `step ID` | Resume ordinary sequential work with no active assignments. |
+
+The Lead dispatches Engineers through the host. A worktree contains the measured project inputs at dispatch, including earlier accepted changes that have no commit. Ignored dependencies may be missing. Each Engineer must use only its assigned directory and files. Chimera uses a separate bare Git repository under `.chimera/local/engineers.git` for the worker registry. It reads existing commit objects from the project's object directory. The project's Git metadata can remain read-only. Keep that object directory in place during the run. Engineers share the worker registry and local permissions. They do not isolate untrusted processes. A host enforcing permissions must restrict Engineer writes itself. Keep the main project unchanged until integration. Do not stage, commit, switch branches or change the workflow inside a worker.
+
+The journal serializes integration. Chimera compares a worker against its own starting files, then checks the result with the latest accepted files. A conflict, rejected test or changed main project blocks acceptance. Correct the worker and retry. Stop workers before releasing them. Release all outstanding assignments before amending the plan, reopening a task or resuming sequential work. Cancellation invalidates results but preserves worktrees. Inspect retained directories with `git --git-dir=.chimera/local/engineers.git worktree list`. Save any needed files before removing a worktree. A process interruption can leave files on disk. Compare them with the last checkpoint before resuming.
+
+Successful integration normally retires the detached worktree. Extra ignored files or later changes cause Chimera to report the retained path. No stage, commit, branch merge or publication is required. If Git worktrees are unavailable, use sequential steps. Final project, task and integration checks still apply.
 
 ## Configure a trusted host
 
@@ -52,7 +82,7 @@ Earlier three-field host envelopes on unpinned installations remain in shadow mo
 Keep one parent request in each working directory. Break a product into at least two capabilities before editing. A task records a feature, an exact source quote, a measurable outcome, assigned files, dependencies and a check. A feature can have several tasks. Use one task list for other work with independently useful parts. A single ordinary repair does not need a task list. See the [schema and commands](../.agents/skills/chimera/references/tasks.md).
 
 1. The engine requires an ordered list and a separate integration check. Dependencies must point to earlier tasks. Shared files require an explicit dependency. Task paths can add risk controls before plan approval. If PLAN applies, one reviewer checks the whole plan.
-2. The lead implements one active task at a time. Use `permit PATH` for pre-write checks. Use `step ID` to validate changed files and run that task's check. A failed step stays active. View the last failed report with `evidence`. The journal keeps earlier attempts.
+2. By default the Lead implements one task at a time. If Engineers are enabled, follow [parallel worktrees](#parallel-worktrees). Use `permit PATH` for pre-write checks. Use `step ID` to validate changed files and run that task's check. A failed step stays active. View the last failed report with `evidence`. The journal keeps earlier attempts.
 3. After the last step, `check` checks the combined tree. It runs each task check on those files and runs the integration check. It reuses the result of a project check already run on the identical tree in this pass. It rejects duplicate commands or identical assertion files. If REVIEW applies, a fresh reviewer must cover every task and the combined outcome.
 4. To revise a completed task, restore unrecorded edits and run `reopen ID` before making the change. Earlier files stay on disk. This clears progress from that task forward. A changed plan requires an amendment, new task checks and any required plan approval.
 
@@ -92,7 +122,7 @@ We tested a fresh 1.4 software project from [the previous main branch](https://g
 
 1. Complete outstanding reviews with the existing version. Keep a backup of the entire project, including local history.
 2. If you rely on the protected GitHub workflow, task commands or worktree manager, keep that installation. This release covers local execution only.
-3. For a local migration, initialize 3.5 in a separate empty project. Copy your deliverables and tests into it. Keep the new runtime and skill. Merge your own project instructions, policy, and checks by hand, omitting obsolete workflow instructions.
+3. For a local migration, initialize 3.7 in a separate empty project. Copy your deliverables and tests into it. Keep the new runtime and skill. Merge your own project instructions, policy, and checks by hand, omitting obsolete workflow instructions.
 4. Review the project records and exclusions. Run `doctor`, the project test command, and a representative task in the new project. Compare the results before switching. Keep historical approvals in the old copy.
 
 ### From 2.x and 3.x local projects

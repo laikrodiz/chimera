@@ -1,38 +1,38 @@
-# Chimera 3.5
+# Chimera 3.7
 
-Chimera is a local workflow for AI coding agents. It saves the original request, checks that edits stay within the approved files, runs your project checks and records the evidence behind each decision.
+Chimera is a local workflow for AI coding agents. It saves your request, checks which files changed, runs your tests and records why the work passed or stopped.
 
-**The agent does the work. A small Python program decides which checks and reviews must pass.** By default the agent checks routine work itself. Riskier or larger work also needs independent reviewers, who check the plan before edits and the result afterwards.
+[Download 3.7.0](https://github.com/laikrodiz/chimera/releases/download/v3.7.0/chimera-3.7.0.zip) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v3.7.0) · [Source](https://github.com/laikrodiz/chimera/tree/v3.7.0) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Routing](#routing) · [Parallel work](#parallel-work-with-waves) · [Benchmark](#sol-62-benchmark)
 
-[Download 3.5.0](https://github.com/laikrodiz/chimera/releases/download/v3.5.0/chimera-3.5.0.zip) · [Source tag v3.5.0](https://github.com/laikrodiz/chimera/tree/v3.5.0) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Who checks the work](#who-checks-the-work) · [Routing](#routing) · [Limits](#what-chimera-can-enforce) · [Benchmark](#sol-62-benchmark)
+## What changed in 3.7
 
-> [!IMPORTANT]
-> **Upgrading from 1.4?** Use a separate copy. The 3.4 installer refused an in-place upgrade of a stock 1.4 project in our release test. This release runs locally. It does not include the old protected GitHub gate or parallel worktree manager. [Read the migration guide](docs/operations.md#upgrading).
+**One Lead builds by default.** Chimera still splits a product into tasks. Each task needs its own check. The combined product must also pass an integration check.
 
-## What changed in 3.5
+**You can run independent tasks in parallel.** Set `parallelism` in `chimera.yml` to `on` to use Engineers whenever possible. Choose `auto` to let the Lead decide whether the time saved justifies the extra work. Each Engineer gets a separate working copy of the project, called a Git worktree. [See how waves work](#parallel-work-with-waves).
 
-- **One review setting.** `independent_review: auto | off | on` in `chimera.yml` chooses who checks the work. `auto` is the default, including after upgrades.
-- **Routine work can skip independent review.** In `auto`, the engine returns `CHECKED` after project checks pass. The agent then inspects the result.
-- **Reviewers can ask for a missing decision.** The `CLARIFY` verdict stops work until the agent records your answer.
-- **Requests can add reviews.** A single request can ask for both reviews. The engine rejects any attempt to lower review. Host contracts keep their own rules.
+**Review is a separate decision.** The default `independent_review: auto` lets the Lead inspect routine changes after project checks pass. For larger or riskier work, the engine can require a fresh Verifier for the plan and another for the result. The same rules apply to both build modes.
+
+**Upgrades keep your settings.** New projects and policies without a `parallelism` setting use `off`. If you set `parallelism: auto` in 3.6, the installer keeps it.
 
 ## How it works
 
-Chimera divides the work among three roles.
+The Lead coordinates the work through the host's agent tools.
 
-- **The agent** identifies the work and makes the changes. A trusted host, the program that launches the agent, can fix the work types and files.
+- **The Lead** identifies the work and implements it directly or assigns independent tasks to Engineers. A trusted host, the program that launches the agent, can fix the work types and files.
 - **The Chimera engine** applies fixed rules to the recorded request, files and test results. It decides when work can proceed.
-- **An independent reviewer** checks the plan or the result against the original request when the engine requires review. Each review needs a different reviewer.
+- **Engineer** builds one assigned task in a separate worktree. Its title includes the task ID, for example `Engineer import`.
+- **Verifier Plan** checks the proposed scope, risks and tests against the original request before edits.
+- **Verifier Result** checks the combined result against the request and independently tests software. The Lead starts a fresh Verifier for each required review. A builder cannot verify its own work.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/figures/overview-mobile.svg">
-  <img src="docs/figures/overview.svg" width="100%" alt="Three lanes: agent, engine and independent reviewer. The agent declares the work. The engine records and combines duties, then decides whether a plan review is needed. If so, a reviewer approves the plan before any edit. The agent builds only in the declared files. The engine checks scope, rules and project tests. If result review is needed, a fresh reviewer checks the result; otherwise the agent inspects it and the status is CHECKED. Either reviewer can pause work with CLARIFY. Finish confirms the evidence still matches the files. Final statuses are CHECKED, VERIFIED and AUTO_VERIFIED. FAILED, STALE, UNKNOWN, CLARIFY and ESCALATED send the work back.">
+  <img src="docs/figures/overview.svg" width="100%" alt="The Lead routes the request. The engine combines the requirements and decides whether Verifier Plan must approve the work. The Lead builds alone or assigns Engineers. The engine checks files, rules and tests. When required, Verifier Result checks the combined work. Chimera checks that the evidence is current before it accepts the result.">
 </picture>
 
 1. **Declare.** The agent states the work types, risks and files it will change, and writes a plan when one is required. A read-only request ends here with an answer and no edits.
 2. **Record and combine.** The engine saves the exact request and a snapshot of the project. It adds duties from file paths, project rules and the host, then decides which reviews apply.
 3. **Plan review.** If the status is `PLAN`, a reviewer must approve the plan before any edit. A rejected plan goes back to the agent.
-4. **Build.** The status is `BUILD`. The agent edits only the declared files.
+4. **Build.** In `BUILD`, the Lead works through the approved tasks in order. If project policy allows [parallel work](#parallel-work-with-waves), Engineers can implement independent tasks in separate worktrees. Each builder edits only the assigned files.
 5. **Check.** The engine confirms that only declared files changed. It runs project checks and exact rules, such as preserving a function signature. For a bug, it restores each affected source file in a temporary copy, and the new regression test must fail. A failed check returns the work to the agent. A change that reveals a new risk stops work (`ESCALATED`) until the agent restores the affected files and amends the plan.
 6. **Inspect the result.** For `CHECKED`, the agent compares the work with the original request and its exclusions. For `REVIEW`, a fresh reviewer must cover every required item and test software independently.
 7. **Finish.** The engine checks that the evidence still matches the files. A later change makes the evidence `STALE`. The agent reports the result, the checks and any gaps.
@@ -41,10 +41,11 @@ Chimera divides the work among three roles.
 
 ## Who checks the work
 
-Set one option in `chimera.yml` before starting work.
+Set these options in `chimera.yml` before starting work. The table below describes `independent_review`. [Parallelism](#parallel-work-with-waves) controls only the Engineers.
 
 ```yaml
 independent_review: auto
+parallelism: off
 ```
 
 <picture>
@@ -139,7 +140,33 @@ A product needs at least two distinct capabilities. The agent breaks them into o
   <img src="docs/figures/tasks.svg" width="100%" alt="Example: a lending library request becomes three ordered tasks: checkout, returns after checkout, and active loans after both. Each task has a quote from the request, an expected result, its own files and its own check, which must pass before the next task starts. A combined check reruns every task check on the final files and a separate integration test checks that a returned book can be borrowed again and appears once in the loan list. In auto and on, one reviewer approves the whole plan and a fresh reviewer checks every task and the combined result. The engine checks structure, not whether the tasks cover everything.">
 </picture>
 
-Passing the three task checks alone cannot complete the product. A failed step stays active until it passes. To revise a finished task, the agent reopens it, which clears progress from that task onwards. A list with several tasks always gets both reviews in `auto`. The engine checks the structure of the list. It cannot tell whether the list covers every capability you intended or whether a test is superficial. [See the task format](.agents/skills/chimera/references/tasks.md).
+This example runs sequentially because each task depends on the preceding one. Passing the three task checks alone cannot complete the product. A failed step stays active until it passes. To revise a finished task, the agent reopens it, which clears progress from that task onwards. A list with several tasks always gets both reviews with `independent_review: auto`. The engine checks the structure of the list. It cannot tell whether the list covers every capability you intended or whether a test is superficial. [See the task format](.agents/skills/chimera/references/tasks.md).
+
+### Parallel work with waves
+
+| `parallelism` | How the Lead builds |
+| --- | --- |
+| `off` (default) | The Lead implements each task in order. Chimera rejects worktree requests. |
+| `auto` | Prefer sequential work. Start Engineers only for a clear time benefit with independent tasks and stable interfaces. |
+| `on` | Run independent tasks together within host capacity. If parallel work is unavailable or unsafe, record the reason for sequential execution. |
+
+Chimera calculates which tasks are ready from their declared dependencies. It shows the Lead which tasks can start after plan approval. It checks again after each accepted task. In `auto` and `on`, if two or more tasks are ready, Chimera requires a wave or a reason for a sequential step. When result review applies, the Verifier gets that reason.
+
+The Lead judges effort and whether the interfaces are settled. The host must allow subagents. A user can request sequential work for one job or ask for waves where project policy permits them.
+
+Suppose a project uses `parallelism: on` and needs five independent modules, A through E. Module F needs A. Module G needs B and C. The Lead declares these dependencies in `after` and lists each task's files in `owns`. Shared interfaces must be settled first.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/figures/waves-mobile.svg">
+  <img src="docs/figures/waves.svg" width="100%" alt="Five Engineers start tasks A through E. F can start when A passes integration. G waits for B and C. D and E can continue while F and G run.">
+</picture>
+
+1. After any required plan approval, `wave` prepares five detached Git worktrees. The Lead uses the host to launch one Engineer per worktree. If the host has fewer slots, the Lead can request a subset, for example `wave A B C`.
+2. When A finishes, `integrate A` checks ownership and tests A on a copy of the latest combined files. If the test passes, Chimera applies only A's changes. The Lead can run `wave F` immediately.
+3. When B and C both pass, G becomes ready. D and E can keep working. If an integration fails, the worker keeps its files for correction. Dependent tasks wait.
+4. The Lead runs the normal combined checks and completes the same review process as for sequential tasks. The agent that wrote the code cannot independently approve it.
+
+Chimera sets no fixed limit on Engineers. Each worktree needs disk space and each agent uses tokens. Use sequential steps for small changes, uncertain interfaces, or hosts without authorized parallel work. [Commands and recovery](docs/operations.md#parallel-worktrees)
 
 ## Verification levels
 
@@ -169,17 +196,21 @@ You need Python 3.10 or later, PyYAML, and an agent that can read project instru
 
 ### Install in a project
 
-Download and extract the release on macOS or Linux, then set `PROJECT` to an existing project directory. Keep the Python environment active when you run the agent.
+Download [chimera-3.7.0.zip](https://github.com/laikrodiz/chimera/releases/download/v3.7.0/chimera-3.7.0.zip). GitHub’s automatic source archives have a different layout. On macOS or Linux, open a terminal in the download directory and run these commands.
 
 ```sh
-curl -fLO https://github.com/laikrodiz/chimera/releases/download/v3.5.0/chimera-3.5.0.zip
-python3 -m zipfile -e chimera-3.5.0.zip chimera-3.5.0
-python3 -m venv .venv
-. .venv/bin/activate
-python3 -m pip install -r chimera-3.5.0/chimera/scripts/requirements.txt
+python3 -m zipfile -e chimera-3.7.0.zip chimera-3.7.0
+PACKAGE="$PWD/chimera-3.7.0/chimera/scripts"
+python3 -m venv chimera-3.7.0/.venv
+. chimera-3.7.0/.venv/bin/activate
+python3 -m pip install -r "$PACKAGE/requirements.txt"
+```
 
+Keep this environment active when you run the agent. For a new installation, set `PROJECT` to an existing project directory. For an existing installation, follow the [upgrade steps](#upgrade-a-2x-or-3x-project).
+
+```sh
 PROJECT="/absolute/path/to/your/project"
-python3 chimera-3.5.0/chimera/scripts/tools/chimera.py --root "$PROJECT" init --kind software
+python3 "$PACKAGE/tools/chimera.py" --root "$PROJECT" init --kind software
 cd "$PROJECT"
 python3 .chimera/chimera.py doctor
 ```
@@ -190,15 +221,18 @@ The installer adds local instructions, a project policy in `chimera.yml`, the sh
 
 ### Upgrade a 2.x or 3.x project
 
-Finish or cancel open work first, back up the project and try the upgrade on a copy.
+> [!IMPORTANT]
+> **Upgrading from 1.4?** Use a separate copy. Chimera 3.7 runs locally. It does not include the old protected GitHub gate or branch manager. [Read the migration guide](docs/operations.md#upgrading).
+
+Finish or cancel open work. Back up the project. After you extract the package and activate the environment above, try the upgrade on a copy.
 
 ```sh
-python3 chimera-3.5.0/chimera/scripts/tools/chimera.py --root /path/to/copy init --upgrade
+python3 "$PACKAGE/tools/chimera.py" --root /path/to/copy init --upgrade
 cd /path/to/copy
 python3 .chimera/chimera.py doctor
 ```
 
-The installer keeps your policy and local history. It refuses unfinished work, protected GitHub projects, custom skill locations and unrecognized managed files. A missing `independent_review` setting means `auto`. Set it to `on` before new work if you need both reviews on every change. [Read the upgrade notes](docs/operations.md#from-2x-and-3x-local-projects).
+The installer keeps your policy and local history. It refuses unfinished work, protected GitHub projects, custom skill locations and unrecognized managed files. Missing `parallelism` defaults to `off`. Missing `independent_review` defaults to `auto`. Set `independent_review` to `on` before new work if you need both reviews on every change. [Read the upgrade notes](docs/operations.md#from-2x-and-3x-local-projects).
 
 ### Connect your tests
 
@@ -216,16 +250,14 @@ Run the command once and confirm it finds the intended tests. Then start your ag
 
 ### Try it without changing your project
 
-From the source tag, build the package and run the demo. It creates a temporary project and simulates a trusted launcher. It does not call an AI model.
+From the source checkout, build the package and run the demo. It creates a temporary project and simulates a trusted launcher. It does not call an AI model.
 
 ```sh
-git clone --branch v3.5.0 https://github.com/laikrodiz/chimera.git
-cd chimera
 python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install -r requirements.txt
 python3 package.py
-python3 evals/demo34.py ../chimera-3.5.0.zip
+python3 evals/demo34.py ../chimera-3.7.0.zip
 ```
 
 The demo verifies an exact replacement, changes the file again and checks that the old approval fails. Look for `AUTO_VERIFIED` and `Changed result blocked.`
@@ -248,32 +280,33 @@ Run `python3 .chimera/chimera.py status` to resume work. Use `evidence` to inspe
 
 ## What the tests showed
 
-Both the source and packaged test runs passed all 156 tests. The suite includes 867 routing combinations across the three settings. Two routing tests use the source modules in both runs. Six Sol 6.2 trials finished through the expected path, and a blind plan review stopped with `CLARIFY` for a missing user decision. [Read the 3.5 verification report](docs/validation35.md).
+All **204 tests** passed from source and again with the packaged command. Two routing tests use the source modules in both runs. Upgrade tests covered five project types from 3.5 and 3.6. A seven-task test checked that five Engineers could work at once and that dependent tasks waited for their prerequisites.
+
+[Validation report](docs/validation37.md) · [Test evidence](https://github.com/laikrodiz/chimera/releases/download/v3.7.0/chimera-3.7-evidence.zip) · [SHA-256 checksums](https://github.com/laikrodiz/chimera/releases/download/v3.7.0/SHA256SUMS)
 
 ### Sol 6.2 benchmark
 
-We ran four small Python tasks once each with Sol alone, Lean-SDLC 1.48.1, Chimera 3.4.0 and Chimera 3.5.0 with the default `auto`. The tasks were a bug fix, a feature, a privacy fix and a product with two capabilities. All 16 runs used `gpt-6.2-sol` at medium effort. Each setup passed all 32 hidden checks, eight per task.
-
-The main measure is **uncached input plus output tokens**. We subtracted cached input from total input and added output for the lead and all helper sessions. Actual charges depend on pricing and cache reuse.
+We ran each of three Python projects once with the default `off` and once with `parallelism: on`. Each pair used the same request, checks and review policy. The Lead and all helpers used `gpt-6.2-sol` at medium effort. **All six runs passed the external checks and finished as `VERIFIED`.**
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/figures/benchmark-mobile.svg">
-  <img src="docs/figures/benchmark.svg" width="100%" alt="Bar chart of uncached input plus output tokens for four tasks, each bar split into the bug fix and feature pair and the privacy fix and product pair. Sol alone 60,533. Lean-SDLC 1.48.1 253,476. Chimera 3.4.0 238,742. Chimera 3.5.0 auto 179,729. All setups passed 32 of 32 hidden checks. Extra sessions: 0, 3, 7 and 4. Median time per task: 34.9, 101.0, 103.8 and 76.0 seconds. Final states: no workflow; done with one review pending; four VERIFIED; two CHECKED and two VERIFIED.">
+  <img src="docs/figures/benchmark.svg" width="100%" alt="Across three projects, sequential runs took 788.09 seconds and used 302,508 tokens. Parallel runs took 671.23 seconds and used 358,594 tokens. The sequential transit run included an extra review.">
 </picture>
 
-| Setup | Hidden checks | Uncached input + output | Extra sessions | Median time | Final states |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Sol alone | 32/32 | 60,533 | 0 | 34.9 s | No workflow |
-| Lean-SDLC 1.48.1 | 32/32 | 253,476 | 3 | 101.0 s | Done, one review pending |
-| Chimera 3.4.0 | 32/32 | 238,742 | 7 | 103.8 s | 4 `VERIFIED` |
-| Chimera 3.5.0 auto | 32/32 | 179,729 | 4 | 76.0 s | 2 `CHECKED`, 2 `VERIFIED` |
+Parallel runs used **18.5% more tokens** in total. We counted uncached input and output for the Lead and all helpers, including retries. Total elapsed time fell 14.8%. A faulty test in the sequential transit review caused an extra independent review. The code stayed the same. That delay accounts for much of the time difference.
 
-- Chimera 3.5 used 24.7% fewer tokens than 3.4 and 29.1% fewer than Lean. Sol alone used the fewest. Chimera 3.5 used about three times as many.
-- For the bug fix and the feature together, 3.5 skipped independent review and used 49.4% fewer tokens than 3.4. For the privacy fix and product, both versions used two reviewers per task. Across those two tasks, 3.5 used 11.6% fewer tokens.
-- On the product, 3.5 used more tokens and more time than 3.4. On the privacy fix it used more uncached tokens than Lean.
-- The runs overlapped in time, so treat the median times as rough.
+To compare the build itself, we measured from plan approval to the start of the first result review.
 
-**Limits.** This is four small tasks with one run each, on one model. The approval requirements differed. Sol alone had no approval step. Lean deferred one review. Chimera's `CHECKED` means no independent approval. The results describe these tasks only. They do not show general quality, cost or speed. [Read the full benchmark](docs/benchmark35.md) or [download the per-run data](docs/benchmark35.csv). The earlier 3.4 host experiment is in [docs/validation.md](docs/validation.md).
+| Build | One Lead | Parallel Engineers |
+| --- | ---: | ---: |
+| Two string helpers | 31.08 s | 75.36 s |
+| Studio scheduling | 104.56 s | 92.13 s |
+| Transit analysis | 149.18 s | 165.06 s |
+| **Total** | **284.82 s** | **332.55 s** |
+
+Only the scheduling project reached result review sooner with Engineers. These three pairs do not establish when parallel work will save time. This is why Chimera starts with one Lead and lets each project decide.
+
+[Method and limitations](docs/validation37.md#final-37-comparison) · [All 15 runs, including the baseline and candidate](docs/benchmark37.csv) · [3.6 selection tests](docs/validation36.md) · [Earlier 3.5 comparison with Sol alone, Lean-SDLC and 3.4](docs/benchmark35.md)
 
 ## Further reading
 

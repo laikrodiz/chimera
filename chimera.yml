@@ -1,6 +1,7 @@
 # Local checks for Chimera itself. Use `python3 .chimera/chimera.py init --kind <kind>` to generate a policy for another project.
 version: 1
 workflow: local
+planning: required
 knowledge_dirs: [knowledge, tasks]
 skills_root: ".agents/skills/chimera"
 base: main

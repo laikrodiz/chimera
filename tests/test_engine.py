@@ -212,16 +212,16 @@ class Package(unittest.TestCase):
                 if anchor:
                     self.assertIn(anchor, headings_of(dest), f"{md}: broken anchor {target}")
 
-    def test_common_routes_in_skill_md_resolve(self):
+    def test_common_routes_in_routing_reference_resolve(self):
         import re
         policy = Project(PACKAGE).policy
-        skill_text = (PACKAGE / ".agents" / "skills" / "chimera" / "SKILL.md").read_text(encoding="utf-8")
+        skill_text = (PACKAGE / ".agents" / "skills" / "chimera" / "references" / "routing.md").read_text(encoding="utf-8")
         section = skill_text.split("### Common routes", 1)[1].split("\n## ", 1)[0]
         routes = sorted(set(re.findall(r"\b([a-z][a-z0-9-]*/[a-z][a-z0-9-]*)\b", section)))
         self.assertGreaterEqual(len(routes), 15)
         for route in routes:
             resolved = policy.resolve_skill(PACKAGE, route)
-            self.assertNotIn("error", resolved, f"SKILL.md route {route}: {resolved}")
+            self.assertNotIn("error", resolved, f"routing.md route {route}: {resolved}")
 
     def test_claude_stub_matches_canonical_and_no_symlinks_or_ds_store(self):
         import re

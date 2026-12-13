@@ -19,12 +19,16 @@ from chimera_engine.records import Project, set_field
 
 
 def run_cli(*args, cwd=None):
-    return subprocess.run(
+    proc = subprocess.run(
         [sys.executable, str(PACKAGE / "tools" / "chimera.py"), *args],
         cwd=cwd or PACKAGE,
         capture_output=True,
         text=True,
     )
+    if not proc.returncode and "init" in args and "--kind" in args:
+        from helpers import legacy_policy
+        legacy_policy(args[args.index("--root") + 1] if "--root" in args else cwd)
+    return proc
 
 
 def git_init(repo: Path):
@@ -612,7 +616,8 @@ class Chimera130Tests(unittest.TestCase):
             self.assertIn("Wave 1", board.stdout)
             self.assertIn("Needs you:", board.stdout)
             self.assertIn("Needs me:", board.stdout)
-            self.assertIn("start TASK-001 TASK-003", board.stdout)
+            self.assertIn("ready TASK-001 TASK-003", board.stdout)
+            self.assertNotIn("start TASK-001 TASK-003", board.stdout)
 
             # Taskless scout brief
             b_scout = run_cli("--root", tmp, "brief", "--role", "scout", "--question", "Where is routing handled?")
@@ -1985,7 +1990,7 @@ class Chimera130Tests(unittest.TestCase):
                 self.assertIn("default for manual criteria", r.stderr)
             br = run_cli("--root", tmp, "brief", "TASK-001", "--role", "verifier")
             self.assertEqual(br.returncode, 0, br.stderr)
-            self.assertIn("Tell the user: dispatching a fresh Verifier for TASK-001", br.stderr)
+            self.assertIn("Tell the user: prepared a brief for a fresh Verifier for TASK-001", br.stderr)
             ob = run_cli("--root", tmp, "observe", "TASK-001", "AC-1", "pass", "Loop played in Chrome", "--by", "verifier", "--revision", rev)
             self.assertEqual(ob.returncode, 0, ob.stdout + ob.stderr)
             self.assertIn("Tell the user: TASK-001/AC-1 recorded PASS by verifier", ob.stdout)
@@ -2089,7 +2094,7 @@ class Chimera130Tests(unittest.TestCase):
             # brief prints its Tell-the-user line on stderr, outside the pasteable subagent prompt
             br = run_cli("--root", tmp, "brief", "TASK-001", "--role", "verifier")
             self.assertNotIn("Tell the user:", br.stdout)
-            self.assertIn("Tell the user: dispatching a fresh Verifier", br.stderr)
+            self.assertIn("Tell the user: prepared a brief for a fresh Verifier", br.stderr)
 
     def test_v137_literal_evidence_cannot_cover_code(self):
         feat_md = "---\nid: FEAT-001\ntype: feature\ntitle: T\nsummary: s.\nstatus: active\nowner: lead\n---\n"

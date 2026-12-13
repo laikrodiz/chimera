@@ -9,7 +9,7 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
-from helpers import PACKAGE, FakePlatform, Repo, run_cli
+from helpers import PACKAGE, FakePlatform, Repo, run_cli, legacy_policy
 from chimera_engine import VERSION
 from chimera_engine.gate import run_gate
 from chimera_engine.local_work import finish, start, state_dir
@@ -55,6 +55,7 @@ class MultiAgentAndUpgrade(unittest.TestCase):
             local = [sys.executable, str(repo / ".chimera" / "chimera.py")]
 
             # Configure real check
+            legacy_policy(repo)
             yml = (repo / "chimera.yml").read_text(encoding="utf-8")
             yml = re.sub(r"^always:.*$", "always: [smoke]", yml, flags=re.M)
             yml = re.sub(
@@ -171,6 +172,7 @@ class MultiAgentAndUpgrade(unittest.TestCase):
             ng = td / "ng"
             ng.mkdir()
             self.assertEqual(run_cli("--root", str(ng), "init", "--kind", "software").returncode, 0)
+            legacy_policy(ng)
             yml = (ng / "chimera.yml").read_text(encoding="utf-8")
             yml = yml.replace("checks:\n", "checks:\n  ok:\n    command: [python3, -c, \"print('ok')\"]\n    covers: [\"src/**\"]\n")
             (ng / "chimera.yml").write_text(yml, encoding="utf-8")
@@ -202,6 +204,7 @@ class MultiAgentAndUpgrade(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.assertEqual(run_cli("--root", tmp, "init", "--kind", "document").returncode, 0)
+            legacy_policy(root)
             (root / "knowledge/rules").mkdir(parents=True, exist_ok=True)
             (root / "knowledge/rules/RULE-001.md").write_text(
                 "---\nid: RULE-001\ntype: rule\ntitle: Clean\nsummary: Clean.\nstatus: active\nauthority: Owner\nsource: Policy\n---\n",

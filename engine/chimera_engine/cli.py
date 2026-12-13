@@ -18,12 +18,12 @@ from .adapters import get_platform
 from .context import closure, render
 from .fingerprint import compute, explain
 from .gate import rank, run_gate
-from . import profiles
+from . import profiles, planning
 from . import parallel_run
 from .policy import Policy, _fence_transition
 from .records import (
-    CHAIN, FINISHED, LINKS, PRUNE_DIRS, RECORD_FOLDERS, TYPES, Project, ChimeraError, record_folder,
-    as_date, find_drift, find_rule_drift, git, is_git, is_text, load_yaml, matches,
+    CHAIN, FINISHED, LINKS, RECORD_FOLDERS, TYPES, Project, ChimeraError, record_folder,
+    as_date, git, is_git, is_text, load_yaml, matches,
     matches_owns, path_matching_rules, patterns_overlap, set_field,
 )
 from .verify import verify_task
@@ -612,7 +612,7 @@ def cmd_check(project, args):
 def _print_run_board(project):
     """Print an at-a-glance run board for all open/recent tasks and active integration runs."""
     from .gate import readiness
-    from .local_work import finish_status, state_dir, working_files
+    from .local_work import finish_status, working_files
 
     warn_broken(project)
     run = parallel_run.load_run(project.root)
@@ -743,7 +743,8 @@ def _print_run_board(project):
                 safe_wave.append(t.id)
                 held.append((t, owns))
         if safe_wave:
-            needs_me.append(f"start {' '.join(safe_wave)}")
+            action = "start" if len(safe_wave) == 1 else "ready"
+            needs_me.append(f"{action} {' '.join(safe_wave)}")
 
     if building_ids:
         needs_me.append(f"finish {' '.join(building_ids)}")
@@ -819,6 +820,7 @@ def cmd_move(project, args, claim=False):
             last, fresh = finish_status(project, task, files=snap)
             if last is None or last.get("result") != "verified" or not fresh:
                 raise ChimeraError(f"delivery needs a fresh verified finish for {task.id}; run finish {task.id}")
+            planning.require_combined_finish(project, task, snap)
             pending_sib = unverified_sibling_exemptions(project, task, files=snap)
             if pending_sib:
                 shown = ", ".join(pending_sib[:5]) + (f" (+{len(pending_sib) - 5} more)" if len(pending_sib) > 5 else "")
@@ -1186,11 +1188,18 @@ def cmd_doctor(root, today=None):
         except (ChimeraError, OSError, UnicodeError, ValueError) as exc:
             err(f"skill: invalid {skills_clean}/SKILL.md: {exc}")
         else:
-            broken_links = [raw for raw, file_part in _local_markdown_links(canonical_text)
-                            if not (canonical_skill.parent / file_part).is_file()]
-            for link in broken_links:
-                err(f"skill: broken link in {skills_clean}/SKILL.md -> {link}")
-            if not broken_links:
+            sources = [(canonical_skill, canonical_text)]
+            routing = canonical_skill.parent / "references/routing.md"
+            if routing.is_file() and "references/routing.md" in canonical_text:
+                try:
+                    sources.append((routing, routing.read_text(encoding="utf-8-sig")))
+                except (OSError, UnicodeError) as exc:
+                    err(f"skill: cannot read routing reference: {exc}")
+            for source, text in sources:
+                for link, file_part in _local_markdown_links(text):
+                    if not (source.parent / file_part).is_file():
+                        err(f"skill: broken link in {source.name} -> {link}")
+            if not errors:
                 ok(f"skill: {skills_clean}/SKILL.md valid")
 
     rec_errors, rec_warnings = project.issues()
@@ -1365,6 +1374,8 @@ def cmd_init(root, args):
             raise ChimeraError("chimera.yml not found; run init --kind <kind> for a new project")
         policy = Policy(load_yaml(target.read_text(encoding="utf-8"), "chimera.yml"))
         skills_root = args.skills_root if args.skills_root is not None else policy.skills_root
+        if policy.workflow == "local" and "planning" not in policy.data:
+            print("This policy predates 1.5. Add planning: required to chimera.yml to require plans for new tasks.")
         updated = _bootstrap_runtime(root, skills_root, upgrade=True)
         bridges = _write_agent_bridges(root, skills_root)
         # Keep Claude skill stub description in sync with the upgraded canonical SKILL.md.
@@ -1443,6 +1454,9 @@ def cmd_init(root, args):
     task_dir = record_folder("task", new_policy)
     print(f"Initialized a {args.kind} project, {shape if workflow == 'github' else 'local'}: {', '.join(created)}, knowledge/ (tasks in {task_dir}/).")
     if workflow == "local":
+        if new_policy.code_requires_command_check:
+            from .local_work import save_test_baseline
+            save_test_baseline(Project(root))
         print("Local workflow: configure project checks in chimera.yml and run finish after changes.")
     else:
         print("Configure the GitHub gate and branch rules as described in README.md.")
@@ -1558,7 +1572,7 @@ def cmd_ready(project, args):
         if len(wave) == 1 and not active and not external_active:
             print("Ready (single task — Lead builds directly):")
         else:
-            print("Parallel wave (safe to dispatch together):")
+            print("Parallel candidates. Use sequential work unless interfaces are settled and overlap saves more time than coordination:")
         for t in wave:
             owns = _task_owns(t)
             scope = ", ".join(owns) if owns else "no owns: declared (build directly)"
@@ -1625,7 +1639,11 @@ def cmd_brief(project, args):
                 active_siblings.append(
                     f"  - {other.id}: {other.meta.get('title')} | owns: {sib_owns} | outcome: {sib_outcome}"
                 )
-        if is_git(project.root):
+        worker = project.root / ".chimera/local/work" / task.id / "engineer"
+        if local_wf and (worker.parent / "wave.json").exists():
+            write_rules = f"Work only in {worker}. Edit only owned files. No commits, workflow commands or edits to project policy."
+            report = "Return changed files, checks and results. The Lead runs collect."
+        elif is_git(project.root):
             c = closure(project, task.id)
             rec_paths = [task.path] + [project.get(i).path for i in c.full if i in project.records]
             try:
@@ -1699,6 +1717,9 @@ def cmd_brief(project, args):
     ]
     if rev_tag:
         lines.append(f"Tested revision: {rev_tag}")
+        if planning.path(project, task.id).is_file():
+            lines.append(f"This short revision is for manual observations only. For a plan or result decision "
+                         f"use the full hash from review plan {task.id} or review result {task.id}.")
     lines.extend([
         f"Model profile: {model_tier}",
         f"Writable scope: {writable}",
@@ -1727,10 +1748,10 @@ def cmd_brief(project, args):
         from .local_work import tell_user
         if role == "verifier":
             rev_txt = f" at rev {rev_tag}" if rev_tag else ""
-            tell_user(f"dispatching a fresh Verifier for {task.id}{rev_txt} to check its acceptance criteria independently.",
+            tell_user(f"prepared a brief for a fresh Verifier for {task.id}{rev_txt} to check its acceptance criteria independently.",
                       stderr=True)
         else:
-            tell_user(f"dispatching Engineer {task.id} (owns {', '.join(owns) or 'UNDECLARED'}).", stderr=True)
+            tell_user(f"prepared a brief for Engineer {task.id} (owns {', '.join(owns) or 'UNDECLARED'}).", stderr=True)
     return code
 
 
@@ -1802,6 +1823,42 @@ def build_parser():
     s = sub.add_parser("show", help="one record, or one section of it")
     s.add_argument("id")
     s.add_argument("--section")
+    s = sub.add_parser("plan", help="show context and bind local tasks to the request",
+                       description="Pipe the full request, one obligation per line. Map 1-based lines: [1] on task acceptance criteria. Use product for multiple outcomes, even in one file. Use --integration CHECK for multiple tasks.")
+    s.add_argument("route", choices=planning.ROUTES)
+    s.add_argument("ids", nargs="+")
+    s.add_argument("--also", action="append", default=[], choices=planning.ROUTES)
+    s.add_argument("--integration")
+    s.add_argument("--review", action="store_true", help="require independent plan and result reviews")
+    s.add_argument("--max-chars", type=int)
+    s = sub.add_parser("amend", help="carry a request into new task IDs. Pipe only additions or corrections")
+    s.add_argument("previous", help="one task ID from the old plan")
+    s.add_argument("ids", nargs="+", help="new task IDs")
+    s.add_argument("--reason", required=True)
+    s.add_argument("--supersede", action="append", type=int, default=[], help="replace this current request line")
+    s.add_argument("--also", action="append", default=[], choices=planning.ROUTES)
+    s.add_argument("--integration")
+    s.add_argument("--review", action="store_true")
+    s.add_argument("--max-chars", type=int)
+    s = sub.add_parser("reconcile", help="pipe a JSON map of unchanged record IDs to reasons")
+    s.add_argument("id")
+    s = sub.add_parser("witness", help="pipe independent Python assertions for a software result")
+    s.add_argument("id")
+    s.add_argument("--by", required=True)
+    s.add_argument("--revision", required=True)
+    s.set_defaults(stage="result", approve=False, reject=False)
+    s = sub.add_parser("review", help="inspect a request or record a Verifier decision")
+    s.add_argument("stage", choices=("plan", "result"))
+    s.add_argument("id")
+    s.add_argument("--by")
+    s.add_argument("--revision")
+    verdict = s.add_mutually_exclusive_group()
+    verdict.add_argument("--approve", action="store_true")
+    verdict.add_argument("--reject", action="store_true")
+    s = sub.add_parser("wave", help="prepare isolated copies for active Engineers")
+    s.add_argument("ids", nargs="+")
+    s = sub.add_parser("collect", help="check and integrate one finished Engineer")
+    s.add_argument("id")
     s = sub.add_parser("context", help="everything a task needs, by relationship type")
     s.add_argument("id")
     s.add_argument("--max-chars", type=int)
@@ -1911,6 +1968,21 @@ def main(argv=None):
                 Path(args.report).write_text(json.dumps(result.as_dict(), indent=2, default=str), encoding="utf-8")
             return 0 if result.passed else 1
         project = Project(root, today=today)
+        if args.command == "reconcile":
+            from . import documentation
+            return documentation.reconcile(project, args.id)
+        if args.command in {"review", "witness"}:
+            from . import review
+            return review.run(project, args)
+        if args.command in {"wave", "collect"}:
+            from . import rolling
+            return rolling.wave(project, args.ids) if args.command == "wave" else rolling.collect(project, args.id)
+        if args.command == "amend":
+            planning.amend(project, args, sys.stdin.read())
+            return 0
+        if args.command == "plan":
+            planning.plan(project, args, sys.stdin.read())
+            return 0
         if args.command in {"start", "finish", "observe"}:
             from . import local_work
             if project.policy.workflow != "local":

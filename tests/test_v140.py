@@ -19,7 +19,11 @@ TASK = ("---\nid: {tid}\ntype: task\ntitle: Doc\nsummary: Write doc.\nstatus: re
 
 
 def run(cli, *args, cwd):
-    return subprocess.run([sys.executable, str(cli), *args], cwd=cwd, capture_output=True, text=True)
+    proc = subprocess.run([sys.executable, str(cli), *args], cwd=cwd, capture_output=True, text=True)
+    if not proc.returncode and "init" in args and "--kind" in args:
+        from helpers import legacy_policy
+        legacy_policy(cwd)
+    return proc
 
 
 SRC = PACKAGE / "tools" / "chimera.py"

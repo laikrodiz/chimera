@@ -71,6 +71,11 @@ class Policy:
         self.workflow = merged.get("workflow", "github")
         if self.workflow not in ("local", "github"):
             raise ChimeraError("workflow must be local or github")
+        if "planning" in data and data["planning"] != "required":
+            raise ChimeraError("planning must be required")
+        self.independent_review = merged.get("independent_review", "auto")
+        if self.independent_review not in ("auto", "on", "off"):
+            raise ChimeraError('independent_review must be auto, "on" or "off"')
         self.origin = origin
         self.data = merged
         self.knowledge_dirs = self._strings("knowledge_dirs")

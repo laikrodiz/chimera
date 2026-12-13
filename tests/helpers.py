@@ -112,3 +112,9 @@ def blocked_with(result, fragment):
 def run_cli(*args, cwd=None, env=None):
     return subprocess.run([sys.executable, str(PACKAGE / "tools" / "chimera.py"), *args], cwd=cwd,
                           capture_output=True, text=True, env={**os.environ, **(env or {})})
+
+
+def legacy_policy(root):
+    """Exercise existing projects whose 1.4 policy predates request planning."""
+    path = Path(root) / "chimera.yml"
+    path.write_text(path.read_text().replace("planning: required\n", ""))

@@ -13,7 +13,7 @@ from unittest import mock
 import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from helpers import PACKAGE, run_cli
+from helpers import PACKAGE, run_cli, legacy_policy
 
 from chimera_engine import local_work
 from chimera_engine.records import Project
@@ -25,6 +25,7 @@ class LocalWork(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.cli("init", "--kind", "software", "--skills-root", str(PACKAGE / ".agents/skills/chimera"))
+        legacy_policy(self.root)
         self.rule = "knowledge/rules/R-MUTE.md"
         self.task = "knowledge/tasks/T-MUTE.md"
         self.record(self.rule, id="R-MUTE", type="rule", title="Mute", summary="Mute the output.",
@@ -556,8 +557,8 @@ class LocalWork(unittest.TestCase):
             self.assertTrue(task_path.is_file())
             task_path.write_text(
                 f"---\nid: {task_id}\ntype: task\ntitle: Draft guide\nsummary: Write guide.\nstatus: ready\n"
-                "owner: owner\nmode: standard\noutcome: Clean guide.\nskills: [build/produce]\nacceptance:\n"
-                "- id: AC-1\n  source: [R-CLEAN]\n  expect: No placeholders.\n  method: automated\n  check: no-placeholders\n---\n",
+                "owner: owner\nmode: standard\noutcome: Clean guide.\nowns: [deliverables/guide.md]\nskills: [build/produce]\nacceptance:\n"
+                "- id: AC-1\n  source: [R-CLEAN]\n  lines: [1]\n  expect: No placeholders.\n  method: automated\n  check: no-placeholders\n---\n",
                 encoding="utf-8",
             )
             (repo / "deliverables").mkdir()
@@ -566,6 +567,8 @@ class LocalWork(unittest.TestCase):
                                  cwd=repo, capture_output=True, text=True)
             self.assertEqual(ctx.returncode, 0, ctx.stdout + ctx.stderr)
             self.assertIn('.agents/skills/chimera/references/build.md (common guidance and section "## produce")', ctx.stdout)
+            subprocess.run([sys.executable, "tools/chimera.py", "plan", "document", task_id],
+                           input="Draft a clean guide.", cwd=repo, capture_output=True, text=True, check=True)
             started = subprocess.run([sys.executable, "tools/chimera.py", "start", task_id],
                                      cwd=repo, capture_output=True, text=True)
             self.assertEqual(started.returncode, 0, started.stdout + started.stderr)

@@ -448,6 +448,11 @@ def finish_fingerprint(project, files, task=None):
         reconciled,
         drift,
     ]
+    if start_path.is_file() and saved.get("plan"):
+        from . import documentation
+        plan = load(start_path.with_name("plan.json"))
+        if "documents" in plan:
+            payload.append(documentation.evidence(project, task, files, changed, plan))
     if rule_drift:
         payload.append(rule_drift)
     if out_of_owns:
@@ -678,6 +683,8 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
     task = project.task(task_id)
     path = state_dir(project) / task.id / "start.json"
     if path.exists() and not restart:
+        from . import planning
+        planning.checked(project, task.id)
         if _ensure_active_status(project, task):
             print(f"Start already saved for {task.id}; repaired task status to active. The original requirements still apply.")
         else:
@@ -698,7 +705,17 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
     for w in warnings:
         if w.startswith(f"{task.id}:"):
             print(f"WARN  {w}")
+    from . import planning
+    plan = planning.checked(project, task.id, starting=snap)
     saved = baseline(project, task, snap)
+    if plan:
+        saved["plan"] = digest(plan)
+        if ("bug" in plan["routes"] and project.policy.code_requires_command_check
+                and any("regression" in c.get("proves", []) for c in task.meta["acceptance"])):
+            from . import regression
+            saved["regression"] = True
+            if not path.exists():
+                regression.capture(project, task, snap, path.parent)
     if restart and path.exists():
         old = load(path)
         stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
@@ -785,6 +802,9 @@ def start_many(project, task_ids, *, restart=False, reason=None):
         raise ChimeraError("--restart requires --reason explaining why the baseline changed")
     tasks = [project.task(tid) for tid in unique_ids]
     snap = working_files(project)
+    from . import planning
+    for task in tasks:
+        planning.checked(project, task.id, starting=snap)
     # Pre-validate every task before mutating any file so batch start is atomic.
     base_errors, _ = project.issues()
     missing = set(project.policy.always) - project.policy.checks.keys()
@@ -938,6 +958,18 @@ def observe(project, task_id, criterion, result, note, *, by=None, tested_revisi
     return 0
 
 
+def test_paths(policy, names):
+    return {p for p in names if matches(p, policy.acceptance_tests) or "tests" in Path(p).parts
+            or Path(p).stem.startswith("test_") or Path(p).stem.endswith(("_test", ".test", ".spec"))}
+
+
+def save_test_baseline(project, files=None):
+    if project.policy.code_requires_command_check:
+        names = test_paths(project.policy, files if files is not None else project.source.files(["."]))
+        save(state_dir(project).parent / "test-inputs.json",
+             {p: files[p] if files is not None else _hash_path(project.root, p) for p in names if not _is_pruned(p)})
+
+
 def direct_changes(project, files):
     if not project.source.git:
         return set(files), False
@@ -1052,7 +1084,7 @@ def _failure_summary(result_dict):
     return f" ({detail[:160]})" if detail else ""
 
 
-def finish(project, task_id=None, *, files=None, shared_cache=None):
+def finish(project, task_id=None, *, files=None, shared_cache=None, integration=None):
     task = project.task(task_id) if task_id else None
     folder = state_dir(project) / (task_id or "_direct")
     prev_report = load(folder / "finish.json") if (folder / "finish.json").is_file() else None
@@ -1144,6 +1176,39 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
         changed, has_diff = direct_changes(project, files)
         policy, problems = direct_policy(project, changed)
 
+    from . import review
+    document_proof = None
+    if task and saved.get("plan"):
+        from . import planning, documentation
+        plan = load(planning.path(project, task.id))
+        if "documents" in plan:
+            members = [project.task(i) for i in plan["tasks"]]
+            affected = set()
+            for member in members:
+                affected.update(_changed_paths(plan["before"][member.id], planning.scope(project, member, files)))
+            documentation.boundaries(members, plan["routes"], plan["documents"],
+                                     documentation.snapshot(project, members), affected)
+            document_proof, missing = documentation.evidence(project, task, files, changed, plan)
+            if missing:
+                gaps.append(f"update descriptions or run reconcile {task.id} with reasons for: " + ", ".join(missing))
+        extra = review.risks(project, changed) - set(plan["routes"])
+        if extra:
+            errors.append("new risk outside plan: " + ", ".join(sorted(extra)) + ". Replan before continuing.")
+    elif task is None and project.policy.data.get("planning"):
+        risks = review.risks(project, changed)
+        if project.policy.code_requires_command_check:
+            tests = test_paths(project.policy, changed)
+            baseline_file = state_dir(project).parent / "test-inputs.json"
+            if has_diff:
+                edited_tests = bool(tests and changed - tests)
+            else:
+                baseline_tests = load(baseline_file) if baseline_file.exists() else {}
+                edited_tests = baseline_tests != {p: files[p] for p in tests}
+            if edited_tests:
+                errors.append("changed tests need a recorded plan for implementation work")
+        if risks or project.policy.independent_review == "on":
+            errors.append("recorded plan required: " + ", ".join(sorted(risks or {"independent review"})))
+
     if changed:
         by_path = {r.path: r.type for r in project.records.values()}
         governing_hits = []
@@ -1207,7 +1272,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
                     gaps.append(f"{c['id']}: waived check has no passing result")
     errors.extend(problems)
 
-    for name in policy.always:
+    for name in dict.fromkeys(policy.always + ([integration] if integration else [])):
         spec = policy.checks.get(name)
         if spec is None:
             errors.append(f"undefined required project check: {name}")
@@ -1234,6 +1299,8 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
                 if exact:
                     any_evidence = True
                     covered_files.update(exact)
+                elif name == integration:
+                    gaps.append(f"integration check {name} matched no files")
             else:
                 any_evidence = True
                 covered_patterns.extend(patterns)
@@ -1293,15 +1360,22 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
             )
 
     if task:
-        for msg in find_drift(project, changed, task.links("reconciled")):
-            gaps.append(f"drift: {msg}")
+        if document_proof is None:
+            for msg in find_drift(project, changed, task.links("reconciled")):
+                gaps.append(f"drift: {msg}")
         for rec, matched in find_rule_drift(project, changed, saved_record_ids, task.links("reconciled")):
             gaps.append(
                 f"rule: {', '.join(matched[:3])} matches {rec.id} ({rec.type}; not in start baseline — "
                 f"review it and add {rec.id} to reconciled:)"
             )
     else:
-        if has_diff:
+        if project.policy.data.get("planning"):
+            for record in project.records.values():
+                if (record.type in {"component", "process", "feature", "capability"}
+                        and project.is_current(record)
+                        and any(matches(p, record.links("paths")) for p in changed)):
+                    gaps.append(f"affected documentation {record.id} needs a recorded plan")
+        elif has_diff:
             for msg in find_drift(project, changed):
                 warnings.append(f"drift: {msg}")
         for rec in sorted(project.records.values(), key=lambda r: r.id):
@@ -1433,6 +1507,13 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
                 f"Hint: {top_name} failed on 2 consecutive revisions; stop guessing and read diagnose/root-cause."
             )
 
+    restored = {}
+    if task and saved.get("regression") and not errors and not gaps:
+        from . import regression
+        try:
+            restored = regression.verify(project, task, folder, saved, files, changed)
+        except ChimeraError as exc:
+            gaps.append(str(exc))
     after_files = working_files(project)
     after_checked, after_links = _checked_inputs(project, after_files, task)
     protected_during = set(covered_files) | set(before_checked) | set(after_checked)
@@ -1475,6 +1556,12 @@ def finish(project, task_id=None, *, files=None, shared_cache=None):
         "notes": notes + hints,
         "warnings": warnings,
     }
+    if document_proof and document_proof["descriptions"]:
+        report["documentation"] = document_proof
+    if restored:
+        report["restored"] = restored
+    if integration:
+        report["integration"] = integration
     if failure_streaks:
         report["failure_streaks"] = failure_streaks
     if any_failure_streak:
@@ -1556,22 +1643,45 @@ def _finish_summary(verdict, task_id, results, errors, gaps, *, restarts=(), lat
 
 def finish_many(project, task_ids):
     """Finish one or more tasks against one snapshot, running shared checks once."""
+    from . import planning
+    from .records import Project
     if not task_ids:
+        if planning.pending(project):
+            raise ChimeraError("pending plan: use finish TASK-ID ...")
         return finish(project, None)
     unique_ids = list(dict.fromkeys(task_ids))
-    if len(unique_ids) == 1:
-        return finish(project, unique_ids[0])
-    from .records import Project
     for tid in unique_ids:
         project.task(tid)
+    plans = [planning.checked(project, tid) for tid in unique_ids]
+    plan = plans[0]
+    if any(p != plan for p in plans):
+        raise ChimeraError("finish tasks from one plan at a time")
+    if not plan and len(unique_ids) == 1:
+        return finish(project, unique_ids[0])
+    complete = plan and set(plan["tasks"]) == set(unique_ids)
+    integration = plan["integration"] if complete else None
     snap = working_files(project)
     shared_cache = {}
-    print(f"Running wave finish on {len(unique_ids)} task(s) against one snapshot...")
+    if len(unique_ids) > 1:
+        print(f"Running wave finish on {len(unique_ids)} task(s) against one snapshot...")
     rc = 0
     current = project
     for tid in unique_ids:
-        rc = max(rc, finish(current, tid, files=snap, shared_cache=shared_cache))
+        rc = max(rc, finish(current, tid, files=snap, shared_cache=shared_cache, integration=integration))
         tpath = current.task(tid).path
         snap[tpath] = _hash_path(current.root, tpath)
         current = Project(current.root, today=current.today)
+    if plan and not rc:
+        if complete:
+            from . import review
+            try:
+                review.require(current, plan, "result")
+            except ChimeraError as exc:
+                print(str(exc))
+                return 1
+            save_test_baseline(current, snap)
+            basis = "independent plan and result reviews" if plan.get("review") else "task evidence only"
+            print("REQUEST VERIFIED · " + " ".join(unique_ids) + " · " + basis)
+        else:
+            print("REQUEST PENDING · when all tasks are built run finish " + " ".join(plan["tasks"]))
     return rc

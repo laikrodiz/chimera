@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="405" viewBox="0 0 900 405" role="img" aria-labelledby="title"><title id="title">What the Lead reads first</title>
+<rect x="0" y="0" width="900" height="405" rx="18" fill="#0e1725" stroke="none"/>
+<text x="32" y="32" fill="#6ce2c4" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start">INSTRUCTION TOKENS</text>
+<text x="868" y="32" fill="#879bb1" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="400" text-anchor="end">04 / 04</text>
+<text x="32" y="68" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" text-anchor="start">What the Lead reads first</text>
+<text x="32" y="98" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">New software project  /  o200k_base</text>
+<text x="32" y="141" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start">1.7.0   ·   Routing included</text>
+<text x="868" y="141" fill="#f2f7ff" font-family="Menlo,Consolas,monospace" font-size="16" font-weight="700" text-anchor="end">3,949</text>
+<rect x="32" y="154" width="836" height="18" rx="3" fill="#172638" stroke="none"/>
+<rect x="32" y="154" width="836" height="18" rx="2" fill="#93bfff" stroke="none"/>
+<text x="32" y="213" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start">1.7.1   ·   Startup only</text>
+<text x="868" y="213" fill="#f2f7ff" font-family="Menlo,Consolas,monospace" font-size="16" font-weight="700" text-anchor="end">1,670</text>
+<rect x="32" y="226" width="836" height="18" rx="3" fill="#172638" stroke="none"/>
+<rect x="32" y="226" width="354" height="18" rx="2" fill="#93bfff" stroke="none"/>
+<text x="32" y="285" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start">1.7.1   ·   With full routing file</text>
+<text x="868" y="285" fill="#f2f7ff" font-family="Menlo,Consolas,monospace" font-size="16" font-weight="700" text-anchor="end">2,770</text>
+<rect x="32" y="298" width="836" height="18" rx="3" fill="#172638" stroke="none"/>
+<rect x="32" y="298" width="354" height="18" rx="2" fill="#93bfff" stroke="none"/>
+<rect x="386" y="298" width="233" height="18" rx="2" fill="#6ce2c4" stroke="none"/>
+<rect x="32" y="345" width="12" height="12" rx="2" fill="#93bfff" stroke="none"/>
+<text x="52" y="356" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start">Startup</text>
+<rect x="152" y="345" width="12" height="12" rx="2" fill="#6ce2c4" stroke="none"/>
+<text x="172" y="356" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start">Routing file</text>
+<text x="32" y="388" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start">Counts each file once. Excludes later playbook reading, code, command output and replies.</text>
+</svg>

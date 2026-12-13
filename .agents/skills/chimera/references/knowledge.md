@@ -17,7 +17,7 @@
 
 **Retrieve** — Establish project or task context, investigate behavior, and resume after a handoff or context reset.
 
-- Read `PROJECT.md`, then `python3 .chimera/chimera.py context TASK-ID`.
+- Read `PROJECT.md`. Use the current context from `plan`. For missing or changed context, run `python3 .chimera/chimera.py context TASK-ID`.
 - Read **Must follow** and **Contracts** in full; they are mandatory. Background, references and on-request items are summaries: open them with `show ID` only when the decision needs them.
 - **Mid-task reorientation and impact:** When scope shifts, new files are touched, or an unexpected constraint appears, run `python3 .chimera/chimera.py impact --changed --situation "<shift>"` (or `--path FILE`) to surface newly applicable rules, affected components, stale evidence, and suggested playbook sections. Records map intent and known boundaries, not the whole codebase; search for real callers and references before changing a shared interface.
 - If context reports a problem (missing, retired or conflicting record) or an overflow, resolve it or split the task. Never act on partial mandatory context.
@@ -51,7 +51,8 @@ A new reader can see which choice is in effect, who made it, and why earlier one
 
 - Find affected records: `impact --path FILE` and `impact ID`. Links and component `paths` suggest impact; they do not prove completeness.
 - Compare intended behavior with what the code does. A bug does not rewrite the requirement: record it as a defect or propose a change to the owner.
-- When code a component or process describes changes, either update that record in the same change or list it under the task's `reconciled:` after checking it is still accurate. The gate blocks verification otherwise.
+- For a local plan, update affected component, process, feature and capability descriptions. For each unchanged one, give a specific reason with [reconcile](cli.md#documentation-evidence). Amend changed requirements. Keep locked records frozen.
+- Use `reconciled:` for newly matched rules and for older or protected workflows that require it.
 - Rules, decisions, policies and product records belong to the product owner; components and processes to their maintainer. Propose; the owner approves.
 - Put review dates (`review_by`) on records that depend on outside facts. `chimera due` lists what is due.
 - Keep routine history in tasks and Git. Promote durable facts into their records before closing.

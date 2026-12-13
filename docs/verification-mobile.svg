@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="513" viewBox="0 0 390 513" role="img" aria-labelledby="heading">
+<title id="heading">A passing test can miss a bug</title>
+<rect width="390" height="513" rx="16" fill="#101723"/>
+<text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">VERIFICATION</text>
+<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">04 / 05</text>
+<text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">A passing test can miss a bug</text>
+<text x="19" y="93" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda">The first test uses three different songs.</text>
+<text x="19" y="115" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda">The Verifier tries a playlist with a repeat.</text>
+<text x="19" y="153" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Original</text>
+<rect x="19.0" y="162" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="60.375" y="187" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Blue</text>
+<rect x="108.75" y="162" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="150.125" y="187" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Echo</text>
+<rect x="198.5" y="162" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="239.875" y="187" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Blue</text>
+<path d="M239.875 201L329.625 249" fill="none" stroke="#ffa99c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="288.25" y="162" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="329.625" y="187" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Rain</text>
+<path d="M329.625 201L239.875 249" fill="none" stroke="#ffa99c" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="19" y="240" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Download</text>
+<rect x="19.0" y="249" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="60.375" y="274" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Blue</text>
+<rect x="108.75" y="249" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="150.125" y="274" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Echo</text>
+<rect x="198.5" y="249" width="82.75" height="39" rx="8" fill="#392529" stroke="#ffa99c"/>
+<text x="239.875" y="274" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#ffa99c">Rain</text>
+<rect x="288.25" y="249" width="82.75" height="39" rx="8" fill="#392529" stroke="#ffa99c"/>
+<text x="329.625" y="274" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#ffa99c">Blue</text>
+<rect x="19" y="311" width="352" height="84" rx="11" fill="#36242a" stroke="#633944"/>
+<text x="33" y="336" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#ffa99c">REQUEST PENDING</text>
+<text x="33" y="360" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#f4f7fc">The download moved the second Blue.</text>
+<text x="33" y="380" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#f4f7fc">The Verifier rejects this revision.</text>
+<text x="19" y="421" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">TO FINISH</text>
+<text x="19" y="446" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc">Fix the order. Run the checks again.</text>
+<text x="19" y="468" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc">Get approval for the revised files.</text>
+<text x="19" y="490" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc">Run the final check on the whole request.</text>
+</svg>

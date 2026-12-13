@@ -47,7 +47,7 @@ Every material threat has a control or an accepted, dated risk; controls appear 
 - Restrict access by role. Log access to sensitive data. Keep it out of prompts, test fixtures, evidence and logs; use synthetic data.
 - Check where data travels: suppliers, models, regions, backups. Each needs a legal basis and an owner.
 - Support people's rights where they apply: access, correction, deletion, export.
-- Add criteria for deletion, access denial and redaction, not only for storing.
+- Add criteria for storage, deletion, access denial and redaction. Test exclusions across all output channels, including logs.
 
 ### Completion
 

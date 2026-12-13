@@ -16,6 +16,7 @@ out_of_scope: []
 acceptance:
 - id: AC-1
   source: [REPLACE-WITH-RULE-OR-FEATURE-ID]
+  # Local plan: map actual request lines, e.g. lines: [1, 3]. Add proves for required route evidence.
   expect: The precise expected result, written before implementation.
   method: automated
   check: REPLACE-WITH-PROJECT-CHECK

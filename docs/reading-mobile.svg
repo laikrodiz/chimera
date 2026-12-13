@@ -1,26 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="432" viewBox="0 0 400 432" role="img" aria-labelledby="title"><title id="title">What the Lead reads first</title>
-<rect x="0" y="0" width="400" height="432" rx="18" fill="#0e1725" stroke="none"/>
-<text x="19" y="32" fill="#6ce2c4" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start">INSTRUCTION TOKENS</text>
-<text x="381" y="32" fill="#879bb1" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="400" text-anchor="end">04 / 04</text>
-<text x="19" y="68" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start">What the Lead reads first</text>
-<text x="19" y="98" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start">New software project  /  o200k_base</text>
-<text x="19" y="141" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start">1.7.0   ·   Routing included</text>
-<text x="381" y="141" fill="#f2f7ff" font-family="Menlo,Consolas,monospace" font-size="16" font-weight="700" text-anchor="end">3,949</text>
-<rect x="19" y="154" width="362" height="18" rx="3" fill="#172638" stroke="none"/>
-<rect x="19" y="154" width="362" height="18" rx="2" fill="#93bfff" stroke="none"/>
-<text x="19" y="213" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start">1.7.1   ·   Startup only</text>
-<text x="381" y="213" fill="#f2f7ff" font-family="Menlo,Consolas,monospace" font-size="16" font-weight="700" text-anchor="end">1,670</text>
-<rect x="19" y="226" width="362" height="18" rx="3" fill="#172638" stroke="none"/>
-<rect x="19" y="226" width="153" height="18" rx="2" fill="#93bfff" stroke="none"/>
-<text x="19" y="285" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start">1.7.1   ·   With full routing file</text>
-<text x="381" y="285" fill="#f2f7ff" font-family="Menlo,Consolas,monospace" font-size="16" font-weight="700" text-anchor="end">2,770</text>
-<rect x="19" y="298" width="362" height="18" rx="3" fill="#172638" stroke="none"/>
-<rect x="19" y="298" width="153" height="18" rx="2" fill="#93bfff" stroke="none"/>
-<rect x="172" y="298" width="101" height="18" rx="2" fill="#6ce2c4" stroke="none"/>
-<rect x="19" y="345" width="12" height="12" rx="2" fill="#93bfff" stroke="none"/>
-<text x="39" y="356" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start">Startup</text>
-<rect x="139" y="345" width="12" height="12" rx="2" fill="#6ce2c4" stroke="none"/>
-<text x="159" y="356" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start">Routing file</text>
-<text x="19" y="388" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start">Excludes task guides, code and replies.</text>
-<text x="19" y="410" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start">Each file counts once.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="511" viewBox="0 0 390 511" role="img" aria-labelledby="heading">
+<title id="heading">What the agent reads</title>
+<rect width="390" height="511" rx="16" fill="#101723"/>
+<text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">INSTRUCTION SIZE</text>
+<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">05 / 05</text>
+<text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">What the agent reads</text>
+<rect x="19" y="85" width="23" height="11" rx="3" fill="#becbda" stroke="none"/>
+<text x="51" y="96" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#becbda">1.8.1</text>
+<rect x="123" y="85" width="23" height="11" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="155" y="96" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#67e3cb">1.8.2</text>
+<text x="371" y="96" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">TOKENS</text>
+<text x="19" y="131" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc">Startup only</text>
+<text x="371" y="131" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="end" fill="#67e3cb">−44.6%</text>
+<rect x="19" y="144" width="199.38" height="12" rx="3" fill="#becbda" stroke="none"/>
+<text x="227.38" y="156" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">1,650</text>
+<rect x="19" y="167" width="110.44" height="12" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="138.44" y="179" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">914</text>
+<text x="19" y="220" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc">Startup + implementation</text>
+<text x="371" y="220" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="end" fill="#67e3cb">−39.0%</text>
+<rect x="19" y="233" width="228.01" height="12" rx="3" fill="#becbda" stroke="none"/>
+<text x="256.01" y="245" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">1,887</text>
+<rect x="19" y="256" width="139.08" height="12" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="167.08" y="268" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">1,151</text>
+<text x="19" y="309" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc">Startup + planning</text>
+<text x="371" y="309" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="end" fill="#67e3cb">−4.2%</text>
+<rect x="19" y="322" width="283.84" height="12" rx="3" fill="#becbda" stroke="none"/>
+<text x="311.84" y="334" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">2,349</text>
+<rect x="19" y="345" width="271.88" height="12" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="299.88" y="357" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">2,250</text>
+<text x="19" y="398" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc">Startup + review</text>
+<text x="371" y="398" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="end" fill="#67e3cb">−31.9%</text>
+<rect x="19" y="411" width="263.18" height="12" rx="3" fill="#becbda" stroke="none"/>
+<text x="291.18" y="423" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">2,178</text>
+<rect x="19" y="434" width="179.2" height="12" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="207.2" y="446" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">1,483</text>
+<text x="19" y="487" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda">Each row includes startup. Do not add rows.</text>
 </svg>

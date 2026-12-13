@@ -598,15 +598,15 @@ class Chimera130Tests(unittest.TestCase):
                 set_field(p, "status", "ready")
                 set_field(p, "implements", ["FEAT-001"])
 
-            # Single-task ready prints "ready to build directly"
+            # Single-task ready reports scheduling only
             r_single = run_cli("--root", tmp, "ready", "TASK-001")
             self.assertEqual(r_single.returncode, 0, r_single.stdout + r_single.stderr)
-            self.assertIn("ready to build directly", r_single.stdout)
+            self.assertIn("dependencies satisfied", r_single.stdout)
 
             # Multi-task ready --slots 1 caps parallel wave to 1 slot
             r_cap = run_cli("--root", tmp, "ready", "TASK-001", "TASK-003", "--slots", "1")
             self.assertEqual(r_cap.returncode, 0, r_cap.stdout + r_cap.stderr)
-            self.assertIn("Lead builds directly", r_cap.stdout)
+            self.assertIn("single task", r_cap.stdout)
             self.assertIn("slot cap", r_cap.stdout)
 
             # Bare status prints the run board
@@ -619,11 +619,11 @@ class Chimera130Tests(unittest.TestCase):
             self.assertIn("ready TASK-001 TASK-003", board.stdout)
             self.assertNotIn("start TASK-001 TASK-003", board.stdout)
 
-            # Taskless scout brief
-            b_scout = run_cli("--root", tmp, "brief", "--role", "scout", "--question", "Where is routing handled?")
-            self.assertEqual(b_scout.returncode, 0, b_scout.stdout + b_scout.stderr)
-            self.assertIn("Subagent name: Scout", b_scout.stdout)
-            self.assertIn("Where is routing handled?", b_scout.stdout)
+            # Every worker assignment needs a real task.
+            for role in ("engineer", "verifier"):
+                missing = run_cli("--root", tmp, "brief", "--role", role)
+                self.assertEqual(missing.returncode, 2)
+                self.assertIn("TASK-ID", missing.stderr)
 
             # Verifier brief in local mode has Tested revision + --revision
             b_loc = run_cli("--root", tmp, "brief", "TASK-001", "--role", "verifier")
@@ -1843,13 +1843,14 @@ class Chimera130Tests(unittest.TestCase):
             self.assertFalse((repo / ".agents").exists())
 
     def test_v136_intent_gate_top_of_skill_and_verifier_observe_guards(self):
-        # 1. Intent Gate and brief command appear in the top 35 lines of SKILL.md
+        # 1. The intent gate precedes work. The linked local procedure includes delegation.
         skill_lines = (PACKAGE / ".agents/skills/chimera/SKILL.md").read_text(encoding="utf-8").splitlines()
         top25 = "\n".join(skill_lines[:25])
         top35 = "\n".join(skill_lines[:35])
         self.assertIn("Intent before edits", top25)
         self.assertIn("Intent Brief", top25)
-        self.assertIn("brief TASK-ID --role", top35)
+        self.assertIn("references/plan.md#decompose", top35)
+        self.assertIn("brief TASK-ID --role", (PACKAGE / ".agents/skills/chimera/references/plan.md").read_text())
 
         # 2. greenfield_drafty_app scenario is registered and sets up a clean initialized repo
         sys.path.insert(0, str(PACKAGE / "evals"))
@@ -1990,7 +1991,7 @@ class Chimera130Tests(unittest.TestCase):
                 self.assertIn("default for manual criteria", r.stderr)
             br = run_cli("--root", tmp, "brief", "TASK-001", "--role", "verifier")
             self.assertEqual(br.returncode, 0, br.stderr)
-            self.assertIn("Tell the user: prepared a brief for a fresh Verifier for TASK-001", br.stderr)
+            self.assertIn("prepared a brief for Verifier TASK-001", br.stderr)
             ob = run_cli("--root", tmp, "observe", "TASK-001", "AC-1", "pass", "Loop played in Chrome", "--by", "verifier", "--revision", rev)
             self.assertEqual(ob.returncode, 0, ob.stdout + ob.stderr)
             self.assertIn("Tell the user: TASK-001/AC-1 recorded PASS by verifier", ob.stdout)
@@ -2029,12 +2030,12 @@ class Chimera130Tests(unittest.TestCase):
             fin = run_cli("--root", tmp, "finish", "TASK-001")
             self.assertEqual(fin.returncode, 0, fin.stdout + fin.stderr)
 
-        # 5. `new task` narrates the plan; invalid coverage flag is rejected
+        # 5. `new task` labels a draft; invalid coverage flag is rejected
         with tempfile.TemporaryDirectory() as tmp:
             self.assertEqual(run_cli("--root", tmp, "init", "--kind", "software").returncode, 0)
             nt = run_cli("--root", tmp, "new", "task", "Build tracker", "--owns", "src/**")
             self.assertEqual(nt.returncode, 0, nt.stderr)
-            self.assertIn('Tell the user: planned TASK-001 "Build tracker" (owns src/**)', nt.stdout)
+            self.assertIn('Draft TASK-001 "Build tracker" (owns src/**)', nt.stdout)
             yml = Path(tmp, "chimera.yml").read_text(encoding="utf-8").replace(
                 "code_requires_command_check: true", "code_requires_command_check: yes-please")
             Path(tmp, "chimera.yml").write_text(yml, encoding="utf-8")
@@ -2091,10 +2092,10 @@ class Chimera130Tests(unittest.TestCase):
             self.assertIn("no project check covers src/app.js", fin.stdout)
             self.assertIn("manual observations only, no automated check ran", fin.stdout)
 
-            # brief prints its Tell-the-user line on stderr, outside the pasteable subagent prompt
+            # brief prints its preparation status on stderr, outside the pasteable subagent prompt
             br = run_cli("--root", tmp, "brief", "TASK-001", "--role", "verifier")
             self.assertNotIn("Tell the user:", br.stdout)
-            self.assertIn("Tell the user: prepared a brief for a fresh Verifier", br.stderr)
+            self.assertIn("prepared a brief for Verifier", br.stderr)
 
     def test_v137_literal_evidence_cannot_cover_code(self):
         feat_md = "---\nid: FEAT-001\ntype: feature\ntitle: T\nsummary: s.\nstatus: active\nowner: lead\n---\n"

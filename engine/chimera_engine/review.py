@@ -113,14 +113,14 @@ def location(project, data, stage):
     return work.state_dir(project) / min(data["tasks"]) / ("review-" + stage + ".json")
 
 
-def revision(project, data, stage, *, files=None, reports=None):
+def revision(project, data, stage, *, files=None, reports=None, statuses=None):
     if stage == "plan":
         return digest(data)
     files = work.working_files(project) if files is None else files
     observations = {}
     for tid in data["tasks"]:
         task = project.task(tid)
-        report, fresh = work.finish_status(project, task, files=files)
+        report, fresh = (statuses or {}).get(tid) or work.finish_status(project, task, files=files)
         if (
             not fresh
             or not report

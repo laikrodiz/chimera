@@ -2,7 +2,7 @@
 
 Named handles for the engineering principles already built into Chimera's branch playbooks. Use a name to redirect work mid-task instead of writing a paragraph (for example: *"use Subtract Before You Add"* or *"apply Attack the Premise"*).
 
-**Rule:** When a principle changes a decision on a non-trivial task, name the principle and the exact decision it changed. Never cite a principle that changed nothing.
+Apply these principles throughout. Explain consequential decisions in plain words.
 
 ## Scope and design
 

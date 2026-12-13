@@ -25,7 +25,7 @@ class Efficiency(unittest.TestCase):
         text = (skill / "SKILL.md").read_text()
         bridge = (self.root / "AGENTS.md").read_text()
         self.assertEqual(bridge, (PACKAGE / "AGENTS.md").read_text())
-        self.assertLess(len(text + bridge), 7500)
+        self.assertLess(len(text + bridge), 4300)
         self.assertNotIn("### Common routes", text)
         self.assertIn("references/routing.md", text)
         routes = (skill / "references/routing.md").read_text()
@@ -36,8 +36,12 @@ class Efficiency(unittest.TestCase):
             "plan/decompose",
         ):
             self.assertIn(section, routes)
-        for key in ("--also", "product", "witness", "reconcile", "amend", "review result"):
-            self.assertIn(key, text)
+        self.assertIn("references/plan.md#decompose", text)
+        self.assertIn("references/cli.md#evidence-and-reviews", text)
+        procedure = (skill / "references/plan.md").read_text()
+        for key in ("--also", "product", "reconcile", "amend", "review result"):
+            self.assertIn(key, procedure)
+        self.assertIn("witness", (skill / "references/cli.md").read_text())
 
     def test_engineering_rules_are_in_installed_startup(self):
         skill = self.root / ".agents/skills/chimera/SKILL.md"

@@ -1,24 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="400" height="503" viewBox="0 0 400 503" role="img" aria-labelledby="title"><title id="title">One repair, two routes</title>
-<rect x="0" y="0" width="400" height="503" rx="18" fill="#0e1725" stroke="none"/>
-<text x="19" y="32" fill="#6ce2c4" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start">COMBINED ROUTES</text>
-<text x="381" y="32" fill="#879bb1" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="400" text-anchor="end">02 / 04</text>
-<text x="19" y="68" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start">One repair, two routes</text>
-<text x="19" y="103" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">“Stop the export from leaking private notes.”</text>
-<rect x="19" y="130" width="362" height="78" rx="11" fill="#172638" stroke="#354b61"/>
-<rect x="20" y="145" width="4" height="48" rx="2" fill="#93bfff" stroke="none"/>
-<text x="36" y="160" fill="#93bfff" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start">bug</text>
-<text x="36" y="185" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start">Reproduce it, find the cause and retest.</text>
-<text x="200" y="232" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="23" font-weight="700" text-anchor="middle">+</text>
-<rect x="19" y="241" width="362" height="78" rx="11" fill="#172638" stroke="#354b61"/>
-<rect x="20" y="256" width="4" height="48" rx="2" fill="#f5d477" stroke="none"/>
-<text x="36" y="271" fill="#f5d477" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start">privacy</text>
-<text x="36" y="296" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start">Prove private notes stay out of the export.</text>
-<path d="M200 319 V345" fill="none" stroke="#7192b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M196 339 l4 6 4 -6" fill="none" stroke="#7192b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="19" y="346" width="362" height="78" rx="11" fill="#172638" stroke="#354b61"/>
-<rect x="20" y="361" width="4" height="48" rx="2" fill="#6ce2c4" stroke="none"/>
-<text x="36" y="376" fill="#6ce2c4" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start">Four evidence requirements</text>
-<text x="36" y="401" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start">Reproduction, cause, regression, exclusion.</text>
-<text x="19" y="457" fill="#ffb187" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start">Auto review requires two approvals.</text>
-<text x="19" y="480" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start">Review the plan, then the combined result.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="558" viewBox="0 0 390 558" role="img" aria-labelledby="heading">
+<title id="heading">One bug can require two routes</title>
+<rect width="390" height="558" rx="16" fill="#101723"/>
+<text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">ROUTING</text>
+<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">02 / 05</text>
+<text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">One bug can require two routes</text>
+<text x="19" y="96" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda">A playlist download exposes private notes.</text>
+<rect x="19" y="120" width="352" height="134" rx="11" fill="#192434" stroke="#35475e"/>
+<text x="37" y="149" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#8dbbff">Bug</text>
+<circle cx="41" cy="173" r="3" fill="#8dbbff"/>
+<text x="56" y="178" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Reproduce the leak.</text>
+<circle cx="41" cy="199" r="3" fill="#8dbbff"/>
+<text x="56" y="204" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Identify the cause.</text>
+<circle cx="41" cy="225" r="3" fill="#8dbbff"/>
+<text x="56" y="230" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Show the old code fails the test.</text>
+<rect x="19" y="286" width="352" height="134" rx="11" fill="#192434" stroke="#35475e"/>
+<text x="37" y="315" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#ffce80">Privacy</text>
+<circle cx="41" cy="339" r="3" fill="#ffce80"/>
+<text x="56" y="344" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Add a fake private note.</text>
+<circle cx="41" cy="365" r="3" fill="#ffce80"/>
+<text x="56" y="370" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Check the page, file and logs.</text>
+<circle cx="41" cy="391" r="3" fill="#ffce80"/>
+<text x="56" y="396" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Confirm the note stays private.</text>
+<text x="195" y="279" font-family="Arial,Helvetica,sans-serif" font-size="26" font-weight="700" text-anchor="middle" fill="#f4f7fc">+</text>
+<path d="M195 422v22m-5 -5l5 5 5 -5" fill="none" stroke="#67e3cb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="19" y="448" width="352" height="90" rx="11" fill="#132d31" stroke="#295655"/>
+<text x="195" y="477" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#67e3cb">Both sets of checks apply</text>
+<text x="195" y="502" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#becbda">Automatic review covers the plan</text>
+<text x="195" y="522" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#becbda">and the finished work.</text>
 </svg>

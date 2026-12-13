@@ -2,10 +2,7 @@
 
 ## Start, route, and reorient
 
-1. Read `PROJECT.md` (plus `context TASK-ID` for a task; read **Must follow** and **Contracts** in full) and inspect relevant files.
-2. Confirm intent is clear (see **Intent before edits** / `product/intent`) before creating tasks or editing.
-3. Pick deliverable kind (`software`, `document`, `process`, `research`, `other`; load [kinds](kinds.md) if non-software) and rigor (`lightweight`, `standard`, `rigorous`).
-4. Load **only** the branch playbook and `## <leaf>` needed right now (avoid bulk-reading unrelated playbooks); reorient on shifts via `python3 .chimera/chimera.py impact --changed --situation "<shift>"`:
+Start with [intent and scope](../SKILL.md). Choose the [project kind](kinds.md) and rigor. Read the common routes and the applicable playbook sections. Use the shift table when scope changes.
 
 | Branch | Load when |
 |---|---|
@@ -34,6 +31,23 @@
 - **Data migration / shared state:** `design/state → security/threat-model → build/migrate → verify/runtime → deliver/release` (`rigorous`)
 - **Production incident:** `operate/incident → diagnose/root-cause → build/implement → operate/postmortem → improve/enforce` (`rigorous`)
 - **Document / process / research:** `knowledge/retrieve → design/processes (if workflow) → plan/acceptance → build/produce → verify/review → deliver/communicate` (`standard`)
+
+For each special route attach the relevant names to acceptance criteria with `lines`, for example `proves: [reproduction, cause, regression]`. Include what the test or trial demonstrates in `expect`. Cover every applicable name across the plan. For privacy, test exclusions with synthetic markers on every output channel, including logs and diagnostics.
+
+| Route | Required evidence |
+| --- | --- |
+| bug | reproduction, cause, regression |
+| security or rule | allowed, denied |
+| privacy | exclusion |
+| secrets | exposure |
+| dependency | dependency-review |
+| performance | baseline, comparison |
+| migration | preservation, recovery |
+| incident | containment, recovery, prevention |
+| process | normal, exception, pilot |
+| research | sources, method, findings |
+| release | readiness, authorization |
+| refactor | equivalence |
 
 ### When the work shifts mid-task
 

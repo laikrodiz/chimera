@@ -1,44 +1,43 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="900" height="566" viewBox="0 0 900 566" role="img" aria-labelledby="title"><title id="title">How a request moves</title>
-<rect x="0" y="0" width="900" height="566" rx="18" fill="#0e1725" stroke="none"/>
-<text x="32" y="32" fill="#6ce2c4" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start">LOCAL WORKFLOW</text>
-<text x="868" y="32" fill="#879bb1" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="400" text-anchor="end">01 / 04</text>
-<text x="32" y="68" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700" text-anchor="start">How a request moves</text>
-<rect x="32" y="94" width="836" height="78" rx="11" fill="#172638" stroke="#354b61"/>
-<rect x="33" y="109" width="4" height="48" rx="2" fill="#6ce2c4" stroke="none"/>
-<text x="49" y="124" fill="#6ce2c4" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start">Check the request and project</text>
-<text x="49" y="149" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">If a choice changes the outcome, ask the user before writing tasks.</text>
-<path d="M450 172 V189 H166 V210 M450 189 H598 V210" fill="none" stroke="#7192b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="32" y="210" width="270" height="78" rx="11" fill="#172638" stroke="#354b61"/>
-<rect x="33" y="225" width="4" height="48" rx="2" fill="#93bfff" stroke="none"/>
-<text x="49" y="240" fill="#93bfff" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start">Small covered edit</text>
-<text x="49" y="265" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">Use the existing checks.</text>
-<path d="M167 288 V323" fill="none" stroke="#7192b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M163 317 l4 6 4 -6" fill="none" stroke="#7192b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="32" y="324" width="270" height="78" rx="11" fill="#172638" stroke="#354b61"/>
-<rect x="33" y="339" width="4" height="48" rx="2" fill="#6ce2c4" stroke="none"/>
-<text x="49" y="354" fill="#6ce2c4" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start">Run the finish command</text>
-<text x="49" y="379" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">Report the project checks.</text>
-<text x="32" y="445" fill="#ffb187" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start">New tests or risks?</text>
-<text x="32" y="470" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">Switch to recorded work.</text>
-<path d="M249 441 H313" fill="none" stroke="#7192b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<path d="M307 437 l6 4 -6 4" fill="none" stroke="#7192b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<rect x="330" y="210" width="538" height="324" rx="12" fill="#172638" stroke="#354b61"/>
-<text x="355" y="241" fill="#93bfff" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start">RECORDED WORK</text>
-<path d="M363 272 V473" fill="none" stroke="#7192b1" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="363" cy="272" r="15" fill="#0e1725" stroke="#93bfff" stroke-width="2"/>
-<text x="363" y="277" fill="#93bfff" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="middle">1</text>
-<text x="392" y="277" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start">Choose routes and split outcomes</text>
-<text x="392" y="301" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">Map each requirement to a check.</text>
-<circle cx="363" cy="339" r="15" fill="#0e1725" stroke="#ffb187" stroke-width="2"/>
-<text x="363" y="344" fill="#ffb187" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="middle">2</text>
-<text x="392" y="344" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start">Review the plan if required</text>
-<text x="392" y="368" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">A rejection sends the plan back for correction.</text>
-<circle cx="363" cy="406" r="15" fill="#0e1725" stroke="#93bfff" stroke-width="2"/>
-<text x="363" y="411" fill="#93bfff" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="middle">3</text>
-<text x="392" y="411" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start">Build tasks and check the full result</text>
-<text x="392" y="435" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">Fix failed checks and rerun them.</text>
-<circle cx="363" cy="473" r="15" fill="#0e1725" stroke="#6ce2c4" stroke-width="2"/>
-<text x="363" y="478" fill="#6ce2c4" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="middle">4</text>
-<text x="392" y="478" fill="#f2f7ff" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start">Review the result if required</text>
-<text x="392" y="502" fill="#c0ccda" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start">After approval, repeat finish for the full request.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="525" viewBox="0 0 880 525" role="img" aria-labelledby="heading">
+<title id="heading">How much work does this need?</title>
+<rect width="880" height="525" rx="16" fill="#101723"/>
+<text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">WORKFLOW</text>
+<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">01 / 05</text>
+<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">How much work does this need?</text>
+<text x="34" y="119" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">REQUEST</text>
+<text x="304" y="119" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">LEAD ACTION</text>
+<text x="644" y="119" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">OUTCOME</text>
+<rect x="34" y="138" width="812" height="55" rx="11" fill="#192434" stroke="#35475e"/>
+<circle cx="54" cy="165" r="5" fill="#becbda"/>
+<text x="72" y="172" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="212">Question only</text>
+<text x="304" y="172" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#becbda" data-width="305">Answer without editing files.</text>
+<path d="M607 166h19m-6 -5l6 5 -6 5" fill="none" stroke="#becbda" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="644" y="172" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#becbda" data-width="168">No changes</text>
+<rect x="34" y="205" width="812" height="55" rx="11" fill="#192434" stroke="#35475e"/>
+<circle cx="54" cy="232" r="5" fill="#ffce80"/>
+<text x="72" y="239" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="212">Open product choice</text>
+<text x="304" y="239" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#becbda" data-width="305">Offer defaults and ask for a decision.</text>
+<path d="M607 233h19m-6 -5l6 5 -6 5" fill="none" stroke="#ffce80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="644" y="239" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#ffce80" data-width="168">Wait for you</text>
+<rect x="34" y="272" width="812" height="55" rx="11" fill="#192434" stroke="#35475e"/>
+<circle cx="54" cy="299" r="5" fill="#8dbbff"/>
+<text x="72" y="306" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="212">Small, covered edit</text>
+<text x="304" y="306" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#becbda" data-width="305">Make the change. Run existing checks.</text>
+<path d="M607 300h19m-6 -5l6 5 -6 5" fill="none" stroke="#8dbbff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="644" y="306" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#8dbbff" data-width="168">Project checks</text>
+<rect x="34" y="339" width="812" height="55" rx="11" fill="#132d31" stroke="#295655"/>
+<circle cx="54" cy="366" r="5" fill="#67e3cb"/>
+<text x="72" y="373" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="212">New behavior or risk</text>
+<text x="304" y="373" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#becbda" data-width="305">Record the request and its checks.</text>
+<path d="M607 367h19m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="644" y="373" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#67e3cb" data-width="168">Full plan</text>
+<text x="34" y="419" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">FULL PLAN</text>
+<text x="34" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Plan</text>
+<text x="199" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Build</text>
+<text x="371" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Check the combined result</text>
+<text x="697" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Final verdict</text>
+<path d="M94 448h58m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M264 448h58m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M620 448h58m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="34" y="491" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda">When review is required, one Verifier checks the plan and another checks the result.</text>
 </svg>

@@ -15,26 +15,27 @@
 
 ## decompose
 
-**Decompose** — Split outcomes into useful work units and determine dependencies, ownership, integration, and safe parallelism.
+Split by useful outcomes. Include required editorial, technical, operational, training and supplier work. Keep one cohesive change together. Create a foundation only to unblock a real dependency. Split work too large to review or recover. Merge fragments with no useful result. Defer distant details.
 
-- Start from the feature or process outcome and identify its smallest useful end-to-end increments.
-- Give each task one primary outcome, explicit boundaries, a named owner, relevant source records, and a verification method.
-- Include technical, editorial, training, operational, and external-provider work required for the outcome.
-- Create shared foundations first only when they materially unblock later tasks. Avoid planning entire technical layers before useful behavior appears.
-- Mark real prerequisite dependencies and distinguish them from merely related work. Check the graph for cycles and unresolved interfaces.
-- Choose parallel work only when independent tasks have stable contracts and a clear time saving after coordination. Disjoint `owns:` alone does not guarantee independent behavior: freeze shared interfaces, data shapes, and runtime invariants before starting a parallel wave, or serialize producer and consumer tasks with `depends_on:`. Assign explicit integration and system-level verification responsibility.
-- Split tasks that cannot be reviewed or recovered coherently; merge fragments that have no independently useful result.
-- Keep backlog detail proportionate to certainty. Refine near-term tasks; avoid specifying distant hypothetical work.
+Settle interfaces, data shapes and invariants. Can the owner build and test this outcome in isolation with sample inputs? If so, keep it independent unless tasks share writes. Schedule order or integration alone creates no dependency. Test actual handoffs in the combined check. Each task must pass independently with only its prerequisites present. Check cycles and assign every obligation and system check.
 
-### Completion
+**Local workflow.** For GitHub follow the [guide](guide.md) instead.
 
-Another worker can execute a ready task from its records, and the combined tasks cover the complete outcome without hidden integration work.
+1. Plan for a fresh Engineer without chat history. Choose execution last. Use `product` for products or multiple useful outcomes. Give each a task and check, even in one file. Keep a cohesive feature or common-cause fix together. Keep the same split for sequential work. Preserve intent and decisions in durable records.
+2. Use `new task "Title" --owns ...`. Record owner, outcome, exclusions, owned paths, inputs, outputs, interfaces, constraints, dependencies and acceptance. Use `depends_on` only for prerequisites and shared writes. Split obligations onto lines, keeping all words in order. Map every nonblank line including exclusions with `lines: [1, 3]`. Keep private request text out of shared records.
+3. Cite stable acceptance sources the task will not edit. Define checks before planning. For required documentation, test presence and reject unrelated or incomplete content. Accept equivalent wording unless exact text is required. Automate objective checks. Assign content judgments to an already required result review instead of duplicate manual observations. Software products need separate task commands. Reserve the combined command for `--integration`. Combine routes with `--also`. Check privacy, authorization, secrets, migration, dependencies and performance even in ordinary files. Use rigorous mode for security, migration and incidents. Use the routing table’s `proves` names. Software bug checks must fail when the original file is restored.
+4. Pipe the full request into `plan ROUTE TASK-ID ...` with `--integration CHECK` for multiple tasks. Use `--review` when requested. Read mandatory records, contracts and applicable sections in full. Compare with the original. Refresh via `context TASK-ID` after changes, omissions or reset.
+5. For required reviews give a fresh Verifier the original request, project root and `review plan TASK-ID`. Use a different fresh Verifier for `review result TASK-ID`. For multiple tasks schedule with `ready`. After any required approval, `start TASK-ID`.
+6. The Lead investigates and maintains records. Honor user preferences. With parallelism off, the Lead builds in order. Otherwise use Engineers only for disjoint work with settled interfaces when savings outweigh integration and rework. Keep all checks and reviews. When delegating read [coordinate](coordinate.md#delegate). Use `brief TASK-ID --role engineer` per assignment. Match the Lead’s model and effort. For [rolling work](cli.md#rolling-work), use `wave` and `collect`. For Git worktrees use `integrate` and `land`.
+7. Update affected descriptions. For unchanged ones pipe JSON mapping IDs to specific reasons into [reconcile TASK-ID](cli.md#documentation-evidence). Keep governing records frozen. For corrections [amend](cli.md#amend-a-request) with fresh IDs, retaining unchanged duties.
+8. Record manual observations with `observe`. Default to an independent Verifier with `brief TASK-ID --role verifier`, `--by` and the current `--revision`. Only the user gives product-owner sign-off. Never simulate evidence.
+9. Finish prerequisites before dependents. Run `finish` with **all** plan IDs on the final files. A passing subset leaves the request pending. Wait for any required result approval, repeat combined finish and report the request verdict.
 
 ## acceptance
 
 **Acceptance** — Define task readiness and acceptance before implementation, with criteria the gate can check and judgments a named role makes.
 
-- Derive each criterion from a rule, feature or decision (`source`). Write the expected result before implementation, independently of it.
+- Derive each criterion from a rule, feature or decision (`source`). A source is frozen at start. Use a stable requirement if the work changes a process or component description. Write the expected result before implementation, independently of it.
 - Automate objective behavior: `method: automated` with a `check` defined in `chimera.yml`. Put the test under the protected acceptance-test paths.
 - For a real-world observation, use `method: manual` and describe the trial. Local mode uses the recorded result; without `role:` it requires an independent Verifier (`role: product-owner` for the user's own sign-off). GitHub mode also requires a judge role. Script any repeatable trial of code as a command check in `tests/`.
 - Objective requirements of non-code deliverables use built-in checks, no program needed: `builtin: exists | sections | phrases | links | words | table` in `chimera.yml`. They run inside the trusted engine.
@@ -45,6 +46,8 @@ Another worker can execute a ready task from its records, and the combined tasks
 - A business metric is not an acceptance criterion. Put it on the objective with `measure_at`.
 
 ### Output
+
+For local plans, map each criterion to its actual request lines, for example `lines: [1]`.
 
 ```yaml
 # document: built-in check, known-bad sample, judged criterion with evidence

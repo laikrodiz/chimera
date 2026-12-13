@@ -112,8 +112,8 @@ class MultiAgentAndUpgrade(unittest.TestCase):
             b_ver = subprocess.run(local + ["brief", "TASK-001", "--role", "verifier"], cwd=repo, capture_output=True, text=True)
             self.assertIn("Subagent name: Verifier TASK-001", b_ver.stdout)
             self.assertIn("observe TASK-001", b_ver.stdout)
-            b_mnt = subprocess.run(local + ["brief", "TASK-001", "--role", "maintainer"], cwd=repo, capture_output=True, text=True)
-            self.assertIn("reconcile affected ARCH/OPS records during the task before finish", b_mnt.stdout)
+            self.assertIn("knowledge/**", b_dirty.stdout)
+            self.assertIn("READ-ONLY", b_ver.stdout)
 
             # check-scope tests
             self.assertEqual(subprocess.run(local + ["check-scope", "TASK-001", "--files", "src/audio/engine.js"], cwd=repo).returncode, 0)

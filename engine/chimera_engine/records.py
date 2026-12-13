@@ -8,6 +8,8 @@ import json
 import os
 import re
 import subprocess
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -260,12 +262,26 @@ def _gitignore_matches(rel_posix, is_dir, rules):
     return ignored
 
 
+_active_tree = ContextVar("active_tree", default=None)
+
+
+@contextmanager
+def reuse_git_mode(source):
+    """Reuse only Git detection for the current root. Always enumerate files afresh."""
+    token = _active_tree.set(source)
+    try:
+        yield
+    finally:
+        _active_tree.reset(token)
+
+
 class WorkTree:
     """Files as they are on disk. In Git, ignored files are invisible; untracked drafts are visible."""
 
     def __init__(self, root):
         self.root = Path(root).resolve()
-        self.git = is_git(self.root)
+        active = _active_tree.get()
+        self.git = active.git if active is not None and active.root == self.root else is_git(self.root)
         self.label = "working tree"
 
     def files(self, dirs):

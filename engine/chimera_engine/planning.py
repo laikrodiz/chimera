@@ -179,7 +179,7 @@ def plan(project, args, request, *, amendments=None):
         if info.get("error"):
             raise ChimeraError(info["error"])
     owners = {i: set() for i in range(1, len(lines) + 1)}
-    outcomes, contexts = set(), []
+    outcomes, contexts, shown = set(), [], {}
     checks, features = {}, {}
     for task in tasks:
         if task.status not in {"proposed", "ready"} or path(project, task.id).with_name("start.json").exists():
@@ -207,7 +207,7 @@ def plan(project, args, request, *, amendments=None):
                 raise ChimeraError(f"{task.id}/{c['id']}: lines must list valid request line numbers from 1")
             for i in refs:
                 owners[i].add(task.id)
-        text, code = render(project, task.id, args.max_chars)
+        text, code = render(project, task.id, args.max_chars, shown=shown)
         if code:
             raise ChimeraError(text)
         contexts.append(text)
@@ -301,20 +301,38 @@ def plan(project, args, request, *, amendments=None):
     print("".join(contexts), end="")
     if data["review"]:
         print("Before start, dispatch a fresh Verifier to run review plan " + min(args.ids))
-    print("Next: start only ready tasks. Finish the request with finish " + " ".join(args.ids))
+    elif len(tasks) == 1:
+        print("Next: start " + tasks[0].id)
+    else:
+        print("Next: ready " + " ".join(args.ids))
 
 
-def checked(project, tid, *, starting=None):
+def _bound_plan(project, tid):
     file = path(project, tid)
     start = file.with_name("start.json")
     saved = work.load(start) if start.exists() else {}
     if not file.exists():
         if saved.get("plan") or (not saved and project.policy.data.get("planning") == "required"):
             raise ChimeraError(f"{tid}: run plan before start. See plan --help.")
-        return None
+        return None, False
     data = work.load(file)
+    if tid not in data["tasks"]:
+        raise ChimeraError(f"{tid}: task missing from its plan")
     if saved and saved.get("plan") != digest(data):
         raise ChimeraError(f"{tid}: the plan changed after start")
+    return data, bool(saved)
+
+
+def checked(project, tid, *, starting=None, together=()):
+    """Check individual start bindings, then validate the shared plan once."""
+    data, saved = _bound_plan(project, tid)
+    for member in together:
+        other, started = _bound_plan(project, member)
+        if other != data:
+            raise ChimeraError("finish tasks from one plan at a time")
+        saved |= started
+    if data is None:
+        return None
     tasks = [project.task(key) for key in data["tasks"]]
     if "review" in data and project.policy.independent_review == "on" and not data["review"]:
         raise ChimeraError("policy now requires independent review. Plan again.")
@@ -366,6 +384,37 @@ def require_combined_finish(project, task, files):
             or report["checks"].get(check, {}).get("state") != "passing"
         ):
             raise ChimeraError("verify the whole request before delivery: finish " + " ".join(data["tasks"]))
+
+
+def review_step(project, task, files, statuses):
+    """Resume hint only. Start and finish still validate the full revision."""
+    if task.status not in {"proposed", "ready", "accepted"}:
+        return None
+    file = path(project, task.id)
+    if not file.is_file():
+        if task.status != "accepted" and project.policy.data.get("planning") == "required":
+            return f"plan required for {task.id}"
+        return None
+    data = work.load(file)
+    if not data.get("review"):
+        return None
+    stage = "result" if task.status == "accepted" else "plan"
+    if stage == "result" and any(
+        k not in project.records or project.get(k).status not in {"accepted", "delivered"}
+        for k in data["tasks"]
+    ):
+        return None
+    try:
+        rev = review.revision(project, data, stage, files=files, statuses=statuses)
+    except ChimeraError:
+        return "finish " + " ".join(data["tasks"])
+    verdict = review.location(project, data, stage)
+    decision = work.load(verdict) if verdict.is_file() else {}
+    action = f"review {stage} {min(data['tasks'])}"
+    if decision.get("revision") != rev:
+        return action
+    if not decision.get("approved"):
+        return f"{action} rejected — resolve findings"
 
 
 def pending(project):

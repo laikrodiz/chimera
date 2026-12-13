@@ -46,17 +46,19 @@ Acceptance `source` records are also loaded in full. Use the weakest link that i
 
 Local mode saves contract fields at `start`. GitHub mode protects them at `ready`. Contract fields include `outcome`, `mode`, `acceptance`, `out_of_scope`, `constrained_by`, `governed_by`, `implements`, `depends_on`, `owns` (optional list of path/glob patterns that scope parallel writes, local evidence, revision hashes, and drift checks).
 
-Free fields: `status`, `claimed_by`, `progress`, `reconciled`, `delivery`, `skills`, and the Markdown body.
+Local plans also lock `skills`. Outside that restriction, free fields include `status`, `claimed_by`, `progress`, `reconciled`, `delivery`, `skills`, and the Markdown body.
 
 ```yaml
 acceptance:
 - id: AC-1
+  # Local plan: add lines for the actual request, e.g. lines: [1].
   source: [R-UNIQUE]
   expect: A sequence repeating M-01 is rejected with a sequence error.
   method: automated        # or manual (defaults to an independent Verifier; role: product-owner for the user's sign-off)
   check: bundle-repeat     # defined in chimera.yml
   sensitivity: mutant-x    # optional; required when a source rule is critical
 - id: AC-2
+  # Local plan: add lines for the actual request, e.g. lines: [1].
   source: [R-PLAIN]
   expect: A newcomer followed the guide without help.
   method: manual

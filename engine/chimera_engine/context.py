@@ -109,7 +109,7 @@ def closure(project, task_id):
     return c
 
 
-def render(project, task_id, max_chars=None):
+def render(project, task_id, max_chars=None, *, shown=None):
     """Return (text, exit_code). Mandatory content is never truncated: it fails instead."""
     c = closure(project, task_id)
     task = project.get(task_id)
@@ -143,12 +143,16 @@ def render(project, task_id, max_chars=None):
         out.append("\nDecisions resolved to the one in effect: " +
                    ", ".join(f"{a} → {b}" for a, b in sorted(c.remaps.items())))
     out.append(f"\n## Task (full)\n{task.raw.strip()}")
-    if must:
-        out.append("\n## Must follow (full text)")
-        out += [f"\n### {i} — {project.get(i).path}\n{project.get(i).raw.strip()}" for i in must]
-    if contracts:
-        out.append("\n## Contracts you implement (full text)")
-        out += [f"\n### {i} — {project.get(i).path}\n{project.get(i).raw.strip()}" for i in contracts]
+    # Always check the full standalone size, even if a plan printed this record earlier.
+    repeats = {}
+    for heading, ids in (("Must follow", must), ("Contracts you implement", contracts)):
+        if ids:
+            out.append(f"\n## {heading} (full text)")
+        for key in ids:
+            record = project.get(key)
+            if shown is not None and key in shown:
+                repeats[len(out)] = f"- {key} (full text above under {shown[key]})"
+            out.append(f"\n### {key} — {record.path}\n{record.raw.strip()}")
     mandatory = "\n".join(out)
     budget = max_chars or project.policy.max_chars
     if len(mandatory) > budget:
@@ -168,7 +172,12 @@ def render(project, task_id, max_chars=None):
         extra += [f"- {r}: {project.get(r).meta.get('title', '')}" for r in c.refs if r in project.records]
     if c.on_request:
         extra.append("\nOn request: " + ", ".join(c.on_request))
-    text = mandatory
+    if shown is not None:
+        for key in c.full:
+            shown.setdefault(key, task_id)
+        for index, reference in repeats.items():
+            out[index] = reference
+    text = "\n".join(out) if repeats else mandatory
     dropped = 0
     for line in extra:
         if len(text) + len(line) + 1 > budget:

@@ -407,10 +407,10 @@ def task_revision_tag(project, task, files=None):
     return revision(project, files if files is not None else working_files(project), task)[:12]
 
 
-def finish_fingerprint(project, files, task=None):
+def finish_fingerprint(project, files, task=None, *, inputs=None):
     """Complete input fingerprint for finish/delivery freshness, including readiness, drift, and checked inputs."""
     base_rev = revision(project, files, task)
-    checked, link_states = _checked_inputs(project, files, task)
+    checked, link_states = inputs if inputs is not None else _checked_inputs(project, files, task)
     issues_errors, _ = project.issues()
     policy_state = {
         "checks": project.policy.checks,
@@ -598,16 +598,20 @@ def _mark_announced(project, records):
 
 
 def _tell_start(project, task, text):
-    """Print a start/restart Tell line, naming unannounced governing records, then remember them."""
+    """Keep new governing records visible. A plan already printed the task and criteria."""
     try:
         fresh = unannounced_records(project, task)
     except Exception:  # noqa: BLE001 - announcing must never break an otherwise valid start
         fresh = []
     if fresh:
         names = ", ".join(f"{r.id} \"{_short(r.meta.get('title') or r.id, 50)}\" ({r.status})" for r in fresh)
-        text += (f" It relies on records you haven't been shown yet: {names}; "
-                 "check that they say what you want.")
-    tell_user(text)
+        if text:
+            text += (f" It relies on records you haven't been shown yet: {names}; "
+                     "check that they say what you want.")
+        else:
+            print(f"{task.id} governing records: {names}")
+    if text:
+        tell_user(text)
     if fresh:
         _mark_announced(project, fresh)
 
@@ -755,7 +759,7 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
         return 0
     set_field(project.root / task.path, "status", "active")
     print(f"Started {task.id}. Saved the local requirements.")
-    _tell_start(project, task, f"starting {task_plan_summary(task)}.")
+    _tell_start(project, task, None if plan else f"starting {task_plan_summary(task)}.")
     return 0
 
 
@@ -1090,8 +1094,8 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     prev_report = load(folder / "finish.json") if (folder / "finish.json").is_file() else None
     files = files if files is not None else working_files(project)
     version = revision(project, files, task)
-    finish_fp = finish_fingerprint(project, files, task)
     before_checked, before_links = _checked_inputs(project, files, task)
+    finish_fp = finish_fingerprint(project, files, task, inputs=(before_checked, before_links))
     observations = observation_signature(folder)
     errors, warnings = project.issues()
     gaps, notes, hints, results = [], [], [], {}
@@ -1587,6 +1591,13 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
                 set_field(project.root / task.path, "status", status)
     else:
         save(folder / "finish.json", report)
+    evidence = (folder / "finish.json").relative_to(project.root)
+    # Only compact the display, after rerunning all checks and saving evidence.
+    if (integration and verdict == "verified" and report == prev_report
+            and not (notes or warnings or hints or restarts or late_scripts or observed_evidence)
+            and all(r.get("state") == "passing" for r in results.values())):
+        print(f"VERIFIED · {task_id} · unchanged · {evidence}")
+        return 0
     print(f"{verdict.upper()} · {task_id or 'project checks'}")
     printed = set()
     for name, r in results.items():
@@ -1601,9 +1612,12 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
         if message not in printed:
             print("  " + message)
             printed.add(message)
-    print(f"  Evidence: {(folder / 'finish.json').relative_to(project.root)}")
-    tell_user(_finish_summary(verdict, task_id, results, errors, gaps, restarts=restarts,
-                              late_scripts=late_scripts if task else []))
+    print(f"  Evidence: {evidence}")
+    # A passing member can still leave the request pending. finish_many reports the verdict.
+    manual_only = _manual_only(results)
+    if verdict != "verified" or not task or not saved.get("plan") or restarts or late_scripts or manual_only:
+        tell_user(_finish_summary(verdict, task_id, results, errors, gaps, restarts=restarts,
+                                  late_scripts=late_scripts if task else []))
     return 0 if verdict == "verified" else 1
 
 
@@ -1614,6 +1628,10 @@ def _evidence_exemptions(project, task, observed_evidence):
     if project.policy.code_requires_command_check:
         return []
     return list(observed_evidence)
+
+
+def _manual_only(results):
+    return bool(results) and all(r.get("state") == "observed" for r in results.values())
 
 
 def _finish_summary(verdict, task_id, results, errors, gaps, *, restarts=(), late_scripts=()):
@@ -1629,8 +1647,7 @@ def _finish_summary(verdict, task_id, results, errors, gaps, *, restarts=(), lat
     if late_scripts:
         parts.append("test script(s) written during the task (Chimera didn't see them fail without the change): "
                      + ", ".join(late_scripts))
-    manual_only = bool(results) and all(r.get("state") == "observed" for r in results.values())
-    if manual_only:
+    if _manual_only(results):
         parts.append("manual observations only, no automated check ran")
     problems = [*errors, *gaps]
     if problems:
@@ -1652,10 +1669,7 @@ def finish_many(project, task_ids):
     unique_ids = list(dict.fromkeys(task_ids))
     for tid in unique_ids:
         project.task(tid)
-    plans = [planning.checked(project, tid) for tid in unique_ids]
-    plan = plans[0]
-    if any(p != plan for p in plans):
-        raise ChimeraError("finish tasks from one plan at a time")
+    plan = planning.checked(project, unique_ids[0], together=unique_ids[1:])
     if not plan and len(unique_ids) == 1:
         return finish(project, unique_ids[0])
     complete = plan and set(plan["tasks"]) == set(unique_ids)

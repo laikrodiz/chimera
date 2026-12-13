@@ -24,7 +24,7 @@ from .policy import Policy, _fence_transition
 from .records import (
     CHAIN, FINISHED, LINKS, RECORD_FOLDERS, TYPES, Project, ChimeraError, record_folder,
     as_date, git, is_git, is_text, load_yaml, matches,
-    matches_owns, path_matching_rules, patterns_overlap, set_field,
+    matches_owns, path_matching_rules, patterns_overlap, reuse_git_mode, set_field,
 )
 from .verify import verify_task
 
@@ -379,10 +379,8 @@ def cmd_new(project, args):
         set_field(target, "depends_on", list(args.depends_on))
     print(f"Created {target.relative_to(project.root)} ({ident}). Fill it in; it stays a draft until you activate it.")
     if kind == "task":
-        from .local_work import tell_user
         owns_txt = ("owns " + ", ".join(args.owns)) if getattr(args, "owns", None) else "no owns: declared yet"
-        tell_user(f"planned {ident} {json.dumps(args.title, ensure_ascii=False)} ({owns_txt}); "
-                  "share its acceptance criteria with the user once written, before `start`.")
+        print(f"Draft {ident} {json.dumps(args.title, ensure_ascii=False)} ({owns_txt})")
 
 
 def cmd_list(project, args):
@@ -647,11 +645,13 @@ def _print_run_board(project):
     tasks = sorted((r for r in project.records.values() if r.type == "task" and r.status != "cancelled"), key=lambda r: r.id)
     snap = None
     status_cache = {}
+    reviews = {}
     if local:
-        from .local_work import working_files
         snap = working_files(project)
+        status_cache = {t.id: finish_status(project, t, files=snap) for t in tasks}
         for t in tasks:
-            status_cache[t.id] = finish_status(project, t, files=snap)
+            if step := planning.review_step(project, t, snap, status_cache):
+                reviews[t.id] = step
     open_tasks = [t for t in tasks if t.status not in FINISHED]
     run_task_ids = set((run or {}).get("tasks", {}).keys())
     stale_accepted_ids = {
@@ -659,7 +659,8 @@ def _print_run_board(project):
         for t in tasks
         if local and t.status == "accepted" and status_cache.get(t.id, (None, True))[0] is not None and not status_cache[t.id][1]
     }
-    shown = [t for t in tasks if t.status not in FINISHED or t.id in run_task_ids or t.id in stale_accepted_ids]
+    shown = [t for t in tasks if t.status not in FINISHED or t.id in run_task_ids
+             or t.id in stale_accepted_ids or t.id in reviews]
     if not shown:
         print("No active or open tasks.")
         if run and run.get("preserved"):
@@ -687,7 +688,12 @@ def _print_run_board(project):
         state_label = t.status
         if local:
             last, fresh = status_cache.get(t.id, (None, False))
-            if last is not None:
+            if t.id in reviews:
+                if last and not fresh:
+                    details.append("STALE")
+                state_label = "pending"
+                needs_me.append(reviews[t.id])
+            elif last is not None:
                 res = last.get("result", "?")
                 if res == "verified" and fresh:
                     details.append("current")
@@ -781,13 +787,21 @@ def cmd_status(project, args):
     print(f"{task.id} [{task.status}] {task.meta.get('title')}"
           + (f" · claimed by {task.meta['claimed_by']}" if task.meta.get("claimed_by") else ""))
     if project.policy.workflow == "local":
-        from .local_work import finish_status, task_revision_tag
-        last, fresh = finish_status(project, task)
+        from .local_work import finish_status, task_revision_tag, working_files
+        snap = working_files(project)
+        last, fresh = finish_status(project, task, files=snap)
+        step = planning.review_step(project, task, snap, {task.id: (last, fresh)})
+        if step:
+            if last and not fresh:
+                print("Last finish: STALE")
+            print(f"REQUEST PENDING · {step}")
+            return 0
         rev_tag = task_revision_tag(project, task)
         if last is not None:
             print(f"Last finish: {last['result'].upper()} ({'current inputs' if fresh else 'STALE'}) · rev {rev_tag}.")
         else:
-            print(f"No local finish run yet (rev {rev_tag}). Run: finish {task.id}")
+            action = "status" if task.status in {"proposed", "ready"} else f"finish {task.id}"
+            print(f"No local finish run yet (rev {rev_tag}). Run: {action}")
         return 0
     runs = sorted(evidence_dir(project, task.id).glob("*.json"))
     if not runs:
@@ -1503,7 +1517,7 @@ def cmd_ready(project, args):
         for p in problems:
             print(f"NOT READY {p}")
         if not problems:
-            note = "ready to build directly" if local else "locally; dependencies are re-checked against the protected branch by the gate"
+            note = "dependencies satisfied, start checks approval" if local else "locally; dependencies are re-checked against the protected branch by the gate"
             print(f"READY {tid} ({note})")
         return 1 if problems else 0
 
@@ -1515,7 +1529,7 @@ def cmd_ready(project, args):
         selected_ids = {t.id for t in selected}
         # Always check overlap against active tasks outside the request selection too.
         external_active = [t for t in all_open if t.id not in selected_ids and t.status in {"active", "verified"}]
-        tasks = selected
+        tasks = [t for t in selected if t.status not in FINISHED]
     else:
         external_active = []
         tasks = all_open
@@ -1570,9 +1584,9 @@ def cmd_ready(project, args):
             print(f"  - {t.id} [{t.status}] {t.meta.get('title')} (owns: {scope}){tag}")
     if wave:
         if len(wave) == 1 and not active and not external_active:
-            print("Ready (single task — Lead builds directly):")
+            print("Ready (single task, dependencies satisfied, start checks approval):")
         else:
-            print("Parallel candidates. Use sequential work unless interfaces are settled and overlap saves more time than coordination:")
+            print("Parallel candidates by dependencies and scope. Start checks approval. Use sequential work unless interfaces are settled and overlap saves more time than coordination:")
         for t in wave:
             owns = _task_owns(t)
             scope = ", ".join(owns) if owns else "no owns: declared (build directly)"
@@ -1588,57 +1602,53 @@ def cmd_ready(project, args):
     return 0 if (active or wave) else 1
 
 
+def _task_links(task):
+    """Direct relationships and shared contracts relevant to an Engineer."""
+    refs = {task.id}
+    for key in LINKS:
+        refs.update(task.links(key))
+    criteria = task.meta.get("acceptance")
+    for criterion in criteria if isinstance(criteria, list) else ():
+        sources = criterion.get("source") if isinstance(criterion, dict) else None
+        if isinstance(sources, list):
+            refs.update(ref for ref in sources if isinstance(ref, str))
+    return refs
+
+
 def cmd_brief(project, args):
     warn_broken(project)
     role = args.role
-    if not args.id:
-        if role != "scout":
-            raise ChimeraError(f"brief --role {role} requires a TASK-ID")
-        question = getattr(args, "question", None)
-        if not is_text(question):
-            raise ChimeraError("taskless scout brief requires --question \"...\"")
-        topic = " ".join(re.findall(r"[A-Za-z0-9]+", question)[:2]) or "Discovery"
-        proj_path = project.root / "PROJECT.md"
-        proj_snippet = proj_path.read_text(encoding="utf-8")[:1200].strip() if proj_path.is_file() else ""
-        lines = [
-            f"# Subagent Brief — Scout ({topic})",
-            f"Subagent name: Scout {topic}",
-            "Model profile: One capability tier below Lead (same provider, medium effort); see references/coordinate.md.",
-            "Writable scope: READ-ONLY (no repository file edits).",
-            f"Question: {question.strip()}",
-            "Boundary rules: Do not edit files, create tasks, or run merges. Answer from direct file evidence.",
-            "Report format: Compact reading map — exact files, symbols, callers, contracts, tests, constraints, and unresolved gaps.",
-        ]
-        if proj_snippet:
-            lines.extend(["", "## PROJECT.md (excerpt)", proj_snippet])
-        print("\n".join(lines))
-        return 0
-
     task = project.task(args.id)
-    owns = _task_owns(task)
     ctx_text, code = render(project, task.id, args.max_chars)
+    if code:
+        print(ctx_text.rstrip())
+        return code
     local_wf = project.policy.workflow == "local"
     rev_tag = None
     if local_wf and role == "verifier":
         from .local_work import record_verifier_brief, task_revision_tag
-        rev_tag = task_revision_tag(project, task)
-        record_verifier_brief(project, task)
+        recorded = record_verifier_brief(project, task)
+        rev_tag = recorded[:12] if recorded else task_revision_tag(project, task)
 
-    support_tier = "One capability tier below Lead (same provider, medium effort); fallback to Lead model at medium effort. See references/coordinate.md."
     worktree_note = None
     active_siblings = []
     if role == "engineer":
-        model_tier = "Same model and reasoning effort as Lead (always match the main model unless user asks otherwise)."
+        owns = _task_owns(task)
+        model_tier = "Match the Lead’s model and effort unless the user specifies otherwise."
         writable = (", ".join(owns) if owns else "UNDECLARED — set owns: on the task before parallel dispatch.")
-        write_rules = "Edit only files inside owns:. Never edit tasks/**, knowledge/**, or chimera.yml. Work in an isolated Git worktree when in Git and commit locally before handback."
+        write_rules = "Edit only owned files. Leave tasks/**, knowledge/** and chimera.yml to the Lead. In Git use an isolated worktree. Commit only with permission."
         report = "Return changed files, checks executed with results, commit hash/worktree path (in Git), and any blockers or assumptions."
+        related = _task_links(task)
         for other in sorted(project.records.values(), key=lambda r: r.id):
-            if other.type == "task" and other.id != task.id and other.status == "active":
-                sib_owns = ", ".join(_task_owns(other)) or "(none)"
-                sib_outcome = str(other.meta.get("outcome") or other.summary or "").strip()
-                active_siblings.append(
-                    f"  - {other.id}: {other.meta.get('title')} | owns: {sib_owns} | outcome: {sib_outcome}"
-                )
+            if other.type != "task" or other.id == task.id or other.status != "active":
+                continue
+            paths = _task_owns(other)
+            scope = ", ".join(paths) or "(none)"
+            if not owns or not paths or patterns_overlap(owns, paths) or related & _task_links(other):
+                outcome = str(other.meta.get("outcome") or other.summary or "").strip()
+                active_siblings.append(f"  - {other.id}: {other.meta.get('title')} | owns: {scope} | outcome: {outcome}")
+            else:
+                active_siblings.append(f"  - {other.id}: {scope}")
         worker = project.root / ".chimera/local/work" / task.id / "engineer"
         if local_wf and (worker.parent / "wave.json").exists():
             write_rules = f"Work only in {worker}. Edit only owned files. No commits, workflow commands or edits to project policy."
@@ -1655,20 +1665,6 @@ def cmd_brief(project, args):
                     "Task or contract records have uncommitted changes in the main repo and will not appear on disk in a "
                     "fresh Git worktree. Rely on the self-contained brief below, or commit records before creating worktrees."
                 )
-    elif role == "scout":
-        model_tier = support_tier
-        writable = "READ-ONLY (no repository file edits)."
-        write_rules = "Do not edit files, create tasks, or run acceptance merges. Answer the bounded question from direct evidence."
-        report = "Return a compact reading map: exact files, symbols, callers, contracts, tests, constraints, and unresolved gaps."
-    elif role == "maintainer":
-        model_tier = support_tier
-        writable = "knowledge/** and PROJECT.md only."
-        write_rules = (
-            "Never edit source code, tests, tasks/**, or chimera.yml. Settle governing records (FEAT, RULE, DEC, POL, "
-            "and criterion sources) before start and keep them frozen; reconcile affected ARCH/OPS records during the task "
-            "before finish (update the record or list it under reconciled:)."
-        )
-        report = "Return updated knowledge/PROJECT.md paths, summary of recorded truth, and any semantic conflicts for Lead."
     else:  # verifier
         task_mode = str(task.meta.get("mode", "standard")).lower()
         task_skills = [str(s).lower() for s in task.links("skills")]
@@ -1710,10 +1706,8 @@ def cmd_brief(project, args):
 
     role_label = role.capitalize()
     lines = [
-        f"# Subagent Brief — {role_label} ({task.id})",
         f"Subagent name: {role_label} {task.id}",
-        f"Task: {task.id} — {task.meta.get('title')}",
-        f"Mode: {task.meta.get('mode', 'standard')} · Status: {task.status} · Workflow: {project.policy.workflow}",
+        f"Workflow: {project.policy.workflow}",
     ]
     if rev_tag:
         lines.append(f"Tested revision: {rev_tag}")
@@ -1724,10 +1718,8 @@ def cmd_brief(project, args):
         f"Model profile: {model_tier}",
         f"Writable scope: {writable}",
         f"Boundary rules: {write_rules}",
-        "Resource boundary: Use an isolated temporary directory, ephemeral server port, and private browser profile so parallel agents never collide.",
+        "Isolate temporary files, server ports and browser profiles.",
     ])
-    if getattr(args, "question", None):
-        lines.append(f"Question: {args.question.strip()}")
     if worktree_note:
         lines.append(f"Worktree note: {worktree_note}")
     if active_siblings:
@@ -1744,15 +1736,8 @@ def cmd_brief(project, args):
     lines.append("")
     lines.append(ctx_text.rstrip())
     print("\n".join(lines))
-    if role in {"verifier", "engineer"}:
-        from .local_work import tell_user
-        if role == "verifier":
-            rev_txt = f" at rev {rev_tag}" if rev_tag else ""
-            tell_user(f"prepared a brief for a fresh Verifier for {task.id}{rev_txt} to check its acceptance criteria independently.",
-                      stderr=True)
-        else:
-            tell_user(f"prepared a brief for Engineer {task.id} (owns {', '.join(owns) or 'UNDECLARED'}).", stderr=True)
-    return code
+    print(f"prepared a brief for {role_label} {task.id}", file=sys.stderr)
+    return 0
 
 
 def cmd_check_scope(project, args):
@@ -1873,10 +1858,9 @@ def build_parser():
     s.add_argument("ids", nargs="*")
     s.add_argument("--all", action="store_true", help="list all active, parallel-ready, waiting, and blocked tasks")
     s.add_argument("--slots", type=int, help="cap number of parallel tasks selected in this wave")
-    s = sub.add_parser("brief", help="generate a self-contained subagent brief (ID optional for scout)")
-    s.add_argument("id", nargs="?")
-    s.add_argument("--role", choices=("scout", "engineer", "maintainer", "verifier"), required=True)
-    s.add_argument("--question", help="bounded question (required for taskless scout briefs)")
+    s = sub.add_parser("brief", help="generate a self-contained task brief")
+    s.add_argument("id", metavar="TASK-ID")
+    s.add_argument("--role", choices=("engineer", "verifier"), required=True)
     s.add_argument("--max-chars", type=int)
     s = sub.add_parser("check-scope", help="verify changed files stay within a task's owns: patterns")
     s.add_argument("id")
@@ -1994,7 +1978,8 @@ def main(argv=None):
                     project, args.id, args.criterion, args.result, args.note,
                     by=args.by, tested_revision=args.revision,
                 )
-            return local_work.finish_many(project, args.ids)
+            with reuse_git_mode(project.source):
+                return local_work.finish_many(project, args.ids)
         if args.command in {"list", "search"}:
             if not 1 <= args.limit <= 200 or args.offset < 0:
                 raise ChimeraError("--limit must be 1..200 and --offset nonnegative")

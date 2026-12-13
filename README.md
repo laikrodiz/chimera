@@ -1,134 +1,108 @@
-# Chimera 1.8.2
+# Chimera
 
-**A product development framework for AI agents.** Describe what you want in ordinary language. Chimera helps your agent decide what to build, divide the work, keep the project documentation current and show what passed.
+**Chimera helps your AI coding agent plan, build and verify product changes.** It keeps requirements, decisions and checks in your project so you can resume work in a new session.
 
-[Download 1.8.2](https://github.com/laikrodiz/chimera/releases/download/v1.8.2/chimera-1.8.2.zip) · [Quick start](#quick-start) · [Routing](#routing) · [Parallel work](#parallel-work) · [Verification](#verification) · [Test results](#test-results)
+[Download 1.8.2](https://github.com/laikrodiz/chimera/releases/download/v1.8.2/chimera-1.8.2.zip) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Project documentation](#project-documentation) · [Upgrade](#upgrade-a-1x-project)
 
-> **Already using 2.x or 3.x?** Keep your current installation. The formats and commands differ. We have no tested in-place migration from those versions. [Archived 3.7 guide](https://github.com/laikrodiz/chimera/blob/v3.7.0/README.md)
+Describe the outcome you want and what must stay the same. Your agent handles the project commands and keeps the documentation current. You make the product decisions and choose when to publish.
 
-Chimera supports software, documents, processes and research. The examples below use the default local workflow.
+| You want to… | Chimera helps your agent… |
+|---|---|
+| Build a feature | Define what users can do, split the work into tasks and test the complete experience. |
+| Fix a bug | Reproduce the problem, find its cause and add a test that protects the fix. |
+| Improve performance | Measure the starting point and compare the result under the same conditions. |
+| Write a guide or design a process | Check required content, document exceptions and record feedback from a trial. |
+| Research a decision | Connect the recommendation to its sources, method and findings. |
 
 ## How it works
 
-Imagine you ask your agent for this change.
+After [setup](#quick-start), ask your agent for a change in plain language. Here is an example for a music app.
 
-> Let people view a shared playlist and download its songs in the same order. Keep my private notes out of both.
+> Use Chimera to add a public playlist page and a download. Keep the songs in their original order, including repeats. Keep my private notes out of both.
 
-The agent needs to answer three questions. What can visitors see? Does the download match the playlist, including repeated songs? Can a private note appear in the page, file or logs?
-
-Chimera gives the agent **instructions** for making those decisions and a **Python engine** for checking the work. The engine runs your project's tests, checks the required evidence and saves the result. You can ask the agent to handle the commands.
+Your main agent is the **Lead**. It reads the project rules and existing files. If a choice affects the product, the Lead asks you to decide. Should visitors download a list of song titles or the audio files? Let’s say you choose a list of titles.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/decision-tree-mobile.svg">
-  <img src="docs/decision-tree.svg" alt="The Lead checks the request. Questions stay read-only. A choice that changes the product goes back to you. A small covered edit goes to project checks. Recorded work goes through planning, any required reviews, implementation and combined verification.">
+  <img src="docs/decision-tree.svg" alt="The Lead answers questions without edits, asks you about open decisions, runs existing checks for small covered changes and prepares a plan for new behavior or risk.">
 </picture>
-
-## Who does the work?
-
-| Role | Responsibility |
-|---|---|
-| **You** | Set the outcome, make product decisions and authorize actions such as publishing a release. |
-| **Lead** | The main agent investigates the project, makes a plan, builds or delegates the work, updates documentation and reports the result. |
-| **Engineer TASK-001** | An optional agent works on one assigned task in an isolated copy. The number identifies the task. |
-| **Verifier** | A fresh agent challenges the plan or tests the result independently. The Lead cannot approve its own work. |
-
-The application running your agent starts any additional agents. If it cannot start Engineers, the Lead can build sequentially. If it cannot provide a required Verifier, the request stays pending.
 
 ## Routing
 
-A **route** tells the agent what it must establish for this kind of work. The Lead reads the project and chooses all applicable routes. The engine can add requirements from recognized file paths, project records and declared skills.
+A **route** defines what the agent needs to check. The Lead chooses routes based on your request. Chimera can add requirements based on the files involved and the project's recorded rules.
 
-**Small changes have a short path.** For a reversible edit covered by unchanged checks, the Lead can make the edit and run `finish`. This reports project checks only. A spelling fix can qualify. A new function in an already tested file still needs a plan. So does a repair that needs a new regression test.
+A small, reversible edit such as a spelling correction can go straight to existing checks. New behavior needs a plan. The Lead connects each requirement to a task and a way to check it, including anything you want to keep unchanged.
 
-For recorded work, the Lead gives the engine the complete request. Each nonblank line must connect to a condition for accepting the work. This includes instructions about what must stay unchanged.
-
-| What you ask for | Routes | What to check |
-|---|---|---|
-| Add a feature or build a product | `feature` · `product` | Check each useful outcome. Test the combined result when there are several. |
-| Fix a bug | `bug` | Reproduce it, identify the cause and show that a test catches the original defect. |
-| Make a change without altering behavior | `refactor` | Show that the behavior stays the same. |
-| Make something faster | `performance` | Compare measurements before and after the change. |
-| Change a rule or permissions | `rule` · `security` | Check what is allowed and what must be denied. |
-| Protect data or change a dependency | `privacy` · `secrets` · `dependency` | Test exclusions, check for exposure or review the dependency change. |
-| Move data or handle an outage | `migration` · `incident` | Show preservation and recovery, or containment, recovery and prevention. |
-| Write a guide, design a process or do research | `document` · `process` · `research` | Check the deliverable, pilot normal and exceptional cases, or support findings with sources and a method. |
-| Review critical work or prepare a release | `critical` · `release` | Apply the review policy. For a release, establish readiness and authorization. |
-
-Routes combine. For example, suppose an existing download exposes private notes. Fixing the bug also requires evidence that private data stays out of every output.
+The playlist uses two routes. **Product** covers the page and the download. **Privacy** applies to both.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/routing-mobile.svg">
-  <img src="docs/routing.svg" alt="A playlist download leaks private notes. The bug route requires reproduction, cause and regression evidence. Privacy adds exclusion evidence for the page, file and logs. Automatic review requires two independent decisions.">
+  <img src="docs/routing.svg" alt="The product route checks the page, the download and their agreement. The privacy route checks that a sample private note stays out of the page, file and logs. Both routes apply to the same plan.">
 </picture>
-
-If the work changes, the Lead runs `impact --changed`. New risks or changed requirements can require an amended plan. Earlier requirements remain unless you explicitly replace them. [Routing guide](.agents/skills/chimera/references/routing.md#common-routes) · [Changing a plan](.agents/skills/chimera/references/cli.md#amend-a-request)
 
 ## Parallel work
 
-The Lead splits a product by **useful outcomes**. Each task gives a new Engineer enough information to work without the original conversation. It names the files the task can change, its inputs, expected output, constraints and checks. A repair with one root cause can stay together even when several files are involved.
+The Lead gives each useful outcome its own task, with clear instructions, files and checks. The page and the download can each use sample songs, so work on one can begin before the other is ready.
 
-For the playlist, the page and the download can each use sample songs. The combined test needs both. Both tasks can start as soon as the plan is approved.
+The Lead can complete both tasks alone. When parallel work saves time, the Lead can assign each independent task to an **Engineer** in a separate project copy. Tasks that change the same file run in order. Either way, the Lead combines the work and checks the final result.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/parallel-waves-mobile.svg">
-  <img src="docs/parallel-waves.svg" alt="A Verifier checks the plan. Task 001 builds the playlist page and task 002 builds the download. Each has a separate test. The Lead combines them, checks order and privacy and sends the result to a different Verifier.">
+  <img src="docs/parallel-waves.svg" alt="After plan review, one task builds the playlist page and another builds the download. The Lead checks both together. A different Verifier reviews the finished work.">
 </picture>
-
-The task boundaries stay the same when the Lead works alone. Two tasks that change the same file need an explicit order. Independent tasks can run together when their interfaces are clear and the expected time savings justify setup, integration and retesting.
-
-For multiple tasks, `ready` identifies work whose prerequisites are complete. Only `start` authorizes task work. The Lead can use `wave` to prepare separate copies and `collect` to test each result against the latest combined files. Work that requires Git history can use worktrees. [Coordination guide](.agents/skills/chimera/references/coordinate.md#delegate)
-
-## What happens to documentation?
-
-Chimera keeps project knowledge in Markdown files that you can read and track in Git. These records let another agent resume work without relying on the previous conversation.
-
-| Record | Example from the playlist |
-|---|---|
-| Business objective and feature | Visitors can save a playlist for offline use. |
-| Rule and decision | Private notes belong to the owner. Public downloads include only approved fields. |
-| Component or process | The page and the download read the same ordered song list. |
-| Task and evidence | The download preserves repeated songs. A test compares it with the original playlist. |
-
-When a change affects a recorded description, the Lead updates it or uses `reconcile` to explain why it remains accurate. Relevant changes invalidate old explanations. The engine stores local verification evidence separately under `.chimera/local/`. [Record types](.agents/skills/chimera/references/records.md) · [Documentation checks](.agents/skills/chimera/references/cli.md#documentation-evidence)
 
 ## Verification
 
-A task can pass while the **request remains pending**. The Lead must check the final files together and obtain every required approval. For example, a test with three different songs cannot show what happens when one song appears twice.
+Chimera runs the checks you configure for your project. When independent review applies, a **Verifier** reviews the plan before work begins. A different Verifier tests the finished work against your original request.
+
+For the playlist, the Verifier uses a song that appears twice. The page and the downloaded list must preserve both copies in the right positions.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/verification-mobile.svg">
-  <img src="docs/verification.svg" alt="The project tests pass on unique songs. A Verifier tries Blue, Echo, Blue, Rain. The download moves the second Blue to the end. The request stays pending until the Lead fixes it, reruns the tests and obtains approval for the revised files.">
+  <img src="docs/verification.svg" alt="The original playlist, public page and download all show Blue, Echo, Blue, Rain. The privacy checks and independent review pass. Chimera verifies the complete request.">
 </picture>
 
-### When does a Verifier get involved?
+The Lead reports what changed, which checks ran and what still needs your decision. **`VERIFIED`** means a task or small edit passed its checks. **`REQUEST VERIFIED`** means the complete recorded request passed on the final files, including all required approvals.
 
-The local policy uses `independent_review: auto` in `chimera.yml` by default. This setting controls independent review. The project checks and task requirements still apply under every setting.
+<details>
+<summary>Choose when to use independent review</summary>
 
-| Setting | When Chimera requires both reviews |
+Set `independent_review` in `chimera.yml`. The default local setting is `auto`.
+
+| Setting | When both reviews apply |
 |---|---|
-| `auto` | Products, multiple tasks, rigorous work, sensitive or critical routes, incidents and releases. A feature without a specific implementation path also triggers review. |
-| `"on"` | Every change needs a recorded plan, including small edits. |
+| `auto` | Products, multiple tasks, rigorous work, sensitive or critical changes, incidents, releases and features without a specific implementation path. |
+| `"on"` | Every change requires a plan and independent review. |
 | `"off"` | Only when explicitly requested with `--review`. |
 
-When review is required, one fresh Verifier checks the plan before work starts. A different fresh Verifier checks the combined result. For software, approval requires independent Python assertions through `witness`. Chimera runs these in a temporary project copy with local privileges. Run only trusted code.
+Project checks apply with every setting. Your agent application provides the separate sessions for reviewers. If a required review is outstanding, Chimera reports `REQUEST PENDING`.
 
-A rejection stays in force for that revision. Repeating `finish` or changing the reviewer cannot clear it. Fix the issue and submit the revised work. For a manual requirement, record a real observation against the current revision. Only you can provide product-owner sign-off.
+For software, the Verifier runs independent Python checks in a temporary project copy with local privileges. Run only trusted code.
 
-### What the verdict means
+</details>
 
-| Result | Meaning |
+## Project documentation
+
+Chimera keeps project knowledge in Markdown files you can read, edit and track in Git. The Lead updates affected records as the product changes. If a description still applies, the Lead records why.
+
+| Where to look | What you will find |
 |---|---|
-| `FAILED` | A check found a failure. Inspect its evidence. |
-| `UNVERIFIED` | Evidence is missing. For example, a changed file has no check. |
-| `VERIFIED` | A task or direct change passed its applicable checks. |
-| `REQUEST PENDING` | Tasks, combined checks or required approvals remain incomplete. |
-| `REQUEST VERIFIED` | The complete recorded request passed on the final files. |
+| `PROJECT.md` | Who the product serves, what it does and how to verify it. |
+| `knowledge/` | Features, rules, decisions, component descriptions and task records. |
+| `chimera.yml` | Project checks, the files they cover and review settings. |
+| `.chimera/local/` | Local work history and verification evidence. |
 
-**Limits.** The engine can check only the request it receives. It cannot detect an omitted message, guarantee a useful task split or decide whether a test is meaningful. A file name like `export.py` may give no clue that it handles personal data. Local reviewer names record attribution. The host must provide independent sessions. The optional GitHub workflow has separate approval rules.
+To resume work in a new conversation, try this prompt.
+
+> Read the project records and check Chimera status. What is complete, what is waiting for review, and what can we work on next?
 
 ## Quick start
 
-Use Python 3.10 or later, PyYAML 6 and an agent that can read project files and run commands. On macOS or Linux, run these commands in the directory containing the [1.8.2 release ZIP](https://github.com/laikrodiz/chimera/releases/download/v1.8.2/chimera-1.8.2.zip).
+You need Python 3.10 or later and an agent that can read project files and run commands. For parallel work and independent review, use an agent application that supports separate agent sessions. The steps below install Chimera's Python dependency in a separate environment.
+
+### 1. Download Chimera
+
+Download the [1.8.2 ZIP](https://github.com/laikrodiz/chimera/releases/download/v1.8.2/chimera-1.8.2.zip). On macOS or Linux, run these commands in the download directory.
 
 ```sh
 python3 -m zipfile -e chimera-1.8.2.zip chimera-1.8.2
@@ -138,9 +112,9 @@ python3 -m venv chimera-1.8.2/.venv
 python3 -m pip install -r "$PACKAGE/requirements.txt"
 ```
 
-### Install in a new project
+### 2. Add Chimera to your project
 
-Set `PROJECT` to an existing project directory. Keep the environment active when running the agent. Choose `software`, `document`, `process`, `research` or `general`.
+Replace the example path with your project directory. Keep the environment active when running the agent. For other project types, replace `software` with `document`, `process`, `research` or `general`.
 
 ```sh
 PROJECT="/absolute/path/to/your/project"
@@ -149,7 +123,16 @@ cd "$PROJECT"
 python3 .chimera/chimera.py doctor
 ```
 
-Describe the project in `PROJECT.md`. In `chimera.yml`, register your real checks and the files each check covers. For example, if you have Python unit tests in `tests/`, replace the starter `checks` and `always` entries with the following.
+### 3. Connect your project checks
+
+Open the project in your agent application. Ask the agent to help with setup.
+
+> Follow AGENTS.md. Help me describe this project in PROJECT.md. Find the existing project checks, configure them in chimera.yml and run them. Show me what they cover.
+
+<details>
+<summary>Example configuration for Python unit tests</summary>
+
+If your tests live in `tests/`, replace the starter `checks` and `always` entries in `chimera.yml` with the following.
 
 ```yaml
 checks:
@@ -159,55 +142,32 @@ checks:
 always: [unit-tests]
 ```
 
-Confirm that the command discovers your tests and catches a known failure. A successful command that ran zero tests gives little evidence. Open the project with your agent and ask it to follow `AGENTS.md`. Use `python3 .chimera/chimera.py status` to resume work.
+Confirm that the command discovers and runs your tests. Adjust `covers` to match the files they exercise.
 
-### Upgrade a 1.x project
+</details>
 
-Finish open plans under the original version. Test the upgrade on a copy first. From the project root, use the same `PACKAGE` variable as above.
+### 4. Make your first request
+
+Choose a real change. State the outcome, any constraints and how you want the agent to demonstrate the result.
+
+> Use Chimera to add a search field to the existing list. Keep the current sort order. Show me the results for a partial match, no matches and an empty search.
+
+## Upgrade a 1.x project
+
+Finish open plans under the current version. Test the upgrade on a copy first. Complete step 1 above to set `PACKAGE`, then run these commands from the project root.
 
 ```sh
 python3 "$PACKAGE/tools/chimera.py" --root . init --upgrade
 python3 .chimera/chimera.py doctor
 ```
 
-The installer preserves your project policy, records and existing agent instructions. Compare your instructions with [AGENTS.md](AGENTS.md). If an older local policy lacks `planning: required`, add it to enforce planning for new tasks. We tested the upgrade from 1.7.1 and 1.8.1 to 1.8.2 for all five project types.
+The installer preserves project settings, records and existing agent instructions. Compare your instructions with [AGENTS.md](AGENTS.md). If an older local policy lacks `planning: required`, add it to enforce planning for new tasks.
 
-### Protect a GitHub branch
+**Using 2.x or 3.x?** Keep your current installation. The formats and commands differ. There is no tested in-place migration from those versions. [Archived 3.7 guide](https://github.com/laikrodiz/chimera/blob/v3.7.0/README.md)
 
-For a new project, add `--workflow github` to the install command. Follow the [GitHub guide](.agents/skills/chimera/references/guide.md) to set up file owners and the [gate workflow](integrations/github/chimera-gate.yml). Require both `gate-governance` and `gate-checks` on the protected branch.
+## Guides
 
-## Test results
-
-The 1.8.2 release passed 220 unit and command tests and 48 adversarial tests. We also tested fresh installation and repeated upgrades for all five project types.
-
-### What the agent reads
-
-The Lead starts with short instructions for scope, routing, escalation and review. Before it creates recorded tasks, it reads the relevant planning and routing sections. A Verifier reads the review procedure. A small covered edit can skip both procedures.
-
-<picture>
-  <source media="(max-width: 600px)" srcset="docs/reading-mobile.svg">
-  <img src="docs/reading.svg" alt="Compared with the local 1.8.1 build, startup instructions fell from 1,650 to 914 tokens. Startup plus the implementation section fell from 1,887 to 1,151. Planning fell from 2,349 to 2,250 and review from 2,178 to 1,483.">
-</picture>
-
-These counts measure selected instructions in a new software project using `o200k_base`. They exclude model reasoning, tool output and most project reading. They do not measure total cost or elapsed time.
-
-### What the tests missed
-
-We compared 1.8.2 with the local 1.8.1 build on 12 matched Python requests using Sol 6.2. Both versions split all 12 requests into two tasks and selected the privacy route for all four requests that needed it. Version 1.8.2 kept all six independent pairs free of unnecessary dependencies. Version 1.8.1 did so for two.
-
-After follow-up sessions supplied deferred tests, individual tests from each version caught **92 of 96 behavior defects**. Both missed the same four ordering errors. The 1.8.2 tests caught 11 of 12 missing function descriptions and just 1 of 12 contradictory ones. In separate trials, independent reviewers caught both the reversed output and the misleading description.
-
-These examples show why the reviewer still matters. The study used one initial run per version per request. It cannot establish equal precision across projects.
-
-[Paired study and limits](docs/study182.md) · [Startup and validation](docs/validation182.md) · [1.8.1](docs/validation181.md) · [1.8.0](docs/validation18.md) · [1.7.1](docs/validation171.md) · [1.7](docs/validation17.md) · [1.6](docs/validation16.md) · [1.5](docs/validation15.md)
-
-### Run the checks from source
-
-```sh
-python3 -m unittest discover -s tests
-python3 -m unittest discover -s tests/adversarial
-```
-
-## Reference
-
-[Agent instructions](.agents/skills/chimera/SKILL.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Engineering principles](.agents/skills/chimera/references/principles.md) · [Record types](.agents/skills/chimera/references/records.md) · [Project types](.agents/skills/chimera/references/kinds.md) · [Router evaluation](evals/router_eval.py)
+- [Project types](.agents/skills/chimera/references/kinds.md) and [record types](.agents/skills/chimera/references/records.md)
+- [Routing](.agents/skills/chimera/references/routing.md#common-routes) and [coordinating multiple agents](.agents/skills/chimera/references/coordinate.md#delegate)
+- [Command reference](.agents/skills/chimera/references/cli.md) and [engineering principles](.agents/skills/chimera/references/principles.md)
+- [GitHub branch protection](.agents/skills/chimera/references/guide.md) and [gate workflow](integrations/github/chimera-gate.yml). For a new GitHub project, add `--workflow github` to the install command.

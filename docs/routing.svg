@@ -1,18 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="451" viewBox="0 0 880 451" role="img" aria-labelledby="heading">
-<title id="heading">One bug can require two routes</title>
+<title id="heading">One request, two routes</title>
 <rect width="880" height="451" rx="16" fill="#101723"/>
 <text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">ROUTING</text>
-<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">02 / 05</text>
-<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">One bug can require two routes</text>
-<text x="34" y="117" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#becbda">A playlist download exposes private notes.</text>
+<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">02 / 04</text>
+<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">One request, two routes</text>
+<text x="34" y="117" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#becbda">Share a playlist and keep notes private.</text>
 <rect x="34" y="152" width="380" height="161" rx="11" fill="#192434" stroke="#35475e"/>
-<text x="52" y="187" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#8dbbff">Bug</text>
+<text x="52" y="187" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#8dbbff">Product</text>
 <circle cx="56" cy="218" r="3" fill="#8dbbff"/>
-<text x="71" y="223" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="332">Reproduce the leak.</text>
+<text x="71" y="223" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="332">Show the playlist on a public page.</text>
 <circle cx="56" cy="250" r="3" fill="#8dbbff"/>
-<text x="71" y="255" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="332">Identify the cause.</text>
+<text x="71" y="255" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="332">Offer a download of the titles.</text>
 <circle cx="56" cy="282" r="3" fill="#8dbbff"/>
-<text x="71" y="287" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="332">Show the old code fails the test.</text>
+<text x="71" y="287" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="332">Compare both with the original.</text>
 <rect x="466" y="152" width="380" height="161" rx="11" fill="#192434" stroke="#35475e"/>
 <text x="484" y="187" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#ffce80">Privacy</text>
 <circle cx="488" cy="218" r="3" fill="#ffce80"/>
@@ -25,5 +25,5 @@
 <path d="M440 315v22m-5 -5l5 5 5 -5" fill="none" stroke="#67e3cb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="34" y="341" width="812" height="75" rx="11" fill="#132d31" stroke="#295655"/>
 <text x="440" y="370" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#67e3cb">Both sets of checks apply</text>
-<text x="440" y="396" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#becbda">With automatic review, independent Verifiers check the plan and the finished work.</text>
+<text x="440" y="396" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#becbda">Independent Verifiers review the plan and the finished work.</text>
 </svg>

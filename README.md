@@ -4,7 +4,7 @@ Chimera helps AI agents turn a request into work you can verify. It connects eac
 
 **[Download 1.7.1](https://github.com/laikrodiz/chimera/releases/download/v1.7.1/chimera-1.7.1.zip)** · [Quick start](#quick-start) · [Routing](#routing) · [Parallel work](#parallel-work) · [Verification](#verification) · [Test results](#test-results)
 
-> **Which version should I use?** This release returns to the 1.x product development workflow. Start new projects here. If your project uses 2.x or 3.x, keep its existing installation. The formats and commands differ. We have no tested in-place migration from those versions. [3.7.0 release](https://github.com/laikrodiz/chimera/releases/tag/v3.7.0) · [3.7 guide](https://github.com/laikrodiz/chimera/blob/v3.7.0/README.md)
+> **Existing installations** · If your project uses Chimera 2.x or 3.x, keep its current installation. The formats and commands differ. We have no tested in-place migration from those versions. [Archived 3.7 guide](https://github.com/laikrodiz/chimera/blob/v3.7.0/README.md)
 
 ## How it works
 

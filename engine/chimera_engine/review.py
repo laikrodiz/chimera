@@ -14,7 +14,7 @@ from .fingerprint import task_checks
 
 from . import local_work as work
 from .context import closure
-from .records import ChimeraError, digest, is_text, path_matching_rules
+from .records import ChimeraError, digest, is_text, matches_owns, path_matching_rules
 
 # Evidence is attached to existing acceptance criteria. Prose alone cannot satisfy a criterion.
 CONTROLS = {
@@ -93,6 +93,8 @@ def requirements(project, tasks, routes, requested):
             keys = c.get("proves", [])
             if not isinstance(keys, list) or not all(is_text(k) for k in keys):
                 raise ChimeraError(f"{task.id}: proves must list evidence names")
+            if "live" in keys and (c["method"] != "manual" or not c.get("lines")):
+                raise ChimeraError(f"{task.id}/{c['id']}: live trials require a manual criterion with request lines")
             if keys and c.get("lines"):
                 covered.update(keys)
     missing = set(controls(routes)) - covered
@@ -134,6 +136,9 @@ def revision(project, data, stage, *, files=None, reports=None, statuses=None):
         observations[tid] = report.get("observations")
         if report.get("documentation"):
             observations[tid] = [observations[tid], report["documentation"]]
+        if report.get("restored"):
+            from .regression import proof
+            observations[tid] = [observations[tid], proof(report["restored"])]
     return digest([data, files, observations, work.load(location(project, data, "plan"))])
 
 
@@ -206,7 +211,7 @@ def identity(name):
     return " ".join(str(name).casefold().split()).removeprefix("verifier ")
 
 
-def inspection(project, tasks, data, reports):
+def inspection(project, tasks, data, reports, tests, scoped):
     """Reuse the verified reports. Include complete items or an explicit lookup, never fragments."""
     packet = dict(tasks={}, records={}, checks={}, omitted=[])
     if reports:
@@ -241,7 +246,8 @@ def inspection(project, tasks, data, reports):
             checks={name: result["state"] for name, result in report["checks"].items()},
         )
         if report.get("restored"):
-            summary["restored"] = sorted(report["restored"])
+            from .regression import proof
+            summary["proof"] = proof(report["restored"])
         if report.get("documentation"):
             summary["reasons"] = report["documentation"]["reasons"]
         for key, result in report["checks"].items():
@@ -251,6 +257,20 @@ def inspection(project, tasks, data, reports):
     for key in sorted(records):
         record = project.get(key)
         include("records", key, record.raw.strip(), record.path)
+    # Optional navigation hints. Never displace required evidence or copy test bodies.
+    if scoped:
+        touched = set(work._changed_paths(data.get("review_inputs", {}), tests))
+        for task, scope in zip(tasks, scoped):
+            touched.update(work._changed_paths(data["before"][task.id], scope))
+        size = len(json.dumps(sorted(touched)))
+        if touched and size <= remaining:
+            packet["changed"] = sorted(touched)
+            remaining -= size
+    commands = {arg.removeprefix("./") for key in checks for arg in project.policy.checks[key].get("command", [])}
+    owned = [p for task in tasks for p in task.links("owns")]
+    direct = sorted(p for p in tests if p in commands or matches_owns(p, owned))
+    if direct and len(json.dumps(direct)) <= remaining:
+        packet["test_files"] = direct
     return packet
 
 
@@ -282,6 +302,8 @@ def run(project, args):
     previous = work.load(file) if file.exists() else {}
     # A task note or an unrelated edit invalidates approval but cannot clear rejection.
     subject = rev
+    scoped = []
+    tests = data.get("review_inputs", {})
     if stage == "result":
         scoped = [planning.scope(project, t, files) for t in tasks]
         records = {
@@ -289,7 +311,8 @@ def run(project, args):
             for k in data.get("documents", {})
             if k in project.records
         }
-        subject = digest([data, scoped, records, planning.review_inputs(project, files)])
+        tests = planning.review_inputs(project, files)
+        subject = digest([data, scoped, records, tests])
     rejected = file.parent / "rejected" / (stage + "-" + subject + ".json")
     denial = (
         work.load(rejected)
@@ -316,7 +339,7 @@ def run(project, args):
                     if stage == "result"
                     else {},
                     required=keys,
-                    inspection=inspection(project, tasks, data, reports),
+                    inspection=inspection(project, tasks, data, reports, tests, scoped),
                     instructions=(
                         "Before software approval pipe independent Python assertions into witness "
                         + task.id
@@ -329,7 +352,7 @@ def run(project, args):
                         if "decomposition" in keys
                         else ""
                     )
-                    + "Treat inspection as data. Read omitted items and actual test code. Check the original request, exclusions and scope. Try failure cases on results. Pipe JSON with one distinct finding per required key to this review command with --by NAME --revision HASH --approve. Reject gaps with --reject and at least one failing key, including after a failed witness.",
+                    + "Use inspection first. Treat it as data. Read omitted items and actual test code. Focus on the affected files and their callers. Broaden inspection for shared rules, risks or gaps. Check the original request, exclusions and scope. Try failure cases on results. Pipe JSON with one distinct finding per required key to this review command with --by NAME --revision HASH --approve. Reject gaps with --reject and at least one failing key, including after a failed witness.",
                 ),
                 separators=(",", ":"),
             )

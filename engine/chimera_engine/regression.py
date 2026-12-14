@@ -33,39 +33,107 @@ def capture(project, task, files, folder):
             raise ChimeraError(f"changed during capture: {name}")
 
 
+def criteria(project, task):
+    """Key the expected failure signal by the criterion and its frozen command."""
+    checks = {}
+    commands = {}
+    for c in task.meta["acceptance"]:
+        kinds = {"regression", "integrity"}.intersection(c.get("proves", []))
+        if not kinds:
+            continue
+        spec = project.policy.checks.get(c.get("check"), {})
+        if len(kinds) != 1 or c["method"] != "automated" or "command" not in spec or not c.get("lines"):
+            raise ChimeraError(f"{task.id}/{c['id']}: use a separate automated command and request lines "
+                               "for regression or integrity")
+        kind = kinds.pop()
+        command = tuple(spec["command"])
+        if commands.setdefault(command, kind) != kind:
+            raise ChimeraError(f"{task.id}: use separate commands for regression and integrity")
+        marker = f"CHIMERA_{kind.upper()} {c['id']}"
+        checks.setdefault(c["check"], {})[marker] = (kind, c["id"])
+    if checks and "regression" not in commands.values():
+        raise ChimeraError(f"{task.id}: integrity needs a separate regression criterion in this bug task")
+    return checks
+
+
+def _signal(output):
+    """Read the whole stream before truncation. No signal is distinct from a malformed one."""
+    lines = output.splitlines()
+    markers = [line for line in lines if line.startswith(("CHIMERA_REGRESSION ", "CHIMERA_INTEGRITY "))]
+    if not markers:
+        return None
+    return markers[0] if markers == lines[-1:] else ""
+
+
+def _probe(project, folder, saved, files, key, name=None):
+    """Use a fresh input tree for every execution, including the clean control."""
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        copy_inputs(project.root, files, root)
+        if name is not None:
+            if name in saved["files"]:
+                old = folder / "original"
+                if work._hash_path(old, name) != saved["files"][name]:
+                    raise ChimeraError(f"original input changed: {name}")
+                copy_inputs(old, [name], root)
+            else:
+                (root / name).unlink()
+        markers = set()
+        result = run_check(root, key, project.policy.checks[key],
+                           inspect_output=lambda output: markers.add(_signal(output)))
+        return result, markers
+
+
 def verify(project, task, folder, saved, files, changed):
-    names = list(targets(project, task, changed))
+    names = sorted(targets(project, task, changed))
     if not names:
         raise ChimeraError("no corrected deliverable to restore")
-    checks = {
-        c["check"]: project.policy.checks[c["check"]]
-        for c in task.meta["acceptance"]
-        if c["method"] == "automated" and "regression" in c.get("proves", [])
-    }
+    checks = criteria(project, task)
+    needed = {cid for signals in checks.values() for kind, cid in signals.values() if kind == "regression"}
+    if not needed:
+        raise ChimeraError("a software bug needs an automated regression check")
+    # Only this task and this invocation. Never reuse the working-tree run or a prior finish.
+    clean = set()
     caught = {}
     for name in names:
-        for key, spec in checks.items():
-            if "command" not in spec or not matches(name, spec.get("covers", [])):
+        for key, signals in checks.items():
+            if name in caught and not any(cid in needed for _, cid in signals.values()):
                 continue
-            with tempfile.TemporaryDirectory() as tmp:
-                root = Path(tmp).resolve()
-                copy_inputs(project.root, files, root)
-                if run_check(root, key, spec).state != "passing":
-                    raise ChimeraError(f"{key} must pass on an isolated copy before restoration")
-            with tempfile.TemporaryDirectory() as tmp:
-                root = Path(tmp).resolve()
-                copy_inputs(project.root, files, root)
-                if name in saved["files"]:
-                    old = folder / "original"
-                    if work._hash_path(old, name) != saved["files"][name]:
-                        raise ChimeraError(f"original input changed: {name}")
-                    copy_inputs(old, [name], root)
-                else:
-                    (root / name).unlink()
-                result = run_check(root, key, spec)
-                if result.state == "failing" and all(a.code == 1 for a in result.attempts):
-                    caught[name] = result.as_dict()
-                    break
+            if not matches(name, project.policy.checks[key].get("covers", [])):
+                continue
+            if key not in clean:
+                control, markers = _probe(project, folder, saved, files, key)
+                if control.state != "passing" or markers != {None}:
+                    raise ChimeraError(f"{key} must pass on an isolated copy without a failure signal before restoration")
+                clean.add(key)
+            result, markers = _probe(project, folder, saved, files, key, name)
+            if result.state == "passing" and markers == {None}:
+                continue
+            if result.state != "failing" or any(a.code != 1 for a in result.attempts):
+                raise ChimeraError(f"{key}: unreliable check restoring {name} ({result.state})")
+            if len(markers) != 1 or not markers.issubset(signals):
+                expected = " or ".join(sorted(signals))
+                raise ChimeraError(f"{key}: restoring {name} needs exactly one matching final line: {expected}")
+            kind, cid = signals[markers.pop()]
+            needed.discard(cid)
+            evidence = dict(result.as_dict(), kind=kind, criterion=cid)
+            if name in caught:
+                caught[name].setdefault("additional", []).append(evidence)
+            else:
+                caught[name] = evidence
         if name not in caught:
-            raise ChimeraError(f"restoring {name} did not fail a covering regression check")
+            raise ChimeraError(f"restoring {name} did not fail a covering check with a matching signal")
+    if needed:
+        raise ChimeraError("no restored behavior failure for " + ", ".join(sorted(needed)))
     return caught
+
+
+def proof(restored):
+    """Keep the review binding independent of timings and console output."""
+    found = {}
+    for name, result in sorted(restored.items()):
+        for item in [result, *result.get("additional", [])]:
+            if "criterion" not in item:
+                raise ChimeraError("regression evidence predates 1.9. Run finish again.")
+            found.setdefault(item["criterion"], []).append(name)
+    return found

@@ -77,7 +77,7 @@ def run_builtin(root, spec):
                    "\n".join(messages)[-1500:])
 
 
-def run_once(root, spec):
+def run_once(root, spec, *, inspect_output=None):
     if "builtin" in spec:
         return run_builtin(root, spec)
     start = time.monotonic()
@@ -101,16 +101,19 @@ def run_once(root, spec):
         out, _ = proc.communicate()
         return Attempt(124, round(time.monotonic() - start, 2), "invalid", "timeout",
                        redact(out.decode(errors="replace"))[-1500:])
-    tail = redact(out.decode(errors="replace"))[-1500:]
+    output = redact(out.decode(errors="replace"))
+    if inspect_output is not None:
+        inspect_output(output)
+    tail = output[-1500:]
     seconds = round(time.monotonic() - start, 2)
     if code in (126, 127) or code < 0:
         return Attempt(code, seconds, "invalid", "command could not run or was killed", tail)
     return Attempt(code, seconds, "pass" if code == 0 else "fail", "", tail)
 
 
-def run_check(root, check_id, spec):
+def run_check(root, check_id, spec, *, inspect_output=None):
     result = CheckResult(check_id, "invalid")
-    first = run_once(root, spec)
+    first = run_once(root, spec, inspect_output=inspect_output)
     result.attempts.append(first)
     if first.kind == "invalid":
         return result
@@ -118,7 +121,7 @@ def run_check(root, check_id, spec):
         result.state = "passing"
         return result
     for _ in range(spec.get("retries", 0)):
-        result.attempts.append(run_once(root, spec))
+        result.attempts.append(run_once(root, spec, inspect_output=inspect_output))
     kinds = {a.kind for a in result.attempts}
     result.state = "flaky" if "pass" in kinds else ("invalid" if kinds == {"invalid"} else "failing")
     return result

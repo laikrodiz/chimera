@@ -265,6 +265,13 @@ def plan(project, args, request, *, amendments=None):
         and not set(concrete) - work.test_paths(project.policy, concrete)
     ):
         needs_review = True
+    if "bug" in routes and project.policy.code_requires_command_check:
+        from . import regression
+        for task in tasks:
+            checks = regression.criteria(project, task)
+            for key, markers in checks.items():
+                contexts.append(f"\n{task.id} · {key}: on the specific failure only, exit 1 with final line "
+                                + " or ".join(sorted(markers)) + "\n")
     files = work.working_files(project)
     data = dict(
         documents=documents,

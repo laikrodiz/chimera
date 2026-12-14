@@ -2,7 +2,7 @@
 <title id="heading">Same songs, same order</title>
 <rect width="390" height="487" rx="16" fill="#101723"/>
 <text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">VERIFICATION</text>
-<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">04 / 04</text>
+<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">04 / 05</text>
 <text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">Same songs, same order</text>
 <text x="19" y="94" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda">Blue appears twice, in positions 1 and 3.</text>
 <text x="19" y="131" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Original</text>
@@ -34,6 +34,6 @@
 <text x="329.625" y="321" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Rain</text>
 <rect x="19" y="363" width="352" height="102" rx="11" fill="#132d31" stroke="#295655"/>
 <text x="35" y="390" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">REQUEST VERIFIED</text>
-<text x="35" y="416" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc">Song order and repeats match.</text>
-<text x="35" y="441" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc">Privacy checks and review passed.</text>
+<text x="35" y="416" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc">Project checks and review passed.</text>
+<text x="35" y="441" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc">No live trial was requested.</text>
 </svg>

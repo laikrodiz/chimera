@@ -241,7 +241,8 @@ class Gates(unittest.TestCase):
         self.assertEqual((self.root / "src/sum.py").read_text(), "result = 2\n")
 
     def test_sensitive_bug_check_and_restart(self):
-        self.bug("import runpy\nassert runpy.run_path('src/sum.py')['result'] == 2\n")
+        self.bug("import runpy\nif runpy.run_path('src/sum.py')['result'] != 2:\n"
+                 "    print('CHIMERA_REGRESSION AC-1'); raise SystemExit(1)\n")
         self.cli("start", "T-A", "--restart", "--reason", "same contract")
         self.cli("finish", "T-A")
         proof = json.loads((self.root / ".chimera/local/work/T-A/finish.json").read_text())

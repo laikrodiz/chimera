@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="547" viewBox="0 0 390 547" role="img" aria-labelledby="heading">
+<title id="heading">Two checks for a playlist fix</title>
+<rect width="390" height="547" rx="16" fill="#101723"/>
+<text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">SOFTWARE REPAIRS</text>
+<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">05 / 05</text>
+<text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">Two checks for a playlist fix</text>
+<text x="19" y="95" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda">Keep both copies of the song in the download.</text>
+<rect x="19" y="118" width="352" height="131" rx="11" fill="#192434" stroke="#35475e"/>
+<text x="36" y="147" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#8dbbff">Behavior</text>
+<circle cx="41" cy="171" r="3" fill="#8dbbff"/>
+<text x="55" y="176" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Test the download with a repeated song.</text>
+<circle cx="41" cy="197" r="3" fill="#8dbbff"/>
+<text x="55" y="202" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Restore the earlier code in a copy.</text>
+<circle cx="41" cy="223" r="3" fill="#8dbbff"/>
+<text x="55" y="228" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Confirm the test detects the lost repeat.</text>
+<rect x="19" y="277" width="352" height="131" rx="11" fill="#192434" stroke="#35475e"/>
+<text x="36" y="306" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#ffce80">Package integrity</text>
+<circle cx="41" cy="330" r="3" fill="#ffce80"/>
+<text x="55" y="335" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Compare the ZIP with the tested files.</text>
+<circle cx="41" cy="356" r="3" fill="#ffce80"/>
+<text x="55" y="361" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Restore an earlier package in a copy.</text>
+<circle cx="41" cy="382" r="3" fill="#ffce80"/>
+<text x="55" y="387" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="304">Confirm the check detects the mismatch.</text>
+<text x="195" y="271" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#f4f7fc">+</text>
+<path d="M195 410v21m-5 -5l5 5 5 -5" fill="none" stroke="#67e3cb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="19" y="437" width="352" height="89" rx="11" fill="#132d31" stroke="#295655"/>
+<text x="195" y="466" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#67e3cb">Repair verified</text>
+<text x="195" y="490" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#becbda">The download keeps both copies.</text>
+<text x="195" y="510" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="middle" fill="#becbda">The ZIP contains the tested files.</text>
+</svg>

@@ -1515,7 +1515,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     if task and saved.get("regression") and not errors and not gaps:
         from . import regression
         try:
-            restored = regression.verify(project, task, folder, saved, files, changed)
+            restored = regression.verify(verifying, verifying.task(task.id), folder, saved, files, changed)
         except ChimeraError as exc:
             gaps.append(str(exc))
     after_files = working_files(project)
@@ -1695,7 +1695,10 @@ def finish_many(project, task_ids):
                 return 1
             save_test_baseline(current, snap)
             basis = "independent plan and result reviews" if plan.get("review") else "task evidence only"
-            print("REQUEST VERIFIED · " + " ".join(unique_ids) + " · " + basis)
+            live = [f"{tid}/{c['id']}" for tid in unique_ids for c in current.task(tid).meta["acceptance"]
+                    if c["method"] == "manual" and "live" in c.get("proves", [])]
+            extent = "live observations: " + ", ".join(live) if live else "project checks · no live trial recorded"
+            print("REQUEST VERIFIED · " + " ".join(unique_ids) + " · " + basis + " · " + extent)
         else:
             print("REQUEST PENDING · when all tasks are built run finish " + " ".join(plan["tasks"]))
     return rc

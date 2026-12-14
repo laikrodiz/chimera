@@ -2,7 +2,7 @@
 
 **Chimera helps your AI coding agent plan, build and verify product changes.** It keeps requirements, decisions and checks in your project so you can resume work in a new session.
 
-[Download 1.8.2](https://github.com/laikrodiz/chimera/releases/download/v1.8.2/chimera-1.8.2.zip) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Project documentation](#project-documentation) · [Upgrade](#upgrade-a-1x-project)
+[Download 1.9.0](https://github.com/laikrodiz/chimera/releases/download/v1.9.0/chimera-1.9.0.zip) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Verification](#verification) · [Project documentation](#project-documentation) · [Upgrade](#upgrade-a-1x-project)
 
 Describe the outcome you want and what must stay the same. Your agent handles the project commands and keeps the documentation current. You make the product decisions and choose when to publish.
 
@@ -62,7 +62,15 @@ For the playlist, the Verifier uses a song that appears twice. The page and the 
   <img src="docs/verification.svg" alt="The original playlist, public page and download all show Blue, Echo, Blue, Rain. The privacy checks and independent review pass. Chimera verifies the complete request.">
 </picture>
 
-The Lead reports what changed, which checks ran and what still needs your decision. **`VERIFIED`** means a task or small edit passed its checks. **`REQUEST VERIFIED`** means the complete recorded request passed on the final files, including all required approvals.
+The Lead reports what changed, which checks ran and what still needs your decision.
+
+| Result | What it means |
+|---|---|
+| `VERIFIED` | One task or small edit passed its checks. |
+| `REQUEST PENDING` | The request still needs work, a combined check or a required review. |
+| `REQUEST VERIFIED` | All required checks and approvals apply to the final files. |
+
+**Need to check the real application?** Say so in your request. For example, “I’ll open the download on my phone. Wait for me to confirm the song order.” The Lead records that as a manual check. The request stays open until you confirm it. Chimera identifies recorded live observations in the final report.
 
 <details>
 <summary>Choose when to use independent review</summary>
@@ -81,9 +89,24 @@ For software, the Verifier runs independent Python checks in a temporary project
 
 </details>
 
+### How Chimera verifies a repair
+
+Suppose a playlist download keeps only the first copy of a repeated song. Try this request.
+
+> Fix the download so it keeps every song in order. Check that the release package contains the corrected code.
+
+Chimera tracks two separate questions. Does the download keep both copies? Does the package contain the files you tested?
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/repair-mobile.svg">
+  <img src="docs/repair.svg" alt="The behavior check confirms that restoring the earlier code reproduces the missing repeat. A separate integrity check confirms the package matches the tested files. Both feed the repair report.">
+</picture>
+
+For a recorded bug fix, Chimera restores changed files one at a time in temporary copies. It checks that the test identifies the original problem. During each task’s verification run, Chimera can reuse the same successful starting check across files. Your working files stay in place.
+
 ## Project documentation
 
-Chimera keeps project knowledge in Markdown files you can read, edit and track in Git. The Lead updates affected records as the product changes. If a description still applies, the Lead records why.
+Chimera keeps project knowledge in Markdown files you can read, edit and track in Git. The Lead updates affected records as the product changes or records why a description still applies. If a parent project also requires a task tracker, the Lead can link its entry to the Chimera task and evidence while keeping both sets of required approvals.
 
 | Where to look | What you will find |
 |---|---|
@@ -100,15 +123,17 @@ To resume work in a new conversation, try this prompt.
 
 You need Python 3.10 or later and an agent that can read project files and run commands. For parallel work and independent review, use an agent application that supports separate agent sessions. The steps below install Chimera's Python dependency in a separate environment.
 
+If your agent already has the Chimera skill installed, ask it to set up a new project with Chimera 1.9.0 and run `doctor`. Once setup passes, go to [step 3](#3-connect-your-project-checks). If the project already uses Chimera, follow the [upgrade instructions](#upgrade-a-1x-project).
+
 ### 1. Download Chimera
 
-Download the [1.8.2 ZIP](https://github.com/laikrodiz/chimera/releases/download/v1.8.2/chimera-1.8.2.zip). On macOS or Linux, run these commands in the download directory.
+Download the [1.9.0 ZIP](https://github.com/laikrodiz/chimera/releases/download/v1.9.0/chimera-1.9.0.zip). On macOS or Linux, run these commands in the download directory.
 
 ```sh
-python3 -m zipfile -e chimera-1.8.2.zip chimera-1.8.2
-PACKAGE="$PWD/chimera-1.8.2/chimera"
-python3 -m venv chimera-1.8.2/.venv
-. chimera-1.8.2/.venv/bin/activate
+python3 -m zipfile -e chimera-1.9.0.zip chimera-1.9.0
+PACKAGE="$PWD/chimera-1.9.0/chimera"
+python3 -m venv chimera-1.9.0/.venv
+. chimera-1.9.0/.venv/bin/activate
 python3 -m pip install -r "$PACKAGE/requirements.txt"
 ```
 
@@ -154,6 +179,8 @@ Choose a real change. State the outcome, any constraints and how you want the ag
 
 ## Upgrade a 1.x project
 
+**Before upgrading to 1.9**, read the [guide for existing bug checks](docs/upgrade19.md). Tests that verify software repairs must identify the specific behavior that failed. Keep package checks separate. Your ordinary unit and integration test commands can stay in place.
+
 Finish open plans under the current version. Test the upgrade on a copy first. Complete step 1 above to set `PACKAGE`, then run these commands from the project root.
 
 ```sh
@@ -167,6 +194,7 @@ The installer preserves project settings, records and existing agent instruction
 
 ## Guides
 
+- [Software regression checks](.agents/skills/chimera/references/cli.md#software-regression-checks) and [1.9 upgrade notes](docs/upgrade19.md)
 - [Project types](.agents/skills/chimera/references/kinds.md) and [record types](.agents/skills/chimera/references/records.md)
 - [Routing](.agents/skills/chimera/references/routing.md#common-routes) and [coordinating multiple agents](.agents/skills/chimera/references/coordinate.md#delegate)
 - [Command reference](.agents/skills/chimera/references/cli.md) and [engineering principles](.agents/skills/chimera/references/principles.md)

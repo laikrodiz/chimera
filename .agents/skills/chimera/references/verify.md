@@ -21,7 +21,7 @@
 
 - Trace each important check to a criterion or invariant. Derive expected results from the authoritative rule, an independent reference, or hand-worked examples.
 - Avoid calculating the oracle with the same implementation under test. A mocked collaborator cannot establish that the real integration works.
-- Test observable behavior through supported contracts. Preserve freedom to refactor internals.
+- Test observable behavior through supported contracts. For local bug fixes follow the [regression contract](cli.md#software-regression-checks). For ordering use distinguishable, asymmetric examples including ties when applicable. Preserve freedom to refactor internals.
 - Select normal, boundary, invalid, exceptional, and concurrent cases according to actual risk. Include persisted state and relevant side effects.
 - For a defect, reproduce failure before correction where practical. For consequential checks, introduce a targeted known defect or negative fixture to establish sensitivity.
 - Separate unit, integration, and whole-workflow checks according to what each can prove.
@@ -37,6 +37,7 @@ The checks fail for meaningful violations, survive valid internal changes, and c
 
 **Runtime** — Verify real product or operational behavior, underlying state, and external effects in a representative environment.
 
+- For requested live confirmation use a manual criterion with `proves: [live]` and record the real observation. Report simulation or staging separately.
 - Execute the actual user or operator workflow using realistic inputs and the intended interfaces.
 - Inspect both visible results and underlying effects: persisted records, external calls, files, notifications, or handoffs as applicable.
 - Make setup, execution, observation, and cleanup reproducible. Use stable identifiers and controlled test data.

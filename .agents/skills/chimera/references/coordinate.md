@@ -25,7 +25,7 @@ The Lead investigates, designs, plans, maintains records and integrates. Trace c
 
 ### Child model profile
 
-Honor explicit overrides. Engineers match the Lead’s model and effort. For scripted trials use a fresh Verifier one or two tiers lower at medium effort. For rigorous work, design, security or architecture use the Lead’s tier at high effort. If a lower tier is uncertain or unavailable, use the Lead’s model at medium effort or retain its effort if necessary. Check the actual model. Never switch providers without permission. Report unsupported assignments.
+Honor explicit overrides. Engineers match the Lead’s model and effort. For bounded, routine plan reviews and scripted trials, use a fresh Verifier one tier lower at medium effort. Escalate ambiguity or conflicting evidence before approval. For rigorous work, sensitive changes, design, security, architecture or difficult result reviews use the Lead’s tier at high effort. If a lower tier is uncertain or unavailable, use the Lead’s model at medium effort or retain its effort if necessary. Check the actual model. Never switch providers without permission. Report unsupported assignments.
 
 ### Scheduling and integration
 

@@ -2,36 +2,36 @@
 <title id="heading">What the agent reads</title>
 <rect width="880" height="588" rx="16" fill="#101723"/>
 <text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">INSTRUCTION SIZE</text>
-<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">05 / 05</text>
+<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">LOCAL WORKFLOW</text>
 <text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">What the agent reads</text>
 <rect x="34" y="106" width="23" height="11" rx="3" fill="#becbda" stroke="none"/>
-<text x="66" y="117" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#becbda">1.8.1</text>
+<text x="66" y="117" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#becbda">1.9.0</text>
 <rect x="168" y="106" width="23" height="11" rx="3" fill="#67e3cb" stroke="none"/>
-<text x="200" y="117" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#67e3cb">1.8.2</text>
+<text x="200" y="117" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#67e3cb">2.0.0</text>
 <text x="846" y="117" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">TOKENS</text>
 <text x="34" y="159" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Startup only</text>
-<text x="846" y="159" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#67e3cb">−44.6%</text>
-<rect x="34" y="172" width="515.62" height="12" rx="3" fill="#becbda" stroke="none"/>
-<text x="558.62" y="184" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#becbda">1,650</text>
-<rect x="34" y="195" width="285.62" height="12" rx="3" fill="#67e3cb" stroke="none"/>
-<text x="328.62" y="207" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#67e3cb">914</text>
+<text x="846" y="159" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#67e3cb">+13 tokens</text>
+<rect x="34" y="172" width="279.8" height="12" rx="3" fill="#becbda" stroke="none"/>
+<text x="322.8" y="184" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#becbda">914</text>
+<rect x="34" y="195" width="283.78" height="12" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="326.78" y="207" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#67e3cb">927</text>
 <text x="34" y="258" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Startup + implementation</text>
-<text x="846" y="258" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#67e3cb">−39.0%</text>
-<rect x="34" y="271" width="589.69" height="12" rx="3" fill="#becbda" stroke="none"/>
-<text x="632.69" y="283" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#becbda">1,887</text>
-<rect x="34" y="294" width="359.69" height="12" rx="3" fill="#67e3cb" stroke="none"/>
-<text x="402.69" y="306" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#67e3cb">1,151</text>
+<text x="846" y="258" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#67e3cb">+13 tokens</text>
+<rect x="34" y="271" width="352.35" height="12" rx="3" fill="#becbda" stroke="none"/>
+<text x="395.35" y="283" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#becbda">1,151</text>
+<rect x="34" y="294" width="356.33" height="12" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="399.33" y="306" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#67e3cb">1,164</text>
 <text x="34" y="357" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Startup + planning</text>
-<text x="846" y="357" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#67e3cb">−4.2%</text>
-<rect x="34" y="370" width="734.06" height="12" rx="3" fill="#becbda" stroke="none"/>
-<text x="777.06" y="382" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#becbda">2,349</text>
-<rect x="34" y="393" width="703.12" height="12" rx="3" fill="#67e3cb" stroke="none"/>
-<text x="746.12" y="405" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#67e3cb">2,250</text>
+<text x="846" y="357" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#67e3cb">+93 tokens</text>
+<rect x="34" y="370" width="709.59" height="12" rx="3" fill="#becbda" stroke="none"/>
+<text x="752.59" y="382" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#becbda">2,318</text>
+<rect x="34" y="393" width="738.06" height="12" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="781.06" y="405" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#67e3cb">2,411</text>
 <text x="34" y="456" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Startup + review</text>
-<text x="846" y="456" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#67e3cb">−31.9%</text>
-<rect x="34" y="469" width="680.62" height="12" rx="3" fill="#becbda" stroke="none"/>
-<text x="723.62" y="481" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#becbda">2,178</text>
-<rect x="34" y="492" width="463.44" height="12" rx="3" fill="#67e3cb" stroke="none"/>
-<text x="506.44" y="504" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#67e3cb">1,483</text>
+<text x="846" y="456" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="end" fill="#67e3cb">+13 tokens</text>
+<rect x="34" y="469" width="440.82" height="12" rx="3" fill="#becbda" stroke="none"/>
+<text x="483.82" y="481" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#becbda">1,440</text>
+<rect x="34" y="492" width="444.8" height="12" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="487.8" y="504" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#67e3cb">1,453</text>
 <text x="34" y="555" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda">Each row includes startup. These counts exclude model reasoning and tool output.</text>
 </svg>

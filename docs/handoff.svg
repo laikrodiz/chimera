@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="500" viewBox="0 0 880 500" role="img" aria-labelledby="heading">
+<title id="heading">Resume from either task</title>
+<rect width="880" height="500" rx="16" fill="#101723"/>
+<text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">SESSION HANDOFF</text>
+<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">06 / 06</text>
+<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">Resume from either task</text>
+<rect x="34" y="108" width="812" height="78" rx="11" fill="#182a40" stroke="#365271"/>
+<text x="50" y="134" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#8dbbff">STATUS  /  TASK-002</text>
+<text x="50" y="159" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#f4f7fc">Both tasks passed their checks.</text>
+<text x="371" y="159" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#becbda">The request still needs a verdict.</text>
+<path d="M50 233v75" fill="none" stroke="#35475e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="50" cy="233" r="12" fill="#101723"/>
+<circle cx="50" cy="233" r="7" fill="#ffce80"/>
+<text x="74" y="238" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#ffce80">Result review missing</text>
+<text x="74" y="263" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="762">Ask a fresh Verifier to test both outputs.</text>
+<path d="M50 308v75" fill="none" stroke="#35475e" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="50" cy="308" r="12" fill="#101723"/>
+<circle cx="50" cy="308" r="7" fill="#8dbbff"/>
+<text x="74" y="313" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#8dbbff">Result approved</text>
+<text x="74" y="338" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="762">Run the final check for both tasks.</text>
+<circle cx="50" cy="383" r="12" fill="#101723"/>
+<circle cx="50" cy="383" r="7" fill="#67e3cb"/>
+<text x="74" y="388" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#67e3cb">Request verified</text>
+<text x="74" y="413" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="762">The checks and approvals are current.</text>
+<path d="M34 438h812" fill="none" stroke="#35475e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="34" y="469" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda">If an input changes, follow the new status and recheck the work before reporting success.</text>
+</svg>

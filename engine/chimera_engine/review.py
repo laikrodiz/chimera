@@ -14,7 +14,7 @@ from .fingerprint import task_checks
 
 from . import local_work as work
 from .context import closure
-from .records import ChimeraError, digest, is_text, matches_owns, path_matching_rules
+from .records import LINKS, ChimeraError, digest, is_text, matches_owns, path_matching_rules, patterns_overlap
 
 # Evidence is attached to existing acceptance criteria. Prose alone cannot satisfy a criterion.
 CONTROLS = {
@@ -77,6 +77,13 @@ def risks(project, paths, tasks=()):
         if not isinstance(declared, list) or not all(is_text(k) and k in RISKS | {"auth"} for k in declared):
             raise ChimeraError(f"{r.id}: unknown risk, use {sorted(RISKS)}")
         found.update("security" if k == "auth" else k for k in declared)
+        if "risk_paths" in r.meta:
+            errors = project.record_issues(r)
+            if errors:
+                raise ChimeraError(f"{r.id}: " + ", ".join(errors))
+            for risk, patterns in r.meta["risk_paths"].items():
+                if (patterns_overlap(paths, patterns) if tasks else any(matches_owns(p, patterns) for p in paths)):
+                    found.add(risk)
         if r.meta.get("critical"):
             found.add("critical")
     return found
@@ -86,9 +93,10 @@ def controls(routes):
     return sorted({key for route in routes for key in CONTROLS.get(route, "").split()})
 
 
-def requirements(project, tasks, routes, requested):
+def requirements(project, tasks, routes, requested, task_risks):
     covered = set()
     for task in tasks:
+        local = set()
         for c in task.meta["acceptance"]:
             keys = c.get("proves", [])
             if not isinstance(keys, list) or not all(is_text(k) for k in keys):
@@ -96,7 +104,11 @@ def requirements(project, tasks, routes, requested):
             if "live" in keys and (c["method"] != "manual" or not c.get("lines")):
                 raise ChimeraError(f"{task.id}/{c['id']}: live trials require a manual criterion with request lines")
             if keys and c.get("lines"):
-                covered.update(keys)
+                local.update(keys)
+        missing = set(controls(task_risks.get(task.id, []))) - local
+        if missing:
+            raise ChimeraError(f"{task.id}: map required evidence to lines and proves: " + ", ".join(sorted(missing)))
+        covered.update(local)
     missing = set(controls(routes)) - covered
     if missing:
         raise ChimeraError(
@@ -113,6 +125,41 @@ def requirements(project, tasks, routes, requested):
 
 def location(project, data, stage):
     return work.state_dir(project) / min(data["tasks"]) / ("review-" + stage + ".json")
+
+
+def review_files(project, data, files):
+    """Keep unknown inputs. Skip only unrelated work records and excluded reports."""
+    if "task_risks" not in data:  # Existing reviews bind the entire tree.
+        return files
+    needed = set(data["tasks"]) | set(data.get("documents", {}))
+    checks = set(project.policy.always)
+    if data["integration"]:
+        checks.add(data["integration"])
+    patterns = list(project.policy.environment.get("files", [])) + project.policy.acceptance_tests
+    for tid in data["tasks"]:
+        task = project.task(tid)
+        needed.update(closure(project, tid).full)
+        checks.update(task_checks(task))
+        patterns.extend(task.links("owns") + work._task_extra_patterns(task))
+    todo = list(needed)
+    while todo:
+        record = project.records.get(todo.pop())
+        if record:
+            for field in LINKS:
+                for key in record.links(field):
+                    if key not in needed:
+                        needed.add(key)
+                        todo.append(key)
+    for name in checks:
+        spec = project.policy.checks[name]
+        patterns.extend(spec.get("covers", []))
+        patterns.extend(spec.get("files", []))
+        patterns.extend(spec.get("command", []))
+    skip = {r.path for r in project.records.values() if r.type == "task" and r.id not in needed}
+    skip.update(p for p in files if p.startswith("evidence/") and p.endswith((".txt", ".md", ".csv", ".json"))
+                and matches_owns(p, project.policy.artifacts_exclude))
+    skip -= work.test_paths(project.policy, skip)
+    return {p: h for p, h in files.items() if p not in skip or matches_owns(p, patterns)}
 
 
 def revision(project, data, stage, *, files=None, reports=None, statuses=None):
@@ -139,7 +186,7 @@ def revision(project, data, stage, *, files=None, reports=None, statuses=None):
         if report.get("restored"):
             from .regression import proof
             observations[tid] = [observations[tid], proof(report["restored"])]
-    return digest([data, files, observations, work.load(location(project, data, "plan"))])
+    return digest([data, review_files(project, data, files), observations, work.load(location(project, data, "plan"))])
 
 
 def require(project, data, stage):
@@ -300,7 +347,7 @@ def run(project, args):
     software = stage == "result" and project.policy.code_requires_command_check
     file = location(project, data, stage)
     previous = work.load(file) if file.exists() else {}
-    # A task note or an unrelated edit invalidates approval but cannot clear rejection.
+    # Incidental edits must never clear a rejection.
     subject = rev
     scoped = []
     tests = data.get("review_inputs", {})
@@ -326,6 +373,7 @@ def run(project, args):
                     stage=stage,
                     revision=rev,
                     routes=data["routes"],
+                    **({"task_risks": data["task_risks"]} if data.get("task_risks") else {}),
                     request=data["request"],
                     amendments=data.get("amendments", []),
                     rejection=denial.get("findings"),

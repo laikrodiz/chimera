@@ -417,6 +417,8 @@ def finish_fingerprint(project, files, task=None, *, inputs=None):
         "always": project.policy.always,
         "waivers": project.policy.waivers,
     }
+    if project.policy.component_paths:
+        policy_state["component_paths"] = project.policy.component_paths
     if task is None:
         return digest([base_rev, checked, link_states, issues_errors, policy_state])
     start_path = state_dir(project) / task.id / "start.json"
@@ -1056,6 +1058,7 @@ def direct_policy(project, changed):
     policy = copy.copy(project.policy)
     policy.checks = dict(policy.checks)
     policy.always = list(dict.fromkeys(old.always + policy.always))
+    policy.component_paths = old.component_paths + policy.component_paths
     errors = []
     for name in old.always:
         if name not in project.policy.always or policy.checks.get(name) != old.checks.get(name):
@@ -1180,10 +1183,13 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
         changed, has_diff = direct_changes(project, files)
         policy, problems = direct_policy(project, changed)
 
-    from . import review
+    from . import documentation, review
+    missing_paths = documentation.unmapped(project, set(changed).intersection(files), policy.component_paths)
+    if missing_paths:
+        errors.append("add active component paths for: " + ", ".join(missing_paths[:5]))
     document_proof = None
     if task and saved.get("plan"):
-        from . import planning, documentation
+        from . import planning
         plan = load(planning.path(project, task.id))
         if "documents" in plan:
             members = [project.task(i) for i in plan["tasks"]]
@@ -1195,7 +1201,9 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
             document_proof, missing = documentation.evidence(project, task, files, changed, plan)
             if missing:
                 gaps.append(f"update descriptions or run reconcile {task.id} with reasons for: " + ", ".join(missing))
-        extra = review.risks(project, changed) - set(plan["routes"])
+        allowed = set(plan.get("explicit_routes", plan["routes"]))
+        allowed.update(plan.get("task_risks", {}).get(task.id, []))
+        extra = review.risks(project, changed) - allowed
         if extra:
             errors.append("new risk outside plan: " + ", ".join(sorted(extra)) + ". Replan before continuing.")
     elif task is None and project.policy.data.get("planning"):
@@ -1694,6 +1702,8 @@ def finish_many(project, task_ids):
                 print(str(exc))
                 return 1
             save_test_baseline(current, snap)
+            save(planning.path(current, min(unique_ids)).with_name("request.json"),
+                 planning.receipt(current, plan))
             basis = "independent plan and result reviews" if plan.get("review") else "task evidence only"
             live = [f"{tid}/{c['id']}" for tid in unique_ids for c in current.task(tid).meta["acceptance"]
                     if c["method"] == "manual" and "live" in c.get("proves", [])]

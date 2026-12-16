@@ -48,7 +48,7 @@ LINK_TARGETS = {
     "implements": {"capability", "feature", "component", "process"},
     "depends_on": {"task"},
     "belongs_to": {"objective", "capability", "feature", "process"},
-    "supersedes": {"decision"},
+    "supersedes": {"decision", "rule", "task"},
 }
 # Fields that form a task's acceptance contract. Everything else (status, claimed_by,
 # progress, reconciled, delivery, skills, the Markdown body) stays editable.
@@ -376,9 +376,8 @@ class Record:
         return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
 
     def contract(self, *, include_owns=True):
-        if include_owns:
-            return {k: self.meta.get(k) for k in CONTRACT_FIELDS}
-        return {k: self.meta.get(k) for k in CONTRACT_FIELDS if k != "owns"}
+        fields = CONTRACT_FIELDS + (("supersedes",) if "supersedes" in self.meta else ())
+        return {k: self.meta.get(k) for k in fields if include_owns or k != "owns"}
 
     def section(self, title):
         lines = self.body.splitlines()
@@ -471,12 +470,13 @@ class Project:
             return False
 
     def successors(self, identifier, effective_only=True):
-        return sorted(r.id for r in self.records.values() if r.type == "decision"
+        kind = self.get(identifier).type
+        return sorted(r.id for r in self.records.values() if r.type == kind
                       and identifier in r.links("supersedes") and (not effective_only or self.effective(r)))
 
     def heads(self, identifier, trail=()):
         if identifier in trail:
-            raise ChimeraError(f"decision supersession cycle at {identifier}")
+            raise ChimeraError(f"{self.get(identifier).type} supersession cycle at {identifier}")
         nexts = self.successors(identifier)
         if not nexts:
             return {identifier} if self.effective(self.get(identifier)) else set()
@@ -488,18 +488,20 @@ class Project:
     def resolve(self, identifier):
         """Map a reference to the record that currently applies."""
         record = self.get(identifier)
-        if record.type != "decision":
+        if record.type not in {"decision", "rule"}:
             return identifier
         heads = self.heads(identifier)
+        if not heads and record.type == "rule":
+            return identifier  # The caller reports the original rule's inactive status.
         if len(heads) != 1:
-            raise ChimeraError(f"decision {identifier} has {len(heads)} effective successors: "
+            raise ChimeraError(f"{record.type} {identifier} has {len(heads)} effective successors: "
                             f"{', '.join(sorted(heads)) or 'none'}")
         return next(iter(heads))
 
     def is_current(self, record):
         if record.type == "task":
             return record.status not in FINISHED
-        if record.type == "decision":
+        if record.type in {"decision", "rule"}:
             return self.effective(record) and self.heads(record.id) == {record.id}
         return record.status == "active"
 
@@ -518,7 +520,7 @@ class Project:
         for field in ("depends_on", "supersedes", "belongs_to"):
             errors.extend(self.cycles(field))
         for r in self.records.values():
-            if r.type == "decision" and r.status == "accepted":
+            if r.type == "rule" or (r.type == "decision" and r.status == "accepted"):
                 try:
                     if len(self.heads(r.id)) > 1:
                         errors.append(f"{r.id}: conflicting effective successors {sorted(self.heads(r.id))}")
@@ -545,6 +547,8 @@ class Project:
                 target = self.records.get(ref)
                 if target is None:
                     out.append(f"unknown {link} target {ref}")
+                elif link == "supersedes" and target.type != r.type:
+                    out.append(f"supersedes requires a previous {r.type} ({ref})")
                 elif link in LINK_TARGETS and target.type not in LINK_TARGETS[link]:
                     out.append(f"{link} cannot point to a {target.type} ({ref})")
         if r.type in {"rule", "policy", "decision"} and r.status in {"active", "accepted"}:
@@ -561,7 +565,20 @@ class Project:
                     out.append(f"{key}: {exc}")
         if r.type == "objective" and "stage" in m and m["stage"] not in OUTCOME_STAGES:
             out.append(f"stage must be one of {sorted(OUTCOME_STAGES)}")
-        if r.type in {"rule", "policy", "decision"} and "paths" in m and m["paths"] is not None:
+        if "risk_paths" in m:
+            from .review import RISKS
+            scoped = m["risk_paths"]
+            if (r.type not in {"rule", "policy", "decision"} or not isinstance(scoped, dict)
+                    or not scoped or not all(k in RISKS and isinstance(v, list) and v
+                                            and all(is_text(p) for p in v) for k, v in scoped.items())):
+                out.append(f"risk_paths must map risks {sorted(RISKS)} to nonempty path lists")
+            elif not r.links("paths") and "global" not in r.links("scope"):
+                out.append("risk_paths needs paths or global scope for direct changes")
+            elif "global" not in r.links("scope") and any(
+                not patterns_overlap([p], r.links("paths")) for ps in scoped.values() for p in ps
+            ):
+                out.append("risk_paths must overlap the record's paths")
+        if r.type in {"rule", "policy", "decision", "component", "process"} and "paths" in m and m["paths"] is not None:
             paths = m["paths"]
             if not isinstance(paths, list) or not all(is_text(p) for p in paths):
                 out.append("paths must be a list of path patterns")
@@ -681,7 +698,7 @@ def find_drift(project, changed, reconciled=()):
     edited = {r.id for r in project.records.values() if r.path in changed_set}
     messages = []
     for r in sorted(project.records.values(), key=lambda rec: rec.id):
-        paths = r.meta.get("paths") if r.type in {"component", "process"} else None
+        paths = r.links("paths") if r.type in {"component", "process"} and project.is_current(r) else []
         hits = [p for p in sorted(changed_set) if paths and matches(p, paths)]
         if hits and r.id not in edited and r.id not in reconciled_set:
             messages.append(

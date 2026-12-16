@@ -415,15 +415,19 @@ def cmd_history(project, args):
             continue
         seen.add(i)
         pending += project.get(i).links("supersedes") + project.successors(i, effective_only=False)
-    decisions = sorted((project.get(i) for i in seen if project.get(i).type == "decision"),
-                       key=lambda r: (str(r.meta.get("recorded_at", "")), r.id))
-    for r in decisions:
+    records = sorted(
+        (project.get(i) for i in seen if project.get(i).type == origin.type and origin.type in {"decision", "rule", "task"}),
+        key=lambda r: (str(r.meta.get("recorded_at", "")), r.id),
+    )
+    for r in records:
         state = "current" if project.is_current(r) else (
-            "scheduled" if r.status == "accepted" and not project.effective(r) else "historical")
+            "scheduled" if r.status in {"active", "accepted"} and not project.effective(r) else "historical")
         print(f"{r.id} [{state}; {r.status}] {r.meta.get('title')}")
+        if r.type == "task":
+            continue
         print(f"  recorded {r.meta.get('recorded_at', '?')} · effective {r.meta.get('effective_from', 'on acceptance')}"
               f" · authority {r.meta.get('authority', '?')} · supersedes {', '.join(r.links('supersedes')) or 'none'}")
-    if not decisions:
+    if not records:
         print("No linked decisions.")
 
 
@@ -781,6 +785,10 @@ def _print_run_board(project):
 
 
 def cmd_status(project, args):
+    if args.handoff:
+        if not args.id or project.policy.workflow != "local":
+            raise ChimeraError("handoff requires a local task ID")
+        return planning.handoff(project, args.id)
     if not args.id:
         return _print_run_board(project)
     task = project.task(args.id)
@@ -1217,6 +1225,10 @@ def cmd_doctor(root, today=None):
                 ok(f"skill: {skills_clean}/SKILL.md valid")
 
     rec_errors, rec_warnings = project.issues()
+    if not rec_errors:
+        from . import documentation
+        for message in documentation.diagnostics(project):
+            warn(message)
     for w in rec_warnings:
         warn(f"record: {w}")
     for e in rec_errors:
@@ -1847,13 +1859,14 @@ def build_parser():
     s = sub.add_parser("context", help="everything a task needs, by relationship type")
     s.add_argument("id")
     s.add_argument("--max-chars", type=int)
-    for name, text in (("history", "decision lineage"),
+    for name, text in (("history", "decision, rule or task lineage"),
                        ("check", "run the task's checks locally (Git-based provisional preview)"),
                        ("claim", "claim a ready task under your identity and start it")):
         s = sub.add_parser(name, help=text)
         s.add_argument("id")
     s = sub.add_parser("status", help="run board (omit ID) or one task's freshness and revision")
     s.add_argument("id", nargs="?")
+    s.add_argument("--handoff", action="store_true", help="show the shared local plan and next gate")
     s = sub.add_parser("ready", help="check readiness for one task, a request wave, or all open tasks")
     s.add_argument("ids", nargs="*")
     s.add_argument("--all", action="store_true", help="list all active, parallel-ready, waiting, and blocked tasks")

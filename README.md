@@ -2,7 +2,7 @@
 
 **Chimera helps your AI coding agent plan, build and verify product changes.** It keeps requirements, decisions and checks in your project so you can resume work in a new session.
 
-[Download 1.9.0](https://github.com/laikrodiz/chimera/releases/download/v1.9.0/chimera-1.9.0.zip) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Verification](#verification) · [Project documentation](#project-documentation) · [Upgrade](#upgrade-a-1x-project)
+[Download 2.0.0](https://github.com/laikrodiz/chimera/releases/download/v2.0.0/chimera-2.0.0.zip) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Verification](#verification) · [Resume work](#resume-work) · [Project documentation](#project-documentation) · [Upgrade](#upgrade-a-1x-project)
 
 Describe the outcome you want and what must stay the same. Your agent handles the project commands and keeps the documentation current. You make the product decisions and choose when to publish.
 
@@ -16,11 +16,11 @@ Describe the outcome you want and what must stay the same. Your agent handles th
 
 ## How it works
 
-After [setup](#quick-start), ask your agent for a change in plain language. Here is an example for a music app.
+After [setup](#quick-start), describe a change in plain language. Imagine you’re building a music app.
 
-> Use Chimera to add a public playlist page and a download. Keep the songs in their original order, including repeats. Keep my private notes out of both.
+> Add a public playlist page. Let only the playlist owner download a list of song titles. Keep the songs in order, including repeats. Keep private notes out of the page, the file and the logs.
 
-Your main agent is the **Lead**. It reads the project rules and existing files. If a choice affects the product, the Lead asks you to decide. Should visitors download a list of song titles or the audio files? Let’s say you choose a list of titles.
+Your main agent is the **Lead**. It reads the project rules and checks how the app works today. If a product choice is open, the Lead asks you to decide. Once the outcome is clear, the Lead decides how to split the work and how to check it.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/decision-tree-mobile.svg">
@@ -33,16 +33,18 @@ A **route** defines what the agent needs to check. The Lead chooses routes based
 
 A small, reversible edit such as a spelling correction can go straight to existing checks. New behavior needs a plan. The Lead connects each requirement to a task and a way to check it, including anything you want to keep unchanged.
 
-The playlist uses two routes. **Product** covers the page and the download. **Privacy** applies to both.
+For the playlist, the **product** route requires separate checks for the page and the download, plus a check that they work together. **Privacy** applies to both tasks. **Security** adds an access check to the download. The owner can download the list. Other users cannot.
+
+Chimera 2.0 can apply extra checks to individual tasks through [project risk rules](docs/upgrade20.md#match-risk-to-the-work). Each affected task must provide its own evidence. A project-wide rule still applies across its full scope.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/routing-mobile.svg">
-  <img src="docs/routing.svg" alt="The product route checks the page, the download and their agreement. The privacy route checks that a sample private note stays out of the page, file and logs. Both routes apply to the same plan.">
+  <img src="docs/routing.svg" alt="Both playlist tasks check order and privacy. Only the download needs rigorous access checks. The whole request receives independent plan and result reviews.">
 </picture>
 
 ## Parallel work
 
-The Lead gives each useful outcome its own task, with clear instructions, files and checks. The page and the download can each use sample songs, so work on one can begin before the other is ready.
+The Lead gives each useful outcome its own task, with clear instructions, files and checks. Once the two tasks agree on the song format, each can use sample songs for its own tests.
 
 The Lead can complete both tasks alone. When parallel work saves time, the Lead can assign each independent task to an **Engineer** in a separate project copy. Tasks that change the same file run in order. Either way, the Lead combines the work and checks the final result.
 
@@ -55,14 +57,14 @@ The Lead can complete both tasks alone. When parallel work saves time, the Lead 
 
 Chimera runs the checks you configure for your project. When independent review applies, a **Verifier** reviews the plan before work begins. A different Verifier tests the finished work against your original request.
 
-For the playlist, the Verifier uses a song that appears twice. The page and the downloaded list must preserve both copies in the right positions.
+The Verifier tries a playlist with a repeated song and a private note. The page and the owner’s download must preserve both copies in the right positions. The Verifier also tries the download from another account.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/verification-mobile.svg">
   <img src="docs/verification.svg" alt="The original playlist, public page and download all show Blue, Echo, Blue, Rain. The privacy checks and independent review pass. Chimera verifies the complete request.">
 </picture>
 
-The Lead reports what changed, which checks ran and what still needs your decision.
+Chimera checks whether the evidence is still current after a change to the code, tests or required inputs. Updating an unrelated task or an excluded report can leave approval in place. A report that a check uses still counts as an input. [What affects approval](docs/upgrade20.md#when-result-approval-carries-over)
 
 | Result | What it means |
 |---|---|
@@ -106,7 +108,11 @@ For a recorded bug fix, Chimera restores changed files one at a time in temporar
 
 ## Project documentation
 
-Chimera keeps project knowledge in Markdown files you can read, edit and track in Git. The Lead updates affected records as the product changes or records why a description still applies. If a parent project also requires a task tracker, the Lead can link its entry to the Chimera task and evidence while keeping both sets of required approvals.
+Chimera keeps project knowledge in Markdown files you can read, edit and track in Git. The Lead updates affected records or explains why the current description still applies.
+
+- **Components.** If the download code moves, `doctor` can flag the old path and show files without a component record. Use [component coverage](docs/upgrade20.md#keep-the-component-map-current) to require a mapping before a change can pass.
+- **Roadmap.** If the two playlist tasks replace an unplanned proposal, the Lead can link both to the proposal. Once the plan passes validation, Chimera closes the proposal as canceled. Partial work keeps it open.
+- **Rules.** When a replacement rule takes effect, existing links lead to the current rule. Use `history ID` to see the earlier decisions. [How to preserve history](docs/upgrade20.md#preserve-history)
 
 | Where to look | What you will find |
 |---|---|
@@ -115,25 +121,36 @@ Chimera keeps project knowledge in Markdown files you can read, edit and track i
 | `chimera.yml` | Project checks, the files they cover and review settings. |
 | `.chimera/local/` | Local work history and verification evidence. |
 
-To resume work in a new conversation, try this prompt.
+## Resume work
 
-> Read the project records and check Chimera status. What is complete, what is waiting for review, and what can we work on next?
+Give a new Lead one task ID in the same project directory. For example, try this prompt.
+
+> Resume TASK-002 with Chimera. Check the original request and the current evidence. Tell me what remains before the playlist is verified.
+
+The Lead runs `python3 .chimera/chimera.py status TASK-002 --handoff`. Chimera checks the whole request, including the other tasks and required approvals.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/handoff-mobile.svg">
+  <img src="docs/handoff.svg" alt="Both playlist tasks have passed. Without a result approval the next step is independent review. With current approval the Lead runs the final combined check, then confirms the request verdict.">
+</picture>
+
+Keep the private `.chimera/local/` directory available. A new Git clone alone does not include that evidence. Your agent application controls when to open a new session.
 
 ## Quick start
 
 You need Python 3.10 or later and an agent that can read project files and run commands. For parallel work and independent review, use an agent application that supports separate agent sessions. The steps below install Chimera's Python dependency in a separate environment.
 
-If your agent already has the Chimera skill installed, ask it to set up a new project with Chimera 1.9.0 and run `doctor`. Once setup passes, go to [step 3](#3-connect-your-project-checks). If the project already uses Chimera, follow the [upgrade instructions](#upgrade-a-1x-project).
+If your agent already has the Chimera skill installed, ask it to set up a new project with Chimera 2.0.0 and run `doctor`. Once setup passes, go to [step 3](#3-connect-your-project-checks). If the project already uses Chimera, follow the [upgrade instructions](#upgrade-a-1x-project).
 
 ### 1. Download Chimera
 
-Download the [1.9.0 ZIP](https://github.com/laikrodiz/chimera/releases/download/v1.9.0/chimera-1.9.0.zip). On macOS or Linux, run these commands in the download directory.
+Download the [2.0.0 ZIP](https://github.com/laikrodiz/chimera/releases/download/v2.0.0/chimera-2.0.0.zip). On macOS or Linux, run these commands in the download directory.
 
 ```sh
-python3 -m zipfile -e chimera-1.9.0.zip chimera-1.9.0
-PACKAGE="$PWD/chimera-1.9.0/chimera"
-python3 -m venv chimera-1.9.0/.venv
-. chimera-1.9.0/.venv/bin/activate
+python3 -m zipfile -e chimera-2.0.0.zip chimera-2.0.0
+PACKAGE="$PWD/chimera-2.0.0/chimera"
+python3 -m venv chimera-2.0.0/.venv
+. chimera-2.0.0/.venv/bin/activate
 python3 -m pip install -r "$PACKAGE/requirements.txt"
 ```
 
@@ -179,7 +196,7 @@ Choose a real change. State the outcome, any constraints and how you want the ag
 
 ## Upgrade a 1.x project
 
-**Before upgrading to 1.9**, read the [guide for existing bug checks](docs/upgrade19.md). Tests that verify software repairs must identify the specific behavior that failed. Keep package checks separate. Your ordinary unit and integration test commands can stay in place.
+Chimera 2.0.0 follows 1.9.0. Read the [2.0 upgrade guide](docs/upgrade20.md) for risk rules, documentation coverage and handoffs. If you are upgrading from before 1.9, also check the [regression test requirements](docs/upgrade19.md).
 
 Finish open plans under the current version. Test the upgrade on a copy first. Complete step 1 above to set `PACKAGE`, then run these commands from the project root.
 
@@ -190,10 +207,11 @@ python3 .chimera/chimera.py doctor
 
 The installer preserves project settings, records and existing agent instructions. Compare your instructions with [AGENTS.md](AGENTS.md). If an older local policy lacks `planning: required`, add it to enforce planning for new tasks.
 
-**Using 2.x or 3.x?** Keep your current installation. The formats and commands differ. There is no tested in-place migration from those versions. [Archived 3.7 guide](https://github.com/laikrodiz/chimera/blob/v3.7.0/README.md)
+**Earlier experimental builds.** If your project came from the archived 2.x or 3.x development line, keep that installation separate. Those builds use different formats. The upgrade procedure above is for the maintained 1.x line.
 
 ## Guides
 
+- [Chimera 2.0 validation and limitations](docs/validation20.md)
 - [Software regression checks](.agents/skills/chimera/references/cli.md#software-regression-checks) and [1.9 upgrade notes](docs/upgrade19.md)
 - [Project types](.agents/skills/chimera/references/kinds.md) and [record types](.agents/skills/chimera/references/records.md)
 - [Routing](.agents/skills/chimera/references/routing.md#common-routes) and [coordinating multiple agents](.agents/skills/chimera/references/coordinate.md#delegate)

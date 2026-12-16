@@ -69,7 +69,7 @@ def closure(project, task_id):
                             add(ref, f"{record.id}/{criterion.get('id')}")
         ids = set(selected) | set(c.remaps)
         extra = [r.id for r in project.records.values()
-                 if r.type in {"policy", "decision"} and project.effective(r) and r.id not in selected
+                 if r.type in {"policy", "decision", "rule"} and project.effective(r) and r.id not in selected
                  and ("global" in r.links("scope") or ids.intersection(r.links("scope")))]
         extra = [e for e in extra if project.is_current(project.get(e))]
         # Also auto-include active rule/policy/decision records whose paths: overlap task owns:
@@ -140,7 +140,7 @@ def render(project, task_id, max_chars=None, *, shown=None):
                 else:
                     out.append(f"- {route}: read {leaf}")
     if c.remaps:
-        out.append("\nDecisions resolved to the one in effect: " +
+        out.append("\nReferences resolved to the record in effect: " +
                    ", ".join(f"{a} → {b}" for a, b in sorted(c.remaps.items())))
     out.append(f"\n## Task (full)\n{task.raw.strip()}")
     # Always check the full standalone size, even if a plan printed this record earlier.

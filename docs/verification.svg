@@ -2,7 +2,7 @@
 <title id="heading">Same songs, same order</title>
 <rect width="880" height="476" rx="16" fill="#101723"/>
 <text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">VERIFICATION</text>
-<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">04 / 05</text>
+<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">04 / 06</text>
 <text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">Same songs, same order</text>
 <text x="34" y="115" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#becbda">Blue appears twice, in positions 1 and 3.</text>
 <text x="34" y="178" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#becbda">Original</text>
@@ -34,5 +34,5 @@
 <text x="767.5" y="314" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#f4f7fc">Rain</text>
 <rect x="34" y="363" width="812" height="83" rx="11" fill="#132d31" stroke="#295655"/>
 <text x="50" y="390" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">REQUEST VERIFIED</text>
-<text x="50" y="421" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc">Project checks and review passed. Privacy checks and independent review passed.</text>
+<text x="50" y="421" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc">Order, access and privacy checks passed. No live trial was requested.</text>
 </svg>

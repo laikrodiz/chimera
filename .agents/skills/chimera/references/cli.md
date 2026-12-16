@@ -17,6 +17,8 @@ Use `--also privacy` for personal data. Each task needs its own request line. If
 
 Set `mode: rigorous` for security, migration or incident work. Use `--also` to combine routes. Keep all check definitions stable. The plan is private under `.chimera/local/`. For changed requirements, use [amend](#amend-a-request). Never change scope silently.
 
+Use `status TASK-ID --handoff` to resume one local request. Read the full saved request, linked records, files and evidence before acting. The summary can abbreviate text. At a milestone, pass the task ID to the next Lead. A handoff does not start a session, approve a change or authorize release.
+
 ## Evidence and reviews
 
 Map [route evidence](routing.md#common-routes) to criteria before planning.
@@ -34,6 +36,8 @@ For plan and result decisions, use the full `revision` printed by the applicable
 If the result packet reports `witness_required`, the result Verifier must pipe independent Python assertions into `witness TASK-ID --by "Verifier NAME" --revision HASH` before approval. Use the same name and hash for approval. Import the project from its root. Test actual outputs, boundaries and exclusions. At least one assertion with a variable must execute. Use only trusted code. The command runs in a temporary project copy with your local privileges. For a failed requirement, submit a rejection with evidence. A rejection blocks another decision on the same revision. Fix the issue before seeking another decision.
 
 ## Software regression checks
+
+Keep existing tests intact when required. Add a separate focused check if needed. If tests cannot be added, report the gap. Never switch routes to avoid regression proof.
 
 For each local software bug, put `proves: [reproduction, cause, regression]` on a focused automated criterion and cite the request lines. Keep test code under `tests/`. Use the real public interface. Choose an input that distinguishes the original defect from the expected behavior.
 
@@ -57,6 +61,8 @@ Each changed deliverable still needs a successful restoration probe. Each regres
 Keep the previous plan. Stop workers first. Preserve any edits separately and restore the old scoped files before amending. Prepare fresh task records. Use the current request line numbers to identify replaced lines. Keep all other lines in order and append the new lines. Map the resulting lines from 1 in the new criteria. Pipe **only the new message** to `amend OLD-ID NEW-ID ... --reason "what changed" [--supersede N] [--integration CHECK]`. Repeat `--supersede` only for lines explicitly replaced. Use `--also` for added work types. An amendment retains all previous routes and review requirements. It cancels old tasks after validation. Inspect the printed line mapping and repeat review if required. If a result was rejected because a locked test missed the defect, preserve your work separately, restore the planned deliverables, strengthen the existing test, then amend with empty standard input and a reason. The request stays unchanged. The new review includes the earlier findings.
 
 ## Documentation evidence
+
+Run `doctor` to find obsolete component paths and gaps. Set `coverage.component_paths` to a list such as `["src/**"]` in `chimera.yml` to require active component mappings for changed files in those paths at local finish. Correct mappings before giving reasons for unchanged text.
 
 For planned work, update affected descriptions before finish. Never rewrite a locked source to fit the result. If the source requirements change, amend. For unchanged descriptions, pipe a JSON object into `reconcile TASK-ID`. Include each unchanged affected record and a reason, for example `{"ARCH-001":"The column order and encoding are unchanged.","FEAT-001":"Export still includes only published titles."}`. Run finish again. Repeat after relevant edits. A review of a newly matched rule still uses `reconciled:`.
 
@@ -95,7 +101,7 @@ Local state is stored in `.chimera/local/work/` and `.chimera/local/run.json`. T
 | `show ID [--section Heading]` | One record or one section |
 | `list [--type task] [--all]` | Current records (finished and superseded hidden unless `--all`) |
 | `search "words" [--all]` | Text search for discovery |
-| `history ID` | Decision lineage |
+| `history ID` | Decision, rule or task lineage |
 | `impact ID` / `impact --path FILE ...` / `impact --changed [--situation "..."]` | Live mid-task reorientation: prints `Must follow here` (matching rules/policies/decisions), `Reconcile` (`component`/`process` records), `Suggested playbook sections` (from `--situation`), and `Candidates to review` |
 | `due [--days 14]` | Reviews, outcome measurements and waivers coming due |
 
@@ -113,6 +119,7 @@ Broken or draft files are skipped with a warning; they never stop you reading ot
 | `land [--commit] [--keep-worktrees] [--abort]` | Land the staged `chimera/integrate-<run>` worktree onto the primary checkout (squashed by default, or `--commit` to fast-forward), preserving unrelated uncommitted user edits, blocking ignored-file overwrites, and auto-retiring clean merged run worktrees (`--abort` safely discards a staged run without touching main or worker worktrees) |
 | `claim TASK-ID` | Set `claimed_by` to you (`CHIMERA_PRINCIPAL`) and status `active` |
 | `check TASK-ID` | Run the task's checks locally (Git-based provisional preview with four fingerprints; in local mode prefer `finish TASK-ID`) |
+| `status TASK-ID --handoff` | Current local request, evidence location, remaining action and review state |
 | `status [TASK-ID]` | Run board with no ID; with an ID, freshness, revision tag, and changed fingerprints |
 | `move TASK-ID STATE` | Change status locally |
 | `validate` | Structure of all records (including `paths:` warnings on blanket `*`/`**` rules) |

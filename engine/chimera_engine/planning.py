@@ -63,6 +63,7 @@ def check_signature(project, tasks, integration):
         [
             project.policy.always,
             project.policy.code_requires_command_check,
+            *([project.policy.component_paths] if project.policy.component_paths else []),
             {name: project.policy.checks.get(name) for name in names},
         ]
     )
@@ -120,7 +121,7 @@ def amend(project, args, request):
         if removed or is_text(request) or "result" not in rejected or not repaired_checks:
             raise ChimeraError("amend needs a changed request or repaired tests after a rejected result")
     args.route = old["routes"][0]
-    args.also = [*old["routes"][1:], *args.also]
+    args.also = [*old.get("explicit_routes", old["routes"]), *args.also]
     args.review = args.review or old.get("review", False)
     args.integration = args.integration or old["integration"]
     history = [
@@ -134,12 +135,12 @@ def amend(project, args, request):
             correction=request.splitlines(),
         ),
     ]
-    plan(project, args, "\n".join([*lines, request]), amendments=history)
+    plan(project, args, "\n".join([*lines, request]), amendments=history, retain=old["routes"])
     for task in tasks:
         set_field(project.root / task.path, "status", "cancelled")
 
 
-def plan(project, args, request, *, amendments=None):
+def plan(project, args, request, *, amendments=None, retain=()):
     if project.policy.workflow != "local":
         raise ChimeraError("plan is local only. Use the protected GitHub readiness gate.")
     routes = list(dict.fromkeys([args.route, *args.also]))
@@ -159,20 +160,30 @@ def plan(project, args, request, *, amendments=None):
             errors.extend(project.record_issues(task))
     if errors:
         raise ChimeraError("\n".join(errors))
-    skills = {s for t in tasks for s in t.links("skills")}
-    for section, risk in (
-        ("security/privacy", "privacy"),
-        ("security/threat-model", "security"),
-        ("security/secrets", "secrets"),
-        ("security/supply-chain", "dependency"),
-        ("build/migrate", "migration"),
-        ("operate/incident", "incident"),
-    ):
-        if section in skills and risk not in routes:
-            routes.append(risk)
+    explicit = set(routes)
+    task_risks = {}
+    skill_routes = {
+        "security/privacy": "privacy", "security/threat-model": "security",
+        "security/secrets": "secrets", "security/supply-chain": "dependency",
+        "build/migrate": "migration", "operate/incident": "incident",
+    }
+    for task in tasks:
+        skills = task.links("skills")
+        if (project.policy.code_requires_command_check and explicit <= {"document", "process", "research"}
+                and {"build/implement", "build/migrate", "build/refactor"}.intersection(skills)):
+            raise ChimeraError(f"{task.id}: add an implementation route for software work. "
+                               "Use bug for recorded repairs, even when updating records.")
+        inferred = review.risks(project, task.links("owns"), [task])
+        inferred.update(skill_routes[s] for s in skills if s in skill_routes)
+        if inferred:
+            task_risks[task.id] = sorted(inferred)
+            routes.extend(sorted(inferred - set(routes)))
+    # If an amendment no longer locates a prior risk, keep it request-wide.
+    for route in retain:
+        if route not in routes:
+            routes.append(route)
+            explicit.add(route)
     paths = [name for task in tasks for name in task.links("owns")]
-    inferred = review.risks(project, paths, tasks)
-    routes.extend(sorted(inferred - set(routes)))
     steps = list(dict.fromkeys(step for route in routes for step in ROUTES[route].split()))
     for step in steps:
         info = project.policy.resolve_skill(project.root, step)
@@ -192,7 +203,7 @@ def plan(project, args, request, *, amendments=None):
         if outcome in outcomes:
             raise ChimeraError("tasks need distinct outcomes")
         outcomes.add(outcome)
-        if RIGOROUS.intersection(routes) and task.meta.get("mode") != "rigorous":
+        if RIGOROUS.intersection(explicit.union(task_risks.get(task.id, []))) and task.meta.get("mode") != "rigorous":
             raise ChimeraError(f"{task.id}: this route requires rigorous mode")
         criteria = task.meta.get("acceptance", [])
         sources = {i for c in criteria for i in c["source"]}
@@ -258,7 +269,7 @@ def plan(project, args, request, *, amendments=None):
     documents = documentation.snapshot(project, tasks)
     concrete = [p for p in paths if not any(c in normalize_own_pattern(p) for c in "*?[")]
     documentation.boundaries(tasks, routes, documents, documents, concrete)
-    needs_review = review.requirements(project, tasks, routes, args.review)
+    needs_review = review.requirements(project, tasks, routes, args.review, task_risks)
     if (
         "feature" in routes
         and project.policy.independent_review == "auto"
@@ -284,6 +295,11 @@ def plan(project, args, request, *, amendments=None):
         before={t.id: scope(project, t, files) for t in tasks},
     )
     data["review_inputs"] = review_inputs(project, files)
+    data["task_risks"] = task_risks
+    data["explicit_routes"] = sorted(explicit)
+    replacements = {t.id: sorted(t.links("supersedes")) for t in tasks if t.links("supersedes")}
+    if replacements:
+        data["supersedes"] = replacements
     if amendments:
         data["amendments"] = amendments
     for task in tasks:
@@ -292,16 +308,39 @@ def plan(project, args, request, *, amendments=None):
             previous = work.load(old)
             if set(previous["tasks"]) != set(args.ids) or previous["request"] != lines:
                 raise ChimeraError("use new task IDs for a different request or task set")
+            if any(not set(keys) <= set(replacements.get(tid, []))
+                   for tid, keys in previous.get("supersedes", {}).items()):
+                raise ChimeraError("replanning cannot remove supersedes links to roadmap tasks")
             if previous.get("amendments"):
                 data["amendments"] = previous["amendments"]
+            if not set(previous.get("explicit_routes", previous["routes"])) <= explicit:
+                raise ChimeraError("replanning cannot narrow an explicit route")
             if not set(previous["routes"]) <= set(routes):
                 raise ChimeraError("replanning cannot remove existing routes")
             if previous.get("review"):
                 data["review"] = True
             if previous["before"] != data["before"]:
                 raise ChimeraError("deliverables changed before start. Restore the planned files first.")
+    # Roadmap proposals have no locked request. A signed plan can only change through amend.
+    replaced = {key for keys in replacements.values() for key in keys}
+    for key in replaced:
+        prior = project.task(key)
+        if (key in args.ids or path(project, key).exists() or path(project, key).with_name("start.json").exists()
+                or prior.status not in {"proposed", "ready", "cancelled"}):
+            raise ChimeraError(f"{key}: only replace unplanned proposals. Use amend for a locked request")
+        if prior.status == "cancelled" and not any(
+            path(project, tid).exists() and key in work.load(path(project, tid)).get("supersedes", {}).get(tid, [])
+            for tid in replacements
+        ):
+            raise ChimeraError(f"{key}: already cancelled")
+        if any(key in r.links("depends_on") and r.id not in replaced and project.is_current(r)
+               for r in project.records.values() if r.type == "task"):
+            raise ChimeraError(f"{key}: update open dependencies before replacement")
     for task in tasks:
         work.save(path(project, task.id), data)
+    for key in sorted(replaced):
+        if project.task(key).status != "cancelled":
+            set_field(project.root / project.task(key).path, "status", "cancelled")
     print("Read the relevant playbook sections before each step: " + " -> ".join(steps))
     for i, ids in owners.items():
         print(f"{i} [{', '.join(sorted(ids))}] {lines[i - 1]}")
@@ -345,6 +384,9 @@ def checked(project, tid, *, starting=None, together=()):
         raise ChimeraError("policy now requires independent review. Plan again.")
     if check_signature(project, tasks, data["integration"]) != data["checks"]:
         raise ChimeraError("checks changed since plan")
+    for keys in data.get("supersedes", {}).values():
+        if any(project.task(key).status != "cancelled" for key in keys):
+            raise ChimeraError("a replaced roadmap task is still open")
     for key, expected in data["tasks"].items():
         task = project.task(key)
         if (
@@ -422,6 +464,54 @@ def review_step(project, task, files, statuses):
         return action
     if not decision.get("approved"):
         return f"{action} rejected — resolve findings"
+
+
+def receipt(project, data):
+    verdict = work.load(review.location(project, data, "result")) if data["review"] else None
+    return {"plan": digest(data), "verdict": digest(verdict)}
+
+
+def handoff(project, tid):
+    """Report one request from current evidence. This command never grants approval."""
+    project.task(tid)
+    data = work.load(path(project, tid))
+    ids = list(data["tasks"])
+    lead = min(ids)
+    print("Request · " + " ".join(data["routes"]) + " · " + " ".join(data["request"])[:320])
+    print(f"Full request: .chimera/local/work/{lead}/plan.json · evidence: <task>/finish.json")
+    tasks = [project.task(i) for i in ids]
+    for task in tasks:
+        refs = {key for c in task.meta.get("acceptance", []) for key in c.get("source", [])}
+        refs.update(task.links("supersedes") + task.links("related_to") + task.links("depends_on"))
+        print(f"{task.id} [{task.status}] {task.meta.get('outcome', '')[:110]} · "
+              + ", ".join(sorted(refs)) + " · " + ", ".join(task.links("owns")[:3]))
+    if data.get("amendments"):
+        print("Replaces " + ", ".join(data["amendments"][-1]["tasks"]))
+    action = "finish " + " ".join(ids)
+    try:
+        checked(project, tid, together=set(ids) - {tid})
+        review.require(project, data, "plan")
+        if any(t.status in {"ready", "proposed"} for t in tasks):
+            action = "ready " + " ".join(ids)
+        elif all(t.status in {"accepted", "delivered"} for t in tasks):
+            files = work.working_files(project)
+            for task in tasks:
+                report, fresh = work.finish_status(project, task, files=files)
+                if (not fresh or not report or report["result"] != "verified"
+                        or report.get("integration") != data["integration"]):
+                    break
+            else:
+                review.require(project, data, "result")
+                saved = path(project, lead).with_name("request.json")
+                if saved.exists() and work.load(saved) == receipt(project, data):
+                    basis = "independent reviews" if data["review"] else "task evidence only"
+                    live = any("live" in c.get("proves", []) for t in tasks for c in t.meta["acceptance"])
+                    print("REQUEST VERIFIED · " + basis + (" · live observations" if live else " · no live trial recorded"))
+                    return 0
+    except ChimeraError as exc:
+        action = str(exc).removeprefix("REQUEST PENDING: ")
+    print("REQUEST PENDING · " + action)
+    return 0
 
 
 def pending(project):

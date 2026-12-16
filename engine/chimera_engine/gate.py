@@ -91,6 +91,12 @@ def readiness(head, base, task, policy, *, local=False, check_stale_deps=False, 
         if not isinstance(c, dict):
             continue
         for s in c.get("source", []) or []:
+            if s in head.records and head.get(s).type == "rule":
+                try:
+                    s = head.resolve(s)
+                except ChimeraError as exc:
+                    out.append(str(exc))
+                    continue
             if s in head.records and head.get(s).type != "task" and not head.effective(head.get(s)):
                 out.append(f"{c.get('id')}: source {s} is {head.get(s).status}, not in effect")
         if c.get("method") == "manual" and not local and policy.principals and not any(

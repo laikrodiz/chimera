@@ -115,6 +115,9 @@ class Policy:
             raise ChimeraError("chimera.yml: waivers must be a list")
         self.waivers = waivers
         coverage_cfg = self._mapping("coverage")
+        self.component_paths = coverage_cfg.get("component_paths", [])
+        if not isinstance(self.component_paths, list) or not all(is_text(p) for p in self.component_paths):
+            raise ChimeraError("coverage.component_paths must list project path patterns")
         flag = coverage_cfg.get("code_requires_command_check", False)
         if not isinstance(flag, bool):
             raise ChimeraError("chimera.yml: coverage.code_requires_command_check must be true or false")

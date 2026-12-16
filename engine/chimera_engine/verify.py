@@ -148,8 +148,9 @@ class TaskVerification:
 
 
 def critical_sources(project, criterion):
-    return [s for s in criterion.get("source", []) or []
-            if s in project.records and project.get(s).meta.get("critical") is True]
+    sources = (project.resolve(s) if project.get(s).type == "rule" else s
+               for s in criterion.get("source", []) or [] if s in project.records)
+    return [s for s in sources if project.get(s).meta.get("critical") is True]
 
 
 def verify_task(project, task_id, run_root=None, shared_cache=None):

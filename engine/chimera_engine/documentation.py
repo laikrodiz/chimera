@@ -7,6 +7,45 @@ from . import local_work as work
 from .records import ChimeraError, digest, is_text, matches, matches_owns, patterns_overlap
 
 
+def components(project):
+    return [r for r in project.records.values() if r.type == "component" and project.is_current(r)]
+
+
+def unmapped(project, names, patterns):
+    if not patterns:
+        return []
+    mapped = [p for r in components(project) for p in r.links("paths")]
+    return sorted(p for p in names if matches_owns(p, patterns) and not matches(p, mapped))
+
+
+def diagnostics(project):
+    for r in project.records.values():
+        if (r.type in {"policy", "rule", "decision"} and project.is_current(r)
+                and len(r.links("risks")) > 1
+                and ("global" in r.links("scope") or any("*" in p for p in r.links("paths")))):
+            yield f"{r.id}: all listed risks apply across this scope. Check whether risk_paths fits the policy."
+    records = components(project)
+    patterns = project.policy.component_paths
+    if not records and not patterns:
+        return
+    files = set(project.source.files(["."]))
+    for record in records:
+        for pattern in record.links("paths"):
+            if not any(matches(name, [pattern]) for name in files):
+                yield f"{record.id}: component path matches no files: {pattern}"
+    if not patterns and project.policy.code_requires_command_check:
+        patterns = [p for spec in project.policy.checks.values() for p in spec.get("covers", [])
+                    if p not in {"*", "**"}]
+        files -= work.test_paths(project.policy, files)
+    missing = unmapped(project, files, patterns)
+    if missing:
+        from collections import Counter
+        areas = Counter("/".join(p.split("/")[:2]) for p in missing)
+        examples = [next(p for p in missing if "/".join(p.split("/")[:2]) == key)
+                    for key, _ in areas.most_common(5)]
+        yield f"{len(missing)} files without a component path: " + ", ".join(examples)
+
+
 def snapshot(project, tasks):
     owned = [p for task in tasks for p in task.links("owns")]
     records = {}
@@ -65,6 +104,10 @@ def evidence(project, task, files, changed, plan, reasons=None):
     before = plan["documents"]
     now = snapshot(project, [task])
     affected = hits(before, now, changed)
+    previous = [p for entry in before.values() if entry["type"] == "component" for p in entry["paths"]]
+    lost = unmapped(project, set(changed).intersection(files), previous)
+    if lost:
+        raise ChimeraError("restore component path coverage for: " + ", ".join(lost[:5]))
     descriptions = {}
     missing = []
     for key in sorted(affected):

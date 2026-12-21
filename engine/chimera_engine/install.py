@@ -175,15 +175,7 @@ def busy(root):
     if any(t.status in {"active", "verified"} for t in project.records.values() if t.type == "task"):
         return True
     run = parallel_run.load_run(root)
-    if run and run.get("status") != "landed" or planning.pending(project):
-        return True
-    for p in (root / ".chimera/local/work").glob("*/plan.json"):
-        data = json.loads(p.read_bytes())
-        if ("task_risks" in data and p.parent.name == min(data["tasks"])
-                and project.task(p.parent.name).status == "accepted"
-                and not p.with_name("request.json").exists()):
-            return True
-    return False
+    return bool(run and run.get("status") != "landed") or planning.pending(project)
 
 
 def install(root, sources, skill, *, upgrade=False, preview=False):

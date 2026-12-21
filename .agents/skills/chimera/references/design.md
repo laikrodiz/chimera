@@ -72,14 +72,16 @@ Consumers can use and test the boundary without understanding its internals, and
 
 **State** — Design persisted state, concurrent execution, retries, asynchronous operations, and interrupted-work recovery.
 
-- Eliminate unnecessary mutable state. Prefer derived values, explicit return values, and isolated ownership.
-- Represent complex lifecycles with explicit states and legal transitions rather than interacting flags.
+- Start with the rule that must hold. Identify the owner and observable effects. Reuse existing behavior. Stop at the simplest sufficient representation. Derive a value first. Use a Boolean for two conditions, an enum for exclusive states, a small transition function for event rules, a table for many interacting cases. Only consider a library for justified hierarchy or coordination.
+- Define legal changes and what happens on invalid events. Keep independent concerns separate. Document durable rules and ownership once in existing records. Do not copy the transition logic into a second specification.
 - Separate independent writers into distinct records, workspaces, or keys before adding synchronization.
 - When shared mutation remains, enforce invariants through transactions, atomic operations, or a suitable coordination mechanism.
 - Define idempotency around the business effect, including external side effects. Specify duplicate identifiers, retry scope, and expiration.
 - Reconcile actual state with desired state after interruption. Detect incomplete work and abandoned resources.
 - Specify ordering, cancellation, retry limits, compensation, and recovery ownership where relevant.
-- Test duplicate delivery, concurrent requests, partial failure, and restart at meaningful boundaries. Do not equate repeated local success with safe distributed execution. When critical transition or concurrency invariants still leave material uncertainty, route to [verify/formal](verify.md#formal).
+- If event history can violate a requirement, add `sequence` to the relevant criterion's `proves` alongside other evidence. Link its source and request lines. Use a command with `covers` for the implementation. For critical behavior run the same assertions against a known defect. Keep the sensitivity script under the configured `acceptance_tests` paths. Keep the existing route and review selection.
+- In the existing test framework check normal and adverse orders against the original requirement. Choose a plausible wrong transition. Assert the effect or absence of an effect immediately, before later events can hide it. For batch inputs, also test the shortest distinguishing prefix. Check persisted data where relevant. Try applicable repeats, late events, cancellation, concurrent requests, partial failure or restart.
+- For small finite cases enumerate short sequences if useful. For larger spaces target failure boundaries and use reproducible samples. Keep exploration in tests. Local success cannot establish distributed correctness. If serious uncertainty remains about interacting states, see [verify/formal](verify.md#formal).
 
 ### Completion
 

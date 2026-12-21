@@ -30,6 +30,16 @@ def rank(status):
     return CHAIN.index(status) if status in CHAIN else -1
 
 
+def transition_error(current, target):
+    """Check a requested change. Unchanged records are not transitions."""
+    if current == "cancelled":
+        return "cancelled tasks stay cancelled; open a new task"
+    if current in {"accepted", "delivered"} and (current, target) != ("accepted", "delivered"):
+        return f"cannot move from {current} to {target}"
+    if target != "cancelled" and (current, target) not in LEGAL_BACKWARD and rank(target) <= rank(current):
+        return f"{current} → {target} is not a legal transition"
+
+
 @dataclass
 class GateResult:
     authoritative: bool
@@ -147,6 +157,11 @@ def readiness(head, base, task, policy, *, local=False, check_stale_deps=False, 
                         if not evolved:
                             out.append(f"dependency {dep} verification is stale; rerun finish {dep}")
     out += closure(head, task.id).problems
+    if not out and (not local or not policy.data.get("planning")):
+        from . import review
+        required = review.risks(head, task.links("owns"), [task])
+        if error := review.sequence_error(head, task, required):
+            out.append(error)
     return out
 
 
@@ -253,12 +268,11 @@ def run_gate(root, platform, base=None, today=None, run_checks=True, checks_only
         bs, hs = (b.status if b else None), h.status
         mode = h.meta.get("mode", "standard")
         contract_changed = b is None or b.contract() != h.contract()
-        if bs in {"accepted", "delivered"}:
-            if contract_changed:
-                result.blocked.append(f"{tid}: accepted contracts are immutable; open a new task")
-            if not (hs == bs or (bs, hs) == ("accepted", "delivered")):
-                result.blocked.append(f"{tid}: cannot move from {bs} to {hs}")
-                continue
+        if bs in {"accepted", "delivered"} and contract_changed:
+            result.blocked.append(f"{tid}: accepted contracts are immutable; open a new task")
+        if bs != hs and (error := transition_error(bs, hs)):
+            result.blocked.append(f"{tid}: {error}")
+            continue
         was_protected = b and b.meta.get("mode", "standard") != "lightweight"
         if contract_changed and (mode != "lightweight" or was_protected) and (
                 bs in {"ready", "active", "verified"} or hs not in DRAFT_STATES | {"cancelled"}):
@@ -267,17 +281,7 @@ def run_gate(root, platform, base=None, today=None, run_checks=True, checks_only
         if before_claim and h.meta.get("claimed_by") != before_claim and author != before_claim:
             result.blocked.append(f"{tid}: already claimed by {before_claim}; only they can hand it over")
             continue
-        if bs == hs:
-            continue
-        if hs == "cancelled":
-            continue
-        if bs == "cancelled":
-            result.blocked.append(f"{tid}: cancelled tasks stay cancelled; open a new task")
-            continue
-        if (bs, hs) in LEGAL_BACKWARD:
-            continue
-        if rank(hs) <= rank(bs):
-            result.blocked.append(f"{tid}: {bs} → {hs} is not a legal transition")
+        if bs == hs or hs == "cancelled" or (bs, hs) in LEGAL_BACKWARD:
             continue
         if mode != "lightweight" and rank(hs) > rank("ready") and rank(bs) < rank("ready"):
             result.blocked.append(f"{tid}: merge its acceptance contract as ready before work starts "

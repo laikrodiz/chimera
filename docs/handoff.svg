@@ -1,24 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="442" viewBox="0 0 880 442" role="img" aria-labelledby="heading">
-<title id="heading">Pick up the playlist request</title>
-<rect width="880" height="442" rx="16" fill="#101723"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="599" viewBox="0 0 880 599" role="img" aria-labelledby="heading">
+<title id="heading">Where should the Lead resume?</title>
+<rect width="880" height="599" rx="16" fill="#101723"/>
 <text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">SESSION HANDOFF</text>
-<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">06 / 07</text>
-<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">Pick up the playlist request</text>
-<rect x="34" y="109" width="812" height="82" rx="11" fill="#192e48" stroke="#345471"/>
-<text x="50" y="135" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#8dbbff">status --handoff</text>
-<text x="50" y="165" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#f4f7fc">Playlist page and download</text>
-<text x="345" y="165" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda">Check both tasks against the saved evidence.</text>
-<path d="M440 191v14H231.0v12m-5 -5l5 5 5 -5" fill="none" stroke="#8dbbff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="34" y="223" width="394" height="155" rx="11" fill="#132d31" stroke="#295655"/>
-<text x="51" y="250" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">REQUEST VERIFIED</text>
-<text x="51" y="285" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="360">Both files match</text>
-<text x="51" y="322" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda" data-width="360">The checks and approvals still apply.</text>
-<text x="51" y="349" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda" data-width="360">The Lead can report the result.</text>
-<path d="M440 191v14H649.0v12m-5 -5l5 5 5 -5" fill="none" stroke="#8dbbff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="452" y="223" width="394" height="155" rx="11" fill="#292632" stroke="#584436"/>
-<text x="469" y="250" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#ffce80">REQUEST PENDING</text>
-<text x="469" y="285" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="360">The download changed</text>
-<text x="469" y="322" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda" data-width="360">Inspect the new file and rerun checks.</text>
-<text x="469" y="349" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda" data-width="360">Repeat review if required.</text>
-<text x="34" y="412" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#becbda">If several requests are open, select a task ID to see its full request.</text>
+<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">07 / 08</text>
+<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">Where should the Lead resume?</text>
+<rect x="34" y="104" width="812" height="67" rx="11" fill="#192e48" stroke="#345471"/>
+<text x="50" y="145" font-family="Menlo,Consolas,monospace" font-size="19" font-weight="700" text-anchor="start" fill="#8dbbff">status --handoff</text>
+<text x="289" y="145" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc">Check the saved evidence for both playlist tasks.</text>
+<rect x="34" y="205" width="812" height="101" rx="11" fill="#192434" stroke="#35475e"/>
+<circle cx="54" cy="228" r="4" fill="#ffce80"/>
+<text x="68" y="233" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#ffce80">REQUEST PENDING</text>
+<text x="50" y="272" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#f4f7fc">Result approved</text>
+<path d="M323 256h25m-6 -5l6 5 -6 5" fill="none" stroke="#ffce80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="389" y="249" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="441">Run finish for both tasks.</text>
+<text x="389" y="277" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda" data-width="441">Chimera saves the completion receipt.</text>
+<rect x="34" y="320" width="812" height="101" rx="11" fill="#192434" stroke="#35475e"/>
+<circle cx="54" cy="343" r="4" fill="#ffce80"/>
+<text x="68" y="348" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#ffce80">REQUEST PENDING</text>
+<text x="50" y="387" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#f4f7fc">Download changed</text>
+<path d="M323 371h25m-6 -5l6 5 -6 5" fill="none" stroke="#ffce80" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="389" y="364" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="441">Check the revised file.</text>
+<text x="389" y="392" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda" data-width="441">Repeat review if required.</text>
+<rect x="34" y="435" width="812" height="101" rx="11" fill="#132d31" stroke="#295655"/>
+<circle cx="54" cy="458" r="4" fill="#67e3cb"/>
+<text x="68" y="463" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">REQUEST VERIFIED</text>
+<text x="50" y="502" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#f4f7fc">Completion recorded</text>
+<path d="M323 486h25m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="389" y="479" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="441">The checks and approvals still apply.</text>
+<text x="389" y="507" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda" data-width="441">Report the verified result.</text>
+<text x="34" y="568" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda" data-width="812">If several requests are open, select a task ID to see its full request.</text>
 </svg>

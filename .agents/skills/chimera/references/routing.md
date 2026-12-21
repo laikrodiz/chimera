@@ -21,18 +21,22 @@ Start with [intent and scope](../SKILL.md). Choose the [project kind](kinds.md) 
 
 ### Common routes
 
-- **Tiny covered fix:** `build/implement → verify/tests` (`lightweight`, direct `finish`)
-- **Greenfield product:** `product/intent → product/business → product/features → product/experience → design/explore → design/contracts → plan/decompose → plan/acceptance → build/implement → verify/tests → verify/runtime → knowledge/maintain` (`standard`)
-- **New feature:** `knowledge/retrieve → product/intent (if drafty) → product/features → design/contracts → plan/decompose → plan/acceptance → build/implement → verify/tests → knowledge/maintain` (`standard`)
-- **Cross-module / risky bug:** `knowledge/retrieve → diagnose/root-cause → build/implement → verify/tests` (`standard`)
-- **Performance / latency / cost:** `knowledge/retrieve → diagnose/measure → build/implement → verify/tests` (`standard`)
-- **Rule / decision change:** `knowledge/decisions → design/rules → plan/acceptance → build/implement → verify/tests` (`standard`)
-- **Auth / permissions / trust boundary:** `security/threat-model → design/contracts → build/implement → verify/review` (`rigorous`)
-- **Data migration / shared state:** `design/state → security/threat-model → build/migrate → verify/runtime → deliver/release` (`rigorous`)
-- **Production incident:** `operate/incident → diagnose/root-cause → build/implement → operate/postmortem → improve/enforce` (`rigorous`)
-- **Document / process / research:** `knowledge/retrieve → design/processes (if workflow) → plan/acceptance → build/produce → verify/review → deliver/communicate` (`standard`)
+Use `standard` unless marked.
 
-For each special route attach the relevant names to acceptance criteria with `lines`, for example `proves: [reproduction, cause, regression]`. Include what the test or trial demonstrates in `expect`. Cover every applicable name across the plan. For privacy, test exclusions with synthetic markers on every output channel, including logs and diagnostics.
+- **Tiny covered fix:** `build/implement → verify/tests` (`lightweight`, direct `finish`)
+- **Greenfield product:** `product/intent → product/business → product/features → product/experience → design/explore → design/contracts → plan/decompose → plan/acceptance → build/implement → verify/tests → verify/runtime → knowledge/maintain`
+- **New feature:** `knowledge/retrieve → product/intent (if drafty) → product/features → design/contracts → plan/decompose → plan/acceptance → build/implement → verify/tests → knowledge/maintain`
+- **Recorded bug:** `knowledge/retrieve → diagnose/root-cause → build/implement → verify/tests`
+- **Performance:** `knowledge/retrieve → diagnose/measure → build/implement → verify/tests`
+- **Business rule / decision:** `knowledge/decisions → design/rules → plan/acceptance → build/implement → verify/tests`
+- **Auth / permissions / trust boundary:** `security/threat-model → design/contracts → build/implement → verify/review` (`rigorous`)
+- **Data migration:** `design/state → security/threat-model → build/migrate → verify/runtime → deliver/release` (`rigorous`)
+- **Production incident:** `operate/incident → diagnose/root-cause → build/implement → operate/postmortem → improve/enforce` (`rigorous`)
+- **Document / process / research:** `knowledge/retrieve → design/processes (if workflow) → plan/acceptance → build/produce → verify/review → deliver/communicate`
+
+Can repetition, delay, reordering, concurrency or interruption break a required behavior? If so, read [design/state](design.md#state). Add `proves: [sequence]` to each affected task's automated check.
+
+Map all applicable evidence to acceptance `lines`, `expect` and `proves`. Test privacy exclusions with synthetic markers on every output channel including logs and diagnostics.
 
 | Route | Required evidence |
 | --- | --- |
@@ -57,6 +61,7 @@ Open the relevant sections and run `impact --changed`. If new obligations change
 |---|---|
 | Request or requirements turn vague, conflicting, or ambiguous | `product/intent` |
 | Fix failed on repeated attempts or outgrew one module | `diagnose/root-cause` *(open task if direct)* |
+| Repeated, concurrent, delayed or interrupted operations can break a rule | [design/state](design.md#state) · add `sequence` proof |
 | Personal or confidential data enters scope | `security/privacy` |
 | Keys, tokens, or credentials appear | `security/secrets` |
 | Dependency, supplier, API, or lockfile changes | `security/supply-chain` |

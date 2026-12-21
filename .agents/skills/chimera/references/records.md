@@ -16,7 +16,7 @@ Read this when creating or changing records. One file per record: YAML front mat
 | `policy` | Authoritative constraint with scope | Scope, authority and compliance method are clear |
 | `task` | A bounded change | One owner can produce an independently acceptable result |
 
-States: knowledge `draft | active | retired`; decisions `proposed | accepted | rejected`; tasks `proposed → ready → active → verified → accepted → delivered`, or `cancelled`. Drafts and proposed records only produce warnings, so unfinished work never blocks anyone.
+States: knowledge `draft | active | retired`; decisions `proposed | accepted | rejected`; tasks `proposed → ready → active → verified → accepted → delivered`. Cancel open work before acceptance. Delivered and canceled tasks stay closed. Drafts and proposed records only produce warnings, so unfinished work never blocks anyone.
 
 ## Templates
 
@@ -44,7 +44,7 @@ Acceptance `source` records are also loaded in full. Use the weakest link that i
 
 Preserve old rules, features and policies. Use `supersedes` only for a complete replacement of the same type. Check continuing obligations, risk and scope first. An active successor with `supersedes: [RULE-001]` takes effect on `effective_from`, or immediately if omitted. Old links resolve to the current rule. Verify the replacement preserves all applicable paths and requirements. For local tasks, `plan` cancels an explicitly replaced, unplanned proposal after validation. Update dependencies first. Use `amend` for a locked request.
 
-On rules, policies and decisions, `risks: [security]` applies wherever the record applies. To add risk on a subset of its paths, use `risk_paths: {security: ["src/accounts/**"]}` with `paths` or global scope. Supported keys are security, migration, privacy, secrets and dependency. Do not remove a wider requirement without authority.
+On rules, policies and decisions, `risks: [security]` applies wherever the record applies. To add risk on a subset of its paths, use `risk_paths: {security: ["src/accounts/**"]}` with `paths` or global scope. Supported keys are security, migration, privacy, secrets, dependency and sequence. For example, `risk_paths: {sequence: ["src/jobs/**"]}` requires sequence evidence only on matching tasks. Use `risks: [sequence]` when the whole record needs it. See [design/state](design.md#state). Do not remove a wider requirement without authority.
 
 For a decision that applies only to part of a feature, use `context_paths: ["src/editor/**"]`. This can omit an indirectly linked decision with no further obligations outside those paths. Direct requirements, global rules, risk and critical decisions stay in full. Avoid broad links to unrelated history. Keep older contracts for compatibility tests.
 

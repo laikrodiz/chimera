@@ -17,10 +17,10 @@ Read `PROJECT.md` and `workflow` in `chimera.yml`. Inspect files, callers, rules
 
 At project root run `python3 .chimera/chimera.py <command>`. For GitHub (default) see [guide](references/guide.md). Local steps follow.
 
-- For a small reversible edit, single-module repair or refactor covered by unchanged checks, [build](references/build.md#implement), run `finish` and report project checks only. Escalate repeated failures, new tests, affected records, risks and uncovered changes.
+- For small reversible edits, single-module repairs or refactors with unchanged checks, [build](references/build.md#implement), run `finish` and report project checks only. Escalate repeated failures, new tests, affected records, risks, order-sensitive effects and uncovered changes.
 - Record new behavior, larger repairs, shared contracts, multi-session work and manual trials. Use `bug` for every recorded repair, including fixes with documentation. For non-software see [kinds](references/kinds.md).
-- Before writing tasks, read [common routes](references/routing.md#common-routes) and the [full local procedure](references/plan.md#decompose). Match all applicable routes to the full request. Read only linked sections once per revision. Reload them on resume.
-- If scope or risk changes, stop. Read the [shift table](references/routing.md#when-the-work-shifts-mid-task) and run `impact --changed --situation "…"`. Never silently expand scope or reduce required proof.
-- When required, use a fresh Verifier for the plan before starting and another for the combined result. The Lead never self-approves. Without a Verifier report pending review. Verifiers read [reviews](references/cli.md#evidence-and-reviews) before deciding.
+- Before writing tasks, read [common routes](references/routing.md#common-routes) and the [local procedure](references/plan.md#decompose). Match all applicable routes to the full request. Read only linked sections once per revision. Reload them on resume.
+- Stop on scope or risk changes. Read the [shift table](references/routing.md#when-the-work-shifts-mid-task) and run `impact --changed --situation "…"`. Never silently expand scope or reduce required proof.
+- When required, use a fresh Verifier for the plan before start and another for the combined result. The Lead never self-approves. Without a Verifier report pending review. Verifiers read [reviews](references/cli.md#evidence-and-reviews) before deciding.
 
 [Principles](references/principles.md) · [Records](references/records.md) · [Maintenance](references/cli.md#maintenance)

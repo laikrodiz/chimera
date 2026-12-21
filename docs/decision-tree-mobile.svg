@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="390" height="556" viewBox="0 0 390 556" role="img" aria-labelledby="heading">
-<title id="heading">How much work does this need?</title>
+<title id="heading">How does the Lead decide?</title>
 <rect width="390" height="556" rx="16" fill="#101723"/>
 <text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">WORKFLOW</text>
-<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">01 / 07</text>
-<text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">How much work does this need?</text>
+<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">01 / 08</text>
+<text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">How does the Lead decide?</text>
 <path d="M23 107v84" fill="none" stroke="#35475e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="23" cy="107" r="5" fill="#becbda"/>
 <text x="39" y="112" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc">Question only</text>
@@ -22,10 +22,10 @@
 <circle cx="23" cy="359" r="5" fill="#67e3cb"/>
 <text x="39" y="364" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc">New behavior or risk</text>
 <text x="371" y="364" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="700" text-anchor="end" fill="#67e3cb">Full plan</text>
-<text x="39" y="389" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda" data-width="330">Record the request and its checks.</text>
+<text x="39" y="389" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda" data-width="330">Map requirements to tasks and checks.</text>
 <rect x="19" y="410" width="352" height="125" rx="11" fill="#132d31" stroke="#295655"/>
 <text x="35" y="435" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">RECORDED WORK</text>
-<text x="35" y="463" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="320">Plan → build → check the whole result</text>
+<text x="35" y="463" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="320">Plan → build → check all tasks → finish</text>
 <text x="35" y="490" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda">When review is required, a Verifier checks</text>
 <text x="35" y="511" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda">the plan and another checks the result.</text>
 </svg>

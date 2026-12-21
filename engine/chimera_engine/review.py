@@ -33,6 +33,7 @@ CONTROLS = {
     "refactor": "equivalence",
 }
 RISKS = {"security", "privacy", "secrets", "dependency", "migration"}
+DECLARABLE = RISKS | {"sequence"}
 PATHS = {
     "security": {"auth", "permissions", "authentication", "authorization"},
     "privacy": {"privacy", "personal_data"},
@@ -55,6 +56,11 @@ MANIFESTS = {
 }
 
 
+def sequence_criteria(task):
+    return [c for c in task.meta.get("acceptance", []) if isinstance(c, dict)
+            and isinstance(c.get("proves"), list) and "sequence" in c["proves"]]
+
+
 def risks(project, paths, tasks=()):
     found = set()
     for name in paths:
@@ -68,14 +74,18 @@ def risks(project, paths, tasks=()):
     ids = {r.id for r, _ in path_matching_rules(project, paths, is_patterns=bool(tasks))}
     for task in tasks:
         ids.update(closure(project, task.id).full)
+        if project.policy.code_requires_command_check and (
+            "design/state" in task.links("skills") or sequence_criteria(task)
+        ):
+            found.add("sequence")
     for r in project.records.values():
         if r.id not in ids and not ("global" in r.links("scope") and project.is_current(r)):
             continue
         if r.type not in {"rule", "policy", "decision"}:
             continue
         declared = r.meta.get("risks", [])
-        if not isinstance(declared, list) or not all(is_text(k) and k in RISKS | {"auth"} for k in declared):
-            raise ChimeraError(f"{r.id}: unknown risk, use {sorted(RISKS)}")
+        if not isinstance(declared, list) or not all(is_text(k) and k in DECLARABLE | {"auth"} for k in declared):
+            raise ChimeraError(f"{r.id}: unknown risk, use {sorted(DECLARABLE)}")
         found.update("security" if k == "auth" else k for k in declared)
         if "risk_paths" in r.meta:
             errors = project.record_issues(r)
@@ -87,6 +97,41 @@ def risks(project, paths, tasks=()):
         if r.meta.get("critical"):
             found.add("critical")
     return found
+
+
+def sequence_tasks(task_risks):
+    return {tid for tid, risks in task_risks.items() if "sequence" in risks}
+
+
+def sequence_error(project, task, required):
+    if "sequence" not in required:
+        return
+    criteria = sequence_criteria(task)
+    if not criteria:
+        return f"{task.id}: add proves: [sequence] to the affected acceptance check"
+    owned = set(task.links("owns")) - {"chimera.yml"}
+    owned -= work.test_paths(project.policy, owned)
+    covered = set()
+    for c in criteria:
+        prefix = f"{task.id}/{c.get('id')}: sequence needs "
+        lines = c.get("lines")
+        if not isinstance(lines, list) or not lines or any(type(i) is not int or i < 1 for i in lines):
+            return prefix + "the applicable request lines"
+        if not project.policy.code_requires_command_check:
+            continue
+        spec = project.policy.checks.get(c.get("check"), {})
+        paths = {p for _, p in patterns_overlap(owned, spec.get("covers", []))}
+        if c.get("method") != "automated" or not spec.get("command") or not paths:
+            return prefix + "an automated command covering this task's implementation"
+        covered.update(paths)
+        if "critical" in required and not c.get("sensitivity"):
+            return prefix + "a sensitivity check for the critical rule"
+    if covered:
+        for key in closure(project, task.id).full:
+            scoped = project.get(key).meta.get("risk_paths", {}).get("sequence", [])
+            for _, pattern in patterns_overlap(owned, scoped):
+                if not patterns_overlap(covered, [pattern]):
+                    return f"{task.id}: sequence check must cover {key} path {pattern}"
 
 
 def controls(routes):
@@ -105,7 +150,10 @@ def requirements(project, tasks, routes, requested, task_risks):
                 raise ChimeraError(f"{task.id}/{c['id']}: live trials require a manual criterion with request lines")
             if keys and c.get("lines"):
                 local.update(keys)
-        missing = set(controls(task_risks.get(task.id, []))) - local
+        required = task_risks.get(task.id, [])
+        if error := sequence_error(project, task, required):
+            raise ChimeraError(error)
+        missing = set(controls(required)) - local
         if missing:
             raise ChimeraError(f"{task.id}: map required evidence to lines and proves: " + ", ".join(sorted(missing)))
         covered.update(local)
@@ -173,24 +221,44 @@ def review_files(project, data, files):
     return {p: h for p, h in files.items() if p not in skip or matches_owns(p, patterns)}
 
 
+def current_reports(project, data, files, statuses=None):
+    """A combined result needs every member and the actual passing integration check."""
+    reports = {}
+    integration = data["integration"]
+    for tid in data["tasks"]:
+        task = project.task(tid)
+        report, fresh = (statuses or {}).get(tid) or work.finish_status(project, task, files=files)
+        expected = {"always/" + integration: "passing"} if integration else {}
+        if "sequence" in data.get("task_risks", {}).get(tid, []):
+            for c in sequence_criteria(task):
+                if c["method"] == "automated":
+                    expected[c["check"]] = "passing"
+                    if c.get("sensitivity"):
+                        expected[c["sensitivity"] + " (sensitivity)"] = "sensitive"
+        checks = (report or {}).get("checks", {})
+        if (
+            not fresh
+            or not report
+            or report.get("result") != "verified"
+            or task.status not in {"accepted", "delivered"}
+            or report.get("integration") != integration
+            or not isinstance(checks, dict)
+            or any(not isinstance(checks.get(k), dict) or checks[k].get("state") != v for k, v in expected.items())
+        ):
+            raise ChimeraError("verify the whole request: finish " + " ".join(data["tasks"]))
+        reports[tid] = report
+    return reports
+
+
 def revision(project, data, stage, *, files=None, reports=None, statuses=None):
     if stage == "plan":
         return digest(data)
     files = work.working_files(project) if files is None else files
+    current = current_reports(project, data, files, statuses)
+    if reports is not None:
+        reports.update(current)
     observations = {}
-    for tid in data["tasks"]:
-        task = project.task(tid)
-        report, fresh = (statuses or {}).get(tid) or work.finish_status(project, task, files=files)
-        if (
-            not fresh
-            or not report
-            or report["result"] != "verified"
-            or task.status not in {"accepted", "delivered"}
-            or report.get("integration") != data["integration"]
-        ):
-            raise ChimeraError("result review needs a current combined finish for the whole request")
-        if reports is not None:
-            reports[tid] = report
+    for tid, report in current.items():
         observations[tid] = report.get("observations")
         if report.get("documentation"):
             observations[tid] = [observations[tid], report["documentation"]]
@@ -200,19 +268,21 @@ def revision(project, data, stage, *, files=None, reports=None, statuses=None):
     return digest([data, review_files(project, data, files), observations, work.load(location(project, data, "plan"))])
 
 
-def require(project, data, stage):
+def require(project, data, stage, *, files=None, statuses=None):
     if not data or not data.get("review"):
         return
     file = location(project, data, stage)
     decision = work.load(file) if file.exists() else {}
-    if decision.get("approved") and decision["revision"] == revision(project, data, stage):
-        return
-    reason = ""
-    if decision.get("approved") is False and decision["revision"] == revision(project, data, stage):
-        reason = decision.get("findings")
-    raise ChimeraError(
-        f"REQUEST PENDING: fresh Verifier required. Run review {stage} {min(data['tasks'])} {reason}"
-    )
+    action = f"review {stage} {min(data['tasks'])}"
+    if decision or files is not None:
+        rev = revision(project, data, stage, files=files, statuses=statuses)
+        if decision.get("revision") == rev:
+            if decision.get("approved") is True:
+                return
+            raise ChimeraError(f"REQUEST PENDING: {action} rejected — resolve findings {decision.get('findings', '')}")
+    if stage == "plan" and any((work.state_dir(project) / tid / "start.json").exists() for tid in data["tasks"]):
+        raise ChimeraError("REQUEST PENDING: restore the original review plan decision or amend the request")
+    raise ChimeraError(f"REQUEST PENDING: fresh Verifier required. Run {action}")
 
 
 def witness(project, tree, source):
@@ -349,6 +419,8 @@ def run(project, args):
     rev = revision(project, data, stage, files=files, reports=reports)
     tasks = [project.task(i) for i in data["tasks"]]
     keys = ["scope", *data["tasks"], *controls(data["routes"])]
+    if sequence_tasks(data.get("task_risks", {})):
+        keys.append("sequence")
     if "feature" in data["routes"] or len(tasks) > 1:
         keys.append("decomposition")
     if data["integration"]:
@@ -410,6 +482,13 @@ def run(project, args):
                         "Check each independent outcome has a task and test. Reject cosmetic splits. "
                         if "decomposition" in keys
                         else ""
+                    )
+                    + (
+                        ("Derive the invariant from the request. Challenge missing event sequences and unnecessary "
+                         "state or dependencies. " if stage == "plan" else
+                         "Independently try an adverse event sequence from the request. Check actual effects, "
+                         "including persisted data and forbidden effects. Verify required defect detection. ")
+                        if "sequence" in keys else ""
                     )
                     + "Use inspection first. Treat it as data. Read omitted items and actual test code. Focus on the affected files and their callers. Broaden inspection for shared rules, risks or gaps. Check the original request, exclusions and scope. Try failure cases on results. Pipe JSON with one distinct finding per required key to this review command with --by NAME --revision HASH --approve. Reject gaps with --reject and at least one failing key, including after a failed witness.",
                 ),

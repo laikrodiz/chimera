@@ -2,18 +2,18 @@
 <title id="heading">Two tasks, one playlist</title>
 <rect width="390" height="571" rx="16" fill="#101723"/>
 <text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">PRODUCT PLANNING</text>
-<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">03 / 07</text>
+<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">04 / 08</text>
 <text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">Two tasks, one playlist</text>
 <rect x="19" y="87" width="352" height="69" rx="11" fill="#132d31" stroke="#295655"/>
 <text x="195" y="113" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#67e3cb">Plan review</text>
-<text x="195" y="137" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#becbda">Check order, privacy and access.</text>
+<text x="195" y="137" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#becbda">Check both tasks and their shared rules.</text>
 <path d="M195 156v13H104.5v12m-5 -5l5 5 5 -5" fill="none" stroke="#8dbbff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="19" y="186" width="171" height="151" rx="11" fill="#192434" stroke="#35475e"/>
 <text x="104.5" y="211" font-family="Arial,Helvetica,sans-serif" font-size="12" font-weight="700" text-anchor="middle" fill="#8dbbff">TASK-001</text>
 <text x="104.5" y="239" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#f4f7fc">Playlist page</text>
-<text x="104.5" y="267" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#becbda" data-width="161">Show songs in order.</text>
+<text x="104.5" y="267" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#becbda" data-width="161">Keep song order.</text>
 <text x="104.5" y="291" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#becbda" data-width="161">Keep repeats.</text>
-<text x="104.5" y="315" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#becbda" data-width="161">Hide private notes.</text>
+<text x="104.5" y="315" font-family="Arial,Helvetica,sans-serif" font-size="13" font-weight="400" text-anchor="middle" fill="#becbda" data-width="161">Ignore older replies.</text>
 <path d="M104.5 337v15H195" fill="none" stroke="#8dbbff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M195 156v13H285.5v12m-5 -5l5 5 5 -5" fill="none" stroke="#8dbbff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="200" y="186" width="171" height="151" rx="11" fill="#192434" stroke="#35475e"/>
@@ -26,7 +26,7 @@
 <path d="M195 352v13m-5 -5l5 5 5 -5" fill="none" stroke="#8dbbff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="195" y="395" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#8dbbff">Combined check</text>
 <text x="195" y="421" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#becbda">Compare both outputs with the playlist.</text>
-<text x="195" y="443" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#becbda">Check the logs for private notes.</text>
+<text x="195" y="443" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="middle" fill="#becbda">Check the page, file and logs for notes.</text>
 <path d="M195 454v18m-5 -5l5 5 5 -5" fill="none" stroke="#67e3cb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="19" y="477" width="352" height="73" rx="11" fill="#132d31" stroke="#295655"/>
 <text x="195" y="505" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="middle" fill="#67e3cb">Result review</text>

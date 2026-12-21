@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="459" viewBox="0 0 390 459" role="img" aria-labelledby="heading">
+<title id="heading">What the agent reads</title>
+<rect width="390" height="459" rx="16" fill="#101723"/>
+<text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">INSTRUCTION SIZE</text>
+<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">CHIMERA 2.3</text>
+<text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">What the agent reads</text>
+<rect x="19" y="89" width="16" height="12" rx="3" fill="#8dbbff" stroke="none"/>
+<text x="43" y="101" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda">Startup</text>
+<rect x="137" y="89" width="16" height="12" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="161" y="101" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda">Additional instructions</text>
+<text x="19" y="146" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f7fc">Startup only</text>
+<text x="371" y="146" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#f4f7fc">927 tokens</text>
+<rect x="19" y="158" width="352" height="13" rx="3" fill="#192434" stroke="none"/>
+<rect x="19" y="158" width="136.19" height="13" rx="3" fill="#8dbbff" stroke="none"/>
+<text x="19" y="207" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f7fc">Direct edit</text>
+<text x="371" y="207" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#f4f7fc">1,164 tokens</text>
+<rect x="19" y="219" width="352" height="13" rx="3" fill="#192434" stroke="none"/>
+<rect x="19" y="219" width="136.19" height="13" rx="3" fill="#8dbbff" stroke="none"/>
+<rect x="157.19" y="219" width="32.82" height="13" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="19" y="268" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f7fc">Planning</text>
+<text x="371" y="268" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#f4f7fc">2,396 tokens</text>
+<rect x="19" y="280" width="352" height="13" rx="3" fill="#192434" stroke="none"/>
+<rect x="19" y="280" width="136.19" height="13" rx="3" fill="#8dbbff" stroke="none"/>
+<rect x="157.19" y="280" width="213.81" height="13" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="19" y="329" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f7fc">Review</text>
+<text x="371" y="329" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#f4f7fc">1,453 tokens</text>
+<rect x="19" y="341" width="352" height="13" rx="3" fill="#192434" stroke="none"/>
+<rect x="19" y="341" width="136.19" height="13" rx="3" fill="#8dbbff" stroke="none"/>
+<rect x="157.19" y="341" width="75.28" height="13" rx="3" fill="#67e3cb" stroke="none"/>
+<path d="M19 379h352" fill="none" stroke="#35475e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="19" y="407" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">Planning uses 15 fewer tokens than in 2.2.</text>
+<text x="19" y="432" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda" data-width="352">Each row includes startup. Read rows separately.</text>
+</svg>

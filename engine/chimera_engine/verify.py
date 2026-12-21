@@ -190,6 +190,8 @@ def verify_task(project, task_id, run_root=None, shared_cache=None):
             v.problems.append(f"{cid}: check {c.get('check')} is not defined in the protected policy")
         elif r.state == "passing":
             pass
+        elif r.waiver and isinstance(c.get("proves"), list) and "sequence" in c["proves"]:
+            v.problems.append(f"{cid}: sequence check {r.check} must pass without a waiver")
         elif r.waiver:
             v.notes.append(f"{cid}: {r.state} check {r.check} accepted under waiver until "
                            f"{r.waiver['expires']} ({r.waiver['reason']}, approved by {r.waiver['approved_by']})")

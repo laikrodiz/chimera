@@ -688,6 +688,8 @@ def task_plan_summary(task):
 
 def start(project, task_id, *, restart=False, reason=None, files=None):
     task = project.task(task_id)
+    if task.status in FINISHED:
+        raise ChimeraError(f"{task.id} is {task.status}. Create a task for new work.")
     path = state_dir(project) / task.id / "start.json"
     if path.exists() and not restart:
         from . import planning
@@ -699,8 +701,6 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
         return 0
     if restart and not is_text(reason):
         raise ChimeraError("--restart requires --reason explaining why the baseline changed")
-    if task.status in FINISHED:
-        raise ChimeraError(f"{task.id} is {task.status}. Create a task for new work.")
     snap = files if files is not None else working_files(project)
     errors, warnings = project.issues()
     errors += readiness(project, project, task, project.policy, local=True, check_stale_deps=True, files=snap)
@@ -819,10 +819,10 @@ def start_many(project, task_ids, *, restart=False, reason=None):
     all_errors = list(base_errors)
     for task in tasks:
         path = state_dir(project) / task.id / "start.json"
-        if path.exists() and not restart:
-            continue
         if task.status in FINISHED:
             all_errors.append(f"{task.id} is {task.status}. Create a task for new work.")
+            continue
+        if path.exists() and not restart:
             continue
         t_errors = readiness(
             project, project, task, project.policy, local=True, check_stale_deps=True, files=snap
@@ -1363,7 +1363,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
             hints.append(
                 "This project requires a command check for code (coverage.code_requires_command_check)"
                 + ("; manual observations' covers: do not count" if manual_cover_ignored else "")
-                + ". Save your trial/test script under tests/, add it to checks: with covers:, and list it in always:. "
+                + ". Put test scripts under configured acceptance_tests paths or cover them with a passing command. "
                 "Manual evidence files belong under evidence/ (excluded); other non-code assets can go in artifacts.exclude."
             )
         if uncovered:

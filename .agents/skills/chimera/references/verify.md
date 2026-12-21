@@ -83,7 +83,7 @@ Required judgments and findings are recorded against the exact artifact, with un
 
 ## formal
 
-**Formal** — Assess critical invariants through model checking, proof, or bounded exhaustive analysis when ordinary tests leave material uncertainty.
+**Formal** — First simplify the design. Consider model checking, proof or bounded exploration only if failure has serious consequences, interacting states, concurrency or recovery create uncertainty, and ordinary tests cannot resolve it. Do not automatically install tools.
 
 - Name the property, failure consequence, and assumptions before selecting a method.
 - Use state exploration for transitions, concurrency, and retries; use proof or code analysis when the property and implementation support it.

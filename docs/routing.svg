@@ -1,44 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="622" viewBox="0 0 880 622" role="img" aria-labelledby="heading">
-<title id="heading">Which checks apply?</title>
-<rect width="880" height="622" rx="16" fill="#101723"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="640" viewBox="0 0 880 640" role="img" aria-labelledby="heading">
+<title id="heading">Which checks apply to each task?</title>
+<rect width="880" height="640" rx="16" fill="#101723"/>
 <text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">ROUTING</text>
-<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">02 / 07</text>
-<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">Which checks apply?</text>
-<text x="34" y="129" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#8dbbff">TASK CHECK</text>
-<text x="557" y="129" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#8dbbff">Page</text>
-<text x="748" y="129" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#8dbbff">Download</text>
-<rect x="34" y="144" width="812" height="60" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="55" y="180.0" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="488">Preserve song order</text>
-<circle cx="557" cy="174.0" r="13" fill="#243d56"/>
-<path d="M551 174.0l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="748" cy="174.0" r="13" fill="#243d56"/>
-<path d="M742 174.0l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="34" y="208" width="812" height="60" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="55" y="244.0" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="488">Keep repeated songs</text>
-<circle cx="557" cy="238.0" r="13" fill="#243d56"/>
-<path d="M551 238.0l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="748" cy="238.0" r="13" fill="#243d56"/>
-<path d="M742 238.0l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="34" y="272" width="812" height="60" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="55" y="308.0" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="488">Exclude private notes</text>
-<circle cx="557" cy="302.0" r="13" fill="#243d56"/>
-<path d="M551 302.0l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="748" cy="302.0" r="13" fill="#243d56"/>
-<path d="M742 302.0l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="34" y="345" width="812" height="60" rx="8" fill="#282731" stroke="#514337"/>
-<text x="55" y="381.0" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="488">Allow the owner</text>
-<path d="M551 375.0h12" fill="none" stroke="#becbda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="748" cy="375.0" r="13" fill="#463c29"/>
-<path d="M742 375.0l4 4 8 -9" fill="none" stroke="#ffce80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="34" y="409" width="812" height="60" rx="8" fill="#282731" stroke="#514337"/>
-<text x="55" y="445.0" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="488">Deny other users</text>
-<path d="M551 439.0h12" fill="none" stroke="#becbda" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="748" cy="439.0" r="13" fill="#463c29"/>
-<path d="M742 439.0l4 4 8 -9" fill="none" stroke="#ffce80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="44" y="496" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#8dbbff">MODE</text>
-<text x="557" y="496" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#8dbbff">Standard</text>
-<text x="748" y="496" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#ffce80">Rigorous</text>
-<rect x="34" y="517" width="812" height="75" rx="11" fill="#132d31" stroke="#295655"/>
-<text x="50" y="546" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#67e3cb">One review of the full plan</text>
-<text x="50" y="572" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc">A second Verifier tests both tasks together before the final check.</text>
+<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">02 / 08</text>
+<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">Which checks apply to each task?</text>
+<text x="34" y="124" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">CHECK</text>
+<text x="555" y="124" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#8dbbff">Page</text>
+<text x="753" y="124" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#8dbbff">Download</text>
+<rect x="34" y="144" width="812" height="51" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="53" y="175.5" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="372">Preserve song order</text>
+<circle cx="555" cy="169.5" r="14" fill="#243d56"/>
+<path d="M549 169.5l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="753" cy="169.5" r="14" fill="#243d56"/>
+<path d="M747 169.5l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="199" width="812" height="51" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="53" y="230.5" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="372">Keep repeated songs</text>
+<circle cx="555" cy="224.5" r="14" fill="#243d56"/>
+<path d="M549 224.5l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="753" cy="224.5" r="14" fill="#243d56"/>
+<path d="M747 224.5l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="254" width="812" height="51" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="53" y="285.5" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="372">Exclude private notes</text>
+<circle cx="555" cy="279.5" r="14" fill="#243d56"/>
+<path d="M549 279.5l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="753" cy="279.5" r="14" fill="#243d56"/>
+<path d="M747 279.5l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="309" width="812" height="51" rx="8" fill="#132d31" stroke="#295655"/>
+<text x="53" y="340.5" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#67e3cb" data-width="372">Ignore older replies</text>
+<circle cx="555" cy="334.5" r="14" fill="#214640"/>
+<path d="M549 334.5l4 4 8 -9" fill="none" stroke="#67e3cb" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M746 334.5h14" fill="none" stroke="#91a3bc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="364" width="812" height="51" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="53" y="395.5" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="372">Allow the owner</text>
+<path d="M548 389.5h14" fill="none" stroke="#91a3bc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="753" cy="389.5" r="14" fill="#243d56"/>
+<path d="M747 389.5l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="419" width="812" height="51" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="53" y="450.5" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="372">Deny other users</text>
+<path d="M548 444.5h14" fill="none" stroke="#91a3bc" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="753" cy="444.5" r="14" fill="#243d56"/>
+<path d="M747 444.5l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="46" y="508" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">MODE</text>
+<text x="555" y="508" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#8dbbff">Standard</text>
+<text x="753" y="508" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="middle" fill="#ffce80">Rigorous</text>
+<rect x="34" y="534" width="812" height="76" rx="11" fill="#192e48" stroke="#345471"/>
+<text x="50" y="563" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#f4f7fc">One plan for both tasks</text>
+<text x="50" y="589" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda">One Verifier checks the plan. A different Verifier tests the combined result.</text>
 </svg>

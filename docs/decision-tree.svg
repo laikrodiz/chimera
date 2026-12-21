@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="880" height="525" viewBox="0 0 880 525" role="img" aria-labelledby="heading">
-<title id="heading">How much work does this need?</title>
+<title id="heading">How does the Lead decide?</title>
 <rect width="880" height="525" rx="16" fill="#101723"/>
 <text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">WORKFLOW</text>
-<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">01 / 07</text>
-<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">How much work does this need?</text>
+<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">01 / 08</text>
+<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">How does the Lead decide?</text>
 <text x="34" y="119" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">REQUEST</text>
 <text x="304" y="119" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">LEAD ACTION</text>
 <text x="644" y="119" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">OUTCOME</text>
@@ -28,14 +28,14 @@
 <rect x="34" y="339" width="812" height="55" rx="11" fill="#132d31" stroke="#295655"/>
 <circle cx="54" cy="366" r="5" fill="#67e3cb"/>
 <text x="72" y="373" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="212">New behavior or risk</text>
-<text x="304" y="373" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#becbda" data-width="305">Record the request and its checks.</text>
+<text x="304" y="373" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#becbda" data-width="305">Map requirements to tasks and checks.</text>
 <path d="M607 367h19m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <text x="644" y="373" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#67e3cb" data-width="168">Full plan</text>
 <text x="34" y="419" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">FULL PLAN</text>
 <text x="34" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Plan</text>
 <text x="199" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Build</text>
-<text x="371" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Check the combined result</text>
-<text x="697" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Final verdict</text>
+<text x="371" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Check all tasks together</text>
+<text x="697" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Finish</text>
 <path d="M94 448h58m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M264 448h58m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M620 448h58m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>

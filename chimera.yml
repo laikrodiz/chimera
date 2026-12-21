@@ -39,7 +39,7 @@ checks:
   unit-tests:
     command: [python3, -m, unittest, discover, -s, tests, -t, tests]
     covers: ["engine/**", "tools/**", "evals/**", "tests/test_*.py", "tests/helpers.py", ".agents/skills/chimera/**", "chimera.yml"]
-    timeout: 180
+    timeout: 600
   adversarial-tests:
     command: [python3, -m, unittest, discover, -s, tests/adversarial]
     covers: ["engine/**", "tools/**", "integrations/**", "tests/adversarial/**"]

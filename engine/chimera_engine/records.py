@@ -574,12 +574,12 @@ class Project:
             if r.type != "decision" or not isinstance(paths, list) or not paths or not all(is_text(p) for p in paths):
                 out.append("context_paths must be a nonempty list of paths on a decision")
         if "risk_paths" in m:
-            from .review import RISKS
+            from .review import DECLARABLE
             scoped = m["risk_paths"]
             if (r.type not in {"rule", "policy", "decision"} or not isinstance(scoped, dict)
-                    or not scoped or not all(k in RISKS and isinstance(v, list) and v
+                    or not scoped or not all(k in DECLARABLE and isinstance(v, list) and v
                                             and all(is_text(p) for p in v) for k, v in scoped.items())):
-                out.append(f"risk_paths must map risks {sorted(RISKS)} to nonempty path lists")
+                out.append(f"risk_paths must map risks {sorted(DECLARABLE)} to nonempty path lists")
             elif not r.links("paths") and "global" not in r.links("scope"):
                 out.append("risk_paths needs paths or global scope for direct changes")
             elif "global" not in r.links("scope") and any(

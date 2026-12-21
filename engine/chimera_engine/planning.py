@@ -135,12 +135,12 @@ def amend(project, args, request):
             correction=request.splitlines(),
         ),
     ]
-    plan(project, args, "\n".join([*lines, request]), amendments=history, retain=old["routes"])
+    plan(project, args, "\n".join([*lines, request]), amendments=history, retain=old)
     for task in tasks:
         set_field(project.root / task.path, "status", "cancelled")
 
 
-def plan(project, args, request, *, amendments=None, retain=()):
+def plan(project, args, request, *, amendments=None, retain=None):
     if project.policy.workflow != "local":
         raise ChimeraError("plan is local only. Use the protected GitHub readiness gate.")
     routes = list(dict.fromkeys([args.route, *args.also]))
@@ -177,14 +177,19 @@ def plan(project, args, request, *, amendments=None, retain=()):
         inferred.update(skill_routes[s] for s in skills if s in skill_routes)
         if inferred:
             task_risks[task.id] = sorted(inferred)
-            routes.extend(sorted(inferred - set(routes)))
+            routes.extend(sorted(inferred - set(routes) - {"sequence"}))
     # If an amendment no longer locates a prior risk, keep it request-wide.
-    for route in retain:
+    for route in (retain or {}).get("routes", []):
         if route not in routes:
             routes.append(route)
             explicit.add(route)
     paths = [name for task in tasks for name in task.links("owns")]
     steps = list(dict.fromkeys(step for route in routes for step in ROUTES[route].split()))
+    sequence = review.sequence_tasks(task_risks)
+    if sequence and "design/state" not in steps:
+        steps.append("design/state")
+    if retain and review.sequence_tasks(retain.get("task_risks", {})) and not sequence:
+        raise ChimeraError("amendment must retain sequence evidence on replacement work")
     for step in steps:
         info = project.policy.resolve_skill(project.root, step)
         if info.get("error"):
@@ -317,6 +322,8 @@ def plan(project, args, request, *, amendments=None, retain=()):
                 raise ChimeraError("replanning cannot narrow an explicit route")
             if not set(previous["routes"]) <= set(routes):
                 raise ChimeraError("replanning cannot remove existing routes")
+            if review.sequence_tasks(previous.get("task_risks", {})) - sequence:
+                raise ChimeraError("replanning cannot remove sequence evidence from a task")
             if previous.get("review"):
                 data["review"] = True
             if previous["before"] != data["before"]:
@@ -419,24 +426,25 @@ def checked(project, tid, *, starting=None, together=()):
     return data
 
 
-def require_combined_finish(project, task, files):
-    data = checked(project, task.id)
-    review.require(project, data, "result")
-    if not data or not data["integration"]:
+def has_receipt(project, data):
+    if "task_risks" not in data:  # Plans predating request receipts.
+        return True
+    file = path(project, min(data["tasks"])).with_name("request.json")
+    try:
+        return work.load(file) == receipt(project, data)
+    except (OSError, ValueError):
+        return False
+
+
+def require_complete(project, data, files, statuses=None):
+    if not data:
         return
-    for tid in data["tasks"]:
-        member = project.task(tid)
-        report, fresh = work.finish_status(project, member, files=files)
-        check = "always/" + data["integration"]
-        if (
-            member.status not in {"accepted", "delivered"}
-            or not fresh
-            or not report
-            or report.get("integration") != data["integration"]
-            or report["result"] != "verified"
-            or report["checks"].get(check, {}).get("state") != "passing"
-        ):
-            raise ChimeraError("verify the whole request before delivery: finish " + " ".join(data["tasks"]))
+    if data.get("review"):
+        review.require(project, data, "result", files=files, statuses=statuses)
+    else:
+        review.current_reports(project, data, files, statuses)
+    if not has_receipt(project, data):
+        raise ChimeraError("complete the request: finish " + " ".join(data["tasks"]))
 
 
 def review_step(project, task, files, statuses):
@@ -449,7 +457,7 @@ def review_step(project, task, files, statuses):
             return f"plan required for {task.id}"
         return None
     data = work.load(file)
-    if not data.get("review"):
+    if not data.get("review") and task.status != "accepted":
         return None
     stage = "result" if task.status == "accepted" else "plan"
     if stage == "result" and any(
@@ -458,20 +466,15 @@ def review_step(project, task, files, statuses):
     ):
         return None
     try:
-        rev = review.revision(project, data, stage, files=files, statuses=statuses)
-    except ChimeraError:
-        return "finish " + " ".join(data["tasks"])
-    verdict = review.location(project, data, stage)
-    decision = work.load(verdict) if verdict.is_file() else {}
-    action = f"review {stage} {min(data['tasks'])}"
-    if decision.get("revision") != rev:
-        return action
-    if not decision.get("approved"):
-        return f"{action} rejected — resolve findings"
+        review.require(project, data, "plan")
+        if stage == "result":
+            require_complete(project, data, files, statuses)
+    except ChimeraError as exc:
+        return str(exc).removeprefix("REQUEST PENDING: ").removeprefix("fresh Verifier required. Run ")
 
 
 def receipt(project, data):
-    verdict = work.load(review.location(project, data, "result")) if data["review"] else None
+    verdict = work.load(review.location(project, data, "result")) if data.get("review") else None
     return {"plan": digest(data), "verdict": digest(verdict)}
 
 
@@ -554,19 +557,11 @@ def handoff(project, tid):
         if any(t.status in {"ready", "proposed"} for t in tasks):
             action = "ready " + " ".join(ids)
         elif all(t.status in {"accepted", "delivered"} for t in tasks):
-            for task in tasks:
-                report, fresh = work.finish_status(project, task, files=files)
-                if (not fresh or not report or report["result"] != "verified"
-                        or report.get("integration") != data["integration"]):
-                    break
-            else:
-                review.require(project, data, "result")
-                saved = path(project, lead).with_name("request.json")
-                if saved.exists() and work.load(saved) == receipt(project, data):
-                    basis = "independent reviews" if data["review"] else "task evidence only"
-                    live = any("live" in c.get("proves", []) for t in tasks for c in t.meta["acceptance"])
-                    print("REQUEST VERIFIED · " + basis + (" · live observations" if live else " · no live trial recorded"))
-                    return 0
+            require_complete(project, data, files)
+            basis = "independent reviews" if data.get("review") else "task evidence only"
+            live = any("live" in c.get("proves", []) for t in tasks for c in t.meta["acceptance"])
+            print("REQUEST VERIFIED · " + basis + (" · live observations" if live else " · no live trial recorded"))
+            return 0
     except ChimeraError as exc:
         action = str(exc).removeprefix("REQUEST PENDING: ")
     print("REQUEST PENDING · " + action)
@@ -580,6 +575,8 @@ def pending(project):
             return True
         if task.status == "accepted":
             data = work.load(file)
+            if not has_receipt(project, data):
+                return True
             if data.get("review"):
                 file = review.location(project, data, "result")
                 if not file.exists() or not work.load(file).get("approved"):

@@ -17,7 +17,7 @@ from . import VERSION
 from .adapters import get_platform
 from .context import closure, render
 from .fingerprint import compute, explain
-from .gate import rank, run_gate
+from .gate import run_gate, transition_error
 from . import profiles, planning
 from . import parallel_run
 from .policy import Policy, _fence_transition
@@ -763,7 +763,7 @@ def cmd_move(project, args, claim=False):
             last, fresh = finish_status(project, task, files=snap)
             if last is None or last.get("result") != "verified" or not fresh:
                 raise ChimeraError(f"delivery needs a fresh verified finish for {task.id}; run finish {task.id}")
-            planning.require_combined_finish(project, task, snap)
+            planning.require_complete(project, planning.checked(project, task.id), snap, {task.id: (last, fresh)})
             pending_sib = unverified_sibling_exemptions(project, task, files=snap)
             if pending_sib:
                 shown = ", ".join(pending_sib[:5]) + (f" (+{len(pending_sib) - 5} more)" if len(pending_sib) > 5 else "")
@@ -777,8 +777,8 @@ def cmd_move(project, args, claim=False):
     if target not in CHAIN + ["cancelled"]:
         raise ChimeraError(f"unknown state {target}")
     current = task.status
-    if target != "cancelled" and (current, target) != ("verified", "active") and rank(target) <= rank(current):
-        raise ChimeraError(f"{current} → {target} is not a legal transition")
+    if error := transition_error(current, target):
+        raise ChimeraError(error)
     path = project.root / task.path
     if claim:
         who = get_platform("local", project.root).author()

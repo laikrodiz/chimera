@@ -1,20 +1,20 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="390" height="487" viewBox="0 0 390 487" role="img" aria-labelledby="heading">
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="544" viewBox="0 0 390 544" role="img" aria-labelledby="heading">
 <title id="heading">Same songs, same order</title>
-<rect width="390" height="487" rx="16" fill="#101723"/>
+<rect width="390" height="544" rx="16" fill="#101723"/>
 <text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">VERIFICATION</text>
-<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">04 / 07</text>
+<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">05 / 08</text>
 <text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">Same songs, same order</text>
-<text x="19" y="94" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda">Blue appears twice, in positions 1 and 3.</text>
-<text x="19" y="131" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Original</text>
-<rect x="19.0" y="140" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
-<text x="60.375" y="165" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
-<rect x="108.75" y="140" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="150.125" y="165" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Echo</text>
-<rect x="198.5" y="140" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
-<text x="239.875" y="165" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
-<rect x="288.25" y="140" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="329.625" y="165" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Rain</text>
-<text x="19" y="209" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Public page</text>
+<text x="19" y="96" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="352">Blue appears twice, in positions 1 and 3.</text>
+<text x="19" y="131" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Evening</text>
+<rect x="19.0" y="141" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
+<text x="60.375" y="166" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
+<rect x="108.75" y="141" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="150.125" y="166" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Echo</text>
+<rect x="198.5" y="141" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
+<text x="239.875" y="166" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
+<rect x="288.25" y="141" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="329.625" y="166" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Rain</text>
+<text x="19" y="208" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Public page</text>
 <rect x="19.0" y="218" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
 <text x="60.375" y="243" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
 <rect x="108.75" y="218" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
@@ -23,17 +23,22 @@
 <text x="239.875" y="243" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
 <rect x="288.25" y="218" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
 <text x="329.625" y="243" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Rain</text>
-<text x="19" y="287" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Download</text>
-<rect x="19.0" y="296" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
-<text x="60.375" y="321" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
-<rect x="108.75" y="296" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="150.125" y="321" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Echo</text>
-<rect x="198.5" y="296" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
-<text x="239.875" y="321" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
-<rect x="288.25" y="296" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="329.625" y="321" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Rain</text>
-<rect x="19" y="363" width="352" height="102" rx="11" fill="#132d31" stroke="#295655"/>
-<text x="35" y="390" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">REQUEST VERIFIED</text>
-<text x="35" y="416" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc">Project checks and review passed.</text>
-<text x="35" y="441" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc">No live trial was requested.</text>
+<text x="19" y="285" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Download</text>
+<rect x="19.0" y="295" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
+<text x="60.375" y="320" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
+<rect x="108.75" y="295" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="150.125" y="320" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Echo</text>
+<rect x="198.5" y="295" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
+<text x="239.875" y="320" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
+<rect x="288.25" y="295" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
+<text x="329.625" y="320" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Rain</text>
+<circle cx="35" cy="376" r="12" fill="#243d56"/>
+<path d="M29 376l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="62" y="381" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="307">Verifier approves the result</text>
+<circle cx="35" cy="413" r="12" fill="#243d56"/>
+<path d="M29 413l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="62" y="418" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="307">Lead runs finish for both tasks</text>
+<rect x="19" y="441" width="352" height="82" rx="11" fill="#132d31" stroke="#295655"/>
+<text x="35" y="468" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">REQUEST VERIFIED</text>
+<text x="35" y="497" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="320">Both tasks passed the final check.</text>
 </svg>

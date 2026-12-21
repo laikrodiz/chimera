@@ -105,8 +105,15 @@ class Policy:
                 if any(h in {"chimera.yml", "tools/**", "tools/chimera.py", "engine/**", "engine/chimera_engine/**"} for h in held):
                     spec["paths"] = held + [m for m in MACHINERY if m not in held]
         self.acceptance_tests = self._strings("acceptance_tests")
+        self.updates = data.get("updates", "inherit")
+        if self.updates not in ("inherit", "pinned"):
+            raise ChimeraError("chimera.yml: updates must be pinned or inherit")
         self.environment = self._mapping("environment")
         self.checks = self._mapping("checks")
+        self.archived_checks = self._mapping("archived_checks")
+        for name, spec in self.archived_checks.items():
+            if not is_text(name) or not isinstance(spec, dict) or not spec or name in self.checks:
+                raise ChimeraError(f"archived_checks: {name} needs a separate, nonempty historical definition")
         self.always = self._strings("always") if "always" in merged else []
         waivers = merged["waivers"]
         if waivers is None:

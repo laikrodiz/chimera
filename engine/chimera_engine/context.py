@@ -14,7 +14,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-from .records import ChimeraError, is_text, path_matching_rules
+from .records import ChimeraError, is_text, path_matching_rules, patterns_overlap
 
 MUST_FOLLOW_TYPES = {"rule", "policy", "decision"}
 
@@ -36,7 +36,7 @@ def closure(project, task_id):
     c = Closure(task_id)
     selected, queue = {}, [task_id]
 
-    def add(ref, why):
+    def add(ref, why, *, indirect=False):
         if ref not in project.records:
             c.problems.append(f"{why} references missing record {ref}")
             return
@@ -45,9 +45,15 @@ def closure(project, task_id):
         except ChimeraError as exc:
             c.problems.append(str(exc))
             return
+        record = project.get(resolved)
+        # Only an explicitly scoped, indirect leaf can be irrelevant. Never prune its obligations.
+        if (indirect and record.type == "decision" and record.links("context_paths") and task.links("owns")
+                and not any(record.meta.get(k) for k in ("critical", "risks", "risk_paths", "scope",
+                                                         "paths", "constrained_by", "governed_by", "implements"))
+                and not patterns_overlap(task.links("owns"), record.links("context_paths"))):
+            return
         if resolved != ref:
             c.remaps[ref] = resolved
-        record = project.get(resolved)
         if record.type != "task" and not project.effective(record):
             c.problems.append(f"{why} needs {resolved}, which is {record.status} (not in effect)")
             return
@@ -61,7 +67,7 @@ def closure(project, task_id):
             record = project.get(queue.pop(0))
             for link in ("constrained_by", "governed_by", "implements"):
                 for ref in record.links(link):
-                    add(ref, f"{record.id}.{link}")
+                    add(ref, f"{record.id}.{link}", indirect=record.id != task_id)
             if record.type == "task":
                 for criterion in record.meta.get("acceptance", []) or []:
                     if isinstance(criterion, dict):

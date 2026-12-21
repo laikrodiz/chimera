@@ -22,7 +22,7 @@ from . import profiles, planning
 from . import parallel_run
 from .policy import Policy, _fence_transition
 from .records import (
-    CHAIN, FINISHED, LINKS, RECORD_FOLDERS, TYPES, Project, ChimeraError, record_folder,
+    CHAIN, FINISHED, LINEAGE, LINKS, RECORD_FOLDERS, TYPES, Project, ChimeraError, record_folder,
     as_date, git, is_git, is_text, load_yaml, matches,
     matches_owns, path_matching_rules, patterns_overlap, reuse_git_mode, set_field,
 )
@@ -89,102 +89,23 @@ def _find_bundled_sources():
     return engine_pkg, cli_src, skill_src
 
 
-def _bootstrap_runtime(root, skills_root, *, upgrade=False):
-    """Copy local CLI, engine, and skill files into root (or upgrade them in place)."""
-    updated = []
-    engine_pkg, cli_src, skill_src = _find_bundled_sources()
-    ignore = shutil.ignore_patterns("__pycache__", "*.pyc", ".DS_Store")
-    root_resolved = Path(root).resolve()
-    migrated = []
-    if upgrade:
-        migrated = _migrate_legacy_layout(root, engine_pkg)
-        updated.extend(migrated)
-    eng_dst = root / ".chimera" / "chimera_engine"
-    legacy_eng = root / "engine" / "chimera_engine"
-    if legacy_eng.is_dir() and not eng_dst.exists():
-        eng_dst = legacy_eng  # migration deferred (active tasks) or the Chimera source checkout itself
-    if upgrade and eng_dst.is_symlink():
-        raise ChimeraError(f"refusing to upgrade symlinked engine directory: {eng_dst}")
-    same_eng = eng_dst.exists() and engine_pkg.resolve() == eng_dst.resolve()
-    if not same_eng and (upgrade or not eng_dst.exists()):
-        eng_dst.parent.mkdir(parents=True, exist_ok=True)
-        if upgrade and eng_dst.exists():
-            staging = eng_dst.parent / f".chimera_engine.upgrade.{os.getpid()}"
-            if staging.exists():
-                shutil.rmtree(staging)
-            shutil.copytree(engine_pkg, staging, ignore=ignore)
-            backup = eng_dst.parent / f".chimera_engine.old.{os.getpid()}"
-            if backup.exists():
-                shutil.rmtree(backup)
-            eng_dst.rename(backup)
-            try:
-                staging.rename(eng_dst)
-            except OSError:
-                backup.rename(eng_dst)
-                raise
-            finally:
-                if staging.exists():
-                    shutil.rmtree(staging, ignore_errors=True)
-            shutil.rmtree(backup, ignore_errors=True)
-        else:
-            shutil.copytree(engine_pkg, eng_dst, ignore=ignore)
-        if not (upgrade and migrated):
-            updated.append(eng_dst.relative_to(root).as_posix() + "/")
-    if cli_src is not None:
-        cli_dst = root / ".chimera" / "chimera.py"
-        if eng_dst == legacy_eng:
-            cli_dst = root / "tools" / "chimera.py"
-        if upgrade and cli_dst.is_symlink():
-            raise ChimeraError(f"refusing to upgrade symlinked CLI file: {cli_dst}")
-        same_cli = cli_dst.exists() and cli_src.resolve() == cli_dst.resolve()
-        if not same_cli and (upgrade or not cli_dst.exists()):
-            cli_dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(cli_src, cli_dst)
-            if not (upgrade and migrated):
-                updated.append(cli_dst.relative_to(root).as_posix())
-    if skill_src is not None:
-        skills_clean = profiles.normalize_skills_root(skills_root)
-        skill_dst = root / skills_clean
-        skill_dst_resolved = skill_dst.resolve()
-        try:
-            skill_dst_resolved.relative_to(root_resolved)
-            inside_root = True
-        except ValueError:
-            inside_root = False
-        if upgrade and not inside_root:
-            raise ChimeraError(f"refusing to upgrade skills_root outside project root: {skills_root}")
-        same_skill = skill_dst.exists() and skill_src.resolve() == skill_dst_resolved
-        if inside_root and not same_skill and (upgrade or not (skill_dst / "SKILL.md").exists()):
-            skill_dst.mkdir(parents=True, exist_ok=True)
-            skill_text = (skill_src / "SKILL.md").read_text(encoding="utf-8")
-            # Strip global-install-only CLI note when copying into a self-contained project.
-            skill_text = re.sub(
-                r"\nIf the current project does not have `\.chimera/chimera\.py` yet[^\n]*\n",
-                "\n",
-                skill_text,
-                count=1,
-            )
-            (skill_dst / "SKILL.md").write_text(skill_text, encoding="utf-8")
-            for sub in ("references", "assets"):
-                src_sub = skill_src / sub
-                dst_sub = skill_dst / sub
-                if not src_sub.is_dir():
-                    continue
-                if upgrade:
-                    # Copy bundled files in place so custom project-added templates/docs survive.
-                    for src_file in sorted(src_sub.rglob("*")):
-                        if not src_file.is_file() or src_file.name == ".DS_Store" or src_file.suffix == ".pyc":
-                            continue
-                        if "__pycache__" in src_file.parts:
-                            continue
-                        rel = src_file.relative_to(src_sub)
-                        dst_file = dst_sub / rel
-                        dst_file.parent.mkdir(parents=True, exist_ok=True)
-                        shutil.copy2(src_file, dst_file)
-                elif not dst_sub.exists():
-                    shutil.copytree(src_sub, dst_sub, ignore=ignore)
-            updated.append(f"{skills_clean}/")
-    return updated
+def _bootstrap_runtime(root, skills_root, *, upgrade=False, preview=False):
+    from . import install
+    sources = _find_bundled_sources()
+    old = root / "engine/chimera_engine"
+    moved = []
+    if old.exists() and not (root / ".chimera/chimera_engine").exists():
+        if old.resolve() == sources[0].resolve():
+            return []
+        if upgrade:
+            if preview:
+                return ["legacy runtime migration"]
+            moved = _migrate_legacy_layout(root, sources[0])
+            if not moved:
+                print("Run `python3 tools/chimera.py doctor` to confirm health.")
+                return []
+    result = install.install(root, sources, skills_root, upgrade=upgrade, preview=preview)
+    return moved or result
 
 
 FORWARDER_MARK = "chimera-forwarder"
@@ -416,7 +337,7 @@ def cmd_history(project, args):
         seen.add(i)
         pending += project.get(i).links("supersedes") + project.successors(i, effective_only=False)
     records = sorted(
-        (project.get(i) for i in seen if project.get(i).type == origin.type and origin.type in {"decision", "rule", "task"}),
+        (project.get(i) for i in seen if project.get(i).type == origin.type and origin.type in LINEAGE | {"task"}),
         key=lambda r: (str(r.meta.get("recorded_at", "")), r.id),
     )
     for r in records:
@@ -786,8 +707,8 @@ def _print_run_board(project):
 
 def cmd_status(project, args):
     if args.handoff:
-        if not args.id or project.policy.workflow != "local":
-            raise ChimeraError("handoff requires a local task ID")
+        if project.policy.workflow != "local":
+            raise ChimeraError("handoff requires local workflow")
         return planning.handoff(project, args.id)
     if not args.id:
         return _print_run_board(project)
@@ -1172,7 +1093,7 @@ def _write_agent_bridges(root, skills_root):
     return created
 
 
-def cmd_doctor(root, today=None):
+def cmd_doctor(root, today=None, storage=False):
     errors = []
     warnings = []
 
@@ -1196,6 +1117,12 @@ def cmd_doctor(root, today=None):
 
     policy = project.policy
     skills_clean = profiles.normalize_skills_root(policy.skills_root)
+    from . import install
+    for problem in install.faults(root):
+        if problem.startswith("customized file:"):
+            print("LOCAL " + problem)
+        else:
+            err(problem)
     ok(f"policy: chimera.yml loaded (workflow={policy.workflow}, skills_root={skills_clean})")
 
     canonical_skill = root / skills_clean / "SKILL.md"
@@ -1224,9 +1151,14 @@ def cmd_doctor(root, today=None):
             if not errors:
                 ok(f"skill: {skills_clean}/SKILL.md valid")
 
+    from . import health
+    if storage:
+        health.storage(project)
     rec_errors, rec_warnings = project.issues()
     if not rec_errors:
         from . import documentation
+        for message in health.diagnostics(project):
+            warn(message)
         for message in documentation.diagnostics(project):
             warn(message)
     for w in rec_warnings:
@@ -1395,6 +1327,13 @@ def cmd_doctor(root, today=None):
 
 def cmd_init(root, args):
     target = root / "chimera.yml"
+    if args.recover:
+        from . import install
+        install.recover(root)
+        print("Restored the previous installation. Run doctor.")
+        return 0
+    if args.dry_run and not args.upgrade:
+        raise ChimeraError("use --dry-run with --upgrade")
     if args.upgrade:
         if not target.is_file():
             raise ChimeraError("chimera.yml not found; run init --kind <kind> for a new project")
@@ -1402,24 +1341,15 @@ def cmd_init(root, args):
         skills_root = args.skills_root if args.skills_root is not None else policy.skills_root
         if policy.workflow == "local" and "planning" not in policy.data:
             print("This policy predates 1.5. Add planning: required to chimera.yml to require plans for new tasks.")
-        updated = _bootstrap_runtime(root, skills_root, upgrade=True)
-        bridges = _write_agent_bridges(root, skills_root)
-        # Keep Claude skill stub description in sync with the upgraded canonical SKILL.md.
-        skills_clean = profiles.normalize_skills_root(skills_root)
-        canonical = root / skills_clean / "SKILL.md"
-        claude_stub = root / ".claude" / "skills" / "chimera" / "SKILL.md"
-        if canonical.is_file() and claude_stub.is_file() and not claude_stub.is_symlink() and not _is_same_location(root, skills_clean, claude_stub):
-            _, canonical_desc = _parse_skill_frontmatter(canonical)
-            expected_stub = profiles.claude_skill_stub(skills_clean, description=canonical_desc)
-            if claude_stub.read_text(encoding="utf-8") != expected_stub:
-                claude_stub.write_text(expected_stub, encoding="utf-8")
-                updated.append(".claude/skills/chimera/SKILL.md")
-        all_changes = updated + bridges
+        all_changes = _bootstrap_runtime(root, skills_root, upgrade=True, preview=args.dry_run)
+        if args.dry_run:
+            print("Upgrade preview · " + (", ".join(all_changes) or "already up to date"))
+            return 0
         agents_file = root / "AGENTS.md"
         agents_differs = False
         if agents_file.is_file() and not agents_file.is_symlink():
             try:
-                agents_differs = agents_file.read_text(encoding="utf-8-sig") != profiles.agents_md(skills_clean)
+                agents_differs = agents_file.read_text(encoding="utf-8-sig") != profiles.agents_md(profiles.normalize_skills_root(skills_root))
             except (OSError, UnicodeError):
                 pass
         if not all_changes:
@@ -1859,7 +1789,7 @@ def build_parser():
     s = sub.add_parser("context", help="everything a task needs, by relationship type")
     s.add_argument("id")
     s.add_argument("--max-chars", type=int)
-    for name, text in (("history", "decision, rule or task lineage"),
+    for name, text in (("history", "decision, rule, policy, feature or task lineage"),
                        ("check", "run the task's checks locally (Git-based provisional preview)"),
                        ("claim", "claim a ready task under your identity and start it")):
         s = sub.add_parser(name, help=text)
@@ -1896,7 +1826,8 @@ def build_parser():
     s.add_argument("--changed", action="store_true", help="inspect all currently changed/untracked files")
     s.add_argument("--situation", help="describe a mid-task shift to find matching playbook sections")
     sub.add_parser("validate", help="structure of all records (drafts only warn)")
-    sub.add_parser("doctor", help="check project setup, policy, skill bridges, and record health")
+    s = sub.add_parser("doctor", help="check project setup, policy, skill bridges, and record health")
+    s.add_argument("--storage", action="store_true", help="also inventory private work sizes without deleting files")
     s = sub.add_parser("new", help="create a record with the next sequential ID (PREFIX-NNN)")
     s.add_argument("type", choices=sorted(TYPES))
     s.add_argument("title")
@@ -1927,9 +1858,18 @@ def build_parser():
     s = sub.add_parser("due", help="reviews, outcome measurements and waivers coming due")
     s.add_argument("--days", type=int, default=14)
     sub.add_parser("codeowners", help="print a CODEOWNERS file derived from authority classes")
+    s = sub.add_parser("update", help="inspect and maintain project and workstation versions")
+    updates = s.add_mutually_exclusive_group()
+    updates.add_argument("--mode", choices=("notify", "auto", "pinned"), help="set workstation policy")
+    updates.add_argument("--check", action="store_true", help="check for stable releases without installing")
+    updates.add_argument("--apply", action="store_true", help="apply an eligible update")
+    updates.add_argument("--install", action="store_true", help="install the shared skill from this release")
+    updates.add_argument("--recover", action="store_true", help="undo an interrupted shared update")
     s = sub.add_parser("init", help="write a starter chimera.yml and PROJECT.md for a kind of project")
     s.add_argument("--kind", choices=sorted(profiles.KINDS))
     s.add_argument("--bridges", action="store_true", help="add missing agent bridge files without modifying chimera.yml")
+    s.add_argument("--recover", action="store_true", help="restore an interrupted upgrade")
+    s.add_argument("--dry-run", action="store_true", help="preview --upgrade without writing")
     s.add_argument("--upgrade", action="store_true", help="upgrade .chimera/chimera.py, the engine, and skill files (moving a pre-1.4 engine/ and tools/ layout into .chimera/) while preserving chimera.yml and project records")
     s.add_argument("--workflow", choices=("local", "github"), help="default: local (--solo implies github)")
     s.add_argument("--solo", metavar="LOGIN", help="you work alone with agents; LOGIN is your platform login")
@@ -1951,10 +1891,23 @@ def main(argv=None):
     try:
         today = as_date(args.as_of) if args.as_of else None
         root = args.root.resolve()
+        from . import install
+        if (root / install.PENDING).exists() and not getattr(args, "recover", False):
+            raise ChimeraError("unfinished upgrade. Use init --recover from a complete installation")
+        if args.command == "update":
+            from . import updates
+            return updates.run(root, args)
+        if args.command in ("new", "plan"):
+            from .updates import before_work
+            if before_work(root):
+                # No mutation or stdin read yet. Execute once under the installed engine.
+                cmd = [sys.executable, "-B", str(root / ".chimera/chimera.py")]
+                return subprocess.call(cmd + (sys.argv[1:] if argv is None else argv),
+                                       env=dict(os.environ, CHIMERA_OFFLINE="1"))
         if args.command == "init":
             return cmd_init(root, args)
         if args.command == "doctor":
-            return cmd_doctor(root, today=today)
+            return cmd_doctor(root, today=today, storage=args.storage)
         if args.command == "gate":
             if args.no_checks and args.checks_only:
                 raise ChimeraError("use at most one of --no-checks and --checks-only")

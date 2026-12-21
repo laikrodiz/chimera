@@ -2,9 +2,11 @@
 
 **Chimera helps your AI coding agent plan, build and verify product changes.** It keeps requirements, decisions and checks in your project so you can resume work in a new session.
 
-[Download 2.0.0](https://github.com/laikrodiz/chimera/releases/download/v2.0.0/chimera-2.0.0.zip) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Verification](#verification) · [Resume work](#resume-work) · [Project documentation](#project-documentation) · [Upgrade](#upgrade-a-1x-project)
+[Download 2.2.0](https://github.com/laikrodiz/chimera/releases/download/v2.2.0/chimera-2.2.0.zip) · [Quick start](#quick-start) · [How it works](#how-it-works) · [Verification](#verification) · [Resume work](#resume-work) · [Maintenance](#maintenance) · [Upgrade](#upgrade-an-existing-project)
 
-Describe the outcome you want and what must stay the same. Your agent handles the project commands and keeps the documentation current. You make the product decisions and choose when to publish.
+Describe what you want to change and what must stay the same. Your agent records the requirements, tests the result and shows you the evidence. You decide what to ship.
+
+**New in 2.2** · [Resume without a task ID](#resume-work) · [Check project health](#maintenance) · [Choose an update policy](#updates)
 
 | You want to… | Chimera helps your agent… |
 |---|---|
@@ -35,7 +37,7 @@ A small, reversible edit such as a spelling correction can go straight to existi
 
 For the playlist, the **product** route requires separate checks for the page and the download, plus a check that they work together. **Privacy** applies to both tasks. **Security** adds an access check to the download. The owner can download the list. Other users cannot.
 
-Chimera 2.0 can apply extra checks to individual tasks through [project risk rules](docs/upgrade20.md#match-risk-to-the-work). Each affected task must provide its own evidence. A project-wide rule still applies across its full scope.
+Chimera can apply extra checks to individual tasks through [project risk rules](docs/upgrade20.md#match-risk-to-the-work). Each affected task must provide its own evidence. A project-wide rule still applies across its full scope.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/routing-mobile.svg">
@@ -44,7 +46,7 @@ Chimera 2.0 can apply extra checks to individual tasks through [project risk rul
 
 ## Parallel work
 
-The Lead gives each useful outcome its own task, with clear instructions, files and checks. Once the two tasks agree on the song format, each can use sample songs for its own tests.
+The Lead gives each useful outcome its own task, with clear instructions, files and checks. Once the Lead defines the song format, each task can use sample songs for its own tests.
 
 The Lead can complete both tasks alone. When parallel work saves time, the Lead can assign each independent task to an **Engineer** in a separate project copy. Tasks that change the same file run in order. Either way, the Lead combines the work and checks the final result.
 
@@ -64,7 +66,7 @@ The Verifier tries a playlist with a repeated song and a private note. The page 
   <img src="docs/verification.svg" alt="The original playlist, public page and download all show Blue, Echo, Blue, Rain. The privacy checks and independent review pass. Chimera verifies the complete request.">
 </picture>
 
-Chimera checks whether the evidence is still current after a change to the code, tests or required inputs. Updating an unrelated task or an excluded report can leave approval in place. A report that a check uses still counts as an input. [What affects approval](docs/upgrade20.md#when-result-approval-carries-over)
+The Lead checks the page and the download together after approval. Marking the page delivered keeps the download’s approval valid. Changing the code, an input used by a check or the delivery reference can require a fresh review. [What affects approval](docs/upgrade20.md#when-result-approval-carries-over)
 
 | Result | What it means |
 |---|---|
@@ -112,7 +114,7 @@ Chimera keeps project knowledge in Markdown files you can read, edit and track i
 
 - **Components.** If the download code moves, `doctor` can flag the old path and show files without a component record. Use [component coverage](docs/upgrade20.md#keep-the-component-map-current) to require a mapping before a change can pass.
 - **Roadmap.** If the two playlist tasks replace an unplanned proposal, the Lead can link both to the proposal. Once the plan passes validation, Chimera closes the proposal as canceled. Partial work keeps it open.
-- **Rules.** When a replacement rule takes effect, existing links lead to the current rule. Use `history ID` to see the earlier decisions. [How to preserve history](docs/upgrade20.md#preserve-history)
+- **Requirements.** Suppose downloads were once open to everyone. When an owner-only policy replaces the old one, existing links lead to the new policy. The original stays available through `history ID`. The same applies to features, rules and decisions. [How to preserve history](docs/upgrade22.md#keep-the-project-current)
 
 | Where to look | What you will find |
 |---|---|
@@ -123,36 +125,59 @@ Chimera keeps project knowledge in Markdown files you can read, edit and track i
 
 ## Resume work
 
-Give a new Lead one task ID in the same project directory. For example, try this prompt.
+Open the same project in a new conversation. You can ask the next Lead to pick up where you left off.
 
-> Resume TASK-002 with Chimera. Check the original request and the current evidence. Tell me what remains before the playlist is verified.
+> Continue the playlist work. Check what changed since verification and tell me what still needs review.
 
-The Lead runs `python3 .chimera/chimera.py status TASK-002 --handoff`. Chimera checks the whole request, including the other tasks and required approvals.
+The Lead runs `python3 .chimera/chimera.py status --handoff`. Chimera finds pending requests or the most recent recorded completion. If several requests are open, the Lead can select one with `status TASK-002 --handoff`.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/handoff-mobile.svg">
-  <img src="docs/handoff.svg" alt="Both playlist tasks have passed. Without a result approval the next step is independent review. With current approval the Lead runs the final combined check, then confirms the request verdict.">
+  <img src="docs/handoff.svg" alt="The Lead checks the playlist request. With current evidence, it can report the verified result. A file edited after verification needs new checks and any required review.">
 </picture>
 
-Keep the private `.chimera/local/` directory available. A new Git clone alone does not include that evidence. Your agent application controls when to open a new session.
+Keep `.chimera/local/` available. A fresh Git clone does not contain this private evidence. Your agent application controls when to open a new session.
+
+## Maintenance
+
+A project can change faster than its documentation. The Lead can run `doctor` to find missing check scripts, obsolete component paths and open tasks that still need a retired check.
+
+For example, if you move the playlist export code, ask the Lead to check which records still point to the old folder. The Lead can update the component map, identify the affected tasks and verify the new paths. Historical check definitions can stay in `archived_checks` for reference.
+
+Use `doctor --storage` to see how much space local work and evidence take. The report leaves files in place. Check for uncollected Engineer edits before removing any working copies.
+
+### Updates
+
+The shared skill helps agents create and maintain projects. Each project keeps its own copy of Chimera so you can choose when to upgrade it.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/updates-mobile.svg">
+  <img src="docs/updates.svg" alt="Pinned skips remote updates. Notify announces an available release. Auto can apply a compatible release when work is clear and the managed files are intact. Major upgrades and custom edits need review.">
+</picture>
+
+Ask your agent to set a workstation preference with `update --mode pinned`, `update --mode notify` or `update --mode auto`. The default for a managed shared installation is `notify`. Set `updates: pinned` in a project’s `chimera.yml` to keep that project fixed.
+
+Automatic checks run before new records or plans, with a daily cache. An unavailable release service leaves your local tools usable. See the [maintenance guide](docs/upgrade22.md) for offline work, upgrade previews and recovery.
 
 ## Quick start
 
 You need Python 3.10 or later and an agent that can read project files and run commands. For parallel work and independent review, use an agent application that supports separate agent sessions. The steps below install Chimera's Python dependency in a separate environment.
 
-If your agent already has the Chimera skill installed, ask it to set up a new project with Chimera 2.0.0 and run `doctor`. Once setup passes, go to [step 3](#3-connect-your-project-checks). If the project already uses Chimera, follow the [upgrade instructions](#upgrade-a-1x-project).
+If your agent already has the Chimera skill installed, ask it to set up a new project with Chimera 2.2.0 and run `doctor`. Once setup passes, go to [step 3](#3-connect-your-project-checks). If the project already uses Chimera, follow the [upgrade instructions](#upgrade-an-existing-project).
 
 ### 1. Download Chimera
 
-Download the [2.0.0 ZIP](https://github.com/laikrodiz/chimera/releases/download/v2.0.0/chimera-2.0.0.zip). On macOS or Linux, run these commands in the download directory.
+Download the [2.2.0 ZIP](https://github.com/laikrodiz/chimera/releases/download/v2.2.0/chimera-2.2.0.zip). On macOS or Linux, run these commands in the download directory.
 
 ```sh
-python3 -m zipfile -e chimera-2.0.0.zip chimera-2.0.0
-PACKAGE="$PWD/chimera-2.0.0/chimera"
-python3 -m venv chimera-2.0.0/.venv
-. chimera-2.0.0/.venv/bin/activate
+python3 -m zipfile -e chimera-2.2.0.zip chimera-2.2.0
+PACKAGE="$PWD/chimera-2.2.0/chimera"
+python3 -m venv chimera-2.2.0/.venv
+. chimera-2.2.0/.venv/bin/activate
 python3 -m pip install -r "$PACKAGE/requirements.txt"
 ```
+
+To make the skill available to agents that read `~/.agents/skills`, you can also run `python3 "$PACKAGE/tools/chimera.py" update --install`. The shared skill and the project copy have separate versions.
 
 ### 2. Add Chimera to your project
 
@@ -194,24 +219,29 @@ Choose a real change. State the outcome, any constraints and how you want the ag
 
 > Use Chimera to add a search field to the existing list. Keep the current sort order. Show me the results for a partial match, no matches and an empty search.
 
-## Upgrade a 1.x project
+## Upgrade an existing project
 
-Chimera 2.0.0 follows 1.9.0. Read the [2.0 upgrade guide](docs/upgrade20.md) for risk rules, documentation coverage and handoffs. If you are upgrading from before 1.9, also check the [regression test requirements](docs/upgrade19.md).
+Finish open work first. Keep a backup of the project and its private evidence. Use [step 1](#1-download-chimera) to set `PACKAGE` to the new release. From the project root, preview the changes.
 
-Finish open plans under the current version. Test the upgrade on a copy first. Complete step 1 above to set `PACKAGE`, then run these commands from the project root.
+```sh
+python3 "$PACKAGE/tools/chimera.py" --root . init --upgrade --dry-run
+```
+
+If the preview reports custom edits, preserve them before you continue. Once the preview matches your intent, apply the upgrade.
 
 ```sh
 python3 "$PACKAGE/tools/chimera.py" --root . init --upgrade
+python3 .chimera/chimera.py --version
 python3 .chimera/chimera.py doctor
 ```
 
-The installer preserves project settings, records and existing agent instructions. Compare your instructions with [AGENTS.md](AGENTS.md). If an older local policy lacks `planning: required`, add it to enforce planning for new tasks.
+Expect `2.2.0`. Keep the runtime and `.chimera/install.json` in Git. Review any warnings before starting new work. The installer preserves project settings and knowledge records. See [upgrade and recovery instructions](docs/upgrade22.md#preserve-custom-work).
 
-**Earlier experimental builds.** If your project came from the archived 2.x or 3.x development line, keep that installation separate. Those builds use different formats. The upgrade procedure above is for the maintained 1.x line.
+If you use an older 1.x project, also read the [2.0 migration notes](docs/upgrade20.md) and [1.9 regression requirements](docs/upgrade19.md). The archived experimental 2.x and 3.x builds use different formats. Keep those installations separate.
 
 ## Guides
 
-- [Chimera 2.0 validation and limitations](docs/validation20.md)
+- [Chimera 2.2 validation and limitations](docs/validation22.md) and [maintenance guide](docs/upgrade22.md)
 - [Software regression checks](.agents/skills/chimera/references/cli.md#software-regression-checks) and [1.9 upgrade notes](docs/upgrade19.md)
 - [Project types](.agents/skills/chimera/references/kinds.md) and [record types](.agents/skills/chimera/references/records.md)
 - [Routing](.agents/skills/chimera/references/routing.md#common-routes) and [coordinating multiple agents](.agents/skills/chimera/references/coordinate.md#delegate)

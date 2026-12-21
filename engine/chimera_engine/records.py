@@ -22,7 +22,7 @@ RECORD_FOLDERS = {
 }
 TYPES = set(RECORD_FOLDERS)
 # Chimera's own runtime inside a project (1.4.0 layout); never a deliverable.
-MACHINERY = [".chimera/chimera.py", ".chimera/chimera_engine/**"]
+MACHINERY = [".chimera/chimera.py", ".chimera/chimera_engine/**", ".chimera/install.json"]
 
 
 def record_folder(kind, policy=None):
@@ -42,13 +42,14 @@ MODES = {"lightweight", "standard", "rigorous"}
 # Typed relationships and how retrieval treats them (see context.py).
 LINKS = ("constrained_by", "governed_by", "implements", "depends_on", "belongs_to",
          "supports", "related_to", "supersedes", "scope")
+LINEAGE = {"decision", "rule", "policy", "feature"}
 LINK_TARGETS = {
     "constrained_by": {"rule", "policy"},
     "governed_by": {"decision", "policy"},
     "implements": {"capability", "feature", "component", "process"},
     "depends_on": {"task"},
     "belongs_to": {"objective", "capability", "feature", "process"},
-    "supersedes": {"decision", "rule", "task"},
+    "supersedes": LINEAGE | {"task"},
 }
 # Fields that form a task's acceptance contract. Everything else (status, claimed_by,
 # progress, reconciled, delivery, skills, the Markdown body) stays editable.
@@ -423,6 +424,7 @@ class Project:
         self.record_globs = [d + "/**" for d in dirs] + (["tasks/TASK-*.md"] if self.legacy_tasks else [])
         self.today = today or dt.date.today()
         self.records: dict[str, Record] = {}
+        self._successors = {}
         self.broken: dict[str, str] = {}
         scan = list(self.policy.knowledge_dirs) + (["tasks"] if self.legacy_tasks else [])
         for name in self.source.files(scan):
@@ -439,6 +441,8 @@ class Project:
                 self.broken[name] = f"duplicate id {record.id} (also in {self.records[record.id].path})"
                 continue
             self.records[record.id] = record
+            for key in record.links("supersedes"):
+                self._successors.setdefault(key, []).append(record)
 
     # -- lookup -------------------------------------------------------------
     def get(self, identifier):
@@ -471,8 +475,8 @@ class Project:
 
     def successors(self, identifier, effective_only=True):
         kind = self.get(identifier).type
-        return sorted(r.id for r in self.records.values() if r.type == kind
-                      and identifier in r.links("supersedes") and (not effective_only or self.effective(r)))
+        return sorted(r.id for r in self._successors.get(identifier, ())
+                      if r.type == kind and (not effective_only or self.effective(r)))
 
     def heads(self, identifier, trail=()):
         if identifier in trail:
@@ -488,11 +492,11 @@ class Project:
     def resolve(self, identifier):
         """Map a reference to the record that currently applies."""
         record = self.get(identifier)
-        if record.type not in {"decision", "rule"}:
+        if record.type not in LINEAGE:
             return identifier
         heads = self.heads(identifier)
-        if not heads and record.type == "rule":
-            return identifier  # The caller reports the original rule's inactive status.
+        if not heads and record.type != "decision":
+            return identifier  # The caller reports the original record's inactive status.
         if len(heads) != 1:
             raise ChimeraError(f"{record.type} {identifier} has {len(heads)} effective successors: "
                             f"{', '.join(sorted(heads)) or 'none'}")
@@ -501,7 +505,7 @@ class Project:
     def is_current(self, record):
         if record.type == "task":
             return record.status not in FINISHED
-        if record.type in {"decision", "rule"}:
+        if record.type in LINEAGE:
             return self.effective(record) and self.heads(record.id) == {record.id}
         return record.status == "active"
 
@@ -520,7 +524,7 @@ class Project:
         for field in ("depends_on", "supersedes", "belongs_to"):
             errors.extend(self.cycles(field))
         for r in self.records.values():
-            if r.type == "rule" or (r.type == "decision" and r.status == "accepted"):
+            if r.type in LINEAGE and not r.is_draft:
                 try:
                     if len(self.heads(r.id)) > 1:
                         errors.append(f"{r.id}: conflicting effective successors {sorted(self.heads(r.id))}")
@@ -565,6 +569,10 @@ class Project:
                     out.append(f"{key}: {exc}")
         if r.type == "objective" and "stage" in m and m["stage"] not in OUTCOME_STAGES:
             out.append(f"stage must be one of {sorted(OUTCOME_STAGES)}")
+        if "context_paths" in m:
+            paths = m["context_paths"]
+            if r.type != "decision" or not isinstance(paths, list) or not paths or not all(is_text(p) for p in paths):
+                out.append("context_paths must be a nonempty list of paths on a decision")
         if "risk_paths" in m:
             from .review import RISKS
             scoped = m["risk_paths"]
@@ -630,7 +638,8 @@ class Project:
             if method == "automated":
                 if c.get("check") not in policy.checks and t.status not in FINISHED:
                     out.append(f"{cid}: check {c.get('check')!r} is not defined in chimera.yml")
-                if "sensitivity" in c and c["sensitivity"] not in policy.checks:
+                if ("sensitivity" in c and c["sensitivity"] not in policy.checks
+                        and not (t.status in FINISHED and c["sensitivity"] in policy.archived_checks)):
                     out.append(f"{cid}: sensitivity check {c['sensitivity']!r} is not defined in chimera.yml")
             elif method == "manual":
                 if policy.workflow == "github" and not is_text(c.get("role")):

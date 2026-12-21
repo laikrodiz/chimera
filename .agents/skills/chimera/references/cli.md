@@ -17,7 +17,7 @@ Use `--also privacy` for personal data. Each task needs its own request line. If
 
 Set `mode: rigorous` for security, migration or incident work. Use `--also` to combine routes. Keep all check definitions stable. The plan is private under `.chimera/local/`. For changed requirements, use [amend](#amend-a-request). Never change scope silently.
 
-Use `status TASK-ID --handoff` to resume one local request. Read the full saved request, linked records, files and evidence before acting. The summary can abbreviate text. At a milestone, pass the task ID to the next Lead. A handoff does not start a session, approve a change or authorize release.
+Use `status --handoff` to find pending work or the latest completion. Use `status TASK-ID --handoff` for a specific request. Read the full saved request, linked records, files and evidence before acting. The summary can abbreviate text. At a milestone, pass the task ID to the next Lead. A handoff does not start a session, approve a change or authorize release.
 
 ## Evidence and reviews
 
@@ -76,6 +76,12 @@ For planned work, update affected descriptions before finish. Never rewrite a lo
 
 `init --kind software|document|process|research|general` starts a local project and writes agent bridge files (`AGENTS.md`, `CLAUDE.md`, `.claude/skills/chimera/SKILL.md`). When invoked from an external or global Chimera install, `init --kind` also copies `.chimera/chimera.py`, `.chimera/chimera_engine/`, and the canonical skill files automatically unless `--no-bootstrap` is passed (use `--bootstrap` to request copying explicitly). Add `--workflow github` for the protected-branch workflow. The legacy `--solo LOGIN` configures GitHub identities. On an existing project, run `init --bridges` to add missing agent bridge files, or run `python3 /path/to/newer/chimera/tools/chimera.py --root . init --upgrade` to upgrade `.chimera/chimera.py`, `.chimera/chimera_engine/`, and bundled skill files safely without modifying `chimera.yml`, `PROJECT.md`, `tasks/`, `knowledge/`, or custom project-added templates (repeating `--upgrade` is safe). A pre-1.4 runtime (`engine/chimera_engine/`, `tools/chimera.py`) moves into `.chimera/` during `--upgrade` once every started task has a VERIFIED finish (or is cancelled); `tools/chimera.py` then forwards old commands. New projects keep tasks in `knowledge/tasks/`; an existing top-level `tasks/` folder is still read. Replacing an existing `chimera.yml` requires `--force`. Run `doctor` at any time for a read-only check of `chimera.yml`, canonical skill entry, records, checks, agent bridges, and `.gitignore`.
 
+## Maintenance
+
+Start with `doctor`. Use `doctor --storage` for a read-only inventory. Keep local evidence, regression originals and uncollected edits. Never delete work or backups without separate permission. Check proposal links, large context, and controls that no longer match their files. For obsolete checks, preserve the definition under `archived_checks` only after checking active tasks, proposals, sensitivity tests, integration and `always`. Resolve open dependencies first. Historical checks cannot pass current work.
+
+Use `update` for local versions and policy. `update --check` checks the published stable release. `update --mode pinned|notify|auto` sets a workstation preference only on explicit request. Projects can opt out with `updates: pinned`. Never migrate during read-only work. On authorized maintenance, preview `init --upgrade --dry-run` with the new package. Preserve custom edits and wait for pending work. Use `init --upgrade` from the external package or `update --apply` for an eligible release. For interrupted upgrades use `init --recover` from a complete package after the installer stops. Reload the local skill and run `doctor`. A version upgrade does not authorize product edits or policy changes.
+
 ## Local completion
 
 | Command | Behavior |
@@ -101,7 +107,7 @@ Local state is stored in `.chimera/local/work/` and `.chimera/local/run.json`. T
 | `show ID [--section Heading]` | One record or one section |
 | `list [--type task] [--all]` | Current records (finished and superseded hidden unless `--all`) |
 | `search "words" [--all]` | Text search for discovery |
-| `history ID` | Decision, rule or task lineage |
+| `history ID` | Decision, rule, feature, policy or task lineage |
 | `impact ID` / `impact --path FILE ...` / `impact --changed [--situation "..."]` | Live mid-task reorientation: prints `Must follow here` (matching rules/policies/decisions), `Reconcile` (`component`/`process` records), `Suggested playbook sections` (from `--situation`), and `Candidates to review` |
 | `due [--days 14]` | Reviews, outcome measurements and waivers coming due |
 

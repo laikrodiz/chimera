@@ -148,7 +148,7 @@ class TaskVerification:
 
 
 def critical_sources(project, criterion):
-    sources = (project.resolve(s) if project.get(s).type == "rule" else s
+    sources = (project.resolve(s) if project.get(s).type in {"rule", "policy", "feature"} else s
                for s in criterion.get("source", []) or [] if s in project.records)
     return [s for s in sources if project.get(s).meta.get("critical") is True]
 

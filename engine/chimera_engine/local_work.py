@@ -20,6 +20,7 @@ from .policy import Policy
 from .records import (
     FINISHED,
     ID_RE,
+    MACHINERY,
     PRUNE_DIRS,
     GitRef,
     ChimeraError,
@@ -86,7 +87,7 @@ def _git_user(root):
 
 def _is_pruned(path_str):
     parts = Path(path_str).parts
-    if len(parts) >= 2 and parts[0] == ".chimera" and parts[1] in {"chimera.py", "chimera_engine"}:
+    if len(parts) >= 2 and parts[0] == ".chimera" and parts[1] in {"chimera.py", "chimera_engine", "install.json"}:
         # The project's own checker is hashed (integrity checks) but never a deliverable.
         rest = parts[2:]
         return any(part in PRUNE_DIRS for part in rest) or parts[-1] == ".DS_Store"
@@ -112,7 +113,7 @@ def working_files(project):
         files[name] = _hash_path(project.root, name)
     # The checker itself is always hashed, even when an ignore rule hides .chimera/ from Git.
     runtime = project.root / ".chimera"
-    for found in [runtime / "chimera.py", *sorted((runtime / "chimera_engine").rglob("*"))]:
+    for found in [runtime / "chimera.py", runtime / "install.json", *sorted((runtime / "chimera_engine").rglob("*"))]:
         if found.is_file() and not found.is_symlink():
             rel = found.relative_to(project.root).as_posix()
             if rel not in files and not _is_pruned(rel):
@@ -636,7 +637,7 @@ def record_verifier_brief(project, task):
 
 
 def checker_integrity_paths(project):
-    return [".chimera/chimera.py", ".chimera/chimera_engine/**", "tools/chimera.py", "engine/chimera_engine/**",
+    return [*MACHINERY, "tools/chimera.py", "engine/chimera_engine/**",
             f"{project.policy.skills_root}/**", ".claude/skills/chimera/**"]
 
 

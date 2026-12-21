@@ -33,7 +33,7 @@ States: knowledge `draft | active | retired`; decisions `proposed | accepted | r
 | `belongs_to` | objective, capability, feature, process | Background — summary only |
 | `supports` | anything | Reference — title only |
 | `related_to` | anything | On request — ID only |
-| `supersedes` | decision, rule or task | Previous record of the same type. Use `history ID`. |
+| `supersedes` | decision, rule, policy, feature or task | Previous record of the same type. Use `history ID`. |
 | `scope` | `[global]` or IDs | Rules, policies and decisions that apply automatically |
 
 Acceptance `source` records are also loaded in full. Use the weakest link that is true: if a record only gives background, `belongs_to` or `related_to` keeps context small.
@@ -42,9 +42,11 @@ Acceptance `source` records are also loaded in full. Use the weakest link that i
 
 `id` (stable sequential ID such as `TASK-001`, `FEAT-001`, `ARCH-001`, `DEC-001`, `OPS-001`, `RULE-001`, `POL-001`, `OBJ-001`, `CAP-001`; `chimera new` assigns the next unused number), `type`, `title`, `summary` (one sentence), `status`, `owner`. Rules, policies and active decisions also need `authority` and `source`. Decisions need `recorded_at`, optionally `effective_from`. Any record may have `review_by`. Rules may be `critical: true` (their automated criteria then need a sensitivity check, and manual criteria a human judge). Components and processes list `paths` they describe. Rules, policies, and accepted decisions may also list optional `paths` (specific path globs, not blanket `*` or `**`; use `scope: [global]` for project-wide policies): `context` and `start` load matching path-scoped rules automatically, `impact --changed` surfaces them mid-task, and `finish` flags newly hit rules as drift until reconciled. Objectives carry `stage`, `metric`, `baseline`, `measure_at`.
 
-Keep old rules in place. An active successor with `supersedes: [RULE-001]` takes effect on `effective_from`, or immediately if omitted. Old links resolve to the current rule. Verify the replacement preserves all applicable paths and requirements. For local tasks, `plan` cancels an explicitly replaced, unplanned proposal after validation. Update dependencies first. Use `amend` for a locked request.
+Preserve old rules, features and policies. Use `supersedes` only for a complete replacement of the same type. Check continuing obligations, risk and scope first. An active successor with `supersedes: [RULE-001]` takes effect on `effective_from`, or immediately if omitted. Old links resolve to the current rule. Verify the replacement preserves all applicable paths and requirements. For local tasks, `plan` cancels an explicitly replaced, unplanned proposal after validation. Update dependencies first. Use `amend` for a locked request.
 
 On rules, policies and decisions, `risks: [security]` applies wherever the record applies. To add risk on a subset of its paths, use `risk_paths: {security: ["src/accounts/**"]}` with `paths` or global scope. Supported keys are security, migration, privacy, secrets and dependency. Do not remove a wider requirement without authority.
+
+For a decision that applies only to part of a feature, use `context_paths: ["src/editor/**"]`. This can omit an indirectly linked decision with no further obligations outside those paths. Direct requirements, global rules, risk and critical decisions stay in full. Avoid broad links to unrelated history. Keep older contracts for compatibility tests.
 
 ## Tasks
 

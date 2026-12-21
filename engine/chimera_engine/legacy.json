@@ -1,0 +1,195 @@
+{
+  ".agents/skills/chimera/SKILL.md": [
+    "2a83d0e641cbbe7e8647d6090a82868e554e8148ff39bad29a5e3ddadca23a21",
+    "567b0a53d88914ac2cfd9e22006080dce53aafddb72bf9a88f629399f76cd8b8",
+    "a6db61efd805fd0646deafef37a31236075984a770b851190b302a58fcf08533"
+  ],
+  ".agents/skills/chimera/assets/templates/capability.md": [
+    "4378c45542ca906bb2edb1b62dec75efdd59faf15e87fb0fe64d478de7326820"
+  ],
+  ".agents/skills/chimera/assets/templates/component.md": [
+    "3f8e7524772acb84435c879da6925f7bd79538c07bd9ad83eb39de1593f9c5e0"
+  ],
+  ".agents/skills/chimera/assets/templates/decision.md": [
+    "97094980b509a40d56e069bb13ede262d18abff98a2b89d5e9bc15bf9a7bc238"
+  ],
+  ".agents/skills/chimera/assets/templates/feature.md": [
+    "f54ea896dd0f8fdbc20a57e904b7a2b4ccf7c5532db50d74251f151db467f63b"
+  ],
+  ".agents/skills/chimera/assets/templates/objective.md": [
+    "aa125e8fa96b150615e960abf52555e95cf9847a1a89ca609fdf2c2579830c18"
+  ],
+  ".agents/skills/chimera/assets/templates/policy.md": [
+    "86dac6fb63323827a4280fd24bb3e7275ddbda8cb29402cd9c2e1bc59f379c70"
+  ],
+  ".agents/skills/chimera/assets/templates/process.md": [
+    "41c43a1b4cae18e21ea4ac92d967b584c25b5f018784b1661a9fdf3edf27ead3"
+  ],
+  ".agents/skills/chimera/assets/templates/rule.md": [
+    "6b71578d27891405238da38b422800cca121b6b9b42d783e130958b8cdf0b847"
+  ],
+  ".agents/skills/chimera/assets/templates/task.md": [
+    "20c66b64ea078a02b7dd991f62acef3d1b12279a7a41e0294dfd178a449e57fd",
+    "300206afc724a23c8184bae4402c8544ad87e34ae3ea24d4658851ad35e59766"
+  ],
+  ".agents/skills/chimera/references/build.md": [
+    "b825196b137d2c00e03f75c43ba7bb58b54374ab9660be705b26f86aa7d1f9b5"
+  ],
+  ".agents/skills/chimera/references/cli.md": [
+    "2b6c65e0e3e71f67c123bf96e6936217e518828ffa1eafae2903670e970473ee",
+    "a656dce58a2f4818436d121151e9b18e8d71a6c2d224ae5e457665531d2c7681",
+    "e91dd4b68bcd188cca0861ea981f0b5dc0a8bfba4a3653b6077726e13482af02",
+    "e94e4e67e2af9539b8a36f7382c47fdfc46bd6b6862b066e213bc67475d82efe"
+  ],
+  ".agents/skills/chimera/references/coordinate.md": [
+    "6fa66d4ddc1acfcb97e24119b9a074179ed6809f09b83e1872bae50995b56fdc",
+    "8ce0968d8cfc9fd0cd190334665e48ff70fec9b888f791fc8f80c8b232dccdff",
+    "e7f34b7d83e3c0ff3ae9ada7ce2d51b55d169dd52232e8e31218bd45387fd998"
+  ],
+  ".agents/skills/chimera/references/deliver.md": [
+    "85ff2b485132253b5c288face61c1dee6f5de3d50abbf5f7298bbcbc5f1bb092"
+  ],
+  ".agents/skills/chimera/references/design.md": [
+    "aa65307256f82e96a7caed5a806f1543a29af6a817a29c341e3c342ae61ca3f3"
+  ],
+  ".agents/skills/chimera/references/diagnose.md": [
+    "1127bacf8cf94f295780a5adf9a4c2537fe951ce40c0e3cfe494a1adea020902",
+    "1dab8e8e1ff7e5720bda11aab8169f2e683fd4d6d2bbde5fb0e2566120eb1de8"
+  ],
+  ".agents/skills/chimera/references/guide.md": [
+    "ebb7eebcbdc49fa696aa3bca51df226688a789b67b998e746014cfaad11e800d"
+  ],
+  ".agents/skills/chimera/references/improve.md": [
+    "2ea7c6911a7b5270b94253ae97a4820a5b9fc470f064bec5f320bae2fbef38ec"
+  ],
+  ".agents/skills/chimera/references/kinds.md": [
+    "222478636104172a252f5e22673e80f4a7864874c08d6234808f513b83100035"
+  ],
+  ".agents/skills/chimera/references/knowledge.md": [
+    "9366884e79dcfe9b1f3909f31f73dd8b3ea7d83957cfe0f4250ce3262cd48afd",
+    "b67c528edd57eb6c26f751998d0093aab895b96e729df1f965c7e88d5bf2c375"
+  ],
+  ".agents/skills/chimera/references/operate.md": [
+    "4fe8e54f31c2c5a2325c10d4df52bb4fefef8fbd5efbc601259290ac7682f378"
+  ],
+  ".agents/skills/chimera/references/plan.md": [
+    "6a5422be822f1228a308ba78ad6a017fef2a3d9028a79c9b29ff5b5a1c98b4e9",
+    "b994eca3dde8c800885e0c48b087916dcb06561a9cd01de0794ef04bc31ac952",
+    "bd6a0dacca30a4e800177dc2293b6b586a45aa7a9e3e4ef8382996c6577c53ee",
+    "f42305fbc4cb4bc7514f898479b7c55e81cf33ff26e25330e26949b1bd056de0"
+  ],
+  ".agents/skills/chimera/references/principles.md": [
+    "97f42fd4e598c031e58a7858b899aa3e3ec935c1f49c00a8e9583ea17de0da37",
+    "d6d3e717ea28c056fced64629aa0dd90fd2269fc8095d80c91c5f71202b1db77"
+  ],
+  ".agents/skills/chimera/references/product.md": [
+    "fb2bdcdc742dc8c86342a40bb534768788e14929007ec9102f3ee89e585ed98c"
+  ],
+  ".agents/skills/chimera/references/records.md": [
+    "25dbc475f503ce529a1ce83ee2371aa7a8aca7d01178a4d0f8b19e5764d12ec7",
+    "67cfa7259b36930de9067f494cc5467ae7870b61c4178dfff5f53b4079a1cbc1",
+    "dc7bd6ab55da2ec9346dedbaccb4d7e46be949441299cb541e56e4b0e2600b7b"
+  ],
+  ".agents/skills/chimera/references/routing.md": [
+    "9ec46f13ef8ad2bc2a843475ac01711d0df72b4a26e5889482f99c2bc1544f18",
+    "b98f7833adaa9d6d7414f0742fdc44d74baa27d459edcb98c3e16348ec2b1dc8"
+  ],
+  ".agents/skills/chimera/references/security.md": [
+    "526be1ba193fcfc673b426344fcf3b5281a01415b14a64d35a62b055d91bd4f8",
+    "dd5a8fb806f947da76ebbe1cf846ac50b2390771b39a62187a2a219f93640bd1"
+  ],
+  ".agents/skills/chimera/references/verify.md": [
+    "3c8665c13c371263cf6bdbc9fa5e64603ddb46ff675aa0897ee9c35d8af7ba40",
+    "43aeadf72a59991fe6a1b5d4416842af27df5b0d860484f1b630a7abccfe95bc"
+  ],
+  ".claude/skills/chimera/SKILL.md": [
+    "afd9bda5c8b50352ecd9b2e06f6f90e4daf1d289e4360a7d8d55d29b0040ebbf"
+  ],
+  "engine/chimera_engine/__init__.py": [
+    "6ba4f3585edd3377bbb883a77260d4c7196d80234b3d2188ba520de227f37ac4",
+    "968680f11e30a037981b02bbc1fee9f8762a4227b44c38a09ce220141397b55c",
+    "bcb433394b4a8b7f7801da950a8eeecaf12e3249b6ba2c71ea4ca41ccaae82e3",
+    "d62396391804cc604465a41054d560a739becd21739980ecbda21cae59a7c595"
+  ],
+  "engine/chimera_engine/adapters/__init__.py": [
+    "8168cd0c7ffd91eb781bb0c58c1d28f86e29878f511623f41f659969cb03fca5"
+  ],
+  "engine/chimera_engine/adapters/github.py": [
+    "5bd2246c6e032f3ae1fb12c5b1bd5537c9679f41f224b4ed814b6a321377eeaa"
+  ],
+  "engine/chimera_engine/adapters/local.py": [
+    "6bb8caea7783d8ac28cd05277342ca9b48067a46a098bcbc459f418542a26e60"
+  ],
+  "engine/chimera_engine/builtin.py": [
+    "7a3064f257b1df9056d90bcc6866e7af50fc0e380c140263ddf1a7b5eec1c8f3"
+  ],
+  "engine/chimera_engine/cli.py": [
+    "2fa7890e2ccf647d19717240dd6c198751f0d0e05806e64387c7d6f646ad45a4",
+    "a484fea0cb63a60c75e50161b434c71c67fc7d27f57f3a11060a4e07c2f5f87b",
+    "f0b015a4aded182f6092b1b068dc1f3f136d4df3731f39a4cc60806924d43bf4"
+  ],
+  "engine/chimera_engine/context.py": [
+    "388a2d3a56a6668f69778d0431a0e84bfd6014feea3e26790e13c9dfd1500d2c",
+    "6cb931e66cf0f752de7b7cea85c95f730bd72b1830da41a72079d79b09aaec34",
+    "af67b0a9b81d4e09438beddc8e1ff6294f3b211f3a79e4a19a161dbc21b6ce9a"
+  ],
+  "engine/chimera_engine/documentation.py": [
+    "5a911841bffc6326a0add04f225ff8f7d010d64635404196590ab6d5681d53b7",
+    "5fe0802c76c037ad9be0a6dbc4f0873eea274d5ab86454189a63f725c48fa6bf"
+  ],
+  "engine/chimera_engine/fingerprint.py": [
+    "7cbf652bf4997dde1c7dcc5cf9b114922b789d8ff0c33a697e9238ca1a5ce18a"
+  ],
+  "engine/chimera_engine/gate.py": [
+    "4a5f90d027a5491e0777b2d4c9569b8ca515fbfb65f229a9392d05927858b058",
+    "b3c69bffb84e6acb80a8dc6106e66aee374ad4cdd58981024d03999652f4891b"
+  ],
+  "engine/chimera_engine/local_work.py": [
+    "303efef138bb8559c5cd5a7cac1c664017e36586b5471134eccb3f0bc61cfd18",
+    "41763c6195dc47dcdb002128d63c27d237cd086d005d1d199d2c220a0f448c5c",
+    "bfb46b526faa8c4b8869a54b620277a3d5a84f6a1ba595515fe03b1191ed150d",
+    "fcccbb27dcd5dd85a23b24bdf976b9d8042a1ccfbe7374d69f4ecabc0674657e"
+  ],
+  "engine/chimera_engine/parallel_run.py": [
+    "a7318c6e79d44f9f3a95237454b4974e187c9d941af9afabeaa63610f457373a"
+  ],
+  "engine/chimera_engine/planning.py": [
+    "0bd4103f14a0251964175c3f96b46380bab827cc7694f981b3f8fa9ca6bee619",
+    "4a9937d0e2e12773511b20a3b4ecf5ca3f4880eea2410cd715dfebfbded78157",
+    "57b9e1cfcda906133c2fc1300545abd97a781a5597fe7199a24bac1aff96eaac",
+    "e7bfd2aaa36b08a759af32b6d6602ab0ded853975af55e1ffe74b983b93a62c2"
+  ],
+  "engine/chimera_engine/policy.py": [
+    "8e6c27359d800378e06430d1349433c55b8bbd2fa424835d53ce71c84752e802",
+    "ab364c510ccee19bc0917c6616d8b19bfa092a34d4a64eaad0ee2c7a76272761"
+  ],
+  "engine/chimera_engine/profiles.py": [
+    "09057873f84d77f631b05539b1835b74f0299cfdf5f1518c0afdef2ba5d2e1a7"
+  ],
+  "engine/chimera_engine/records.py": [
+    "5d81c0bc335ede9f82ab7d1585557e66c5d31c3fd4141db1d49751f9b38c17b4",
+    "687e259b83a6c7242b79b3e75a325e81559d8fcd38cdd619890be82713ce7796",
+    "6cf5d495c47a4107476eea681b6149eb58dbd8c7474b037630004332f93b98d8"
+  ],
+  "engine/chimera_engine/regression.py": [
+    "1a9c27534c1f158c7bcb258a05269b0d2c01d7457384a1dcfbb84233105a65d9",
+    "3eead48345025d97610e4aeeab76c399505e1bceac6511163b8a3da4d4f466d6"
+  ],
+  "engine/chimera_engine/review.py": [
+    "10f805d409b78080173c450627784a8de724a19d87cfd5b4cb2fcc52c0af1251",
+    "91e3561d6e9453d23e172e69a485a158043399b02bdd11290d527683797ccb0f",
+    "c2f9982a8353b77a35edbbd8bbf0b7b060cf193b3cb9641bf37a28766e70926e",
+    "ce4d7a61b76a4cd3bf5500712f161a8b8af0eac450f7a852b6a31ebaa7e10ae4"
+  ],
+  "engine/chimera_engine/rolling.py": [
+    "a961753d869658ac283dd179b3a6a68c4c2157b5266cdf7e5e52704fad8d315a"
+  ],
+  "engine/chimera_engine/verify.py": [
+    "0286b7d2f24a4c29bb006f0baf3d48a898a0703810cbddf59e470f63097c9fbc",
+    "07110f1b3df68d37f875693fab4ef71e0ab1262b2da6aae27a08ec9effaba3a7",
+    "d1a885c056c851477269c5c227cdd4d7a6a395cc73908645b5a85b8cd9d16d59"
+  ],
+  "tools/chimera.py": [
+    "19c2d80c230d062736b4ea23630007a6fef93764826943d239f1d1035fa04082"
+  ]
+}

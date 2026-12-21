@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="532" viewBox="0 0 880 532" role="img" aria-labelledby="heading">
+<title id="heading">What each workflow reads</title>
+<rect width="880" height="532" rx="16" fill="#101723"/>
+<text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">INSTRUCTION SIZE</text>
+<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">2.0 AND 2.2</text>
+<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">What each workflow reads</text>
+<rect x="34" y="113" width="16" height="12" rx="3" fill="#8dbbff" stroke="none"/>
+<text x="59" y="125" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda">Startup</text>
+<rect x="202" y="113" width="16" height="12" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="227" y="125" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda">Additional instructions</text>
+<text x="34" y="177" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#f4f7fc">Startup only</text>
+<text x="846" y="177" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="700" text-anchor="end" fill="#f4f7fc">927 tokens</text>
+<rect x="34" y="189" width="812" height="13" rx="3" fill="#192434" stroke="none"/>
+<rect x="34" y="189" width="312" height="13" rx="3" fill="#8dbbff" stroke="none"/>
+<text x="34" y="249" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#f4f7fc">Small change</text>
+<text x="846" y="249" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="700" text-anchor="end" fill="#f4f7fc">1,164 tokens</text>
+<rect x="34" y="261" width="812" height="13" rx="3" fill="#192434" stroke="none"/>
+<rect x="34" y="261" width="312" height="13" rx="3" fill="#8dbbff" stroke="none"/>
+<rect x="348" y="261" width="78" height="13" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="34" y="321" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#f4f7fc">Planning</text>
+<text x="846" y="321" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="700" text-anchor="end" fill="#f4f7fc">2,411 tokens</text>
+<rect x="34" y="333" width="812" height="13" rx="3" fill="#192434" stroke="none"/>
+<rect x="34" y="333" width="312" height="13" rx="3" fill="#8dbbff" stroke="none"/>
+<rect x="348" y="333" width="498" height="13" rx="3" fill="#67e3cb" stroke="none"/>
+<text x="34" y="393" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#f4f7fc">Review</text>
+<text x="846" y="393" font-family="Menlo,Consolas,monospace" font-size="17" font-weight="700" text-anchor="end" fill="#f4f7fc">1,453 tokens</text>
+<rect x="34" y="405" width="812" height="13" rx="3" fill="#192434" stroke="none"/>
+<rect x="34" y="405" width="312" height="13" rx="3" fill="#8dbbff" stroke="none"/>
+<rect x="348" y="405" width="175" height="13" rx="3" fill="#67e3cb" stroke="none"/>
+<path d="M34 453h812" fill="none" stroke="#35475e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="34" y="481" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#becbda">Both versions use the same totals.</text>
+<text x="34" y="506" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda">Each row includes startup. Model reasoning and tool output are excluded.</text>
+</svg>

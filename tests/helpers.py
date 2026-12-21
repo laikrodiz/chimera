@@ -8,6 +8,8 @@ from pathlib import Path
 
 import yaml
 
+# Test projects must never trigger a workstation release or a network lookup.
+os.environ["CHIMERA_OFFLINE"] = "1"
 PACKAGE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PACKAGE / "engine"))
 

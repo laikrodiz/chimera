@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="627" viewBox="0 0 390 627" role="img" aria-labelledby="heading">
+<title id="heading">Choose how updates work</title>
+<rect width="390" height="627" rx="16" fill="#101723"/>
+<text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">MAINTENANCE</text>
+<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">07 / 07</text>
+<text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">Choose how updates work</text>
+<text x="19" y="97" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda">Each project can stay pinned.</text>
+<rect x="19" y="117" width="352" height="82" rx="11" fill="#192434" stroke="#35475e"/>
+<text x="35" y="153" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#becbda">Pinned</text>
+<text x="133" y="149" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="227">Skip automatic checks.</text>
+<text x="133" y="173" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="227">Keep this version.</text>
+<rect x="19" y="210" width="352" height="82" rx="11" fill="#192e48" stroke="#476b9f"/>
+<text x="35" y="246" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#8dbbff">Notify</text>
+<text x="35" y="269" font-family="Menlo,Consolas,monospace" font-size="11" font-weight="700" text-anchor="start" fill="#8dbbff">DEFAULT</text>
+<text x="133" y="242" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="227">Announce a release.</text>
+<text x="133" y="266" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="227">You choose when to act.</text>
+<rect x="19" y="303" width="352" height="82" rx="11" fill="#192434" stroke="#35475e"/>
+<text x="35" y="339" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#67e3cb">Auto</text>
+<text x="133" y="335" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="227">Check compatibility.</text>
+<text x="133" y="359" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="227">Apply eligible updates.</text>
+<text x="19" y="411" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">WHEN AUTO IS ON</text>
+<circle cx="25" cy="445" r="4" fill="#ffce80"/>
+<text x="40" y="450" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f7fc">Pending work</text>
+<text x="40" y="472" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda" data-width="327">Wait for the request to finish.</text>
+<path d="M19 487h352" fill="none" stroke="#35475e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="508" r="4" fill="#ffce80"/>
+<text x="40" y="513" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f7fc">Custom edits</text>
+<text x="40" y="535" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda" data-width="327">Keep the files for review.</text>
+<path d="M19 550h352" fill="none" stroke="#35475e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="571" r="4" fill="#67e3cb"/>
+<text x="40" y="576" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f7fc">Ready to update</text>
+<text x="40" y="598" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda" data-width="327">Save a recovery copy and verify the upgrade.</text>
+</svg>

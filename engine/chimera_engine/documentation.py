@@ -57,7 +57,7 @@ def snapshot(project, tasks):
             continue
         add(records, record, paths)
         for key in record.links("implements"):
-            linked = project.records.get(key)
+            linked = project.get(project.resolve(key)) if key in project.records else None
             if linked and linked.type in {"feature", "capability"} and project.is_current(linked):
                 add(records, linked, paths)
     return records

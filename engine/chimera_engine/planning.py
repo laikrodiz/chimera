@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from . import documentation, local_work as work, review
+from . import VERSION, documentation, local_work as work, review
 from .context import closure, render
 from .fingerprint import task_checks
 from .records import (
@@ -206,9 +206,9 @@ def plan(project, args, request, *, amendments=None, retain=()):
         if RIGOROUS.intersection(explicit.union(task_risks.get(task.id, []))) and task.meta.get("mode") != "rigorous":
             raise ChimeraError(f"{task.id}: this route requires rigorous mode")
         criteria = task.meta.get("acceptance", [])
-        sources = {i for c in criteria for i in c["source"]}
+        sources = {project.resolve(i) for c in criteria for i in c["source"]}
         features[task.id] = {i for i in sources if project.get(i).type in {"feature", "process"}}
-        implemented = {i for i in task.links("implements") if project.get(i).type == "feature"}
+        implemented = {project.resolve(i) for i in task.links("implements") if project.get(i).type == "feature"}
         if ("feature" in routes or "product" in routes) and len(implemented) > 1:
             raise ChimeraError(f"{task.id}: split distinct feature implementations into product tasks")
         checks[task.id] = {c["check"] for c in criteria if c["method"] == "automated"}
@@ -341,6 +341,10 @@ def plan(project, args, request, *, amendments=None, retain=()):
     for key in sorted(replaced):
         if project.task(key).status != "cancelled":
             set_field(project.root / project.task(key).path, "status", "cancelled")
+    from .health import breadth
+    for task in tasks:
+        if breadth(task):
+            print(f"{task.id}: broad ownership. Check for separate useful outcomes before starting.")
     print("Read the relevant playbook sections before each step: " + " -> ".join(steps))
     for i, ids in owners.items():
         print(f"{i} [{', '.join(sorted(ids))}] {lines[i - 1]}")
@@ -471,10 +475,49 @@ def receipt(project, data):
     return {"plan": digest(data), "verdict": digest(verdict)}
 
 
+def saved_plan(file):
+    try:
+        data = work.load(file)
+        if (not isinstance(data["tasks"], dict) or file.parent.name not in data["tasks"]
+                or not all(k in data for k in ("before", "routes", "request", "integration", "checks"))):
+            raise ValueError()
+        return data
+    except (ValueError, KeyError, TypeError, OSError) as exc:
+        raise ChimeraError(f"missing or invalid local plan: {file}") from exc
+
+
 def handoff(project, tid):
     """Report one request from current evidence. This command never grants approval."""
+    print(f"Chimera {VERSION} · {project.root}")
+    if not tid:
+        opened, latest = [], None
+        for file in sorted(work.state_dir(project).glob("*/plan.json")):
+            key = file.parent.name
+            task = project.records.get(key)
+            if not task or task.status == "cancelled":
+                continue
+            data = saved_plan(file)
+            if key != min(data["tasks"]):
+                continue
+            completed = file.with_name("request.json")
+            if completed.is_file():
+                latest = max(latest or (0, ""), (completed.stat().st_mtime_ns, key))
+            elif ("task_risks" not in data and task.status in {"accepted", "delivered"}
+                  and (not data.get("review") or file.with_name("review-result.json").exists())):
+                continue  # Historical work without a completion receipt needs an explicit ID.
+            elif task.status != "delivered":
+                opened.append(key)
+        if len(opened) > 1:
+            print("Multiple pending requests. Use status ID --handoff · " + ", ".join(opened))
+            return 0
+        if not opened and not latest:
+            print("No local request found. Run status to see the task board.")
+            return 0
+        if opened and latest:
+            print(f"Previous completion on record · {latest[1]}")
+        tid = opened[0] if opened else latest[1]
     project.task(tid)
-    data = work.load(path(project, tid))
+    data = saved_plan(path(project, tid))
     ids = list(data["tasks"])
     lead = min(ids)
     print("Request · " + " ".join(data["routes"]) + " · " + " ".join(data["request"])[:320])
@@ -483,10 +526,27 @@ def handoff(project, tid):
     for task in tasks:
         refs = {key for c in task.meta.get("acceptance", []) for key in c.get("source", [])}
         refs.update(task.links("supersedes") + task.links("related_to") + task.links("depends_on"))
-        print(f"{task.id} [{task.status}] {task.meta.get('outcome', '')[:110]} · "
+        owner = task.meta.get("claimed_by") or task.meta.get("owner") or "unassigned"
+        refs.update(closure(project, task.id).full)
+        print(f"{task.id} [{task.status}] {owner} · {task.meta.get('outcome', '')[:110]} · "
               + ", ".join(sorted(refs)) + " · " + ", ".join(task.links("owns")[:3]))
     if data.get("amendments"):
         print("Replaces " + ", ".join(data["amendments"][-1]["tasks"]))
+    if any(t.status in {"active", "verified", "accepted", "delivered"} for t in tasks):
+        files = work.working_files(project)
+        changed = {"plan": set(), "verification": set()}
+        for task in tasks:
+            report = path(project, task.id).with_name("finish.json")
+            verified = work.load(report).get("verified_files") if report.exists() else None
+            if verified is None:
+                changed["plan"].update(work._changed_paths(data["before"][task.id], scope(project, task, files)))
+            else:
+                owned = task.links("owns") + work._task_extra_patterns(task)
+                current = {p: h for p, h in files.items() if matches_owns(p, owned)}
+                changed["verification"].update(work._changed_paths(verified, current))
+        for stage, names in changed.items():
+            if names:
+                print(f"Changed since {stage} ({len(names)}) · " + ", ".join(sorted(names)[:5]))
     action = "finish " + " ".join(ids)
     try:
         checked(project, tid, together=set(ids) - {tid})
@@ -494,7 +554,6 @@ def handoff(project, tid):
         if any(t.status in {"ready", "proposed"} for t in tasks):
             action = "ready " + " ".join(ids)
         elif all(t.status in {"accepted", "delivered"} for t in tasks):
-            files = work.working_files(project)
             for task in tasks:
                 report, fresh = work.finish_status(project, task, files=files)
                 if (not fresh or not report or report["result"] != "verified"

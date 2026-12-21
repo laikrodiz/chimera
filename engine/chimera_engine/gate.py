@@ -91,7 +91,7 @@ def readiness(head, base, task, policy, *, local=False, check_stale_deps=False, 
         if not isinstance(c, dict):
             continue
         for s in c.get("source", []) or []:
-            if s in head.records and head.get(s).type == "rule":
+            if s in head.records and head.get(s).type in {"rule", "policy", "feature"}:
                 try:
                     s = head.resolve(s)
                 except ChimeraError as exc:

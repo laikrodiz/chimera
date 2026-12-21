@@ -129,6 +129,17 @@ def location(project, data, stage):
 
 def review_files(project, data, files):
     """Keep unknown inputs. Skip only unrelated work records and excluded reports."""
+    # A recorded delivery is an administrative transition, not a new result.
+    # Preserve the exact bytes of all other fields (including the delivery reference).
+    files = dict(files)
+    for tid in data["tasks"]:
+        task = project.task(tid)
+        if task.status == "delivered" and task.path in files:
+            raw = (project.root / task.path).read_bytes()
+            normalized = re.sub(rb"(?m)^status: delivered(?=\r?$)", b"status: accepted", raw, count=1)
+            mode, _, original = files[task.path].partition(":")
+            if digest(raw) == original:
+                files[task.path] = mode + ":" + digest(normalized)
     if "task_risks" not in data:  # Existing reviews bind the entire tree.
         return files
     needed = set(data["tasks"]) | set(data.get("documents", {}))

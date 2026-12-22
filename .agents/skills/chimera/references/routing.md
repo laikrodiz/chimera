@@ -2,7 +2,7 @@
 
 ## Start, route, and reorient
 
-Start with [intent and scope](../SKILL.md). Choose the [project kind](kinds.md) and rigor. Read the common routes and the applicable playbook sections. Use the shift table when scope changes.
+Start with [intent and scope](../SKILL.md). Choose the [project kind](kinds.md) and rigor. Apply all relevant obligations. Use the branch guides for detail. Use the shift table when scope changes.
 
 | Branch | Load when |
 |---|---|
@@ -21,31 +21,22 @@ Start with [intent and scope](../SKILL.md). Choose the [project kind](kinds.md) 
 
 ### Common routes
 
-Use `standard` unless marked.
+Use `lightweight` direct `finish` only for covered small edits. For recorded work follow [plan/decompose](plan.md#decompose). Use `product` for multiple outcomes, `feature` for new behavior, `bug` for repairs, `rule` for a business decision, or `document`, `process`, `research` as applicable.
 
-- **Tiny covered fix:** `build/implement → verify/tests` (`lightweight`, direct `finish`)
-- **Greenfield product:** `product/intent → product/business → product/features → product/experience → design/explore → design/contracts → plan/decompose → plan/acceptance → build/implement → verify/tests → verify/runtime → knowledge/maintain`
-- **New feature:** `knowledge/retrieve → product/intent (if drafty) → product/features → design/contracts → plan/decompose → plan/acceptance → build/implement → verify/tests → knowledge/maintain`
-- **Recorded bug:** `knowledge/retrieve → diagnose/root-cause → build/implement → verify/tests`
-- **Performance:** `knowledge/retrieve → diagnose/measure → build/implement → verify/tests`
-- **Business rule / decision:** `knowledge/decisions → design/rules → plan/acceptance → build/implement → verify/tests`
-- **Auth / permissions / trust boundary:** `security/threat-model → design/contracts → build/implement → verify/review` (`rigorous`)
-- **Data migration:** `design/state → security/threat-model → build/migrate → verify/runtime → deliver/release` (`rigorous`)
-- **Production incident:** `operate/incident → diagnose/root-cause → build/implement → operate/postmortem → improve/enforce` (`rigorous`)
-- **Document / process / research:** `knowledge/retrieve → design/processes (if workflow) → plan/acceptance → build/produce → verify/review → deliver/communicate`
+Combine risks even in ordinary files. Check authorization and trust boundaries (`security`), private data, secrets, dependencies, migrations, incidents, performance, releases and critical rules. Use `--also` for request-wide routes. Drafts start at `standard`. Security, migration and incident require `rigorous` mode. Follow the specific risk guides. Test privacy exclusions with synthetic markers on every output channel including logs and diagnostics.
 
-Can repetition, delay, reordering, concurrency or interruption break a required behavior? If so, read [design/state](design.md#state). Add `proves: [sequence]` to each affected task's automated check.
+Can repetition, delay, reordering, concurrency or interruption break a required behavior? If so, read [design/state](design.md#state). Add `proves: [sequence]` to each affected task's automated check. Exercise adverse events and verify actual effects. A pure calculation or formatting change needs no state machinery.
 
-Map all applicable evidence to acceptance `lines`, `expect` and `proves`. Test privacy exclusions with synthetic markers on every output channel including logs and diagnostics.
+Map all required evidence to acceptance `lines`, `expect` and `proves`. Add sensitivity checks for critical rules.
 
 | Route | Required evidence |
 | --- | --- |
 | bug | reproduction, cause, regression |
-| security or rule | allowed, denied |
+| performance | baseline, comparison |
+| rule or security | allowed, denied |
 | privacy | exclusion |
 | secrets | exposure |
 | dependency | dependency-review |
-| performance | baseline, comparison |
 | migration | preservation, recovery |
 | incident | containment, recovery, prevention |
 | process | normal, exception, pilot |

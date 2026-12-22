@@ -50,7 +50,8 @@ def reading():
             "startup_files": startup_files,
             "sections": part,
             "selected_reading": {
-                "direct": startup + part["build"],
+                "direct": startup,
+                "direct_with_optional_guide": startup + part["build"],
                 "planning": startup + part["routing"] + part["plan"],
                 "review": startup + part["cli"],
             },

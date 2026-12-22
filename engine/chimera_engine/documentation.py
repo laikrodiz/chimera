@@ -68,6 +68,36 @@ def add(records, record, paths):
         record.id, dict(type=record.type, paths=[], text=digest([record.summary, record.body.strip()]))
     )
     item["paths"] = sorted(set(item["paths"]) | set(paths))
+    item["original"] = f"{record.summary}\n{record.body.strip()}"
+
+
+def changes(before, descriptions, project):
+    """Bounded excerpts only. The exact source remains in the private plan and current record."""
+    from difflib import unified_diff
+    from itertools import islice
+    from os.path import commonprefix
+
+    from .verify import redact
+    for key, text in descriptions.items():
+        old = before.get(key, {})
+        record = project.get(key)
+        if old.get("text") == text:
+            continue
+        label = f"{key} ({record.path})"
+        if "original" not in old:
+            if not old:
+                yield label + " · newly linked record"
+            continue
+        after = f"{record.summary}\n{record.body.strip()}"
+        diff = unified_diff(old["original"].splitlines(), after.splitlines(), n=0, lineterm="")
+        lines = (s for s in islice(diff, 2, None) if s.startswith(("-", "+")))
+        excerpt = redact("\n".join(lines))
+        if len(excerpt) > 480:
+            # A small change late in a long paragraph must survive truncation.
+            a, b = redact(old["original"]), redact(after)
+            pos = max(0, len(commonprefix([a, b])) - 70)
+            excerpt = f"-…{a[pos:pos+210]}\n+…{b[pos:pos+210]}\n[compare full record with plan.json]"
+        yield label + "\n" + excerpt
 
 
 def hits(before, now, changed):
@@ -130,7 +160,10 @@ def evidence(project, task, files, changed, plan, reasons=None):
         work.save(path, dict(revision=revision, reasons=reasons))
     saved = work.load(path) if path.exists() else {}
     valid = saved.get("reasons", {}) if saved.get("revision") == revision else {}
-    return dict(descriptions=descriptions, reasons=valid), [k for k in missing if k not in valid]
+    proof = dict(descriptions=descriptions, reasons=valid)
+    if edits := list(changes(before, descriptions, project)):
+        proof["changes"] = edits
+    return proof, [k for k in missing if k not in valid]
 
 
 def reconcile(project, tid):
@@ -141,7 +174,10 @@ def reconcile(project, tid):
     if project.policy.workflow != "local" or not plan or "documents" not in plan:
         raise ChimeraError("reconcile needs a 1.7 local plan")
     files = work.working_files(project)
-    _, _, changed, _, _ = work.saved_requirements(project, task, files)
+    path = work.state_dir(project) / task.id / "start.json"
+    if not path.is_file():
+        raise ChimeraError(f"missing start for {task.id}. Use start before task work.")
+    changed, _, _ = work._changes_since_start(project, task, files, work.load(path))
     evidence(project, task, files, changed, plan, json.load(sys.stdin))
     print("Recorded reasons for " + tid)
     return 0

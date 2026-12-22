@@ -91,6 +91,10 @@ def load_yaml(text, what):
 
 def set_field(path, key, value):
     text = path.read_text(encoding="utf-8")
+    path.write_text(replace_field(path, text, key, value), encoding="utf-8")
+
+
+def replace_field(path, text, key, value):
     m = re.match(r"\A(---\r?\n)(.*?)(\r?\n---)", text, re.S)
     if not m:
         raise ChimeraError(f"{path} has no front matter")
@@ -99,8 +103,11 @@ def set_field(path, key, value):
     if line.startswith("{") and line.endswith("}"):
         line = line[1:-1]
     pattern = re.compile(rf"^{re.escape(key)}:.*(?:\n[ \t]+.*)*", re.M)
+    if key == "mode":
+        # Promotion must preserve the owner's comments on a simple scalar.
+        pattern = re.compile(r"^mode:[ \t]*(?:standard|'standard'|\"standard\")(?=[ \t]*(?:#.*)?$)", re.M)
     front = pattern.sub(lambda _: line, front, count=1) if pattern.search(front) else front + "\n" + line
-    path.write_text(m.group(1) + front + text[m.end(2):], encoding="utf-8")
+    return m.group(1) + front + text[m.end(2):]
 
 
 def digest(value):
@@ -123,6 +130,30 @@ def normalize_own_pattern(pattern):
     if norm.endswith("/"):
         norm = norm.rstrip("/") + "/**"
     return norm
+
+
+def task_owns(task):
+    raw = task.meta.get("owns")
+    if raw is None:
+        return []
+    if not isinstance(raw, list) or not all(is_text(p) for p in raw):
+        raise ChimeraError(f"{task.id}: owns must be a list of path patterns")
+    return [p.strip() for p in raw]
+
+
+def ownership_conflict(task, held):
+    """Missing ownership prevents concurrent work. A task alone can still run directly."""
+    owns = task_owns(task)
+    for other in held:
+        if other.id == task.id:
+            continue
+        paths = task_owns(other)
+        if not owns or not paths:
+            missing = task.id if not owns else other.id
+            return f"cannot auto-parallelize with {other.id} ({missing} has no owns: declared)"
+        if hits := patterns_overlap(owns, paths):
+            pair = ", ".join(f"{a} <-> {b}" for a, b in hits[:3])
+            return f"overlaps owns with {other.id} ({pair})"
 
 
 def matches_owns(path, patterns):
@@ -574,7 +605,7 @@ class Project:
             if r.type != "decision" or not isinstance(paths, list) or not paths or not all(is_text(p) for p in paths):
                 out.append("context_paths must be a nonempty list of paths on a decision")
         if "risk_paths" in m:
-            from .review import DECLARABLE
+            from .routes import DECLARABLE
             scoped = m["risk_paths"]
             if (r.type not in {"rule", "policy", "decision"} or not isinstance(scoped, dict)
                     or not scoped or not all(k in DECLARABLE and isinstance(v, list) and v

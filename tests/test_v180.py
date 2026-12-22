@@ -203,7 +203,7 @@ class Streamlining(unittest.TestCase):
         self.assertIn("plan required for T-B", board)
 
     def test_installed_route_evidence_matches_engine(self):
-        from chimera_engine.review import CONTROLS
+        from chimera_engine.routes import CONTROLS
 
         routing = (self.root / ".agents/skills/chimera/references/routing.md").read_text()
         table = routing.split("| Route | Required evidence |")[1].split("\n\n")[0]

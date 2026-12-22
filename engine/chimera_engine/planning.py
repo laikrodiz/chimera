@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from . import VERSION, documentation, local_work as work, review
 from .context import closure, render
-from .fingerprint import task_checks
+from .fingerprint import requirements, task_checks
 from .records import (
     ChimeraError,
     digest,
@@ -13,30 +13,12 @@ from .records import (
     matches_owns,
     patterns_overlap,
     normalize_own_pattern,
+    parse,
+    replace_field,
     set_field,
 )
 
-# Combine work and risk routes using existing playbook sections.
-ROUTES = {
-    "product": "product/intent product/business product/features product/experience design/explore design/contracts plan/decompose plan/acceptance build/implement verify/tests verify/runtime knowledge/maintain",
-    "feature": "knowledge/retrieve product/features design/contracts plan/decompose plan/acceptance build/implement verify/tests knowledge/maintain",
-    "bug": "knowledge/retrieve diagnose/root-cause build/implement verify/tests",
-    "performance": "knowledge/retrieve diagnose/measure build/implement verify/tests",
-    "rule": "knowledge/decisions design/rules plan/acceptance build/implement verify/tests",
-    "security": "security/threat-model design/contracts build/implement verify/review",
-    "migration": "design/state security/threat-model build/migrate verify/runtime deliver/release",
-    "incident": "operate/incident diagnose/root-cause build/implement operate/postmortem improve/enforce",
-    "document": "knowledge/retrieve plan/acceptance build/produce verify/review deliver/communicate",
-    "process": "knowledge/retrieve design/processes plan/acceptance build/produce verify/review deliver/communicate",
-    "research": "knowledge/retrieve plan/acceptance build/produce verify/review deliver/communicate",
-    "privacy": "security/privacy verify/review",
-    "secrets": "security/secrets verify/review",
-    "release": "operate/readiness deliver/release operate/outcomes",
-    "critical": "verify/review",
-    "dependency": "security/supply-chain verify/tests",
-    "refactor": "build/refactor verify/tests",
-}
-RIGOROUS = {"security", "migration", "incident"}
+from .routes import RIGOROUS, ROUTES, SKILL_ROUTES
 
 
 def signature(project, task):
@@ -150,31 +132,32 @@ def plan(project, args, request, *, amendments=None, retain=None):
         raise ChimeraError("pipe the complete request, one obligation per line, to plan")
     if len(set(args.ids)) != len(tasks):
         raise ChimeraError("use distinct task IDs")
-    if "product" in routes and len(tasks) < 2:
-        raise ChimeraError("a product needs at least two independently acceptable tasks")
-    if (len(tasks) > 1 or args.integration is not None) and args.integration not in project.policy.checks:
-        raise ChimeraError("supply --integration CHECK for combined behavior")
     errors, _ = project.issues()
+    if "product" in routes and len(tasks) < 2:
+        errors.append("a product needs at least two independently acceptable tasks")
     for task in tasks:
         if task.is_draft:
             errors.extend(project.record_issues(task))
+        if task.status not in {"proposed", "ready"} or path(project, task.id).with_name("start.json").exists():
+            errors.append(f"{task.id}: plan only unstarted tasks")
+        if not task.meta.get("owns") or not is_text(task.meta.get("outcome")):
+            errors.append(f"{task.id}: specify owns and outcome")
+        if task.meta.get("mode") == "lightweight":
+            errors.append(f"{task.id}: recorded work requires standard or rigorous mode")
     if errors:
         raise ChimeraError("\n".join(errors))
+    if (len(tasks) > 1 or args.integration is not None) and args.integration not in project.policy.checks:
+        errors.append("supply --integration CHECK for combined behavior")
     explicit = set(routes)
     task_risks = {}
-    skill_routes = {
-        "security/privacy": "privacy", "security/threat-model": "security",
-        "security/secrets": "secrets", "security/supply-chain": "dependency",
-        "build/migrate": "migration", "operate/incident": "incident",
-    }
     for task in tasks:
         skills = task.links("skills")
         if (project.policy.code_requires_command_check and explicit <= {"document", "process", "research"}
                 and {"build/implement", "build/migrate", "build/refactor"}.intersection(skills)):
-            raise ChimeraError(f"{task.id}: add an implementation route for software work. "
+            errors.append(f"{task.id}: add an implementation route for software work. "
                                "Use bug for recorded repairs, even when updating records.")
         inferred = review.risks(project, task.links("owns"), [task])
-        inferred.update(skill_routes[s] for s in skills if s in skill_routes)
+        inferred.update(SKILL_ROUTES[s] for s in skills if s in SKILL_ROUTES)
         if inferred:
             task_risks[task.id] = sorted(inferred)
             routes.extend(sorted(inferred - set(routes) - {"sequence"}))
@@ -196,47 +179,52 @@ def plan(project, args, request, *, amendments=None, retain=None):
             raise ChimeraError(info["error"])
     owners = {i: set() for i in range(1, len(lines) + 1)}
     outcomes, contexts, shown = set(), [], {}
-    checks, features = {}, {}
+    checks, features, promotions = {}, {}, {}
     for task in tasks:
-        if task.status not in {"proposed", "ready"} or path(project, task.id).with_name("start.json").exists():
-            raise ChimeraError(f"{task.id}: plan only unstarted tasks")
-        if not task.meta.get("owns") or not is_text(task.meta.get("outcome")):
-            raise ChimeraError(f"{task.id}: specify owns and outcome")
-        if task.meta.get("mode") == "lightweight":
-            raise ChimeraError(f"{task.id}: recorded work requires standard or rigorous mode")
         outcome = " ".join(task.meta["outcome"].casefold().split())
         if outcome in outcomes:
-            raise ChimeraError("tasks need distinct outcomes")
+            errors.append(f"{task.id}: tasks need distinct outcomes")
         outcomes.add(outcome)
-        if RIGOROUS.intersection(explicit.union(task_risks.get(task.id, []))) and task.meta.get("mode") != "rigorous":
-            raise ChimeraError(f"{task.id}: this route requires rigorous mode")
+        reasons = RIGOROUS.intersection(explicit.union(task_risks.get(task.id, [])))
+        if reasons and task.meta.get("mode") != "rigorous":
+            if task.status != "proposed" or path(project, task.id).exists():
+                errors.append(f"{task.id}: this route requires rigorous mode")
+            else:
+                raw = replace_field(task.path, task.raw, "mode", "rigorous")
+                updated = parse(task.path, raw)
+                if updated.meta != dict(task.meta, mode="rigorous") or updated.body != task.body:
+                    raise ChimeraError(f"{task.id}: set rigorous mode explicitly")
+                task.raw, task.meta = raw, updated.meta
+                promotions[task.id] = ", ".join(sorted(reasons))
         criteria = task.meta.get("acceptance", [])
         sources = {project.resolve(i) for c in criteria for i in c["source"]}
         features[task.id] = {i for i in sources if project.get(i).type in {"feature", "process"}}
         implemented = {project.resolve(i) for i in task.links("implements") if project.get(i).type == "feature"}
         if ("feature" in routes or "product" in routes) and len(implemented) > 1:
-            raise ChimeraError(f"{task.id}: split distinct feature implementations into product tasks")
+            errors.append(f"{task.id}: split distinct feature implementations into product tasks")
         checks[task.id] = {c["check"] for c in criteria if c["method"] == "automated"}
         for c in criteria:
             refs = c.get("lines", [])
             if not isinstance(refs, list) or any(type(i) is not int or i not in owners for i in refs):
-                raise ChimeraError(f"{task.id}/{c['id']}: lines must list valid request line numbers from 1")
+                errors.append(f"{task.id}/{c['id']}: lines must list valid request line numbers from 1")
+                continue
             for i in refs:
                 owners[i].add(task.id)
         text, code = render(project, task.id, args.max_chars, shown=shown)
         if code:
-            raise ChimeraError(text)
+            errors.append(text)
         contexts.append(text)
     for i, ids in owners.items():
         if not ids:
-            raise ChimeraError(f"request line {i} has no acceptance criterion")
+            errors.append(f"request line {i} has no acceptance criterion")
     for task in tasks:
         others = set(args.ids) - {task.id}
         separate = features[task.id].difference(*(features[k] for k in others))
         # A short request may refer to a complete specification in the project.
         if {task.id} not in owners.values() and not (len(lines) == 1 and separate and task.id in owners[1]):
-            raise ChimeraError(f"{task.id} needs a request outcome of its own. Split by useful behavior.")
-        if others and "product" in routes and project.policy.code_requires_command_check:
+            errors.append(f"{task.id} needs a request outcome of its own. Split by useful behavior.")
+        if (others and "product" in routes and project.policy.code_requires_command_check
+                and args.integration in project.policy.checks):
             own = checks[task.id].difference({args.integration}, *(checks[k] for k in others))
 
             def commands(keys):
@@ -248,9 +236,9 @@ def plan(project, args, request, *, amendments=None, retain=None):
 
             other_commands = commands({args.integration}.union(*(checks[k] for k in others)))
             if not commands(own) - other_commands:
-                raise ChimeraError(f"{task.id} needs an independent check for its behavior")
+                errors.append(f"{task.id} needs an independent check for its behavior")
             if "command" not in project.policy.checks[args.integration]:
-                raise ChimeraError("use a command to test the combined software behavior")
+                errors.append("use a command to test the combined software behavior")
 
     # Shared files are fine in an ordered chain, including transitive dependencies.
     def ancestors(task):
@@ -270,11 +258,15 @@ def plan(project, args, request, *, amendments=None, retain=None):
                 and other.id not in deps[task.id]
                 and patterns_overlap(task.meta["owns"], other.meta["owns"])
             ):
-                raise ChimeraError(f"{other.id} and {task.id} overlap. Order them with depends_on.")
+                errors.append(f"{other.id} and {task.id} overlap. Order them with depends_on.")
+    needs_review = review.requirements(project, tasks, routes, args.review, task_risks, errors)
+    if errors:
+        errors.extend(f"{tid}: {why} requires rigorous mode (automatic on valid draft)"
+                      for tid, why in promotions.items())
+        raise ChimeraError("\n".join(dict.fromkeys(errors)))
     documents = documentation.snapshot(project, tasks)
     concrete = [p for p in paths if not any(c in normalize_own_pattern(p) for c in "*?[")]
     documentation.boundaries(tasks, routes, documents, documents, concrete)
-    needs_review = review.requirements(project, tasks, routes, args.review, task_risks)
     if (
         "feature" in routes
         and project.policy.independent_review == "auto"
@@ -299,6 +291,8 @@ def plan(project, args, request, *, amendments=None, retain=None):
         checks=check_signature(project, tasks, args.integration),
         before={t.id: scope(project, t, files) for t in tasks},
     )
+    if required := requirements(project.policy):
+        data["environment"] = required
     data["review_inputs"] = review_inputs(project, files)
     data["task_risks"] = task_risks
     data["explicit_routes"] = sorted(explicit)
@@ -344,6 +338,9 @@ def plan(project, args, request, *, amendments=None, retain=None):
                for r in project.records.values() if r.type == "task"):
             raise ChimeraError(f"{key}: update open dependencies before replacement")
     for task in tasks:
+        if task.id in promotions:
+            (project.root / task.path).write_text(task.raw, encoding="utf-8")
+            print(f"{task.id}: raised to rigorous mode for {promotions[task.id]}")
         work.save(path(project, task.id), data)
     for key in sorted(replaced):
         if project.task(key).status != "cancelled":
@@ -352,7 +349,14 @@ def plan(project, args, request, *, amendments=None, retain=None):
     for task in tasks:
         if breadth(task):
             print(f"{task.id}: broad ownership. Check for separate useful outcomes before starting.")
-    print("Read the relevant playbook sections before each step: " + " -> ".join(steps))
+    print("Routes: " + ", ".join(routes))
+    if proof := review.controls(routes):
+        print("Required evidence: " + ", ".join(proof))
+    for tid, risks in task_risks.items():
+        print(f"{tid} risks: " + ", ".join(risks))
+    if sequence:
+        print("Required: design/state · test adverse sequences and effects for " + ", ".join(sorted(sequence)))
+    print("Guides as needed: " + " ".join(steps))
     for i, ids in owners.items():
         print(f"{i} [{', '.join(sorted(ids))}] {lines[i - 1]}")
     print("".join(contexts), end="")
@@ -380,6 +384,16 @@ def _bound_plan(project, tid):
     return data, bool(saved)
 
 
+def _environment_gap(project, data):
+    if data.get("environment", {}).items() <= requirements(project.policy).items():
+        return None
+    if any(path(project, key).with_name("start.json").exists() for key in data["tasks"]):
+        return ("Restore the planned environment requirements while starting remaining tasks. "
+                "For an intentional removal, then remove the declaration and run "
+                "start --restart with a reason for each affected task.")
+    return "An environment requirement changed or was removed. Restore it or replan before start."
+
+
 def checked(project, tid, *, starting=None, together=()):
     """Check individual start bindings, then validate the shared plan once."""
     data, saved = _bound_plan(project, tid)
@@ -393,6 +407,9 @@ def checked(project, tid, *, starting=None, together=()):
     tasks = [project.task(key) for key in data["tasks"]]
     if "review" in data and project.policy.independent_review == "on" and not data["review"]:
         raise ChimeraError("policy now requires independent review. Plan again.")
+    # Once started, compare against the start record. A reasoned restart can update it.
+    if not saved and (gap := _environment_gap(project, data)):
+        raise ChimeraError(gap)
     if check_signature(project, tasks, data["integration"]) != data["checks"]:
         raise ChimeraError("checks changed since plan")
     for keys in data.get("supersedes", {}).values():
@@ -436,18 +453,18 @@ def has_receipt(project, data):
         return False
 
 
-def require_complete(project, data, files, statuses=None):
+def require_complete(project, data, files, statuses=None, *, probes=None):
     if not data:
         return
     if data.get("review"):
-        review.require(project, data, "result", files=files, statuses=statuses)
+        review.require(project, data, "result", files=files, statuses=statuses, probes=probes)
     else:
-        review.current_reports(project, data, files, statuses)
+        review.current_reports(project, data, files, statuses, probes=probes)
     if not has_receipt(project, data):
         raise ChimeraError("complete the request: finish " + " ".join(data["tasks"]))
 
 
-def review_step(project, task, files, statuses):
+def review_step(project, task, files, statuses, requests=None):
     """Resume hint only. Start and finish still validate the full revision."""
     if task.status not in {"proposed", "ready", "accepted"}:
         return None
@@ -457,9 +474,21 @@ def review_step(project, task, files, statuses):
             return f"plan required for {task.id}"
         return None
     data = work.load(file)
-    if not data.get("review") and task.status != "accepted":
-        return None
+    if task.status != "accepted":
+        if gap := _environment_gap(project, data):
+            return gap
+        if not data.get("review"):
+            return None
     stage = "result" if task.status == "accepted" else "plan"
+    if requests is None:
+        return _request_step(project, data, stage, files, statuses)
+    key = (digest(data), stage)
+    if key not in requests:
+        requests[key] = _request_step(project, data, stage, files, statuses)
+    return requests[key]
+
+
+def _request_step(project, data, stage, files, statuses):
     if stage == "result" and any(
         k not in project.records or project.get(k).status not in {"accepted", "delivered"}
         for k in data["tasks"]
@@ -555,14 +584,19 @@ def handoff(project, tid):
         checked(project, tid, together=set(ids) - {tid})
         review.require(project, data, "plan")
         if any(t.status in {"ready", "proposed"} for t in tasks):
-            action = "ready " + " ".join(ids)
+            action = _environment_gap(project, data) or "ready " + " ".join(ids)
         elif all(t.status in {"accepted", "delivered"} for t in tasks):
             require_complete(project, data, files)
             basis = "independent reviews" if data.get("review") else "task evidence only"
             live = any("live" in c.get("proves", []) for t in tasks for c in t.meta["acceptance"])
-            print("REQUEST VERIFIED · " + basis + (" · live observations" if live else " · no live trial recorded"))
+            heading = ("Last verified · tool versions not rechecked" if project.policy.environment.get("commands")
+                       else "REQUEST VERIFIED")
+            print(heading + " · " + basis + (" · live observations" if live else " · no live trial recorded"))
             return 0
     except ChimeraError as exc:
+        if all(t.status == "delivered" for t in tasks) and has_receipt(project, data):
+            print("Delivered · historical verification only. Current evidence does not establish a fresh result.")
+            return 0
         action = str(exc).removeprefix("REQUEST PENDING: ")
     print("REQUEST PENDING · " + action)
     return 0

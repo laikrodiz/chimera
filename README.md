@@ -267,6 +267,7 @@ If you use an older 1.x project, also read the [2.0 migration notes](docs/upgrad
 
 ## Guides
 
+- [2.4 source preview and upgrade notes](docs/upgrade24.md) · [Engineering and validation report](docs/validation24.md)
 - [Chimera 2.3 and sequence checks](docs/upgrade23.md) · [Validation, instruction sizes and limits](docs/validation23.md)
 - [Chimera 2.2 validation and limitations](docs/validation22.md) and [maintenance guide](docs/upgrade22.md)
 - [Software regression checks](.agents/skills/chimera/references/cli.md#software-regression-checks) and [1.9 upgrade notes](docs/upgrade19.md)

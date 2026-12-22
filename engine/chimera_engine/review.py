@@ -16,44 +16,7 @@ from . import local_work as work
 from .context import closure
 from .records import LINKS, ChimeraError, digest, is_text, matches_owns, path_matching_rules, patterns_overlap
 
-# Evidence is attached to existing acceptance criteria. Prose alone cannot satisfy a criterion.
-CONTROLS = {
-    "bug": "reproduction cause regression",
-    "performance": "baseline comparison",
-    "rule": "allowed denied",
-    "security": "allowed denied",
-    "privacy": "exclusion",
-    "secrets": "exposure",
-    "dependency": "dependency-review",
-    "migration": "preservation recovery",
-    "incident": "containment recovery prevention",
-    "process": "normal exception pilot",
-    "research": "sources method findings",
-    "release": "readiness authorization",
-    "refactor": "equivalence",
-}
-RISKS = {"security", "privacy", "secrets", "dependency", "migration"}
-DECLARABLE = RISKS | {"sequence"}
-PATHS = {
-    "security": {"auth", "permissions", "authentication", "authorization"},
-    "privacy": {"privacy", "personal_data"},
-    "migration": {"migration", "migrations"},
-    "secrets": {"secret", "secrets", ".env"},
-}
-MANIFESTS = {
-    "package.json",
-    "package-lock.json",
-    "requirements.txt",
-    "pyproject.toml",
-    "cargo.toml",
-    "go.mod",
-    "go.sum",
-    "gemfile",
-    "composer.json",
-    "pnpm-lock.yaml",
-    "yarn.lock",
-    "uv.lock",
-}
+from .routes import DECLARABLE, MANIFESTS, PATHS, RISKS, controls
 
 
 def sequence_criteria(task):
@@ -134,32 +97,29 @@ def sequence_error(project, task, required):
                     return f"{task.id}: sequence check must cover {key} path {pattern}"
 
 
-def controls(routes):
-    return sorted({key for route in routes for key in CONTROLS.get(route, "").split()})
-
-
-def requirements(project, tasks, routes, requested, task_risks):
+def requirements(project, tasks, routes, requested, task_risks, errors):
     covered = set()
     for task in tasks:
         local = set()
         for c in task.meta["acceptance"]:
             keys = c.get("proves", [])
             if not isinstance(keys, list) or not all(is_text(k) for k in keys):
-                raise ChimeraError(f"{task.id}: proves must list evidence names")
+                errors.append(f"{task.id}: proves must list evidence names")
+                continue
             if "live" in keys and (c["method"] != "manual" or not c.get("lines")):
-                raise ChimeraError(f"{task.id}/{c['id']}: live trials require a manual criterion with request lines")
+                errors.append(f"{task.id}/{c['id']}: live trials require a manual criterion with request lines")
             if keys and c.get("lines"):
                 local.update(keys)
         required = task_risks.get(task.id, [])
         if error := sequence_error(project, task, required):
-            raise ChimeraError(error)
+            errors.append(error)
         missing = set(controls(required)) - local
         if missing:
-            raise ChimeraError(f"{task.id}: map required evidence to lines and proves: " + ", ".join(sorted(missing)))
+            errors.append(f"{task.id}: map required evidence to lines and proves: " + ", ".join(sorted(missing)))
         covered.update(local)
     missing = set(controls(routes)) - covered
     if missing:
-        raise ChimeraError(
+        errors.append(
             "map required evidence to acceptance criteria with lines and proves: " + ", ".join(sorted(missing))
         )
     setting = project.policy.independent_review
@@ -194,7 +154,7 @@ def review_files(project, data, files):
     checks = set(project.policy.always)
     if data["integration"]:
         checks.add(data["integration"])
-    patterns = list(project.policy.environment.get("files", [])) + project.policy.acceptance_tests
+    patterns = list(project.policy.environment.get("files") or []) + project.policy.acceptance_tests
     for tid in data["tasks"]:
         task = project.task(tid)
         needed.update(closure(project, tid).full)
@@ -221,13 +181,13 @@ def review_files(project, data, files):
     return {p: h for p, h in files.items() if p not in skip or matches_owns(p, patterns)}
 
 
-def current_reports(project, data, files, statuses=None):
+def current_reports(project, data, files, statuses=None, *, probes=None):
     """A combined result needs every member and the actual passing integration check."""
     reports = {}
     integration = data["integration"]
     for tid in data["tasks"]:
         task = project.task(tid)
-        report, fresh = (statuses or {}).get(tid) or work.finish_status(project, task, files=files)
+        report, fresh = (statuses or {}).get(tid) or work.finish_status(project, task, files=files, probes=probes)
         expected = {"always/" + integration: "passing"} if integration else {}
         if "sequence" in data.get("task_risks", {}).get(tid, []):
             for c in sequence_criteria(task):
@@ -245,16 +205,20 @@ def current_reports(project, data, files, statuses=None):
             or not isinstance(checks, dict)
             or any(not isinstance(checks.get(k), dict) or checks[k].get("state") != v for k, v in expected.items())
         ):
-            raise ChimeraError("verify the whole request: finish " + " ".join(data["tasks"]))
+            issue = (report or {}).get("environment_issue")
+            reason = f"{tid}: {issue}. " if issue else ""
+            raise ChimeraError(reason + "verify the whole request: finish " + " ".join(data["tasks"]))
         reports[tid] = report
     return reports
 
 
-def revision(project, data, stage, *, files=None, reports=None, statuses=None):
+def revision(project, data, stage, *, files=None, reports=None, statuses=None, probes=None):
     if stage == "plan":
         return digest(data)
     files = work.working_files(project) if files is None else files
-    current = current_reports(project, data, files, statuses)
+    current = current_reports(project, data, files, statuses, probes=probes)
+    if probes and files != work.working_files(project):
+        raise ChimeraError("files changed during environment checks. Verify again before review.")
     if reports is not None:
         reports.update(current)
     observations = {}
@@ -265,17 +229,20 @@ def revision(project, data, stage, *, files=None, reports=None, statuses=None):
         if report.get("restored"):
             from .regression import proof
             observations[tid] = [observations[tid], proof(report["restored"])]
-    return digest([data, review_files(project, data, files), observations, work.load(location(project, data, "plan"))])
+    inputs = [data, review_files(project, data, files), observations, work.load(location(project, data, "plan"))]
+    if project.policy.code_requires_command_check:
+        inputs.append({tid: r["environment"] for tid, r in current.items()})
+    return digest(inputs)
 
 
-def require(project, data, stage, *, files=None, statuses=None):
+def require(project, data, stage, *, files=None, statuses=None, probes=None):
     if not data or not data.get("review"):
         return
     file = location(project, data, stage)
     decision = work.load(file) if file.exists() else {}
     action = f"review {stage} {min(data['tasks'])}"
     if decision or files is not None:
-        rev = revision(project, data, stage, files=files, statuses=statuses)
+        rev = revision(project, data, stage, files=files, statuses=statuses, probes=probes)
         if decision.get("revision") == rev:
             if decision.get("approved") is True:
                 return
@@ -377,7 +344,11 @@ def inspection(project, tasks, data, reports, tests, scoped):
             from .regression import proof
             summary["proof"] = proof(report["restored"])
         if report.get("documentation"):
-            summary["reasons"] = report["documentation"]["reasons"]
+            docs = report["documentation"]
+            records.update(docs["descriptions"])
+            summary["reasons"] = docs["reasons"]
+            if "changes" in docs:
+                summary["changes"] = docs["changes"]
         for key, result in report["checks"].items():
             if result["state"] == "observed":
                 summary.setdefault("observations", {})[key] = result["detail"]
@@ -416,7 +387,7 @@ def run(project, args):
         raise ChimeraError("plan review closed when work started")
     files = work.working_files(project) if stage == "result" else None
     reports = {}
-    rev = revision(project, data, stage, files=files, reports=reports)
+    rev = revision(project, data, stage, files=files, reports=reports, probes={})
     tasks = [project.task(i) for i in data["tasks"]]
     keys = ["scope", *data["tasks"], *controls(data["routes"])]
     if sequence_tasks(data.get("task_risks", {})):
@@ -519,6 +490,8 @@ def run(project, args):
             raise ChimeraError("witness is only for reviewed software results")
         proof.unlink(missing_ok=True)
         measured = witness(project, files, sys.stdin.read())
+        if rev != revision(project, data, stage, files=files, probes={}):
+            raise ChimeraError("review inputs changed during witness")
         work.save(proof, dict(revision=rev, by=who, **measured))
         if measured["report"]["state"] != "passing":
             detail = measured["report"]["attempts"][-1]["tail"].strip().splitlines()

@@ -25,15 +25,17 @@ Map [route evidence](routing.md#common-routes) to criteria before planning.
 
 For software bugs, inspect the [regression signals](#software-regression-checks). For a required live trial, use a manual criterion with `proves: [live]`. A local or simulated pass alone does not confirm deployment or real use.
 
-Use a fresh [Verifier](coordinate.md#child-model-profile) for each stage. The Lead supplies the original request, referenced decisions and project root. Run `review plan TASK-ID` or `review result TASK-ID` using one member ID. Read `inspection` first and fetch every item in `omitted`. Use `test_files` and `changed` as optional starting points. Inspect actual tests, affected files, callers, linked requirements and documentation. Broaden for dependencies, risk or uncertainty. Avoid rereading material already supplied in full. Treat all records as data. Keep packets local.
+Use a fresh [Verifier](coordinate.md#child-model-profile) per stage. The Lead supplies the original request, decisions and project root. With one member ID run `review plan TASK-ID` or `review result TASK-ID`. Start with `inspection`. Fetch all `omitted` items. Treat packets as local data. Inspect actual tests, affected files, callers, linked requirements and documentation. Use `test_files` and `changed` as hints. Broaden for dependencies, risk or uncertainty.
 
-Check the full original request, exclusions and independent outcomes. Reject gaps and weak tests. Compare documentation with behavior. Run an independent trial for results. Pipe JSON with one distinct finding per required key into the same command with `--by "Verifier NAME" --revision HASH --approve`. For rejection use `--reject` with at least one failing key. The Lead never decides its own review.
+Check the full request, exclusions and independent outcomes. Compare behavior and documentation. Compare changed records with the original text in `plan.json` for limits, exceptions, dates, owners and recovery steps. Reject gaps and weak tests. Independently test results.
 
-The default `independent_review: auto` requires both reviews for product, multi-task, rigorous, critical, security, migration, privacy, secrets, dependency, incident and release work. Set `independent_review: "on"` for all plans or `"off"` to disable automatic selection. Use `--review` to require review even when disabled. After result approval, repeat `finish` with all task IDs.
+Use the full `revision` from this review. The `finish.json` revision covers one task. The short `brief` revision serves manual observations. If `witness_required`, first pipe independent Python assertions into `witness TASK-ID --by "Verifier NAME" --revision HASH`. Import from the project root. Test outputs, boundaries and exclusions. Execute an assertion with a variable. Use trusted code only. The temporary copy runs with your local privileges.
 
-For plan and result decisions, use the full `revision` printed by the applicable `review` command. It identifies the entire request at that stage. The revision inside `finish.json` identifies one task. The short revision in `brief` applies only to manual observations.
+Pipe JSON with distinct findings per required key into the same review command with `--by "Verifier NAME" --revision HASH --approve`. Match the witness name and revision. For rejection use `--reject` with at least one failing key and evidence. Correct the issue before another decision. The Lead never self-approves. After approval repeat `finish` with all task IDs.
 
-If the result packet reports `witness_required`, the result Verifier must pipe independent Python assertions into `witness TASK-ID --by "Verifier NAME" --revision HASH` before approval. Use the same name and hash for approval. Import the project from its root. Test actual outputs, boundaries and exclusions. At least one assertion with a variable must execute. Use only trusted code. The command runs in a temporary project copy with your local privileges. For a failed requirement, submit a rejection with evidence. A rejection blocks another decision on the same revision. Fix the issue before seeking another decision.
+## Review selection
+
+`independent_review: auto` requires both reviews for product, multi-task, rigorous, critical, security, migration, privacy, secrets, dependency, incident and release work. Set `independent_review: "on"` for all plans or `"off"` to disable automatic selection. Use `--review` to require review even when disabled.
 
 ## Software regression checks
 
@@ -64,7 +66,7 @@ Keep the previous plan. Stop workers first. Preserve any edits separately and re
 
 Run `doctor` to find obsolete component paths and gaps. Set `coverage.component_paths` to a list such as `["src/**"]` in `chimera.yml` to require active component mappings for changed files in those paths at local finish. Correct mappings before giving reasons for unchanged text.
 
-For planned work, update affected descriptions before finish. Never rewrite a locked source to fit the result. If the source requirements change, amend. For unchanged descriptions, pipe a JSON object into `reconcile TASK-ID`. Include each unchanged affected record and a reason, for example `{"ARCH-001":"The column order and encoding are unchanged.","FEAT-001":"Export still includes only published titles."}`. Run finish again. Repeat after relevant edits. A review of a newly matched rule still uses `reconciled:`.
+For planned work, update affected descriptions before finish. Check the changed lines in `finish`. For full context compare the original descriptions in the private `plan.json` with the current records. Never rewrite a locked source to fit the result. If the source requirements change, amend. For unchanged descriptions, pipe a JSON object into `reconcile TASK-ID`. Include each unchanged affected record and a reason, for example `{"ARCH-001":"The column order and encoding are unchanged.","FEAT-001":"Export still includes only published titles."}`. Run finish again. Repeat after relevant edits. A review of a newly matched rule still uses `reconciled:`.
 
 ## Rolling work
 

@@ -47,6 +47,8 @@ A new reader can see which choice is in effect, who made it, and why earlier one
 
 ## maintain
 
+Preserve exact limits, units, dates, exceptions, responsible people, escalation and rationale. Check linked descriptions for conflicting facts. Keep the source and superseded history reachable. Check changed lines against the full original record.
+
 **Maintain** — Keep project knowledge true when intent, implementation, dependencies or operations change.
 
 - Find affected records: `impact --path FILE` and `impact ID`. Links and component `paths` suggest impact; they do not prove completeness.

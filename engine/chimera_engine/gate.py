@@ -20,7 +20,7 @@ from .builtin import select
 from .context import closure
 from .fingerprint import untracked
 from .policy import Policy
-from .records import CHAIN, DRAFT_STATES, GitRef, Project, ChimeraError, WorkTree, as_date, find_drift, git, is_text, matches
+from .records import CHAIN, DRAFT_STATES, GitRef, Project, ChimeraError, WorkTree, as_date, find_drift, git, is_text
 from .verify import critical_sources, run_check, verify_task
 
 LEGAL_BACKWARD = {("verified", "active")}
@@ -128,7 +128,7 @@ def readiness(head, base, task, policy, *, local=False, check_stale_deps=False, 
                 if not is_legacy_start(head, b):
                     if snap is None:
                         snap = working_files(head)
-                    last, fresh = finish_status(head, b, files=snap)
+                    last, fresh = finish_status(head, b, files=snap, dependency=True)
                     if last is not None and not fresh:
                         evolved = False
                         b_vfiles = last.get("verified_files")
@@ -150,7 +150,7 @@ def readiness(head, base, task, policy, *, local=False, check_stale_deps=False, 
                                         if (
                                             other_owns
                                             and all(matches_owns(p, other_owns) for p in changed_in_b)
-                                            and finish_status(head, other, files=snap)[1]
+                                            and finish_status(head, other, files=snap, dependency=True)[1]
                                         ):
                                             evolved = True
                                             break

@@ -7,7 +7,7 @@ from pathlib import Path
 
 from . import local_work as work, planning
 from .parallel_run import integrate_nongit_atomic
-from .records import ChimeraError, Project, WorkTree, matches_owns, patterns_overlap
+from .records import ChimeraError, Project, WorkTree, matches_owns, ownership_conflict
 from .verify import verify_task, run_check
 
 
@@ -40,11 +40,10 @@ def wave(project, ids):
     tasks = [active(project, tid) for tid in ids]
     if len(set(ids)) != len(ids):
         raise ChimeraError("duplicate task")
-    for t in tasks:
-        for other in project.records.values():
-            if other.id != t.id and other.type == "task" and other.status == "active":
-                if not other.links("owns") or patterns_overlap(t.links("owns"), other.links("owns")):
-                    raise ChimeraError(f"overlapping active tasks: {t.id}, {other.id}")
+    held = [r for r in project.records.values() if r.type == "task" and r.status in {"active", "verified"}]
+    for task in tasks:
+        if problem := ownership_conflict(task, held):
+            raise ChimeraError(f"overlapping active tasks: {task.id} {problem}")
     files = work.working_files(project)
     roots = {}
     for task in tasks:

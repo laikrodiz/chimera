@@ -253,6 +253,25 @@ def _try_retire_worktree(keeper_root, wt_path, expected_commit, tip_commit):
         return False, f"preserved: {exc}"
 
 
+def _merge_files(root, commit):
+    base = git(root, "merge-base", "HEAD", commit).strip()
+    changes = git(root, "diff", "--name-only", "--no-renames", "-z", base, commit)
+    return sorted(f for f in changes.split("\0") if f)
+
+
+def check_scope(task, owns, changed, *, unchanged="", check_only=False):
+    bad = [name for name in changed if not matches_owns(name, owns)]
+    if not bad:
+        return True
+    for name in bad:
+        print(f"OUT OF SCOPE {name}")
+    label = "Scope check FAILED" if check_only else "Integrate BLOCKED"
+    count = f"{len(bad)} of {len(changed)}" if check_only else str(len(bad))
+    note = f" {unchanged} unchanged." if unchanged else ""
+    print(f"{label} for {task.id}: {count} file(s) outside owns ({', '.join(owns)}).{note}")
+    return False
+
+
 def integrate_git(project, task, owns, source, *, no_merge=False, commit_merge=False, direct=False, staged=False):
     root = project.root.resolve()
     if direct and staged:
@@ -300,17 +319,11 @@ def integrate_git(project, task, owns, source, *, no_merge=False, commit_merge=F
             if (use_staged and active_run and _is_linked_worktree(root, active_run["integration_path"]))
             else root
         )
-        merge_base = git(check_root, "merge-base", "HEAD", commit).strip()
-        raw_changed = git(check_root, "diff", "--name-only", "--no-renames", "-z", merge_base, commit)
-        changed = sorted(f for f in raw_changed.split("\0") if f)
+        changed = _merge_files(check_root, commit)
         if not changed:
             print(f"No file changes to integrate from {source} for {task.id}.")
             return 0
-        bad = [f for f in changed if not matches_owns(f, owns)]
-        if bad:
-            for f in bad:
-                print(f"OUT OF SCOPE {f}")
-            print(f"Integrate BLOCKED for {task.id}: {len(bad)} file(s) outside owns ({', '.join(owns)}). Working tree unchanged.")
+        if not check_scope(task, owns, changed, unchanged="Working tree"):
             return 1
         print(f"SCOPE OK for {task.id}: {len(changed)} file(s) inside owns (dry run; not merged).")
         return 0
@@ -319,9 +332,7 @@ def integrate_git(project, task, owns, source, *, no_merge=False, commit_merge=F
         run = _ensure_integration_worktree(root)
         int_path = Path(run["integration_path"])
         check_clean_git(int_path, check_ignored=False)
-        merge_base = git(int_path, "merge-base", "HEAD", commit).strip()
-        raw_changed = git(int_path, "diff", "--name-only", "--no-renames", "-z", merge_base, commit)
-        changed = sorted(f for f in raw_changed.split("\0") if f)
+        changed = _merge_files(int_path, commit)
         if not changed:
             # After a hand-resolved conflict in the integration checkout, commit is already an ancestor of HEAD:
             # record the task in the manifest so land can still retire its worktree cleanly.
@@ -343,11 +354,7 @@ def integrate_git(project, task, owns, source, *, no_merge=False, commit_merge=F
                 return 0
             print(f"No file changes to integrate from {source} for {task.id}.")
             return 0
-        bad = [f for f in changed if not matches_owns(f, owns)]
-        if bad:
-            for f in bad:
-                print(f"OUT OF SCOPE {f}")
-            print(f"Integrate BLOCKED for {task.id}: {len(bad)} file(s) outside owns ({', '.join(owns)}). Integration checkout unchanged.")
+        if not check_scope(task, owns, changed, unchanged="Integration checkout"):
             return 1
         proc = subprocess.run(
             ["git", "-c", "rerere.enabled=false", "merge", "--no-overwrite-ignore", "--no-ff", "--no-edit", commit],
@@ -383,17 +390,11 @@ def integrate_git(project, task, owns, source, *, no_merge=False, commit_merge=F
         return 0
 
     # Direct single-task merge into main checkout (still guarded by --no-overwrite-ignore and rerere=false).
-    merge_base = git(root, "merge-base", "HEAD", commit).strip()
-    raw_changed = git(root, "diff", "--name-only", "--no-renames", "-z", merge_base, commit)
-    changed = sorted(f for f in raw_changed.split("\0") if f)
+    changed = _merge_files(root, commit)
     if not changed:
         print(f"No file changes to integrate from {source} for {task.id}.")
         return 0
-    bad = [f for f in changed if not matches_owns(f, owns)]
-    if bad:
-        for f in bad:
-            print(f"OUT OF SCOPE {f}")
-        print(f"Integrate BLOCKED for {task.id}: {len(bad)} file(s) outside owns ({', '.join(owns)}). Working tree unchanged.")
+    if not check_scope(task, owns, changed, unchanged="Working tree"):
         return 1
     _check_ignored_overwrite(root, changed, "Your files were preserved.")
     merge_cmd = (
@@ -583,11 +584,7 @@ def integrate_nongit_atomic(project, task, owns, source_dir, *, no_merge=False):
     if not rel_files:
         print(f"No files found in {src_dir} for {task.id}.")
         return 0
-    bad = [f for f in rel_files if not matches_owns(f, owns)]
-    if bad:
-        for f in bad:
-            print(f"OUT OF SCOPE {f}")
-        print(f"Integrate BLOCKED for {task.id}: {len(bad)} file(s) outside owns ({', '.join(owns)}).")
+    if not check_scope(task, owns, rel_files):
         return 1
 
     # Pre-validate EVERY destination before writing a single file so partial failures cannot corrupt root.

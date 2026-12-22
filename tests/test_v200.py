@@ -54,8 +54,12 @@ class Workflow(unittest.TestCase):
 
     def test_explicit_security_still_requires_rigorous_everywhere(self):
         self.mix()
-        self.assertIn("rigorous", self.cli("plan", "product", "T-A", "T-B", "--also", "security",
-                      "--integration", "links-resolve", stdin=self.request, ok=False))
+        out = self.cli("plan", "product", "T-A", "T-B", "--also", "security",
+                       "--integration", "links-resolve", stdin=self.request)
+        self.assertIn("T-B: raised to rigorous", out)
+        for key in ["T-A", "T-B"]:
+            task = (self.root / f"knowledge/{key}.md").read_text()
+            self.assertEqual(yaml.safe_load(task.split("---")[1])["mode"], "rigorous")
 
     def test_broad_policy_stays_in_force(self):
         self.risk_policy(risks=["security"], risk_paths={"privacy": ["deliverables/private/**"]})
@@ -240,6 +244,8 @@ class Workflow(unittest.TestCase):
         self.put("evidence/config.txt", "a")
         old = self.approve()
         self.put("evidence/config.txt", "b")
+        self.assertIn("config.txt", self.cli("review", "result", "T-A", ok=False))
+        self.assertIn("review result", self.cli("finish", "T-A", ok=False))
         self.assertNotEqual(old, self.inspect("result")["revision"])
 
     def test_linked_task_and_code_in_excluded_directories_are_bound(self):

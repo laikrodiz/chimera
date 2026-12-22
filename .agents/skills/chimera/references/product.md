@@ -37,6 +37,8 @@ The user and agent agree on the why, boundaries, non-goals, and decisive choices
 
 ## business
 
+Record who benefits, the decision and why, the measure, units, dates and exclusions. Link to the current authority. Mark unknowns and conflicting terms for resolution.
+
 **Business** — Establish business purpose, stakeholders, economics, constraints, and measurable outcomes.
 
 - Identify the beneficiary, user, operator, payer where relevant, and owner of consequential decisions.

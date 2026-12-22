@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import copy
+from dataclasses import dataclass
 import datetime as dt
 import errno
 import hashlib
@@ -14,7 +15,7 @@ from pathlib import Path
 
 from . import builtin
 from .context import closure
-from .fingerprint import task_checks
+from .fingerprint import environment, environment_difference, requirements, task_checks
 from .gate import readiness
 from .policy import Policy
 from .records import (
@@ -408,70 +409,78 @@ def task_revision_tag(project, task, files=None):
     return revision(project, files if files is not None else working_files(project), task)[:12]
 
 
-def finish_fingerprint(project, files, task=None, *, inputs=None):
-    """Complete input fingerprint for finish/delivery freshness, including readiness, drift, and checked inputs."""
-    base_rev = revision(project, files, task)
-    checked, link_states = inputs if inputs is not None else _checked_inputs(project, files, task)
-    issues_errors, _ = project.issues()
-    policy_state = {
-        "checks": project.policy.checks,
-        "always": project.policy.always,
-        "waivers": project.policy.waivers,
-    }
-    if project.policy.component_paths:
-        policy_state["component_paths"] = project.policy.component_paths
+@dataclass
+class _Assessment:
+    """One assessment per task and snapshot. Never reuse across a write or a command."""
+    version: str
+    checked: dict
+    links: dict
+    errors: list
+    warnings: list
+    fingerprint: str = ""
+    saved: dict | None = None
+    changes: tuple = ()
+    start_problems: tuple = ()
+    drift: tuple = ()
+    rules: tuple = ()
+    plan: dict | None = None
+    documents: tuple = ()
+
+
+def _assess(project, files, task=None):
+    a = _Assessment(revision(project, files, task), *_checked_inputs(project, files, task), *project.issues())
+    policy = project.policy
+    settings = {"checks": policy.checks, "always": policy.always, "waivers": policy.waivers}
+    if policy.component_paths:
+        settings["component_paths"] = policy.component_paths
+    payload = [a.version, a.checked, a.links, a.errors]
     if task is None:
-        return digest([base_rev, checked, link_states, issues_errors, policy_state])
-    start_path = state_dir(project) / task.id / "start.json"
-    ready_errors = readiness(project, project, task, project.policy, local=True)
-    out_of_owns = []
-    if start_path.is_file():
-        saved = load(start_path)
-        legacy = "schema" not in saved
-        previous = saved.get("files", {})
-        raw_changed = {p for p in files.keys() | previous.keys() if files.get(p) != previous.get(p)}
-        changed, out_of_owns, _ = _finish_changed(project, raw_changed, task, files)
-        start_problems = [] if (issues_errors or ready_errors) else compare_start(saved, baseline(project, task, files, legacy=legacy))
-        saved_ids = set(saved.get("records", {}))
+        a.fingerprint = digest([*payload, settings])
+        return a
+    path = state_dir(project) / task.id / "start.json"
+    ready = readiness(project, project, task, policy, local=True)
+    if path.is_file():
+        a.saved = load(path)
+        a.changes = _changes_since_start(project, task, files, a.saved)
+        changed, outside, _ = a.changes
+        if not (a.errors or ready):
+            a.start_problems = compare_start(a.saved, baseline(project, task, files, legacy="schema" not in a.saved))
     else:
-        changed = set()
-        start_problems = ["missing start"]
-        saved_ids = set()
+        changed, outside = set(), []
+        a.start_problems = ["missing start"]
     reconciled = sorted(task.links("reconciled"))
-    drift = find_drift(project, changed, reconciled)
-    rule_drift = [r.id for r, _ in find_rule_drift(project, changed, saved_ids, reconciled)]
-    payload = [
-        base_rev,
-        checked,
-        link_states,
-        issues_errors,
-        ready_errors,
-        start_problems,
-        policy_state,
-        reconciled,
-        drift,
-    ]
-    if start_path.is_file() and saved.get("plan"):
+    a.drift = find_drift(project, changed, reconciled)
+    a.rules = find_rule_drift(project, changed, (a.saved or {}).get("records", {}), reconciled)
+    payload.extend([ready, a.start_problems, settings, reconciled, a.drift])
+    if a.saved and a.saved.get("plan"):
         from . import documentation
-        plan = load(start_path.with_name("plan.json"))
-        if "documents" in plan:
-            payload.append(documentation.evidence(project, task, files, changed, plan))
-    if rule_drift:
-        payload.append(rule_drift)
-    if out_of_owns:
-        payload.append(out_of_owns)
-    return digest(payload)
+        a.plan = load(path.with_name("plan.json"))
+        if "documents" in a.plan:
+            a.documents = documentation.evidence(project, task, files, changed, a.plan)
+            payload.append(a.documents)
+    if a.rules:
+        payload.append([r.id for r, _ in a.rules])
+    if outside:
+        payload.append(outside)
+    a.fingerprint = digest(payload)
+    a.errors.extend(ready)
+    return a
 
 
-def finish_status(project, task, *, files=None):
+def finish_status(project, task, *, files=None, probes=None, dependency=False):
     path = state_dir(project) / task.id / "finish.json"
     if not path.exists():
         return None, False
     last = load(path)
     snap = files if files is not None else working_files(project)
-    expected = finish_fingerprint(project, snap, task)
+    expected = _assess(project, snap, task).fingerprint
     recorded = last.get("finish_fingerprint", last.get("revision"))
     fresh = recorded == expected and last.get("observations") == observation_signature(path.parent)
+    if fresh and not dependency:
+        current = environment(project.policy, project.root, task, integration=last.get("integration"), probes=probes)
+        reason = environment_difference(last.get("environment"), current, passive=probes is None)
+        if reason:
+            return dict(last, environment_issue=reason), False
     return last, fresh
 
 
@@ -487,6 +496,8 @@ def baseline(project, task, files, *, legacy=False):
         "tests": {p: h for p, h in files.items() if matches(p, policy.acceptance_tests)},
         "files": files,
     }
+    if required := requirements(policy):
+        data["environment"] = required
     if not legacy:
         data["schema"] = 2
     return data
@@ -791,9 +802,10 @@ def compare_start(saved, now):
         record = parse(record_id, raw)
         if record_id in sources or record.type in {"rule", "policy", "decision", "feature"}:
             problems.append(f"governing record changed or removed since start: {record_id}")
-    for key, label in (("checks", "check definition"), ("tests", "acceptance test")):
-        for name, value in saved[key].items():
-            if now[key].get(name) != value:
+    for key, label in (("checks", "check definition"), ("tests", "acceptance test"),
+                       ("environment", "environment requirement")):
+        for name, value in saved.get(key, {}).items():
+            if now.get(key, {}).get(name) != value:
                 problems.append(f"{label} changed or removed since start: {name}")
     for name in sorted(set(saved["always"]) - set(now["always"])):
         problems.append(f"required project check removed: {name}")
@@ -1024,14 +1036,11 @@ def pending_tasks(project):
     return pending
 
 
-def saved_requirements(project, task, files):
-    path = state_dir(project) / task.id / "start.json"
-    if not path.exists():
-        raise ChimeraError(f"missing start for {task.id}. Use start before task work.")
-    saved = load(path)
-    previous = saved["files"]
-    raw_changed = {p for p in files.keys() | previous.keys() if files.get(p) != previous.get(p)}
-    changed, out_of_owns, sibling_exempt = _finish_changed(project, raw_changed, task, files)
+def _changes_since_start(project, task, files, saved):
+    return _finish_changed(project, _changed_paths(saved["files"], files), task, files)
+
+
+def _verification_project(project, task, saved):
     # Preserve the frozen definitions and run additional checks against the same working files.
     verifying = copy.copy(project)
     verifying.policy = copy.copy(project.policy)
@@ -1046,7 +1055,7 @@ def saved_requirements(project, task, files):
     active = copy.copy(task)
     active.meta = {**task.meta, "acceptance": [*original.values(), *extra]}
     verifying.records[task.id] = active
-    return saved, verifying, changed, out_of_owns, sibling_exempt
+    return verifying
 
 
 def direct_policy(project, changed):
@@ -1082,6 +1091,54 @@ def coverage(root, spec):
     return set(), []
 
 
+def _failure_history(previous, results, version, errors, task):
+    """Count distinct failing revisions per check and across checks. Read old receipts too."""
+    previous = previous if isinstance(previous, dict) else {}
+    checks = previous.get("checks")
+    checks = checks if isinstance(checks, dict) else {}
+    old = previous.get("failure_streaks")
+    overall = previous.get("any_failure_streak") if isinstance(old, dict) else None
+    old = old if isinstance(old, dict) else {}
+
+    def valid(item):
+        return isinstance(item, dict) and isinstance(item.get("count"), int) and item["count"] > 0
+
+    def advance(item, was_failing):
+        if not valid(item):
+            item = {"count": int(was_failing), "last_revision": previous.get("revision") if was_failing else None}
+        return {"count": item["count"] + (item.get("last_revision") != version), "last_revision": version}
+
+    failed_before = {key.removeprefix("always/") for key, r in checks.items()
+                     if isinstance(r, dict) and r.get("state") == "failing"}
+    # A skipped or inconclusive check preserves its history. Only a pass clears it.
+    history = {k: v for k, v in old.items() if valid(v)}
+    failing = set()
+    for name, result in results.items():
+        if isinstance(result, dict) and "attempts" in result:
+            key = name.removeprefix("always/")
+            if result.get("state") == "failing":
+                failing.add(key)
+            elif result.get("state") == "passing":
+                history.pop(key, None)
+    if not failing:
+        return history, overall if errors and valid(overall) else None, ""
+    for key in failing:
+        history[key] = advance(old.get(key), key in failed_before)
+    overall = advance(overall, bool(failed_before))
+    top = min(failing, key=lambda key: (-history[key]["count"], key))
+    streak = history[top]["count"]
+    message = f"{top} failed on {streak} consecutive revisions"
+    if streak < 3 and overall["count"] >= 3:
+        message = f"checks failed across {overall['count']} consecutive revisions ({', '.join(sorted(failing))})"
+    elif streak == 2:
+        return history, overall, f"Hint: {message}. Stop guessing and read diagnose/root-cause."
+    elif streak < 3:
+        return history, overall, ""
+    action = ("record ruled-out hypotheses, test the premise directly or escalate for an independent review"
+              if task is not None else "open a recorded task (`new task`)")
+    return history, overall, f"Hint: {message}. For a common cause, {action}. Use diagnose/root-cause."
+
+
 def _failure_summary(result_dict):
     attempts = result_dict.get("attempts") or []
     if not attempts:
@@ -1092,16 +1149,18 @@ def _failure_summary(result_dict):
     return f" ({detail[:160]})" if detail else ""
 
 
-def finish(project, task_id=None, *, files=None, shared_cache=None, integration=None):
+def finish(project, task_id=None, *, files=None, shared_cache=None, integration=None, probes=None):
     task = project.task(task_id) if task_id else None
     folder = state_dir(project) / (task_id or "_direct")
     prev_report = load(folder / "finish.json") if (folder / "finish.json").is_file() else None
     files = files if files is not None else working_files(project)
-    version = revision(project, files, task)
-    before_checked, before_links = _checked_inputs(project, files, task)
-    finish_fp = finish_fingerprint(project, files, task, inputs=(before_checked, before_links))
+    assessment = _assess(project, files, task)
+    version = assessment.version
+    before_checked, before_links = assessment.checked, assessment.links
+    runtime = environment(project.policy, project.root, task, integration=integration,
+                          probes={} if probes is None else probes)
     observations = observation_signature(folder)
-    errors, warnings = project.issues()
+    errors, warnings = assessment.errors, assessment.warnings
     gaps, notes, hints, results = [], [], [], {}
     covered_files, covered_patterns, observed_evidence = set(), [], []
     manual_cover_ignored = False
@@ -1111,7 +1170,6 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     late_scripts = []
     has_diff = False
     task_check_results = {}
-    saved_record_ids = set()
     sibling_exempt = {}
 
     if task:
@@ -1122,9 +1180,11 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
                 f"{task.id} is staged in unlanded run {run['run_id']}; "
                 "run `python3 .chimera/chimera.py land` before running finish"
             )
-        saved, verifying, changed, out_of_owns, sibling_exempt = saved_requirements(project, task, files)
-        legacy = "schema" not in saved
-        saved_record_ids = set(saved.get("records", {}))
+        saved = assessment.saved
+        if saved is None:
+            raise ChimeraError(f"missing start for {task.id}. Use start before task work.")
+        changed, out_of_owns, sibling_exempt = assessment.changes
+        verifying = _verification_project(project, task, saved)
         policy = verifying.policy
         restarts = saved.get("restarts", [])
         saved_files = saved.get("files") or {}
@@ -1157,8 +1217,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
             notes.append(f"restarted at {entry['at']}: {entry['reason']} ({diff_text})")
         if task.status == "cancelled":
             errors.append(f"{task.id} is cancelled")
-        errors += readiness(project, project, task, project.policy, local=True)
-        problems = [] if errors else compare_start(saved, baseline(project, task, files, legacy=legacy))
+        problems = assessment.start_problems
         if problems:
             notes.append(
                 f"To revise requirements or checks, cancel {task.id} and open a new task, "
@@ -1191,7 +1250,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     document_proof = None
     if task and saved.get("plan"):
         from . import planning
-        plan = load(planning.path(project, task.id))
+        plan = assessment.plan
         if "documents" in plan:
             members = [project.task(i) for i in plan["tasks"]]
             affected = set()
@@ -1199,7 +1258,12 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
                 affected.update(_changed_paths(plan["before"][member.id], planning.scope(project, member, files)))
             documentation.boundaries(members, plan["routes"], plan["documents"],
                                      documentation.snapshot(project, members), affected)
-            document_proof, missing = documentation.evidence(project, task, files, changed, plan)
+            document_proof, missing = assessment.documents
+            edits = document_proof.get("changes", [])
+            if edits:
+                notes.append("Check business changes against the plan:\n" + "\n".join(edits[:3]))
+                if len(edits) > 3:
+                    notes.append(f"{len(edits) - 3} more changed records in finish.json")
             if missing:
                 gaps.append(f"update descriptions or run reconcile {task.id} with reasons for: " + ", ".join(missing))
         allowed = set(plan.get("explicit_routes", plan["routes"]))
@@ -1374,9 +1438,9 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
 
     if task:
         if document_proof is None:
-            for msg in find_drift(project, changed, task.links("reconciled")):
+            for msg in assessment.drift:
                 gaps.append(f"drift: {msg}")
-        for rec, matched in find_rule_drift(project, changed, saved_record_ids, task.links("reconciled")):
+        for rec, matched in assessment.rules:
             gaps.append(
                 f"rule: {', '.join(matched[:3])} matches {rec.id} ({rec.type}; not in start baseline — "
                 f"review it and add {rec.id} to reconciled:)"
@@ -1408,117 +1472,9 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     env_files = set((project.policy.environment or {}).get("files") or [])
     if env_files and (set(changed) & env_files):
         hints.append("Hint: dependency lockfile changed; review security/supply-chain.")
-    prev_streaks = (
-        prev_report.get("failure_streaks")
-        if isinstance(prev_report, dict) and isinstance(prev_report.get("failure_streaks"), dict)
-        else {}
-    )
-    prev_checks = (
-        prev_report.get("checks")
-        if isinstance(prev_report, dict) and isinstance(prev_report.get("checks"), dict)
-        else {}
-    )
-    prev_rev = prev_report.get("revision") if isinstance(prev_report, dict) else None
-    failing_names = set()
-    passing_names = set()
-    for cname, r_dict in results.items():
-        if isinstance(r_dict, dict) and "attempts" in r_dict:
-            base_name = cname[len("always/"):] if cname.startswith("always/") else cname
-            if r_dict.get("state") == "failing":
-                failing_names.add(base_name)
-            elif r_dict.get("state") == "passing":
-                passing_names.add(base_name)
-    failure_streaks = {}
-    # Carry forward prior streaks for checks that neither passed nor ran cleanly as failing (e.g. skipped/flaky/invalid).
-    for base_name, prev_entry in prev_streaks.items():
-        if (
-            base_name not in failing_names
-            and base_name not in passing_names
-            and isinstance(prev_entry, dict)
-            and isinstance(prev_entry.get("count"), int)
-            and prev_entry["count"] >= 1
-        ):
-            failure_streaks[base_name] = {
-                "count": prev_entry["count"],
-                "last_revision": prev_entry.get("last_revision"),
-            }
-    for base_name in sorted(failing_names):
-        prev_entry = prev_streaks.get(base_name)
-        prev_direct = prev_checks.get(base_name)
-        prev_always = prev_checks.get(f"always/{base_name}")
-        prev_was_failing = (
-            (isinstance(prev_direct, dict) and prev_direct.get("state") == "failing")
-            or (isinstance(prev_always, dict) and prev_always.get("state") == "failing")
-        )
-        if isinstance(prev_entry, dict) and isinstance(prev_entry.get("count"), int) and prev_entry["count"] >= 1:
-            last_rev = prev_entry.get("last_revision")
-            count = prev_entry["count"] if last_rev == version else prev_entry["count"] + 1
-        elif prev_was_failing:
-            count = 1 if prev_rev == version else 2
-        else:
-            count = 1
-        failure_streaks[base_name] = {"count": count, "last_revision": version}
-    active_failing = {k: v for k, v in failure_streaks.items() if k in failing_names}
-    prev_any = (
-        prev_report.get("any_failure_streak")
-        if isinstance(prev_report, dict)
-        and isinstance(prev_report.get("failure_streaks"), dict)
-        and isinstance(prev_report.get("any_failure_streak"), dict)
-        else None
-    )
-    prev_any_failed = any(
-        isinstance(v, dict) and v.get("state") == "failing" for v in prev_checks.values()
-    )
-    any_failure_streak = None
-    if failing_names:
-        if prev_any and isinstance(prev_any.get("count"), int) and prev_any["count"] >= 1:
-            any_count = prev_any["count"] if prev_any.get("last_revision") == version else prev_any["count"] + 1
-        elif prev_any_failed:
-            any_count = 1 if prev_rev == version else 2
-        else:
-            any_count = 1
-        any_failure_streak = {"count": any_count, "last_revision": version}
-    elif errors and prev_any and isinstance(prev_any.get("count"), int) and prev_any["count"] >= 1:
-        any_failure_streak = {
-            "count": prev_any["count"],
-            "last_revision": prev_any.get("last_revision"),
-        }
-
-    if active_failing:
-        top_name, top_info = min(active_failing.items(), key=lambda kv: (-kv[1]["count"], kv[0]))
-        streak = top_info["count"]
-        any_count = any_failure_streak["count"] if any_failure_streak else 0
-        if streak >= 3:
-            if task is not None:
-                hints.append(
-                    f"Hint: {top_name} failed on {streak} consecutive revisions; if you are still chasing the same cause, "
-                    "stop speculative edits, note ruled-out hypotheses in the task body, test the underlying premise directly "
-                    "(diagnose/root-cause), or escalate for an independent review."
-                )
-            else:
-                hints.append(
-                    f"Hint: {top_name} failed on {streak} consecutive revisions on the direct path; "
-                    "if you are still chasing the same cause, stop speculative edits, open a recorded task (`new task`), "
-                    "and investigate under diagnose/root-cause."
-                )
-        elif any_count >= 3:
-            failing_list = ", ".join(sorted(failing_names))
-            if task is not None:
-                hints.append(
-                    f"Hint: checks failed across {any_count} consecutive revisions ({failing_list}); "
-                    "if these failures share an underlying cause, stop speculative edits, note ruled-out hypotheses in the "
-                    "task body, test the underlying premise directly (diagnose/root-cause), or escalate for an independent review."
-                )
-            else:
-                hints.append(
-                    f"Hint: checks failed across {any_count} consecutive revisions on the direct path ({failing_list}); "
-                    "if these failures share an underlying cause, stop speculative edits, open a recorded task (`new task`), "
-                    "and investigate under diagnose/root-cause."
-                )
-        elif streak == 2:
-            hints.append(
-                f"Hint: {top_name} failed on 2 consecutive revisions; stop guessing and read diagnose/root-cause."
-            )
+    failure_streaks, any_failure_streak, hint = _failure_history(prev_report, results, version, errors, task)
+    if hint:
+        hints.append(hint)
 
     restored = {}
     if task and saved.get("regression") and not errors and not gaps:
@@ -1527,6 +1483,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
             restored = regression.verify(verifying, verifying.task(task.id), folder, saved, files, changed)
         except ChimeraError as exc:
             gaps.append(str(exc))
+    after_runtime = environment(project.policy, project.root, task, integration=integration, probes={})
     after_files = working_files(project)
     after_checked, after_links = _checked_inputs(project, after_files, task)
     protected_during = set(covered_files) | set(before_checked) | set(after_checked)
@@ -1544,7 +1501,10 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
         }
     )
     links_changed = before_links != after_links
-    stable = not changed_during and not links_changed and observations == observation_signature(folder)
+    drift = environment_difference(runtime, after_runtime)
+    if drift:
+        gaps.append(drift + ". Check the required environment and run finish again.")
+    stable = not drift and not changed_during and not links_changed and observations == observation_signature(folder)
     if changed_during:
         shown = ", ".join(changed_during[:5]) + (
             f" and {len(changed_during) - 5} more" if len(changed_during) > 5 else ""
@@ -1552,7 +1512,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
         gaps.append(f"working files changed during verification (add generated files to .gitignore or artifacts.exclude): {shown}")
     elif links_changed:
         gaps.append("link targets changed during verification. Run finish again.")
-    elif not stable:
+    elif not stable and not drift:
         gaps.append("observations changed during verification. Run finish again.")
 
     verdict = "failed" if errors else "unverified" if gaps else "verified"
@@ -1560,7 +1520,8 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
         "result": verdict,
         "task": task_id,
         "revision": version,
-        "finish_fingerprint": finish_fp,
+        "finish_fingerprint": assessment.fingerprint,
+        "environment": runtime,
         "observations": observations,
         "restarts": restarts,
         "checks": results,
@@ -1684,13 +1645,13 @@ def finish_many(project, task_ids):
     complete = plan and set(plan["tasks"]) == set(unique_ids)
     integration = plan["integration"] if complete else None
     snap = working_files(project)
-    shared_cache = {}
+    shared_cache, probes = {}, {}
     if len(unique_ids) > 1:
         print(f"Running wave finish on {len(unique_ids)} task(s) against one snapshot...")
     rc = 0
     current = project
     for tid in unique_ids:
-        rc = max(rc, finish(current, tid, files=snap, shared_cache=shared_cache, integration=integration))
+        rc = max(rc, finish(current, tid, files=snap, shared_cache=shared_cache, integration=integration, probes=probes))
         tpath = current.task(tid).path
         snap[tpath] = _hash_path(current.root, tpath)
         current = Project(current.root, today=current.today)
@@ -1698,7 +1659,7 @@ def finish_many(project, task_ids):
         if complete:
             from . import review
             try:
-                review.require(current, plan, "result")
+                review.require(current, plan, "result", probes=probes)
             except ChimeraError as exc:
                 print(str(exc))
                 return 1

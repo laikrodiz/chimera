@@ -94,6 +94,19 @@ Phrases match whole words, ignoring case and line breaks. `allow_none: true` pas
 
 `coverage: {code_requires_command_check: true}` (written by `init --kind software`) means a manual criterion's `covers:` no longer covers changed files: code needs a passing command check (put trial scripts in `tests/` and list them under `always`), manual `evidence:` no longer exempts files (keep it under `evidence/`, excluded by `init`), and other non-code assets go in `artifacts.exclude`.
 
+## Verification environment
+
+In `chimera.yml`, list files and stable version checks that affect results. Use the actual runtime for the checks. For example, a project that uses PyYAML with a shared interpreter can set
+
+```yaml
+environment:
+  files: [requirements.txt]
+  commands:
+    yaml-version: [python3, -c, "import yaml; print(yaml.__version__)"]
+```
+
+Use trusted, read-only commands without secrets. Set the same environment for the Lead and Verifiers. The engine compares command output at verification and delivery. Status and handoff skip commands. Specify versions behind wrappers and shared or non-Python dependencies here. For a tool inside the project, declare its stable input or version. Do not list a file the build regenerates.
+
 ## Size
 
 Aim for 100–250 words per feature, component or task and 80–150 per decision. Past that, ask whether it is two records. Large logs and media belong in linked storage, not records.

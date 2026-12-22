@@ -11,7 +11,9 @@ forgetting an inclusion would let a change through unverified. Content comes fro
 """
 from __future__ import annotations
 
+import os
 import platform
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -49,19 +51,106 @@ def engine_hash():
     return digest({p.relative_to(here).as_posix(): p.read_bytes().hex() for p in sorted(here.rglob("*.py"))})
 
 
-def environment(policy, root):
+def _executable(root, command):
+    """Use the check's working directory and PATH. Preserve a virtualenv symlink's identity."""
+    name = command[0]
+    if os.path.dirname(name):
+        return Path(os.path.abspath(Path(root) / name))
+    search = os.pathsep.join(str(Path(root) / p) for p in os.get_exec_path())
+    return Path(shutil.which(name, path=search) or root / name)
+
+
+def _identity(path, root):
+    # A prior build step may recreate a project executable. Project inputs have their own hashes.
+    real = path.resolve()
+    if real.is_relative_to(root) and path.is_relative_to(root):
+        return path.relative_to(root).as_posix()
+    try:
+        info = path.stat()
+        return [str(path), digest([str(real), info.st_size, info.st_mtime_ns, info.st_mode])]
+    except OSError:
+        return None
+
+
+def _python_env(exe):
+    """Index version-bearing names in this virtualenv only. No imports or package manager."""
+    prefix = exe.parent.parent
+    cfg = prefix / "pyvenv.cfg"
+    if not cfg.is_file():
+        return None
+    roots = [prefix / "Lib/site-packages", *(prefix / "lib").glob("python*/site-packages")]
+    names = sorted(p.name for folder in roots if folder.is_dir()
+                   for p in folder.iterdir() if p.name.endswith((".dist-info", ".egg-info")))
+    return digest([digest(cfg.read_bytes()), names])
+
+
+def requirements(policy):
+    """Bind the required names and probe definitions without saving arguments or output."""
     env = policy.environment
+    return {**{"file:" + f: True for f in env.get("files") or []},
+            **{"definition:" + k: digest(v) for k, v in (env.get("commands") or {}).items()}}
+
+
+def environment(policy, root, task=None, *, integration=None, probes=None):
+    """Passive identity by default. Explicit operations supply a command-local probe dictionary."""
+    env = policy.environment
+    root = Path(root)
     parts = {"python": sys.version.split()[0], "platform": f"{platform.system()}-{platform.machine()}"}
-    for name in (env.get("files") or []):
-        path = Path(root) / name
+    for name in env.get("files") or []:
+        path = root / name
         parts[f"file:{name}"] = digest(path.read_bytes()) if path.is_file() else None
+    names = set(policy.always)
+    if task:
+        names.update(task_checks(task))
+    if integration:
+        names.add(integration)
+    tools = {name: policy.checks.get(name, {}).get("command") for name in names}
+    tools["<Chimera>"] = [sys.executable]
     for name, cmd in (env.get("commands") or {}).items():
-        try:
-            proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True, timeout=20)
-            parts[f"cmd:{name}"] = (proc.stdout + proc.stderr).strip()[:200]
-        except (OSError, subprocess.TimeoutExpired) as exc:
-            parts[f"cmd:{name}"] = f"unavailable: {exc}"
+        tools["probe:" + name] = cmd
+        parts["definition:" + name] = digest(cmd)
+        if probes is not None:
+            from .verify import run_once
+            key = digest([str(root), cmd])
+            if key not in probes:
+                output = []
+                attempt = run_once(root, {"command": cmd, "timeout": 20},
+                                   inspect_output=output.append)
+                if attempt.kind != "pass":
+                    raise ChimeraError(f"environment command {name} did not pass ({attempt.kind}). "
+                                       "Verification incomplete. Earlier evidence has not been refreshed.")
+                probes[key] = digest(output[0])
+            parts["cmd:" + name] = probes[key]
+    seen = set()
+    for name, cmd in sorted(tools.items()):
+        if not cmd:
+            continue
+        exe = _executable(root, cmd)
+        parts["executable:" + name] = _identity(exe, root)
+        if exe.parent not in seen:
+            if packages := _python_env(exe):
+                parts["packages:" + name] = packages
+            seen.add(exe.parent)
     return parts
+
+
+def environment_difference(saved, current, *, passive=False):
+    if not isinstance(saved, dict):
+        return "environment not recorded"
+    changed = sorted(k for k in saved.keys() | current.keys()
+                     if not (passive and k.startswith("cmd:")) and
+                     (saved.get(k) != current.get(k) or (k.startswith("file:") and current.get(k) is None)))
+    if missing := [key[5:] for key in changed if key.startswith("file:") and current.get(key) is None]:
+        return "required environment file missing: " + ", ".join(missing[:5])
+    if changed:
+        reason = "environment changed in this session: " + ", ".join(changed[:5])
+        for key in changed:
+            old, new = saved.get(key), current.get(key)
+            if key.startswith("executable:") and isinstance(old, list) and isinstance(new, list) and old[0] != new[0]:
+                reason += f" ({old[0]} → {new[0]})"
+                break
+        return reason + ". Restore the original environment or verify again"
+    return ""
 
 
 def task_checks(task):
@@ -74,7 +163,7 @@ def task_checks(task):
     return sorted(i for i in ids if i)
 
 
-def compute(project, task_id):
+def compute(project, task_id, *, probes=None):
     policy, root = project.policy, project.root
     task = project.task(task_id)
     c = closure(project, task_id)
@@ -85,7 +174,7 @@ def compute(project, task_id):
         "intent": {"task-contract": digest(task.contract()),
                    **{i: digest(project.get(i).raw) for i in c.full}},
         "artifact": {p: h for p, h in files.items() if not matches(p, protected)},
-        "environment": environment(policy, root),
+        "environment": environment(policy, root, task, probes=probes),
         "verification": {**{p: h for p, h in files.items() if matches(p, policy.acceptance_tests)},
                          **{f"check:{k}": digest(policy.checks.get(k)) for k in task_checks(task)},
                          "engine": engine_hash()},
@@ -101,7 +190,11 @@ def explain(old, new):
         if a.get("hash") == b.get("hash"):
             continue
         pa, pb = a.get("parts", {}), b.get("parts", {})
-        keys = sorted(k for k in set(pa) | set(pb) if pa.get(k) != pb.get(k))
+        keys = sorted(k for k in set(pa) | set(pb) if pa.get(k) != pb.get(k)
+                      and not (name == "environment" and k.startswith("cmd:") and k not in pb
+                               and "definition:" + k[4:] in pb))
+        if not keys:
+            continue
         shown = ", ".join(keys[:5]) + (f" and {len(keys) - 5} more" if len(keys) > 5 else "")
         reasons.append(f"{name} changed: {shown}")
     return reasons

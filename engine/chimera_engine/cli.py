@@ -16,7 +16,7 @@ from pathlib import Path
 from . import VERSION
 from .adapters import get_platform
 from .context import closure, render
-from .fingerprint import compute, explain
+from .fingerprint import compute, environment, environment_difference, explain
 from .gate import run_gate, transition_error
 from . import profiles, planning
 from . import parallel_run
@@ -24,7 +24,7 @@ from .policy import Policy, _fence_transition
 from .records import (
     CHAIN, FINISHED, LINEAGE, LINKS, RECORD_FOLDERS, TYPES, Project, ChimeraError, record_folder,
     as_date, git, is_git, is_text, load_yaml, matches,
-    matches_owns, path_matching_rules, patterns_overlap, reuse_git_mode, set_field,
+    ownership_conflict, path_matching_rules, patterns_overlap, reuse_git_mode, set_field, task_owns as _task_owns,
 )
 from .verify import verify_task
 
@@ -512,8 +512,11 @@ def evidence_dir(project, task_id):
 
 def cmd_check(project, args):
     task = project.task(args.id)
-    prints = compute(project, task.id)
+    prints = compute(project, task.id, probes={})
     v = verify_task(project, task.id)
+    current = environment(project.policy, project.root, task, probes={})
+    if problem := environment_difference(prints["environment"]["parts"], current):
+        v.problems.append(problem)
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
     target = evidence_dir(project, task.id) / f"{stamp}.json"
     target.parent.mkdir(parents=True, exist_ok=True)
@@ -571,18 +574,29 @@ def _print_run_board(project):
     snap = None
     status_cache = {}
     reviews = {}
+    historical = set()
+    run_task_ids = set((run or {}).get("tasks", {}))
     if local:
         snap = working_files(project)
-        status_cache = {t.id: finish_status(project, t, files=snap) for t in tasks}
+        status_cache = {t.id: finish_status(project, t, files=snap) for t in tasks
+                        if t.status != "delivered" or t.id in run_task_ids}
+        requests = {}
         for t in tasks:
-            if step := planning.review_step(project, t, snap, status_cache):
+            if t.id not in status_cache:
+                continue
+            last, _ = status_cache[t.id]
+            if t.status == "accepted" and (last or {}).get("environment_issue") and last["result"] == "verified":
+                file = planning.path(project, t.id)
+                if not file.exists() or planning.has_receipt(project, planning.saved_plan(file)):
+                    historical.add(t.id)
+                    continue
+            if step := planning.review_step(project, t, snap, status_cache, requests):
                 reviews[t.id] = step
     open_tasks = [t for t in tasks if t.status not in FINISHED]
-    run_task_ids = set((run or {}).get("tasks", {}).keys())
     stale_accepted_ids = {
         t.id
         for t in tasks
-        if local and t.status == "accepted" and status_cache.get(t.id, (None, True))[0] is not None and not status_cache[t.id][1]
+        if local and t.status == "accepted" and t.id not in historical and status_cache[t.id][0] and not status_cache[t.id][1]
     }
     shown = [t for t in tasks if t.status not in FINISHED or t.id in run_task_ids
              or t.id in stale_accepted_ids or t.id in reviews]
@@ -602,7 +616,7 @@ def _print_run_board(project):
     needs_me = []
     ready_candidates = []
     building_ids = []
-    active_held = [(t, _task_owns(t)) for t in open_tasks if t.status in {"active", "verified"}]
+    active_held = [t for t in open_tasks if t.status in {"active", "verified"}]
 
     def describe_task(t):
         title = str(t.meta.get("title", ""))[:32]
@@ -661,18 +675,8 @@ def _print_run_board(project):
             print(describe_task(t))
 
     if ready_candidates:
-        held = list(active_held)
-        safe_wave = []
-        for t in ready_candidates:
-            owns = _task_owns(t)
-            conflict = False
-            for other, other_owns in held:
-                if (owns and other_owns and patterns_overlap(owns, other_owns)) or not (owns and other_owns):
-                    conflict = True
-                    break
-            if not conflict:
-                safe_wave.append(t.id)
-                held.append((t, owns))
+        wave, _ = _select_wave(ready_candidates, active_held)
+        safe_wave = [t.id for t in wave]
         if safe_wave:
             action = "start" if len(safe_wave) == 1 else "ready"
             needs_me.append(f"{action} {' '.join(safe_wave)}")
@@ -725,9 +729,14 @@ def cmd_status(project, args):
                 print("Last finish: STALE")
             print(f"REQUEST PENDING · {step}")
             return 0
-        rev_tag = task_revision_tag(project, task)
+        rev_tag = task_revision_tag(project, task, files=snap)
         if last is not None:
-            print(f"Last finish: {last['result'].upper()} ({'current inputs' if fresh else 'STALE'}) · rev {rev_tag}.")
+            state = "current inputs" if fresh else "STALE"
+            if last.get("environment_issue"):
+                state += " · " + last["environment_issue"]
+            elif fresh and project.policy.environment.get("commands"):
+                state = "files current · tool versions not rechecked"
+            print(f"Last finish: {last['result'].upper()} ({state}) · rev {rev_tag}.")
         else:
             action = "status" if task.status in {"proposed", "ready"} else f"finish {task.id}"
             print(f"No local finish run yet (rev {rev_tag}). Run: {action}")
@@ -743,6 +752,8 @@ def cmd_status(project, args):
         print(f"Last local run ({last['recorded_at']}, {verdict}) is STALE:")
         for r in reasons:
             print(f"  - {r}")
+    elif project.policy.environment.get("commands"):
+        print(f"Last local run ({last['recorded_at']}): {verdict}. Files match. Tool versions not rechecked.")
     else:
         print(f"Last local run ({last['recorded_at']}) is fresh: {verdict}.")
     return 0
@@ -760,10 +771,22 @@ def cmd_move(project, args, claim=False):
             if task.status != "accepted" or not isinstance(delivery, dict) or not is_text(delivery.get("ref")):
                 raise ChimeraError("delivery needs a verified, accepted task and a delivery.ref")
             snap = working_files(project)
-            last, fresh = finish_status(project, task, files=snap)
+            probes = {}
+            last, fresh = finish_status(project, task, files=snap, probes=probes)
+            if last and last.get("environment_issue"):
+                data = planning.checked(project, task.id)
+                ids = " ".join(data["tasks"]) if data else task.id
+                message = f"{last['environment_issue']}. Run finish {ids} before delivery."
+                if "environment" not in last:
+                    message += (f" If it flags changed Chimera files after an intentional upgrade, check the upgrade, "
+                                f'run start --restart {task.id} --reason "upgraded Chimera" for each flagged task, '
+                                f"then finish {ids} and repeat any required result review.")
+                raise ChimeraError(message)
             if last is None or last.get("result") != "verified" or not fresh:
                 raise ChimeraError(f"delivery needs a fresh verified finish for {task.id}; run finish {task.id}")
-            planning.require_complete(project, planning.checked(project, task.id), snap, {task.id: (last, fresh)})
+            planning.require_complete(project, planning.checked(project, task.id), snap, {task.id: (last, fresh)}, probes=probes)
+            if probes and snap != working_files(project):
+                raise ChimeraError("files changed during environment checks. Verify again before delivery.")
             pending_sib = unverified_sibling_exemptions(project, task, files=snap)
             if pending_sib:
                 shown = ", ".join(pending_sib[:5]) + (f" (+{len(pending_sib) - 5} more)" if len(pending_sib) > 5 else "")
@@ -1419,13 +1442,18 @@ def cmd_init(root, args):
     return 0
 
 
-def _task_owns(task):
-    raw = task.meta.get("owns")
-    if raw is None:
-        return []
-    if not isinstance(raw, list) or not all(is_text(p) for p in raw):
-        raise ChimeraError(f"{task.id}: owns must be a list of path patterns")
-    return [p.strip() for p in raw]
+def _select_wave(candidates, active, slots=None):
+    wave, waiting = [], []
+    held = list(active)
+    for task in candidates:
+        if slots is not None and len(wave) >= slots:
+            waiting.append((task, f"queued by --slots {slots}"))
+        elif problem := ownership_conflict(task, held):
+            waiting.append((task, problem))
+        else:
+            wave.append(task)
+            held.append(task)
+    return wave, waiting
 
 
 def _normalize_repo_file(root, raw_path):
@@ -1456,6 +1484,9 @@ def cmd_ready(project, args):
     if len(ids) == 1 and not args.all and slots is None:
         tid = ids[0]
         problems = readiness(project, project, project.task(tid), project.policy, local=local, check_stale_deps=True, files=snap)
+        held = [t for t in project.records.values() if t.type == "task" and t.status in {"active", "verified"}]
+        if conflict := ownership_conflict(project.task(tid), held):
+            problems.append(conflict)
         for p in problems:
             print(f"NOT READY {p}")
         if not problems:
@@ -1491,31 +1522,7 @@ def cmd_ready(project, args):
         else:
             ready_tasks.append(t)
 
-    wave = []
-    waiting = []
-    held = [(t, _task_owns(t)) for t in external_active + active]
-    for t in ready_tasks:
-        owns = _task_owns(t)
-        conflict_msg = None
-        if slots is not None and len(wave) >= slots:
-            waiting.append((t, f"queued by --slots {slots}"))
-            continue
-        for other, other_owns in held:
-            if owns and other_owns:
-                hits = patterns_overlap(owns, other_owns)
-                if hits:
-                    pair = ", ".join(f"{a} <-> {b}" for a, b in hits[:3])
-                    conflict_msg = f"overlaps owns with {other.id} ({pair})"
-                    break
-            else:
-                missing = t.id if not owns else other.id
-                conflict_msg = f"cannot auto-parallelize with {other.id} ({missing} has no owns: declared)"
-                break
-        if conflict_msg:
-            waiting.append((t, conflict_msg))
-        else:
-            wave.append(t)
-            held.append((t, owns))
+    wave, waiting = _select_wave(ready_tasks, external_active + active, slots)
 
     if active or external_active:
         print("Active:")
@@ -1697,11 +1704,7 @@ def cmd_check_scope(project, args):
     else:
         raise ChimeraError("outside Git, pass --files PATH ... to check scope")
 
-    bad = [f for f in changed if not matches_owns(f, owns)]
-    if bad:
-        for f in bad:
-            print(f"OUT OF SCOPE {f}")
-        print(f"Scope check FAILED for {task.id}: {len(bad)} of {len(changed)} file(s) outside owns ({', '.join(owns)}).")
+    if not parallel_run.check_scope(task, owns, changed, check_only=True):
         return 1
     print(f"SCOPE OK for {task.id}: {len(changed)} file(s) inside owns ({', '.join(owns)}).")
     return 0

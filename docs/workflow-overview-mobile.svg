@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="797" viewBox="0 0 390 797" role="img" aria-labelledby="overview-title overview-desc" font-family="Arial,Helvetica,sans-serif">
+<title id="overview-title">How Chimera handles your request</title>
+<desc id="overview-desc">Your request follows one of three paths. For a question, the agent reads the project and answers. For a small change covered by existing checks, the agent makes the change, runs the checks and completes the work. For planned or higher-risk work, the agent plans, builds and checks before completion. When required, an independent review follows the plan and another follows the checks. After the second approval, Chimera runs the checks again.</desc>
+<rect width="390" height="797" rx="16" fill="#0e1726"/>
+<text x="16" y="40" font-size="25" font-weight="700" fill="#f4f8ff">How Chimera handles</text>
+<text x="16" y="70" font-size="25" font-weight="700" fill="#f4f8ff">your request</text>
+<rect x="38" y="148" width="338" height="157" rx="12" fill="#172538"/>
+<text x="52" y="178" font-size="19" font-weight="700" fill="#f4f8ff">Question</text>
+<text x="52" y="203" font-size="16" fill="#c0ccdc">The agent reads your project</text>
+<text x="52" y="224" font-size="16" fill="#c0ccdc">and leaves its files as they are.</text>
+<rect x="52" y="245" width="86" height="42" rx="9" fill="#263a54"/>
+<text x="95.0" y="272.0" font-size="16" font-weight="700" text-anchor="middle" fill="#f4f8ff">Read</text>
+<path d="M143 266.0H159M154 261.0L159 266.0L154 271.0" fill="none" stroke="#8fa3bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="164" y="245" width="86" height="42" rx="9" fill="#6ce2c4"/>
+<text x="207.0" y="272.0" font-size="16" font-weight="700" text-anchor="middle" fill="#0e1726">Answer</text>
+<rect x="38" y="319" width="338" height="157" rx="12" fill="#172538"/>
+<text x="52" y="349" font-size="19" font-weight="700" fill="#f4f8ff">Small change</text>
+<text x="52" y="374" font-size="16" fill="#c0ccdc">Easy to undo and covered</text>
+<text x="52" y="395" font-size="16" fill="#c0ccdc">by existing checks.</text>
+<rect x="52" y="416" width="86" height="42" rx="9" fill="#263a54"/>
+<text x="95.0" y="443.0" font-size="16" font-weight="700" text-anchor="middle" fill="#f4f8ff">Change</text>
+<path d="M143 437.0H159M154 432.0L159 437.0L154 442.0" fill="none" stroke="#8fa3bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="164" y="416" width="86" height="42" rx="9" fill="#263a54" stroke="#6ce2c4" stroke-width="2"/>
+<text x="207.0" y="443.0" font-size="16" font-weight="700" text-anchor="middle" fill="#6ce2c4">Check</text>
+<path d="M255 437.0H271M266 432.0L271 437.0L266 442.0" fill="none" stroke="#8fa3bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="276" y="416" width="86" height="42" rx="9" fill="#6ce2c4"/>
+<text x="319.0" y="443.0" font-size="16" font-weight="700" text-anchor="middle" fill="#0e1726">Complete</text>
+<rect x="38" y="490" width="338" height="291" rx="12" fill="#172538"/>
+<text x="52" y="520" font-size="19" font-weight="700" fill="#f4f8ff">Planned or higher-risk work</text>
+<text x="52" y="545" font-size="16" fill="#c0ccdc">New behavior, several connected parts</text>
+<text x="52" y="566" font-size="16" fill="#c0ccdc">or changes that need extra care.</text>
+<rect x="52" y="587" width="86" height="42" rx="9" fill="#263a54"/>
+<text x="95.0" y="614.0" font-size="16" font-weight="700" text-anchor="middle" fill="#f4f8ff">Plan</text>
+<path d="M143 608.0H159M154 603.0L159 608.0L154 613.0" fill="none" stroke="#8fa3bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="164" y="587" width="86" height="42" rx="9" fill="#172538" stroke="#c0ccdc" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="207.0" y="614.0" font-size="16" font-weight="700" text-anchor="middle" fill="#f4f8ff">Review</text>
+<path d="M255 608.0H271M266 603.0L271 608.0L266 613.0" fill="none" stroke="#8fa3bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="276" y="587" width="86" height="42" rx="9" fill="#263a54"/>
+<text x="319.0" y="614.0" font-size="16" font-weight="700" text-anchor="middle" fill="#f4f8ff">Build</text>
+<path d="M319.0 633V637.0Q319.0 643.0 313.0 643.0H101.0Q95.0 643.0 95.0 649.0V656M90.0 651L95.0 656L100.0 651" fill="none" stroke="#8fa3bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="52" y="661" width="86" height="42" rx="9" fill="#263a54" stroke="#6ce2c4" stroke-width="2"/>
+<text x="95.0" y="688.0" font-size="16" font-weight="700" text-anchor="middle" fill="#6ce2c4">Check</text>
+<path d="M143 682.0H159M154 677.0L159 682.0L154 687.0" fill="none" stroke="#8fa3bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="164" y="661" width="86" height="42" rx="9" fill="#172538" stroke="#c0ccdc" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="207.0" y="688.0" font-size="16" font-weight="700" text-anchor="middle" fill="#f4f8ff">Review</text>
+<path d="M255 682.0H271M266 677.0L271 682.0L266 687.0" fill="none" stroke="#8fa3bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="276" y="661" width="86" height="42" rx="9" fill="#6ce2c4"/>
+<text x="319.0" y="688.0" font-size="16" font-weight="700" text-anchor="middle" fill="#0e1726">Complete</text>
+<rect x="53" y="719" width="24" height="16" rx="4" fill="none" stroke="#c0ccdc" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="88" y="732" font-size="16" fill="#c0ccdc">Independent review when required</text>
+<text x="52" y="759" font-size="16" fill="#c0ccdc">Checks run again after final approval.</text>
+<path d="M20 111.0V506Q20 514 28 514H34M20 172H34M20 343H34M29 167L34 172L29 177M29 338L34 343L29 348M29 509L34 514L29 519" fill="none" stroke="#6ce2c4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="14" y="92" width="132" height="38" rx="19.0" fill="#0e1726" stroke="#6ce2c4" stroke-width="2"/>
+<text x="80.0" y="117.0" font-size="17" font-weight="700" text-anchor="middle" fill="#f4f8ff">Your request</text>
+</svg>

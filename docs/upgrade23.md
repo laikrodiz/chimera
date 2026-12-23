@@ -56,6 +56,6 @@ Do not restart or claim accepted, delivered or canceled tasks. If a task is stil
 
 ## Upgrade
 
-Finish active work before upgrading. Use the [2.3.0 package and upgrade steps](../README.md#upgrade-an-existing-project). After installation, check that `python3 .chimera/chimera.py --version` returns `2.3.0`. Existing settings, knowledge records and completed work stay in place. No new dependency, installation setting, record type or formal tool is required.
+Finish active work before upgrading. Use the [2.3.0 package and upgrade steps](https://github.com/laikrodiz/chimera/blob/v2.3.0/README.md#upgrade-an-existing-project). After installation, check that `python3 .chimera/chimera.py --version` returns `2.3.0`. Existing settings, knowledge records and completed work stay in place. No new dependency, installation setting, record type or formal tool is required.
 
 See the [2.3 validation report](validation23.md) for measurements and limits.

@@ -73,6 +73,8 @@ def _mapping(loader, node, deep=False):
     out = {}
     for key_node, value_node in node.value:
         key = loader.construct_object(key_node, deep=deep)
+        if isinstance(key, (list, dict, set)):
+            raise ChimeraError("YAML keys must be scalar values")
         if key in out:
             raise ChimeraError(f"duplicate YAML key: {key}")
         out[key] = loader.construct_object(value_node, deep=deep)
@@ -435,8 +437,10 @@ def parse(path, raw):
         raise ChimeraError("front matter must be a mapping")
     if not isinstance(meta.get("id"), str) or not ID_RE.fullmatch(meta["id"]):
         raise ChimeraError("id must look like TASK-001 or FEAT-001")
-    if meta.get("type") not in TYPES:
+    if not isinstance(meta.get("type"), str) or meta["type"] not in TYPES:
         raise ChimeraError(f"unknown record type {meta.get('type')!r}")
+    if "status" in meta and not isinstance(meta["status"], str):
+        raise ChimeraError("status must be a string")
     return Record(path, meta, m.group(2).strip(), raw)
 
 
@@ -598,7 +602,7 @@ class Project:
                     as_date(m[key])
                 except ChimeraError as exc:
                     out.append(f"{key}: {exc}")
-        if r.type == "objective" and "stage" in m and m["stage"] not in OUTCOME_STAGES:
+        if r.type == "objective" and "stage" in m and (not is_text(m["stage"]) or m["stage"] not in OUTCOME_STAGES):
             out.append(f"stage must be one of {sorted(OUTCOME_STAGES)}")
         if "context_paths" in m:
             paths = m["context_paths"]
@@ -644,7 +648,7 @@ class Project:
 
     def task_issues(self, t):
         m, out, policy = t.meta, [], self.policy
-        if m.get("mode", "standard") not in MODES:
+        if "mode" in m and (not is_text(m["mode"]) or m["mode"] not in MODES):
             out.append(f"mode must be one of {sorted(MODES)}")
         criteria = m.get("acceptance", [])
         if not isinstance(criteria, list):
@@ -657,7 +661,8 @@ class Project:
             cid = c.get("id")
             if not is_text(cid) or not ID_RE.fullmatch(cid) or cid in seen:
                 out.append(f"criterion id {cid!r} is missing, malformed or duplicated")
-            seen.add(cid)
+            else:
+                seen.add(cid)
             if not is_text(c.get("expect")):
                 out.append(f"{cid}: expect is required")
             src = c.get("source")
@@ -667,10 +672,12 @@ class Project:
                 out.extend(f"{cid}: unknown source {s}" for s in src if s not in self.records)
             method = c.get("method")
             if method == "automated":
-                if c.get("check") not in policy.checks and t.status not in FINISHED:
+                if not is_text(c.get("check")) or (c["check"] not in policy.checks and t.status not in FINISHED):
                     out.append(f"{cid}: check {c.get('check')!r} is not defined in chimera.yml")
-                if ("sensitivity" in c and c["sensitivity"] not in policy.checks
-                        and not (t.status in FINISHED and c["sensitivity"] in policy.archived_checks)):
+                if "sensitivity" in c and not is_text(c["sensitivity"]):
+                    out.append(f"{cid}: sensitivity must name a check")
+                elif ("sensitivity" in c and c["sensitivity"] not in policy.checks
+                      and not (t.status in FINISHED and c["sensitivity"] in policy.archived_checks)):
                     out.append(f"{cid}: sensitivity check {c['sensitivity']!r} is not defined in chimera.yml")
             elif method == "manual":
                 if policy.workflow == "github" and not is_text(c.get("role")):
@@ -693,7 +700,7 @@ class Project:
                 if resolved.get("error"):
                     out.append(resolved["error"])
         who = m.get("claimed_by")
-        if who is not None and policy.principals and who not in policy.principals:
+        if who is not None and policy.principals and (not is_text(who) or who not in policy.principals):
             out.append(f"claimed_by {who!r} is not a known principal")
         if "owns" in m and m["owns"] is not None:
             owns = m["owns"]

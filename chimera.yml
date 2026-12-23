@@ -37,10 +37,12 @@ checks:
     builtin: links
     files: [".agents/skills/chimera/*.md", ".agents/skills/chimera/references/*.md"]
   unit-tests:
+    parallel_safe: true
     command: [python3, -m, unittest, discover, -s, tests, -t, tests]
     covers: ["engine/**", "tools/**", "evals/**", "tests/test_*.py", "tests/helpers.py", ".agents/skills/chimera/**", "chimera.yml"]
     timeout: 600
   adversarial-tests:
+    parallel_safe: true
     command: [python3, -m, unittest, discover, -s, tests/adversarial]
     covers: ["engine/**", "tools/**", "integrations/**", "tests/adversarial/**"]
     timeout: 180

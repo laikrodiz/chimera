@@ -89,7 +89,7 @@ def changed_paths(root, since):
     return sorted(names | set(untracked(root)))
 
 
-def readiness(head, base, task, policy, *, local=False, check_stale_deps=False, files=None):
+def readiness(head, base, task, policy, *, local=False, check_stale_deps=False, files=None, pending=()):
     m, out = task.meta, []
     for key in ("owner", "outcome"):
         if not is_text(m.get(key)):
@@ -115,6 +115,8 @@ def readiness(head, base, task, policy, *, local=False, check_stale_deps=False, 
     snap = files
     for dep in task.links("depends_on"):
         b = base.records.get(dep)
+        if local and b and b.status == "active" and dep in pending:
+            continue  # Preflight only. Recheck after the earlier task has actually finished.
         if not b or b.status not in {"accepted", "delivered"}:
             if local:
                 out.append(f"dependency {dep} is not accepted yet")

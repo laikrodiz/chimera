@@ -57,7 +57,9 @@ Preserve exact limits, units, dates, exceptions, responsible people, escalation 
 - Use `reconciled:` for newly matched rules and for older or protected workflows that require it.
 - Rules, decisions, policies and product records belong to the product owner; components and processes to their maintainer. Propose; the owner approves.
 - Put review dates (`review_by`) on records that depend on outside facts. `chimera due` lists what is due.
-- Keep routine history in tasks and Git. Promote durable facts into their records before closing.
+- Keep one authoritative record per fact. Keep routine history in tasks and Git.
+- If a later instruction changes the current result, [amend the request](cli.md#amend-a-request) and give the Verifier the correction. Never hide unfinished work in a note.
+- For an approved future requirement, record the exact instruction, authority, source, date and trigger in an accepted decision. Link the feature with `related_to`. Verify discovery with `impact FEATURE-ID`. Keep the current contract and history intact. Only set `scope`, `paths` or `supersedes` if the authority intends that effect. Cite the decision as a criterion source when the work starts. A new record can require another review of an undelivered result.
 
 ### Completion
 

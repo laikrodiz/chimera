@@ -198,9 +198,13 @@ def check(root, *, automatic=False, apply=False):
             invoke(source, root, "init", "--upgrade", "--dry-run")
         if remote and workstation.is_file():
             invoke(source, root, "update", "--install")
+        summary = f"Updated to {candidate}. Reload the skill before continuing."
         if local:
-            invoke(source, root, "init", "--upgrade")
-        return f"Updated to {candidate}. Reload the skill before continuing."
+            output = invoke(source, root, "init", "--upgrade")
+            findings = [line for line in output.splitlines() if line.startswith("Documentation migration:")]
+            if findings:
+                summary += " Run doctor to review documentation.\n" + "\n".join(findings[:3])
+        return summary
 
 
 def before_work(root):

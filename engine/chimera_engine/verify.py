@@ -13,15 +13,25 @@ A sensitivity check runs the acceptance test against a known defect (a mutant or
 fixture). Exit status 1 means the defect was caught; 0 means the test is insensitive.
 Checks run with a scrubbed environment: no tokens or credentials unless explicitly listed.
 Built-in checks (builtin.py) run inside the trusted engine instead of as commands.
+
+Local projects may mark a command `parallel_safe: true`. Adjacent marked checks then overlap,
+up to `check_workers` at a time. Every other check runs alone, after everything declared before
+it and before everything declared after it. Overlap is never inferred from `covers`.
 """
 from __future__ import annotations
 
 import copy
+import itertools
+import math
 import os
 import re
 import signal
 import subprocess
+import sys
+import threading
 import time
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -30,7 +40,14 @@ from .records import ChimeraError, digest
 
 SAFE_ENV = ("PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "USER", "LOGNAME",
             "SHELL", "TMPDIR", "SYSTEMROOT", "TERM", "SSL_CERT_FILE")
+HEARTBEAT_SECONDS = 30  # local checks stay silent for this long, then report at this interval
+CANCEL_POLL_SECONDS = 0.25
+REAP_SECONDS = 5  # a descendant that left the process group may hold the output pipe open
 SECRET_NAME = re.compile(r"TOKEN|SECRET|PASSWORD|PASSWD|CREDENTIAL|API_?KEY|PRIVATE", re.I)
+
+
+class Cancelled(BaseException):
+    """The run was abandoned. Never a check result, so nothing may turn it into one."""
 
 
 def scrubbed_env(allow=()):
@@ -77,7 +94,40 @@ def run_builtin(root, spec):
                    "\n".join(messages)[-1500:])
 
 
-def run_once(root, spec, *, inspect_output=None):
+def _kill_tree(proc):
+    """Kill the check's process group and return the output collected so far."""
+    if os.name == "posix":
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+    else:
+        proc.kill()
+    try:
+        return proc.communicate(timeout=REAP_SECONDS)[0]
+    except subprocess.TimeoutExpired as exc:
+        if os.name == "posix":
+            proc.stdout.close()
+        proc.wait()
+        return exc.output or b""
+
+
+def _communicate(proc, deadline, cancel):
+    """Wait for the check, waking regularly to notice cancellation when `cancel` is given."""
+    while True:
+        left = max(0, deadline - time.monotonic())
+        try:
+            return proc.communicate(timeout=left if cancel is None else min(left, CANCEL_POLL_SECONDS))[0]
+        except subprocess.TimeoutExpired:
+            if cancel is not None and cancel.is_set():
+                raise Cancelled() from None
+            if time.monotonic() >= deadline:
+                raise
+
+
+def run_once(root, spec, *, inspect_output=None, cancel=None):
+    if cancel is not None and cancel.is_set():
+        raise Cancelled()
     if "builtin" in spec:
         return run_builtin(root, spec)
     start = time.monotonic()
@@ -88,19 +138,16 @@ def run_once(root, spec, *, inspect_output=None):
     except OSError as exc:
         return Attempt(127, 0.0, "invalid", f"cannot start: {exc}")
     try:
-        out, _ = proc.communicate(timeout=spec.get("timeout", 60))
+        out = _communicate(proc, time.monotonic() + spec.get("timeout", 60), cancel)
         code = proc.returncode
     except subprocess.TimeoutExpired:
-        if os.name == "posix":
-            try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-        else:
-            proc.kill()
-        out, _ = proc.communicate()
+        out = _kill_tree(proc)
         return Attempt(124, round(time.monotonic() - start, 2), "invalid", "timeout",
                        redact(out.decode(errors="replace"))[-1500:])
+    except BaseException:
+        # The check has its own session, so Ctrl-C never reaches it: do not leave it running.
+        _kill_tree(proc)
+        raise
     output = redact(out.decode(errors="replace"))
     if inspect_output is not None:
         inspect_output(output)
@@ -111,9 +158,9 @@ def run_once(root, spec, *, inspect_output=None):
     return Attempt(code, seconds, "pass" if code == 0 else "fail", "", tail)
 
 
-def run_check(root, check_id, spec, *, inspect_output=None):
+def run_check(root, check_id, spec, *, inspect_output=None, cancel=None):
     result = CheckResult(check_id, "invalid")
-    first = run_once(root, spec, inspect_output=inspect_output)
+    first = run_once(root, spec, inspect_output=inspect_output, cancel=cancel)
     result.attempts.append(first)
     if first.kind == "invalid":
         return result
@@ -121,18 +168,140 @@ def run_check(root, check_id, spec, *, inspect_output=None):
         result.state = "passing"
         return result
     for _ in range(spec.get("retries", 0)):
-        result.attempts.append(run_once(root, spec, inspect_output=inspect_output))
+        result.attempts.append(run_once(root, spec, inspect_output=inspect_output, cancel=cancel))
     kinds = {a.kind for a in result.attempts}
     result.state = "flaky" if "pass" in kinds else ("invalid" if kinds == {"invalid"} else "failing")
     return result
 
 
-def run_sensitivity(root, check_id, spec):
+def run_sensitivity(root, check_id, spec, *, cancel=None):
     if "builtin" in spec and not all(builtin.select(root, spec["files"]).values()):
         return CheckResult(check_id, "invalid", [Attempt(2, 0, "invalid", "known-bad sample missing")])
-    attempt = run_once(root, spec)
+    attempt = run_once(root, spec, cancel=cancel)
     state = {0: "insensitive", 1: "sensitive"}.get(attempt.code, "invalid") if attempt.kind != "invalid" else "invalid"
     return CheckResult(check_id, state, [attempt])
+
+
+@dataclass(frozen=True)
+class Item:
+    """One check to run. `label` names it in results, durations and the heartbeat."""
+    check: str
+    spec: dict
+    sensitivity: bool = False
+
+    @property
+    def label(self):
+        return self.check + (" (sensitivity)" if self.sensitivity else "")
+
+    @property
+    def parallel(self):
+        # Specs restored from a start receipt skip Policy validation, so accept only a real `true`.
+        return (not self.sensitivity and "builtin" not in self.spec
+                and "command" in self.spec and self.spec.get("parallel_safe") is True)
+
+    def run(self, root, cancel=None):
+        return (run_sensitivity if self.sensitivity else run_check)(root, self.check, self.spec, cancel=cancel)
+
+
+def cache_key(root, check_id, spec, sensitivity=False):
+    return (str(Path(root).resolve()), check_id, sensitivity, digest(spec))
+
+
+def _start_order(items, durations):
+    """Longest first. A check without a usable duration may be the longest, so it starts first."""
+    def known(item):
+        value = (durations or {}).get(item.label)
+        usable = isinstance(value, (int, float)) and not isinstance(value, bool) and value >= 0
+        return value if usable else math.inf
+    return sorted(items, key=known, reverse=True)
+
+
+def _report(started, now):
+    parts = [f"{item.label} {int(now - since)}s (timeout {item.spec.get('timeout', 60):g}s"
+             + (" per attempt)" if item.spec.get("retries") and not item.sensitivity else ")")
+             for item, since in started if now - since >= HEARTBEAT_SECONDS]
+    if parts and sys.stderr is not None:  # print(file=None) would write to stdout
+        try:
+            print("still running: " + ", ".join(parts), file=sys.stderr, flush=True)
+        except (OSError, ValueError):
+            pass  # a closed stderr must not change a verdict
+
+
+@contextmanager
+def _terminate_checks():
+    """Let normal pool cleanup run on termination. Respect a host's own handler."""
+    if (os.name != "posix" or threading.current_thread() is not threading.main_thread()
+            or signal.getsignal(signal.SIGTERM) != signal.SIG_DFL):
+        yield
+        return
+
+    def stop(signum, frame):
+        raise SystemExit(128 + signum)
+
+    previous = signal.signal(signal.SIGTERM, stop)
+    try:
+        yield
+    finally:
+        signal.signal(signal.SIGTERM, previous)
+
+
+def _run_group(root, items, workers, durations):
+    """Run checks that may overlap. Return results in the order of `items`, or raise and return none."""
+    cancel, waiting, running, done = threading.Event(), _start_order(items, durations), {}, {}
+    beat = time.monotonic() + HEARTBEAT_SECONDS
+    with _terminate_checks(), ThreadPoolExecutor(max_workers=min(workers, len(items))) as pool:
+        try:
+            while waiting or running:
+                while waiting and len(running) < workers:
+                    item = waiting.pop(0)
+                    running[pool.submit(item.run, root, cancel)] = (item, time.monotonic())
+                finished, _ = wait(running, max(0, beat - time.monotonic()), FIRST_COMPLETED)
+                for future in finished:
+                    done[id(running.pop(future)[0])] = future.result()
+                now = time.monotonic()
+                if now >= beat:
+                    _report(running.values(), now)
+                    beat = now + HEARTBEAT_SECONDS
+        except BaseException:
+            cancel.set()  # each worker kills its own process tree; the pool then waits for them
+            raise
+    return [done[id(item)] for item in items]
+
+
+def _run_items(root, items, cache, policy, durations=None):
+    """Run every item missing from `cache`. Only this thread writes to `cache`."""
+    # Protected platform gates keep their serial, silent behavior.
+    local = policy.workflow == "local"
+    # Form groups before filtering duplicates. A previously completed serial step
+    # still separates the groups on either side of it.
+    for parallel, group in itertools.groupby(items, key=lambda item: local and policy.check_workers > 1 and item.parallel):
+        todo = {}
+        for item in group:
+            key = cache_key(root, item.check, item.spec, item.sensitivity)
+            if key not in cache:
+                todo.setdefault(key, item)
+        if not todo:
+            continue
+        if parallel:
+            results = _run_group(root, list(todo.values()), policy.check_workers, durations)
+            for key, result in zip(todo, results):
+                cache[key] = result
+        else:
+            for key, item in todo.items():
+                # Built-ins use context-local state and stay on this thread.
+                cache[key] = (_run_group(root, [item], 1, None)[0] if local and "builtin" not in item.spec
+                              else item.run(root))
+
+
+def run_required(root, policy, names, shared_cache, *, durations=None):
+    """Run the named project checks once, into `shared_cache`; return {name: CheckResult} in order.
+
+    Undefined names are skipped: the caller reports them. `durations` maps a check name to its
+    previous seconds and affects only the start order.
+    """
+    names = [n for n in names if n in policy.checks]
+    _run_items(root, [Item(n, policy.checks[n]) for n in names], shared_cache, policy, durations)
+    return {n: copy.deepcopy(shared_cache[cache_key(root, n, policy.checks[n])]) for n in names}
 
 
 @dataclass
@@ -153,12 +322,20 @@ def critical_sources(project, criterion):
     return [s for s in sources if project.get(s).meta.get("critical") is True]
 
 
-def verify_task(project, task_id, run_root=None, shared_cache=None):
+def verify_task(project, task_id, run_root=None, shared_cache=None, durations=None):
     """Run every automated criterion of a task under `project.policy` and judge the outcome."""
     policy, task = project.policy, project.task(task_id)
     root = run_root or project.root
     v = TaskVerification(task_id)
     cache = {}
+    shared = {} if shared_cache is None else shared_cache
+    criteria = [c for c in task.meta.get("acceptance", []) or []
+                if isinstance(c, dict) and c.get("method") == "automated"]
+    # Run everything first, in criterion order, then judge the results one by one below.
+    wanted = [pair for c in criteria for pair in
+              [(c.get("check"), False)] + ([(c["sensitivity"], True)] if c.get("sensitivity") else [])]
+    _run_items(root, [Item(name, policy.checks[name], sensitivity) for name, sensitivity in wanted
+                      if policy.checks.get(name) is not None], shared, policy, durations)
 
     def run(check_id, sensitivity=False):
         key = (check_id, sensitivity)
@@ -167,14 +344,7 @@ def verify_task(project, task_id, run_root=None, shared_cache=None):
             if spec is None:
                 cache[key] = CheckResult(check_id, "missing")
             else:
-                shared_key = (str(Path(root).resolve()), check_id, sensitivity, digest(spec))
-                if shared_cache is not None and shared_key in shared_cache:
-                    raw_res = copy.deepcopy(shared_cache[shared_key])
-                else:
-                    raw_res = (run_sensitivity if sensitivity else run_check)(root, check_id, spec)
-                    if shared_cache is not None:
-                        shared_cache[shared_key] = copy.deepcopy(raw_res)
-                cache[key] = raw_res
+                cache[key] = copy.deepcopy(shared[cache_key(root, check_id, spec, sensitivity)])
                 if not sensitivity and cache[key].state in {"flaky", "invalid"}:
                     waiver, expired = policy.waiver(check_id, task_id, project.today)
                     if waiver and not expired:
@@ -182,9 +352,7 @@ def verify_task(project, task_id, run_root=None, shared_cache=None):
             v.results[f"{check_id}{' (sensitivity)' if sensitivity else ''}"] = cache[key].as_dict()
         return cache[key]
 
-    for c in task.meta.get("acceptance", []) or []:
-        if not isinstance(c, dict) or c.get("method") != "automated":
-            continue
+    for c in criteria:
         cid, r = c.get("id"), run(c.get("check"))
         if r.state == "missing":
             v.problems.append(f"{cid}: check {c.get('check')} is not defined in the protected policy")

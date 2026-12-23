@@ -134,6 +134,10 @@ class Policy:
         if isinstance(raw_max, bool) or not isinstance(raw_max, int) or raw_max <= 0:
             raise ChimeraError("chimera.yml: context.max_chars must be a positive integer")
         self.max_chars = raw_max
+        workers = data.get("check_workers", 4)
+        if isinstance(workers, bool) or not isinstance(workers, int) or not 1 <= workers <= 8:
+            raise ChimeraError("chimera.yml: check_workers must be an integer from 1 to 8")
+        self.check_workers = workers
         self._validate()
         self.checks = {name: builtin.resolve(spec, self.checks) for name, spec in self.checks.items()}
 
@@ -203,6 +207,11 @@ class Policy:
                 raise ChimeraError(f"chimera.yml: check {name} timeout must be positive")
             if not isinstance(retries, int) or isinstance(retries, bool) or not 0 <= retries <= 5:
                 raise ChimeraError(f"chimera.yml: check {name} retries must be 0..5")
+            safe = check.get("parallel_safe", False)
+            if not isinstance(safe, bool):
+                raise ChimeraError(f"chimera.yml: check {name} parallel_safe must be true or false")
+            if safe and ("command" not in check or "builtin" in check or "against" in check):
+                raise ChimeraError(f"chimera.yml: check {name} parallel_safe applies only to command checks")
             env = check.get("env", [])
             if not isinstance(env, list) or not all(is_text(v) for v in env):
                 raise ChimeraError(f"chimera.yml: check {name} env must list variable names to pass through")

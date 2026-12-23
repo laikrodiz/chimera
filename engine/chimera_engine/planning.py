@@ -122,6 +122,29 @@ def amend(project, args, request):
         set_field(project.root / task.path, "status", "cancelled")
 
 
+def ancestors(project, task):
+    seen, todo = set(), task.links("depends_on")
+    while todo:
+        key = todo.pop()
+        if key not in seen:
+            seen.add(key)
+            todo.extend(project.task(key).links("depends_on"))
+    return seen
+
+
+def finish_order(project, ids):
+    """Honor dependencies, even when the caller uses plan order after a failed run."""
+    waiting = {tid: ancestors(project, project.task(tid)) for tid in ids}
+    while waiting:
+        for tid, dependencies in waiting.items():
+            if dependencies.isdisjoint(waiting):
+                break
+        else:
+            raise ChimeraError("cannot finish tasks with a dependency cycle")
+        del waiting[tid]
+        yield tid
+
+
 def plan(project, args, request, *, amendments=None, retain=None):
     if project.policy.workflow != "local":
         raise ChimeraError("plan is local only. Use the protected GitHub readiness gate.")
@@ -241,16 +264,7 @@ def plan(project, args, request, *, amendments=None, retain=None):
                 errors.append("use a command to test the combined software behavior")
 
     # Shared files are fine in an ordered chain, including transitive dependencies.
-    def ancestors(task):
-        seen, todo = set(), task.links("depends_on")
-        while todo:
-            key = todo.pop()
-            if key not in seen:
-                seen.add(key)
-                todo.extend(project.task(key).links("depends_on"))
-        return seen
-
-    deps = {t.id: ancestors(t) for t in tasks}
+    deps = {t.id: ancestors(project, t) for t in tasks}
     for i, task in enumerate(tasks):
         for other in tasks[:i]:
             if (

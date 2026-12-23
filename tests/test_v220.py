@@ -454,7 +454,13 @@ class Installer(unittest.TestCase):
                 self.assertIn("postponed", updates.check(project, automatic=True))
                 self.assertFalse(get.called)
                 hold.unlink()
-                self.assertIn(newer, updates.check(project, automatic=True))
+                record = project / "knowledge" / "C-OLD.md"
+                record.write_text("---\nid: C-OLD\ntitle: Old\nsummary: Old path\ntype: component\n"
+                                  "status: active\npaths: [src/gone.py]\n---\n")
+                summary = updates.check(project, automatic=True)
+                self.assertIn(newer, summary)
+                self.assertIn("doctor", summary)
+                self.assertIn("C-OLD", summary)
                 self.assertEqual(install.installed(project), newer)
                 self.assertEqual(json.loads((updates.shared()/install.MANIFEST).read_text())["version"], newer)
                 self.assertEqual(get.call_count, 1)

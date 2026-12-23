@@ -578,8 +578,9 @@ def _print_run_board(project):
     run_task_ids = set((run or {}).get("tasks", {}))
     if local:
         snap = working_files(project)
-        status_cache = {t.id: finish_status(project, t, files=snap) for t in tasks
-                        if t.status != "delivered" or t.id in run_task_ids}
+        candidates = [t for t in tasks if t.status != "delivered" or t.id in run_task_ids]
+        issues = project.issues() if candidates else None
+        status_cache = {t.id: finish_status(project, t, files=snap, issues=issues) for t in candidates}
         requests = {}
         for t in tasks:
             if t.id not in status_cache:
@@ -1178,12 +1179,12 @@ def cmd_doctor(root, today=None, storage=False):
     if storage:
         health.storage(project)
     rec_errors, rec_warnings = project.issues()
-    if not rec_errors:
-        from . import documentation
-        for message in health.diagnostics(project):
-            warn(message)
-        for message in documentation.diagnostics(project):
-            warn(message)
+    from . import documentation
+    # Keep independent diagnostics available during a migration with invalid records.
+    for message in documentation.diagnostics(project):
+        warn(message)
+    for message in health.diagnostics(project, check_context=not rec_errors):
+        warn(message)
     for w in rec_warnings:
         warn(f"record: {w}")
     for e in rec_errors:
@@ -1364,6 +1365,12 @@ def cmd_init(root, args):
         skills_root = args.skills_root if args.skills_root is not None else policy.skills_root
         if policy.workflow == "local" and "planning" not in policy.data:
             print("This policy predates 1.5. Add planning: required to chimera.yml to require plans for new tasks.")
+        from . import documentation
+        project = Project(root, policy=policy)
+        for name in sorted(project.broken):
+            print(f"Documentation migration: repair {name} and run doctor.")
+        for message in documentation.diagnostics(project):
+            print("Documentation migration: " + message)
         all_changes = _bootstrap_runtime(root, skills_root, upgrade=True, preview=args.dry_run)
         if args.dry_run:
             print("Upgrade preview · " + (", ".join(all_changes) or "already up to date"))
@@ -2002,6 +2009,9 @@ def main(argv=None):
         elif args.command == "codeowners":
             return cmd_codeowners(project, args)
         return 0
+    except KeyboardInterrupt:
+        print(f"{args.command} interrupted. Check status before continuing.", file=sys.stderr)
+        return 130
     except (ChimeraError, OSError, ValueError) as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
         return 2

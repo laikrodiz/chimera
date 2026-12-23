@@ -34,6 +34,7 @@ The intended revision is integrated with required evidence and coherent project 
 
 **Release** — Deploy, publish, roll out, launch or hand over an accepted deliverable and verify it actually reached the people who use it, with a recovery path.
 
+- Run `doctor` and review affected business records, ownership, path changes and unresolved contradictions. Preserve history. Separate unrelated maintenance from release blockers.
 - Confirm release scope, target, prerequisites and owner. Run [operate/readiness](operate.md#readiness) first for a first or significant release.
 - Define recovery or rollback, relevant migration order, and observable failure signals before consequential changes.
 - Include configuration, data, provider dependencies, human readiness, training, and operating instructions needed for real use.

@@ -113,6 +113,11 @@ class LeanExecution(unittest.TestCase):
         pending = self.cli("finish", "T-A", "T-B", ok=False)
         self.assertIn("AC-1", pending)
         self.decide("result", who="Birch")
+        # A previous run can be slower even when every check returns identical evidence.
+        path = self.root / ".chimera/local/work/T-A/finish.json"
+        previous = json.loads(path.read_text())
+        previous["checks"]["no-placeholders"]["attempts"][0]["seconds"] = 123
+        path.write_text(json.dumps(previous))
         done = self.cli("finish", "T-A", "T-B")
         self.assertIn("REQUEST VERIFIED", done)
         self.assertNotIn("AC-1", done)
@@ -120,6 +125,12 @@ class LeanExecution(unittest.TestCase):
             self.assertIn(tid + "/finish.json", done)
             proof = json.loads((self.root / f".chimera/local/work/{tid}/finish.json").read_text())
             self.assertEqual(proof["checks"]["AC-1"]["state"], "passing")
+        current = json.loads(path.read_text())
+        attempt = current["checks"]["no-placeholders"]["attempts"][0]
+        self.assertNotEqual(attempt["seconds"], 123)
+        attempt["tail"] = "different output"
+        path.write_text(json.dumps(current))
+        self.assertIn("AC-1", self.cli("finish", "T-A", "T-B"))
         self.put("deliverables/b.md", "Book tomorrow.")
         changed = self.cli("finish", "T-A", "T-B", ok=False)
         self.assertIn("AC-1", changed)

@@ -64,7 +64,7 @@ Keep the previous plan. Stop workers first. Preserve any edits separately and re
 
 ## Documentation evidence
 
-Run `doctor` to find obsolete component paths and gaps. Set `coverage.component_paths` to a list such as `["src/**"]` in `chimera.yml` to require active component mappings for changed files in those paths at local finish. Correct mappings before giving reasons for unchanged text.
+Run `doctor` to find obsolete component paths and gaps. If a change removes the last file for a component path, correct or remove that path. An explanation alone cannot repair the mapping. Set `coverage.component_paths` to a list such as `["src/**"]` in `chimera.yml` to require active component mappings for changed files in those paths at local finish. Correct mappings before giving reasons for unchanged text.
 
 For planned work, update affected descriptions before finish. Check the changed lines in `finish`. For full context compare the original descriptions in the private `plan.json` with the current records. Never rewrite a locked source to fit the result. If the source requirements change, amend. For unchanged descriptions, pipe a JSON object into `reconcile TASK-ID`. Include each unchanged affected record and a reason, for example `{"ARCH-001":"The column order and encoding are unchanged.","FEAT-001":"Export still includes only published titles."}`. Run finish again. Repeat after relevant edits. A review of a newly matched rule still uses `reconciled:`.
 
@@ -85,6 +85,8 @@ Start with `doctor`. Use `doctor --storage` for a read-only inventory. Keep loca
 Use `update` for local versions and policy. `update --check` checks the published stable release. `update --mode pinned|notify|auto` sets a workstation preference only on explicit request. Projects can opt out with `updates: pinned`. Never migrate during read-only work. On authorized maintenance, preview `init --upgrade --dry-run` with the new package. Preserve custom edits and wait for pending work. Use `init --upgrade` from the external package or `update --apply` for an eligible release. For interrupted upgrades use `init --recover` from a complete package after the installer stops. Reload the local skill and run `doctor`. A version upgrade does not authorize product edits or policy changes.
 
 ## Local completion
+
+Check the whole named set before running expensive commands. Resolve preflight blockers together. A skipped command supplies no new evidence. If a check recovers on unchanged measured inputs, inspect the instability warning before approval. Keep the final combined run after approval.
 
 | Command | Behavior |
 |---|---|
@@ -147,5 +149,7 @@ Locally, `CHIMERA_PRINCIPAL=builder-bot CHIMERA_SIMULATED_APPROVALS=verifier-bot
 ## chimera.yml
 
 The protected policy. Key sections: `principals` (login → kind, roles), `authority` (path classes → role), `contract_role`, `acceptance` (per mode: `reviews`, `human_role`, `author_may_fill` for solo work), `acceptance_tests`, `artifacts.exclude`, `environment` (lockfiles and tool versions), `checks` (`command` argv, or `builtin`/`against`; timeout, retries, env allowlist), `always` (checks run on every change), `waivers` (check, reason, approved_by, expires), `context.max_chars`.
+
+Local tests run in order unless the project marks adjacent independent commands with `parallel_safe: true`. The top-level `check_workers` limit defaults to 4. Set it to 1 for serial execution. Use isolated inputs and outputs. Keep shared databases, builds and their consumers, graphics and timing checks serial. Count workers inside each test runner when setting the limit. No extra agents are needed.
 
 Group progress by request. A draft or prepared brief does not mean work started. For planned work, report the full request verdict, including any pending review, even when individual tasks passed.

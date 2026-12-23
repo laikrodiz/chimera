@@ -16,11 +16,39 @@ def breadth(task):
     ) >= 2
 
 
-def diagnostics(project):
+def launchers(project):
+    """An ignored launcher can silently select a different local toolchain."""
+    if project.policy.environment.get("commands") or not project.source.git:
+        return
+    from .fingerprint import _executable
+
+    candidates = {}
+    for key, spec in project.policy.checks.items():
+        if cmd := spec.get("command"):
+            path = _executable(project.root, cmd)
+            if path.is_relative_to(project.root) and path.is_file():
+                candidates.setdefault(path.relative_to(project.root).as_posix(), key)
+    if candidates:
+        visible = set(project.source.files(["."]))
+        for path, key in candidates.items():
+            if path not in visible:
+                yield f"{key}: ignored launcher {path}. Declare its tool version in environment.commands."
+
+
+def diagnostics(project, *, check_context=True):
+    yield from launchers(project)
     missing = {}
     for key, spec in project.policy.checks.items():
         cmd = spec.get("command", [])
-        for arg in cmd[:2]:
+        # Recognize simple interpreter flags without treating inline program text as a path.
+        args = [cmd[0]] if cmd else []
+        for arg in cmd[1:]:
+            if arg in {"-c", "-e", "-m", "--eval"}:
+                break
+            if not arg.startswith("-"):
+                args.append(arg)
+                break
+        for arg in args:
             if (not arg.startswith("-") and not Path(arg).is_absolute() and "/" in arg
                     and ".." not in Path(arg).parts and not any(c.isspace() for c in arg)
                     and Path(arg).suffix in {".js", ".cjs", ".mjs", ".py", ".sh", ".rb", ".ts", ".ps1"}
@@ -35,6 +63,8 @@ def diagnostics(project):
         if required:
             yield "Missing scripts required by always: " + ", ".join(required)
         for t in tasks:
+            if not check_context and project.record_issues(t):
+                continue
             blocked = sorted(set(task_checks(t)).intersection(missing))
             if t.status not in FINISHED and blocked:
                 yield f"{t.id}: resolve open check references before archiving: " + ", ".join(blocked)
@@ -49,7 +79,7 @@ def diagnostics(project):
             yield f"{task.id}: broad ownership. Check for independently testable outcomes."
         if task.status == "proposed" and finished.intersection(task.links("implements")):
             yield f"{task.id}: proposal shares an implementation with completed work. Check roadmap links."
-        if task.is_draft and project.record_issues(task):
+        if not check_context or (task.is_draft and project.record_issues(task)):
             continue
         text, code = render(project, task.id)
         if code:

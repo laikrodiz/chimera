@@ -9,7 +9,7 @@ import re
 import sys
 from pathlib import Path, PurePosixPath
 
-from .verify import redact, run_check
+from .verify import critical_sources, redact, run_check
 from .fingerprint import task_checks
 
 from . import local_work as work
@@ -102,6 +102,9 @@ def requirements(project, tasks, routes, requested, task_risks, errors):
     for task in tasks:
         local = set()
         for c in task.meta["acceptance"]:
+            if c["method"] == "automated" and not c.get("sensitivity"):
+                if critical := critical_sources(project, c):
+                    errors.append(f"{task.id}/{c['id']}: add a sensitivity check for " + ", ".join(critical))
             keys = c.get("proves", [])
             if not isinstance(keys, list) or not all(is_text(k) for k in keys):
                 errors.append(f"{task.id}: proves must list evidence names")
@@ -185,9 +188,12 @@ def current_reports(project, data, files, statuses=None, *, probes=None):
     """A combined result needs every member and the actual passing integration check."""
     reports = {}
     integration = data["integration"]
+    issues = None if statuses and data["tasks"].keys() <= statuses.keys() else project.issues()
     for tid in data["tasks"]:
         task = project.task(tid)
-        report, fresh = (statuses or {}).get(tid) or work.finish_status(project, task, files=files, probes=probes)
+        report, fresh = (statuses or {}).get(tid) or work.finish_status(
+            project, task, files=files, probes=probes, issues=issues
+        )
         expected = {"always/" + integration: "passing"} if integration else {}
         if "sequence" in data.get("task_risks", {}).get(tid, []):
             for c in sequence_criteria(task):
@@ -224,6 +230,8 @@ def revision(project, data, stage, *, files=None, reports=None, statuses=None, p
     observations = {}
     for tid, report in current.items():
         observations[tid] = report.get("observations")
+        if report.get("unstable"):
+            observations[tid] = [observations[tid], report["unstable"]]
         if report.get("documentation"):
             observations[tid] = [observations[tid], report["documentation"]]
         if report.get("restored"):
@@ -343,6 +351,8 @@ def inspection(project, tasks, data, reports, tests, scoped):
         if report.get("restored"):
             from .regression import proof
             summary["proof"] = proof(report["restored"])
+        if report.get("unstable"):
+            summary["unstable"] = report["unstable"]
         if report.get("documentation"):
             docs = report["documentation"]
             records.update(docs["descriptions"])

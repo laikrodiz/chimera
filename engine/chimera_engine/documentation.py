@@ -20,10 +20,13 @@ def unmapped(project, names, patterns):
 
 def diagnostics(project):
     for r in project.records.values():
-        if (r.type in {"policy", "rule", "decision"} and project.is_current(r)
-                and len(r.links("risks")) > 1
-                and ("global" in r.links("scope") or any("*" in p for p in r.links("paths")))):
-            yield f"{r.id}: all listed risks apply across this scope. Check whether risk_paths fits the policy."
+        if r.type not in {"policy", "rule", "decision"} or len(r.links("risks")) < 2:
+            continue
+        try:
+            if project.is_current(r) and ("global" in r.links("scope") or any("*" in p for p in r.links("paths"))):
+                yield f"{r.id}: all listed risks apply across this scope. Check whether risk_paths fits the policy."
+        except ChimeraError:
+            continue  # issues() already reports invalid lineages.
     records = components(project)
     patterns = project.policy.component_paths
     if not records and not patterns:
@@ -44,6 +47,25 @@ def diagnostics(project):
         examples = [next(p for p in missing if "/".join(p.split("/")[:2]) == key)
                     for key, _ in areas.most_common(5)]
         yield f"{len(missing)} files without a component path: " + ", ".join(examples)
+
+
+def path_changes(project, before, files, changed):
+    """Only deletions in this task can retire a previously populated path."""
+    removed = (changed & before.keys()) - files.keys()
+    if removed:
+        for record in components(project):
+            for pattern in record.links("paths"):
+                if any(matches(p, [pattern]) for p in removed) and not any(matches(p, [pattern]) for p in files):
+                    yield f"{record.id}: component path lost its last file: {pattern}. Update or remove the path."
+
+
+def new_unmapped(project, before, files, changed):
+    policy = project.policy
+    if policy.component_paths or not policy.code_requires_command_check or not components(project):
+        return []
+    added = (changed & files.keys()) - before.keys()
+    patterns = [p for spec in policy.checks.values() for p in spec.get("covers", []) if p not in {"*", "**"}]
+    return unmapped(project, added - work.test_paths(policy, added), patterns)
 
 
 def snapshot(project, tasks):

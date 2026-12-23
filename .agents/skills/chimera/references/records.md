@@ -48,9 +48,13 @@ On rules, policies and decisions, `risks: [security]` applies wherever the recor
 
 For a decision that applies only to part of a feature, use `context_paths: ["src/editor/**"]`. This can omit an indirectly linked decision with no further obligations outside those paths. Direct requirements, global rules, risk and critical decisions stay in full. Avoid broad links to unrelated history. Keep older contracts for compatibility tests.
 
+## Action and resource rules
+
+Use `chimera_actions: [publish]` or `chimera_resources: [invoices]` on a task and the applicable rule, policy or decision. Matching any exact name selects the current record and its requirements. Use `impact --action publish --resource invoices` for discovery. Names add requirements to explicit links and file rules. They cannot exclude a match. Keep mandatory protection on stable paths or global scope when an action may go undeclared. Active work must retain its approved scope.
+
 ## Tasks
 
-Local mode saves contract fields at `start`. GitHub mode protects them at `ready`. Contract fields include `outcome`, `mode`, `acceptance`, `out_of_scope`, `constrained_by`, `governed_by`, `implements`, `depends_on`, `owns` (optional list of path/glob patterns that scope parallel writes, local evidence, revision hashes, and drift checks).
+Local mode saves contract fields at `start`. GitHub mode protects them at `ready`. Contract fields include `outcome`, `mode`, `acceptance`, `out_of_scope`, `constrained_by`, `governed_by`, `implements`, `depends_on`, `chimera_actions`, `chimera_resources`, `owns` (optional list of path/glob patterns that scope parallel writes, local evidence, revision hashes, and drift checks).
 
 Local plans also lock `skills`. Outside that restriction, free fields include `status`, `claimed_by`, `progress`, `reconciled`, `delivery`, `skills`, and the Markdown body.
 

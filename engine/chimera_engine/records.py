@@ -410,7 +410,8 @@ class Record:
         return [v for v in value if isinstance(v, str)] if isinstance(value, list) else []
 
     def contract(self, *, include_owns=True):
-        fields = CONTRACT_FIELDS + (("supersedes",) if "supersedes" in self.meta else ())
+        # Absent optional fields must keep the original contract digest.
+        fields = CONTRACT_FIELDS + tuple(k for k in ("supersedes", "chimera_actions", "chimera_resources") if k in self.meta)
         return {k: self.meta.get(k) for k in fields if include_owns or k != "owns"}
 
     def section(self, title):
@@ -590,6 +591,12 @@ class Project:
                     out.append(f"supersedes requires a previous {r.type} ({ref})")
                 elif link in LINK_TARGETS and target.type not in LINK_TARGETS[link]:
                     out.append(f"{link} cannot point to a {target.type} ({ref})")
+        if ((r.type in {"rule", "policy", "decision"} and r.status not in {"rejected", "retired"})
+                or (r.type == "task" and r.status not in FINISHED)):
+            for field in ("chimera_actions", "chimera_resources"):
+                if field in m and (not isinstance(m[field], list) or not m[field]
+                                   or not all(is_text(v) and v == v.strip() for v in m[field])):
+                    out.append(f"{field} must be a nonempty list of exact names")
         if r.type in {"rule", "policy", "decision"} and r.status in {"active", "accepted"}:
             for key in ("authority", "source"):
                 if not is_text(m.get(key)):
@@ -692,6 +699,8 @@ class Project:
             else:
                 out.append(f"{cid}: method must be automated or manual")
         skills = m.get("skills", [])
+        if skills is not None and not isinstance(skills, list) and t.status not in FINISHED:
+            out.append("skills must be a list of routes")
         for route in skills if isinstance(skills, list) else []:
             if not isinstance(route, str) or not re.fullmatch(r"[a-z][a-z0-9-]*/[a-z][a-z0-9-]*", route):
                 out.append(f"invalid skill route {route!r}")
@@ -755,6 +764,19 @@ def find_drift(project, changed, reconciled=()):
     return messages
 
 
+def matching_topics(project, actions, resources):
+    """Add current obligations selected by explicit task intent, even outside known paths."""
+    if not actions and not resources:
+        return
+    for r in project.records.values():
+        if r.type not in {"rule", "policy", "decision"}:
+            continue
+        hits = [f"{kind} {key}" for kind, terms in (("action", actions), ("resource", resources))
+                for key in r.links("chimera_" + kind + "s") if key in terms]
+        if hits and project.is_current(r):
+            yield r, hits
+
+
 def path_matching_rules(project, items, *, is_patterns=False):
     """Return active current rule/policy/decision records whose paths: match files or overlap patterns.
 
@@ -788,11 +810,15 @@ def path_matching_rules(project, items, *, is_patterns=False):
     return [(project.records[rid], sorted(matched)) for rid, matched in sorted(hits_by_id.items())]
 
 
-def find_rule_drift(project, changed, covered_ids=(), reconciled=()):
-    """Return (record, matched_files) for active path-scoped rules hit by changed files outside covered/reconciled."""
+def find_rule_drift(project, changed, covered_ids=(), reconciled=(), *, task=None):
+    """Report new obligations outside the start record and explicit reconciliation."""
     covered = set(covered_ids) | set(reconciled)
+    hits = path_matching_rules(project, sorted(changed), is_patterns=False)
+    if task:
+        hits.extend(matching_topics(project, task.links("chimera_actions"), task.links("chimera_resources")))
     out = []
-    for rec, matched in path_matching_rules(project, sorted(changed), is_patterns=False):
+    for rec, matched in hits:
         if rec.id not in covered:
             out.append((rec, matched))
+            covered.add(rec.id)
     return out

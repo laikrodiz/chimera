@@ -37,6 +37,8 @@ Use `ready` with this request’s IDs. Respect dependencies, slot limits and use
 
 ### Cancellation and recovery
 
+For a changed request, preview the [amendment](cli.md#amend-a-request). Pause workers under Revise and Recheck. Keep independent copies running. Collect only after required plan approval. Never collect a retired assignment.
+
 - Historical task status (`active`, `ready`) never authorizes automatic resumption after a reset or interruption. Run `python3 .chimera/chimera.py status` and inspect actual working-tree files and worktrees first.
 - When cancelling a subagent or run, confirm the underlying command or background process actually stopped. Late results from a cancelled worker cannot restore cancelled authority.
 - Preserve dirty, disputed, or unverified worktrees until Lead inspects them.

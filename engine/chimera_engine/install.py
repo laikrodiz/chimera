@@ -169,6 +169,39 @@ def faults(root):
             yield f"missing or modified bundled file: {name}"
 
 
+def verified_upgrade(root, before, current):
+    """Match the prior checker to both sides of the last managed upgrade."""
+    from zipfile import BadZipFile, ZipFile
+
+    def stamp(raw):
+        return raw.partition(":")[2]
+
+    try:
+        journal = target(root, PENDING).with_name("upgrade.previous.zip")
+        if journal.is_symlink() or installed(root) != VERSION or any(faults(root)):
+            return False
+        with ZipFile(journal) as z:
+            original = z.read("old/" + MANIFEST)
+            if (stamp(before[MANIFEST]) != digest(original)
+                    or version(json.loads(original)["version"]) >= version(VERSION)):
+                return False
+            changes = json.loads(z.read("index"))
+            for name in set(before) | set(current):
+                if before.get(name) == current.get(name):
+                    continue
+                mode, expected = changes[name]
+                if stamp(current[name]) != expected:
+                    return False
+                if mode is None:
+                    if name in before:
+                        return False
+                elif (before[name] != current[name].partition(":")[0] + ":" + digest(z.read("old/" + name))):
+                    return False
+        return True
+    except (OSError, KeyError, ValueError, TypeError, BadZipFile, ChimeraError):
+        return False
+
+
 def busy(root):
     from . import planning, parallel_run
     project = Project(root)

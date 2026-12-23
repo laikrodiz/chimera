@@ -125,6 +125,8 @@ def storage(project):
                 key = "/".join(parts[:3])
                 task = project.records.get(parts[1])
                 key += " · " + (task.status if task else "unlinked")
+            elif parts[0] == "amendments":
+                key = "amendment history and retired worker copies"
             elif parts[0].startswith("upgrade."):
                 key = "upgrade recovery copies"
             elif parts[0] == "work":

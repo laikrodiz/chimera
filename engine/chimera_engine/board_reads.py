@@ -1,0 +1,82 @@
+"""Reuse unchanged reads while rendering one read-only local status board.
+
+Nothing here survives the board, reaches disk or holds a verdict. Only parsed JSON, one file
+listing and its pattern matches are kept. Every other command reads directly.
+"""
+from __future__ import annotations
+
+import time
+from contextlib import contextmanager
+from contextvars import ContextVar
+from pathlib import Path
+
+from .records import ChimeraError, WorkTree, matches
+
+# A file changed this recently could change again without new metadata on a coarse clock.
+SETTLED_NS = 2_000_000_000
+_active = ContextVar("board_reads", default=None)
+
+
+def visible(root):
+    """Files a check may select, listed afresh."""
+    tree = WorkTree(root)
+    every = tree.files(["."]) if tree.git else tree.files([""])
+    return [f for f in every if not f.startswith(".chimera/")]
+
+
+def _state(path):
+    try:
+        s = path.stat()
+    except OSError:
+        return None
+    return s.st_dev, s.st_ino, s.st_size, s.st_mtime_ns, s.st_ctime_ns
+
+
+class BoardReads:
+    def __init__(self, root):
+        self.root = Path(root).resolve()
+        self._json = {}
+        self._files = None
+        self._selected = {}
+
+    def load(self, path, parse):
+        """Return the parsed file. Callers share the value and must not change it."""
+        now, state = time.time_ns(), _state(path)
+        known = self._json.get(path)
+        if state is not None and known is not None and known[0] == state:
+            return known[1]
+        self._json.pop(path, None)
+        value = parse(path)
+        if state is not None and now - max(state[3:]) > SETTLED_NS and _state(path) == state:
+            self._json[path] = state, value
+        return value
+
+    def select(self, patterns):
+        if self._files is None:
+            self._files = visible(self.root)
+        for p in patterns:
+            if p not in self._selected:
+                self._selected[p] = sorted(f for f in self._files if matches(f, [p]))
+        return {p: list(self._selected[p]) for p in patterns}
+
+    def unchanged(self):
+        """False when the reused listing no longer describes the project."""
+        try:
+            return self._files is None or visible(self.root) == self._files
+        except (ChimeraError, OSError, ValueError):
+            return False
+
+
+def active(root=None):
+    """The current board's reads, only for its own root when one is given."""
+    reads = _active.get()
+    return reads if reads is None or root is None or Path(root).resolve() == reads.root else None
+
+
+@contextmanager
+def reuse_reads(reads):
+    token = _active.set(reads)
+    try:
+        yield
+    finally:
+        _active.reset(token)

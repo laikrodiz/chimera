@@ -21,6 +21,11 @@ from .records import (
 from .routes import RIGOROUS, ROUTES, SKILL_ROUTES
 
 
+def contract_key(task):
+    """Distinguish a newly applicable rule from a direct edit to a locked task."""
+    return digest([task.contract(), task.meta.get("skills")])
+
+
 def signature(project, task):
     records = {
         key: project.get(key).raw
@@ -69,6 +74,27 @@ def path(project, tid):
     return work.state_dir(project) / tid / "plan.json"
 
 
+def history(project, old, args, request):
+    rejected = {}
+    for stage in ("plan", "result"):
+        verdict = review.location(project, old, stage)
+        if verdict.exists():
+            decision = work.load(verdict)
+            if decision.get("approved") is False:
+                rejected[stage] = decision["findings"]
+    return [
+        *old.get("amendments", []),
+        dict(
+            reason=args.reason,
+            rejected=rejected,
+            previous=old["request"],
+            tasks=list(old["tasks"]),
+            superseded=list(args.supersede),
+            correction=request.splitlines(),
+        ),
+    ]
+
+
 def amend(project, args, request):
     """Validate a replacement before retiring the prior plan. No rebasing edited files."""
     project.task(args.previous)
@@ -91,33 +117,16 @@ def amend(project, args, request):
             raise ChimeraError("preserve work separately and restore the old scoped files before amending")
     lines = [text for i, text in enumerate(old["request"], 1) if i not in removed]
     updated = lines + [text for text in request.splitlines() if text.strip()]
-    rejected = {}
-    for stage in ("plan", "result"):
-        verdict = review.location(project, old, stage)
-        if verdict.exists():
-            decision = work.load(verdict)
-            if decision.get("approved") is False:
-                rejected[stage] = decision["findings"]
+    changes = history(project, old, args, request)
     if [text.strip() for text in updated] == [text.strip() for text in old["request"]]:
         repaired_checks = any(current.get(p) and current[p] != h for p, h in old.get("review_inputs", {}).items())
-        if removed or is_text(request) or "result" not in rejected or not repaired_checks:
+        if removed or is_text(request) or "result" not in changes[-1]["rejected"] or not repaired_checks:
             raise ChimeraError("amend needs a changed request or repaired tests after a rejected result")
     args.route = old["routes"][0]
     args.also = [*old.get("explicit_routes", old["routes"]), *args.also]
     args.review = args.review or old.get("review", False)
     args.integration = args.integration or old["integration"]
-    history = [
-        *old.get("amendments", []),
-        dict(
-            reason=args.reason,
-            rejected=rejected,
-            previous=old["request"],
-            tasks=list(old["tasks"]),
-            superseded=sorted(removed),
-            correction=request.splitlines(),
-        ),
-    ]
-    plan(project, args, "\n".join([*lines, request]), amendments=history, retain=old)
+    plan(project, args, "\n".join([*lines, request]), amendments=changes, retain=old)
     for task in tasks:
         set_field(project.root / task.path, "status", "cancelled")
 
@@ -145,7 +154,7 @@ def finish_order(project, ids):
         yield tid
 
 
-def plan(project, args, request, *, amendments=None, retain=None):
+def plan(project, args, request, *, amendments=None, retain=None, publish=None, continuing=()):
     if project.policy.workflow != "local":
         raise ChimeraError("plan is local only. Use the protected GitHub readiness gate.")
     routes = list(dict.fromkeys([args.route, *args.also]))
@@ -161,7 +170,8 @@ def plan(project, args, request, *, amendments=None, retain=None):
     for task in tasks:
         if task.is_draft:
             errors.extend(project.record_issues(task))
-        if task.status not in {"proposed", "ready"} or path(project, task.id).with_name("start.json").exists():
+        if task.id not in continuing and (task.status not in {"proposed", "ready"}
+                                           or path(project, task.id).with_name("start.json").exists()):
             errors.append(f"{task.id}: plan only unstarted tasks")
         if not task.meta.get("owns") or not is_text(task.meta.get("outcome")):
             errors.append(f"{task.id}: specify owns and outcome")
@@ -181,6 +191,8 @@ def plan(project, args, request, *, amendments=None, retain=None):
                                "Use bug for recorded repairs, even when updating records.")
         inferred = review.risks(project, task.links("owns"), [task])
         inferred.update(SKILL_ROUTES[s] for s in skills if s in SKILL_ROUTES)
+        if task.id in continuing:
+            inferred.update(retain.get("task_risks", {}).get(task.id, []))
         if inferred:
             task_risks[task.id] = sorted(inferred)
             routes.extend(sorted(inferred - set(routes) - {"sequence"}))
@@ -233,10 +245,12 @@ def plan(project, args, request, *, amendments=None, retain=None):
                 continue
             for i in refs:
                 owners[i].add(task.id)
-        text, code = render(project, task.id, args.max_chars, shown=shown)
+        kept = bool(continuing and task.id in amendments[-1]["kept"])
+        text, code = render(project, task.id, args.max_chars, shown={} if kept else shown)
         if code:
             errors.append(text)
-        contexts.append(text)
+        if not kept:
+            contexts.append(text)
     for i, ids in owners.items():
         if not ids:
             errors.append(f"request line {i} has no acceptance criterion")
@@ -301,6 +315,7 @@ def plan(project, args, request, *, amendments=None, retain=None):
         review=needs_review,
         request=lines,
         tasks={t.id: signature(project, t) for t in tasks},
+        contracts={t.id: contract_key(t) for t in tasks},
         integration=args.integration,
         checks=check_signature(project, tasks, args.integration),
         before={t.id: scope(project, t, files) for t in tasks},
@@ -316,6 +331,8 @@ def plan(project, args, request, *, amendments=None, retain=None):
     if amendments:
         data["amendments"] = amendments
     for task in tasks:
+        if task.id in continuing:
+            continue
         old = path(project, task.id)
         if old.exists():
             previous = work.load(old)
@@ -351,11 +368,17 @@ def plan(project, args, request, *, amendments=None, retain=None):
         if any(key in r.links("depends_on") and r.id not in replaced and project.is_current(r)
                for r in project.records.values() if r.type == "task"):
             raise ChimeraError(f"{key}: update open dependencies before replacement")
-    for task in tasks:
-        if task.id in promotions:
-            (project.root / task.path).write_text(task.raw, encoding="utf-8")
-            print(f"{task.id}: raised to rigorous mode for {promotions[task.id]}")
-        work.save(path(project, task.id), data)
+    if publish:
+        publish(project, tasks, data)
+        if getattr(args, "dry_run", False):
+            return
+    else:
+        for task in tasks:
+            if task.id in promotions:
+                (project.root / task.path).write_text(task.raw, encoding="utf-8")
+            work.save(path(project, task.id), data)
+    for tid, why in promotions.items():
+        print(f"{tid}: raised to rigorous mode for {why}")
     for key in sorted(replaced):
         if project.task(key).status != "cancelled":
             set_field(project.root / project.task(key).path, "status", "cancelled")
@@ -372,10 +395,20 @@ def plan(project, args, request, *, amendments=None, retain=None):
         print("Required: design/state · test adverse sequences and effects for " + ", ".join(sorted(sequence)))
     print("Guides as needed: " + " ".join(steps))
     for i, ids in owners.items():
-        print(f"{i} [{', '.join(sorted(ids))}] {lines[i - 1]}")
+        if not continuing or i > len(retain["request"]) or i in amendments[-1]["superseded"]:
+            print(f"{i} [{', '.join(sorted(ids))}] {lines[i - 1]}")
     print("".join(contexts), end="")
     if data["review"]:
         print("Before start, dispatch a fresh Verifier to run review plan " + min(args.ids))
+    elif getattr(args, "start", False):
+        from .records import Project
+        eligible = [t.id for t in tasks if not set(t.links("depends_on")).intersection(data["tasks"])]
+        try:
+            work.start_many(Project(project.root, today=project.today), eligible)
+        except ChimeraError as exc:
+            raise ChimeraError(f"Plan saved. Resolve the start blocker and run start {' '.join(eligible)}. {exc}") from exc
+    elif continuing:
+        print("Next: status " + min(args.ids) + " --handoff")
     elif len(tasks) == 1:
         print("Next: start " + tasks[0].id)
     else:
@@ -408,7 +441,19 @@ def _environment_gap(project, data):
     return "An environment requirement changed or was removed. Restore it or replan before start."
 
 
-def checked(project, tid, *, starting=None, together=()):
+def check_unstarted(project, tid, data, starting):
+    task = project.task(tid)
+    current = scope(project, task, starting)
+    changed = work._changed_paths(data["before"][tid], current)
+    if changed:
+        # Sequential tasks can share files. Only verified predecessors may have edited them.
+        siblings = [s for s in work._sibling_exemption_state(project, task) if s[0]]
+        for name in changed:
+            if not work._sibling_exempts(name, current, siblings):
+                raise ChimeraError(f"{name} changed before start. Restore the planned file first.")
+
+
+def checked(project, tid, *, starting=None, together=(), inspecting=False, governing=None):
     """Check individual start bindings, then validate the shared plan once."""
     data, saved = _bound_plan(project, tid)
     for member in together:
@@ -431,9 +476,13 @@ def checked(project, tid, *, starting=None, together=()):
             raise ChimeraError("a replaced roadmap task is still open")
     for key, expected in data["tasks"].items():
         task = project.task(key)
+        changed = signature(project, task) != expected
+        if changed and governing is not None and data.get("contracts", {}).get(key) == contract_key(task):
+            governing.add(key)
+            changed = False
         if (
             task.status == "cancelled"
-            or signature(project, task) != expected
+            or changed
             or not path(project, key).exists()
             or work.load(path(project, key)) != data
         ):
@@ -443,16 +492,8 @@ def checked(project, tid, *, starting=None, together=()):
     if starting is not None and not saved:
         if data.get("review") and any(starting.get(p) != h for p, h in data.get("review_inputs", {}).items()):
             raise ChimeraError("reviewed tests changed before start. Refresh the plan and repeat review.")
-        task = project.task(tid)
-        current = scope(project, task, starting)
-        changed = work._changed_paths(data["before"][tid], current)
-        if changed:
-            # Sequential tasks can share files. Only verified predecessors may have edited them.
-            siblings = [s for s in work._sibling_exemption_state(project, task) if s[0]]
-            for name in changed:
-                if not work._sibling_exempts(name, current, siblings):
-                    raise ChimeraError(f"{name} changed before start. Restore the planned file first.")
-    if starting is not None or saved:
+        check_unstarted(project, tid, data, starting)
+    if not inspecting and (starting is not None or saved):
         review.require(project, data, "plan")
     return data
 
@@ -480,7 +521,7 @@ def require_complete(project, data, files, statuses=None, *, probes=None):
 
 def review_step(project, task, files, statuses, requests=None):
     """Resume hint only. Start and finish still validate the full revision."""
-    if task.status not in {"proposed", "ready", "accepted"}:
+    if task.status not in {"proposed", "ready", "accepted", "active"}:
         return None
     file = path(project, task.id)
     if not file.is_file():
@@ -488,12 +529,18 @@ def review_step(project, task, files, statuses, requests=None):
             return f"plan required for {task.id}"
         return None
     data = work.load(file)
+    if task.status == "active" and "continuation" not in data:
+        return None
     if task.status != "accepted":
         if gap := _environment_gap(project, data):
             return gap
         if not data.get("review"):
             return None
     stage = "result" if task.status == "accepted" else "plan"
+    if "continuation" in data and data["review"]:
+        decision = review.location(project, data, "plan")
+        if not decision.exists() or not work.load(decision).get("approved"):
+            stage = "plan"
     if requests is None:
         return _request_step(project, data, stage, files, statuses)
     key = (digest(data), stage)
@@ -577,7 +624,13 @@ def handoff(project, tid):
         print(f"{task.id} [{task.status}] {owner} · {task.meta.get('outcome', '')[:110]} · "
               + ", ".join(sorted(refs)) + " · " + ", ".join(task.links("owns")[:3]))
     if data.get("amendments"):
-        print("Replaces " + ", ".join(data["amendments"][-1]["tasks"]))
+        last = data["amendments"][-1]
+        if "revised" in last:
+            print("Amendment · " + last["reason"][:160])
+            from .amendment import describe
+            describe(last)
+        else:
+            print("Replaces " + ", ".join(last["tasks"]))
     if any(t.status in {"active", "verified", "accepted", "delivered"} for t in tasks):
         files = work.working_files(project)
         changed = {"plan": set(), "verification": set()}

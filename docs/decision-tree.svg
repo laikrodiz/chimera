@@ -1,43 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="525" viewBox="0 0 880 525" role="img" aria-labelledby="heading">
-<title id="heading">How does the Lead decide?</title>
-<rect width="880" height="525" rx="16" fill="#101723"/>
-<text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">WORKFLOW</text>
-<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">01 / 08</text>
-<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">How does the Lead decide?</text>
-<text x="34" y="119" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">REQUEST</text>
-<text x="304" y="119" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">LEAD ACTION</text>
-<text x="644" y="119" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">OUTCOME</text>
-<rect x="34" y="138" width="812" height="55" rx="11" fill="#192434" stroke="#35475e"/>
-<circle cx="54" cy="165" r="5" fill="#becbda"/>
-<text x="72" y="172" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="212">Question only</text>
-<text x="304" y="172" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#becbda" data-width="305">Answer without editing files.</text>
-<path d="M607 166h19m-6 -5l6 5 -6 5" fill="none" stroke="#becbda" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="644" y="172" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#becbda" data-width="168">No changes</text>
-<rect x="34" y="205" width="812" height="55" rx="11" fill="#192434" stroke="#35475e"/>
-<circle cx="54" cy="232" r="5" fill="#ffce80"/>
-<text x="72" y="239" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="212">Open product choice</text>
-<text x="304" y="239" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#becbda" data-width="305">Offer defaults and ask for a decision.</text>
-<path d="M607 233h19m-6 -5l6 5 -6 5" fill="none" stroke="#ffce80" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="644" y="239" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#ffce80" data-width="168">Wait for you</text>
-<rect x="34" y="272" width="812" height="55" rx="11" fill="#192434" stroke="#35475e"/>
-<circle cx="54" cy="299" r="5" fill="#8dbbff"/>
-<text x="72" y="306" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="212">Small, covered edit</text>
-<text x="304" y="306" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#becbda" data-width="305">Make the change. Run existing checks.</text>
-<path d="M607 300h19m-6 -5l6 5 -6 5" fill="none" stroke="#8dbbff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="644" y="306" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#8dbbff" data-width="168">Project checks</text>
-<rect x="34" y="339" width="812" height="55" rx="11" fill="#132d31" stroke="#295655"/>
-<circle cx="54" cy="366" r="5" fill="#67e3cb"/>
-<text x="72" y="373" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="212">New behavior or risk</text>
-<text x="304" y="373" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#becbda" data-width="305">Map requirements to tasks and checks.</text>
-<path d="M607 367h19m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="644" y="373" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#67e3cb" data-width="168">Full plan</text>
-<text x="34" y="419" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">FULL PLAN</text>
-<text x="34" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Plan</text>
-<text x="199" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Build</text>
-<text x="371" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Check all tasks together</text>
-<text x="697" y="454" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Finish</text>
-<path d="M94 448h58m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M264 448h58m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M620 448h58m-6 -5l6 5 -6 5" fill="none" stroke="#67e3cb" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="34" y="491" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda">When review is required, one Verifier checks the plan and another checks the result.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="486" viewBox="0 0 880 486" role="img" aria-labelledby="heading detail">
+<title id="heading">Which path fits the request?</title>
+<desc id="detail">The Lead selects a path from the request and its risks. A changed requirement has its own path.</desc>
+<rect width="880" height="486" rx="16" fill="#0e1726"/>
+<text x="34" y="37" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start" fill="#6ce2c4">01  /  WORKFLOW</text>
+<rect x="688" y="30" width="14" height="4" rx="2" fill="#6ce2c4"/>
+<rect x="706" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="724" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="742" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="760" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="778" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="796" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="814" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="832" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<text x="34" y="82" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="812">Which path fits the request?</text>
+<text x="50" y="128" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start" fill="#9caec6">REQUEST</text>
+<text x="350" y="128" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start" fill="#9caec6">PATH</text>
+<text x="484" y="128" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start" fill="#9caec6">WHAT THE LEAD DOES</text>
+<rect x="34" y="145" width="812" height="56" rx="9" fill="#172538"/>
+<g transform="translate(62 173) scale(1)">
+<path d="M-9 -6Q-9 -8 -7 -8H7Q9 -8 9 -6V4Q9 6 7 6H-2L-7 10V6Q-9 6 -9 4ZM-5 -3H5M-5 1H1" fill="none" stroke="#c0ccdc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="90" y="179" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="206">Question</text>
+<path d="M300 173h24m-5 -4l5 4 -5 4" fill="none" stroke="#c0ccdc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="179" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#c0ccdc" data-width="112">Explain</text>
+<text x="484" y="179" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="352">Answer from the project. Leave files alone.</text>
+<rect x="34" y="209" width="812" height="56" rx="9" fill="#142135"/>
+<g transform="translate(62 237) scale(1)">
+<path d="M-7 8V5Q-7 0 -2 0H2Q7 0 7 -5V-8M3 -4L7 -8L11 -4M-7 0V-8M-10.5 -4L-7 -8L-3.5 -4" fill="none" stroke="#ffd085" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="90" y="243" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="206">Open decision</text>
+<path d="M300 237h24m-5 -4l5 4 -5 4" fill="none" stroke="#ffd085" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="243" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#ffd085" data-width="112">Clarify</text>
+<text x="484" y="243" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="352">Propose a default. Wait for your choice.</text>
+<rect x="34" y="273" width="812" height="56" rx="9" fill="#172538"/>
+<g transform="translate(62 301) scale(1)">
+<path d="M-9 8L-7 2L5 -10L10 -5L-2 7ZM2 -7L7 -2M2 9H10" fill="none" stroke="#8cc6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="90" y="307" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="206">Small covered edit</text>
+<path d="M300 301h24m-5 -4l5 4 -5 4" fill="none" stroke="#8cc6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="307" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#8cc6ff" data-width="112">Direct</text>
+<text x="484" y="307" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="352">Edit, then run finish for project checks.</text>
+<rect x="34" y="337" width="812" height="56" rx="9" fill="#142135"/>
+<g transform="translate(62 365) scale(1)">
+<path d="M-8 -8H8V9H-8ZM-4 -3H4M-4 1H4M-4 5H1" fill="none" stroke="#6ce2c4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="90" y="371" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="206">New behavior or risk</text>
+<path d="M300 365h24m-5 -4l5 4 -5 4" fill="none" stroke="#6ce2c4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="371" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#6ce2c4" data-width="112">Plan</text>
+<text x="484" y="371" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="352">Map each outcome to a task and proof.</text>
+<rect x="34" y="401" width="812" height="56" rx="9" fill="#172538"/>
+<g transform="translate(62 429) scale(1)">
+<path d="M-8 -1A8 8 0 0 1 6 -5L8 -2M8 -8V-2H2M8 1A8 8 0 0 1 -6 5L-8 2M-8 8V2H-2" fill="none" stroke="#c2b5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="90" y="435" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="206">Revised requirement</text>
+<path d="M300 429h24m-5 -4l5 4 -5 4" fill="none" stroke="#c2b5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="350" y="435" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#c2b5ff" data-width="112">Amend</text>
+<text x="484" y="435" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="352">Revise the affected tasks. Keep the rest.</text>
 </svg>

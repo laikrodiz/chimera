@@ -1,33 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="516" viewBox="0 0 880 516" role="img" aria-labelledby="heading">
-<title id="heading">Choose how updates work</title>
-<rect width="880" height="516" rx="16" fill="#101723"/>
-<text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">MAINTENANCE</text>
-<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">08 / 08</text>
-<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">Choose how updates work</text>
-<text x="34" y="124" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#becbda">One workstation setting. A project can stay pinned.</text>
-<rect x="34" y="152" width="261" height="140" rx="11" fill="#192434" stroke="#35475e"/>
-<text x="50" y="192" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#becbda">Pinned</text>
-<text x="50" y="230" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="231">Skip automatic checks.</text>
-<text x="50" y="258" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="231">Keep this version.</text>
-<rect x="309" y="152" width="261" height="140" rx="11" fill="#192e48" stroke="#476b9f"/>
-<text x="325" y="192" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#8dbbff">Notify</text>
-<text x="554" y="190" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="end" fill="#8dbbff">DEFAULT</text>
-<text x="325" y="230" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="231">Announce a release.</text>
-<text x="325" y="258" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="231">You choose when to act.</text>
-<rect x="584" y="152" width="261" height="140" rx="11" fill="#192434" stroke="#35475e"/>
-<text x="600" y="192" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#67e3cb">Auto</text>
-<text x="600" y="230" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="231">Check compatibility.</text>
-<text x="600" y="258" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="231">Apply eligible updates.</text>
-<text x="34" y="327" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">WHEN AUTO IS ON</text>
-<circle cx="40" cy="366" r="4" fill="#ffce80"/>
-<text x="55" y="372" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Pending work</text>
-<text x="278" y="372" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda" data-width="563">Wait for the request to finish.</text>
-<path d="M34 394h812" fill="none" stroke="#35475e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="40" cy="420" r="4" fill="#ffce80"/>
-<text x="55" y="426" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Custom edits</text>
-<text x="278" y="426" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda" data-width="563">Keep the files for review.</text>
-<path d="M34 448h812" fill="none" stroke="#35475e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="40" cy="474" r="4" fill="#67e3cb"/>
-<text x="55" y="480" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Ready to update</text>
-<text x="278" y="480" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#becbda" data-width="563">Save a recovery copy and verify the upgrade.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="491" viewBox="0 0 880 491" role="img" aria-labelledby="heading detail">
+<title id="heading">How should updates work?</title>
+<desc id="detail">The shared skill and each project have separate installations. A pinned project stays on its current version.</desc>
+<rect width="880" height="491" rx="16" fill="#0e1726"/>
+<text x="34" y="37" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start" fill="#6ce2c4">09  /  MAINTENANCE</text>
+<rect x="688" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="706" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="724" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="742" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="760" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="778" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="796" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="814" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="832" y="30" width="14" height="4" rx="2" fill="#6ce2c4"/>
+<text x="34" y="82" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="812">How should updates work?</text>
+<rect x="34" y="115" width="260" height="168" rx="10" fill="#17344e" stroke="#335d80"/>
+<g transform="translate(63.0 145) scale(1.12)">
+<path d="M-6 -9H6M-4 -9V-3L-8 2H8L4 -3V-9M0 2V10" fill="none" stroke="#8cc6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="52" y="190" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#8cc6ff">Pinned</text>
+<text x="52" y="227" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="228">Skip automatic checks.</text>
+<text x="52" y="253" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="228">Keep this version.</text>
+<rect x="310" y="115" width="260" height="168" rx="10" fill="#123631" stroke="#286253"/>
+<g transform="translate(339.0 145) scale(1.12)">
+<path d="M-8 5H8L6 0V-3A6 6 0 0 0 -6 -3V0ZM-2 8Q0 10 2 8" fill="none" stroke="#6ce2c4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="552" y="150" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="end" fill="#6ce2c4">DEFAULT</text>
+<text x="328" y="190" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#6ce2c4">Notify</text>
+<text x="328" y="227" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="228">Announce a release.</text>
+<text x="328" y="253" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="228">You choose when to act.</text>
+<rect x="586" y="115" width="260" height="168" rx="10" fill="#2a2846" stroke="#564984"/>
+<g transform="translate(615.0 145) scale(1.12)">
+<path d="M-8 -1A8 8 0 0 1 6 -5L8 -2M8 -8V-2H2M8 1A8 8 0 0 1 -6 5L-8 2M-8 8V2H-2" fill="none" stroke="#c2b5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="604" y="190" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#c2b5ff">Auto</text>
+<text x="604" y="227" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="228">Check compatibility.</text>
+<text x="604" y="253" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="228">Apply eligible updates.</text>
+<text x="34" y="330" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start" fill="#9caec6">WHEN AUTO IS ON</text>
+<text x="36" y="364" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="182">Pending work</text>
+<path d="M221 359h24m-5 -4l5 4 -5 4" fill="none" stroke="#c0ccdc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="277" y="364" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="549">Wait until the current request is complete.</text>
+<path d="M34 381H846" fill="none" stroke="#32455e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="409" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="182">Custom edits</text>
+<path d="M221 404h24m-5 -4l5 4 -5 4" fill="none" stroke="#c0ccdc" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="277" y="409" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="549">Keep local changes for review.</text>
+<path d="M34 426H846" fill="none" stroke="#32455e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="454" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="182">Ready</text>
+<path d="M221 449h24m-5 -4l5 4 -5 4" fill="none" stroke="#6ce2c4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="277" y="454" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#6ce2c4" data-width="549">Save a recovery copy, install and verify.</text>
 </svg>

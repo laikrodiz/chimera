@@ -25,7 +25,8 @@ import io
 import re
 from pathlib import Path
 
-from .records import ChimeraError, WorkTree, is_text, matches
+from . import board_reads
+from .records import ChimeraError, is_text, matches
 
 KINDS = {"exists", "sections", "phrases", "links", "words", "table"}
 MAX_BYTES = 5_000_000
@@ -69,9 +70,9 @@ def resolve(spec, checks):
 
 
 def select(root, patterns):
-    tree = WorkTree(root)
-    every = tree.files(["."]) if tree.git else tree.files([""])
-    every = [f for f in every if not f.startswith(".chimera/")]
+    if reads := board_reads.active(root):
+        return reads.select(patterns)
+    every = board_reads.visible(root)
     return {p: sorted(f for f in every if matches(f, [p])) for p in patterns}
 
 

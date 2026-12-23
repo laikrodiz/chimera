@@ -14,7 +14,7 @@ from __future__ import annotations
 import os
 from dataclasses import dataclass, field
 
-from .records import ChimeraError, is_text, path_matching_rules, patterns_overlap
+from .records import ChimeraError, is_text, matching_topics, path_matching_rules, patterns_overlap
 
 MUST_FOLLOW_TYPES = {"rule", "policy", "decision"}
 
@@ -62,6 +62,8 @@ def closure(project, task_id):
             queue.append(resolved)
 
     selected[task_id] = task
+    for rule, reasons in matching_topics(project, task.links("chimera_actions"), task.links("chimera_resources")):
+        add(rule.id, ", ".join(reasons))
     while True:
         while queue:
             record = project.get(queue.pop(0))

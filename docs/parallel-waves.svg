@@ -1,33 +1,57 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="611" viewBox="0 0 880 611" role="img" aria-labelledby="heading">
-<title id="heading">Two tasks, one playlist</title>
-<rect width="880" height="611" rx="16" fill="#101723"/>
-<text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">PRODUCT PLANNING</text>
-<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">04 / 08</text>
-<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">Two tasks, one playlist</text>
-<rect x="34" y="111" width="812" height="69" rx="11" fill="#132d31" stroke="#295655"/>
-<text x="440" y="137" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#67e3cb">Plan review</text>
-<text x="440" y="161" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#becbda">Check both tasks and their shared rules.</text>
-<path d="M440 180v13H230.5v12m-5 -5l5 5 5 -5" fill="none" stroke="#8dbbff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="34" y="210" width="393" height="170" rx="11" fill="#192434" stroke="#35475e"/>
-<text x="230.5" y="235" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#8dbbff">TASK-001</text>
-<text x="230.5" y="263" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#f4f7fc">Playlist page</text>
-<text x="230.5" y="291" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#becbda" data-width="383">Keep song order.</text>
-<text x="230.5" y="321" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#becbda" data-width="383">Keep repeats.</text>
-<text x="230.5" y="351" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#becbda" data-width="383">Ignore older replies.</text>
-<path d="M230.5 380v15H440" fill="none" stroke="#8dbbff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M440 180v13H649.5v12m-5 -5l5 5 5 -5" fill="none" stroke="#8dbbff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="453" y="210" width="393" height="170" rx="11" fill="#192434" stroke="#35475e"/>
-<text x="649.5" y="235" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#8dbbff">TASK-002</text>
-<text x="649.5" y="263" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#f4f7fc">Download</text>
-<text x="649.5" y="291" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#becbda" data-width="383">Allow the owner.</text>
-<text x="649.5" y="321" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#becbda" data-width="383">Keep repeats.</text>
-<text x="649.5" y="351" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#becbda" data-width="383">Deny other users.</text>
-<path d="M649.5 380v15H440" fill="none" stroke="#8dbbff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M440 395v13m-5 -5l5 5 5 -5" fill="none" stroke="#8dbbff" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="440" y="438" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="middle" fill="#8dbbff">Combined check</text>
-<text x="440" y="469" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#becbda">Compare the songs with the playlist. Check the page, file and logs for private notes.</text>
-<path d="M440 481v18m-5 -5l5 5 5 -5" fill="none" stroke="#67e3cb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="34" y="504" width="812" height="73" rx="11" fill="#132d31" stroke="#295655"/>
-<text x="440" y="532" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="middle" fill="#67e3cb">Result review</text>
-<text x="440" y="557" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="middle" fill="#becbda">A different Verifier tries a new example.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="608" viewBox="0 0 880 608" role="img" aria-labelledby="heading detail">
+<title id="heading">Two tasks, one request</title>
+<desc id="detail">After plan approval, the Lead can assign separate copies to two Engineers. The Lead brings their work together for verification.</desc>
+<rect width="880" height="608" rx="16" fill="#0e1726"/>
+<text x="34" y="37" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start" fill="#6ce2c4">04  /  PARALLEL WORK</text>
+<rect x="688" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="706" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="724" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="742" y="30" width="14" height="4" rx="2" fill="#6ce2c4"/>
+<rect x="760" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="778" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="796" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="814" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="832" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<text x="34" y="82" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="812">Two tasks, one request</text>
+<rect x="34" y="112" width="812" height="62" rx="10" fill="#2a2846" stroke="#564984"/>
+<g transform="translate(63 143) scale(1)">
+<path d="M0 -10L9 -6L8 2Q7 7 0 10Q-7 7 -8 2L-9 -6ZM-4 -1L-1 2L4 -3" fill="none" stroke="#c2b5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="87" y="150" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#c2b5ff">Plan review</text>
+<text x="255" y="150" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="574">A Verifier checks the two tasks and their shared rules.</text>
+<path d="M440.0 174v20 M229.5 194H650.5" fill="none" stroke="#9caec6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M229.5 194v21m-4 -5l4 5 4 -5" fill="none" stroke="#9caec6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M650.5 194v21m-4 -5l4 5 4 -5" fill="none" stroke="#9caec6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="218" width="391" height="151" rx="10" fill="#17344e" stroke="#335d80"/>
+<text x="54" y="248" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start" fill="#8cc6ff">TASK-001</text>
+<g transform="translate(397 246) scale(1.05)">
+<path d="M-10 -8H10V8H-10ZM-10 -3H10M-6 1H5M-6 5H1" fill="none" stroke="#8cc6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="54" y="283" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="365">Public page</text>
+<text x="54" y="317" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="354">Keep the playlist order and repeats.</text>
+<text x="54" y="342" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="354">Ignore older replies.</text>
+<rect x="455" y="218" width="391" height="151" rx="10" fill="#123631" stroke="#286253"/>
+<text x="475" y="248" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start" fill="#6ce2c4">TASK-002</text>
+<g transform="translate(818 246) scale(1.05)">
+<path d="M0 -10V3M-5 -2L0 3L5 -2M-9 3V9H9V3" fill="none" stroke="#6ce2c4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="475" y="283" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="365">Download</text>
+<text x="475" y="317" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="354">Keep the playlist order and repeats.</text>
+<text x="475" y="342" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="354">Allow only the owner.</text>
+<path d="M229.5 369v20H650.5V369" fill="none" stroke="#9caec6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M440.0 389v22m-4 -5l4 5 4 -5" fill="none" stroke="#9caec6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="415" width="812" height="76" rx="10" fill="#172538" stroke="#32455e"/>
+<g transform="translate(63 453) scale(1)">
+<path d="M-3 1L-6 4A4 4 0 0 0 0 10L4 6M3 -1L6 -4A4 4 0 0 0 0 -10L-4 -6M-4 4L4 -4" fill="none" stroke="#8cc6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="87" y="460" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#8cc6ff">Combined check</text>
+<text x="277" y="448" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="552">The Lead compares both outputs and checks the page,</text>
+<text x="277" y="471" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="552">the file and the logs for private notes.</text>
+<path d="M440.0 494v18m-4 -5l4 5 4 -5" fill="none" stroke="#9caec6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="34" y="516" width="812" height="60" rx="10" fill="#2a2846" stroke="#564984"/>
+<g transform="translate(63 546) scale(1)">
+<path d="M-2 -9A7 7 0 1 0 -1.99 -9ZM3 3L9 9" fill="none" stroke="#c2b5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="87" y="553" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#c2b5ff">Result review</text>
+<text x="277" y="553" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="552">A different Verifier tries a new playlist.</text>
 </svg>

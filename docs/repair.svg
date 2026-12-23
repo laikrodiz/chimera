@@ -1,29 +1,44 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="880" height="453" viewBox="0 0 880 453" role="img" aria-labelledby="heading">
-<title id="heading">Two checks for a playlist fix</title>
-<rect width="880" height="453" rx="16" fill="#101723"/>
-<text x="34" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="start" fill="#67e3cb">SOFTWARE REPAIRS</text>
-<text x="846" y="39" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="700" text-anchor="end" fill="#becbda">06 / 08</text>
-<text x="34" y="81" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="812">Two checks for a playlist fix</text>
-<text x="34" y="120" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="400" text-anchor="start" fill="#becbda">Keep both copies of the song in the download.</text>
-<rect x="34" y="152" width="385" height="162" rx="11" fill="#192434" stroke="#35475e"/>
-<text x="51" y="188" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#8dbbff">Behavior</text>
-<circle cx="56" cy="219" r="3" fill="#8dbbff"/>
-<text x="70" y="224" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="337">Test the download with a repeated song.</text>
-<circle cx="56" cy="251" r="3" fill="#8dbbff"/>
-<text x="70" y="256" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="337">Restore the earlier code in a copy.</text>
-<circle cx="56" cy="283" r="3" fill="#8dbbff"/>
-<text x="70" y="288" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="337">Confirm the test detects the lost repeat.</text>
-<rect x="461" y="152" width="385" height="162" rx="11" fill="#192434" stroke="#35475e"/>
-<text x="478" y="188" font-family="Arial,Helvetica,sans-serif" font-size="22" font-weight="700" text-anchor="start" fill="#ffce80">Package integrity</text>
-<circle cx="483" cy="219" r="3" fill="#ffce80"/>
-<text x="497" y="224" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="337">Compare the ZIP with the tested files.</text>
-<circle cx="483" cy="251" r="3" fill="#ffce80"/>
-<text x="497" y="256" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="337">Restore an earlier package in a copy.</text>
-<circle cx="483" cy="283" r="3" fill="#ffce80"/>
-<text x="497" y="288" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="start" fill="#f4f7fc" data-width="337">Confirm the check detects the mismatch.</text>
-<text x="440" y="242" font-family="Arial,Helvetica,sans-serif" font-size="24" font-weight="700" text-anchor="middle" fill="#f4f7fc">+</text>
-<path d="M440 316v21m-5 -5l5 5 5 -5" fill="none" stroke="#67e3cb" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="34" y="343" width="812" height="76" rx="11" fill="#132d31" stroke="#295655"/>
-<text x="440" y="372" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="middle" fill="#67e3cb">Repair verified</text>
-<text x="440" y="398" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="400" text-anchor="middle" fill="#becbda">The download keeps both copies. The ZIP contains the tested files.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="457" viewBox="0 0 880 457" role="img" aria-labelledby="heading detail">
+<title id="heading">Can the test catch the defect?</title>
+<desc id="detail">In temporary copies, restore the faulty behavior and an outdated package separately. The two failures answer different questions.</desc>
+<rect width="880" height="457" rx="16" fill="#0e1726"/>
+<text x="34" y="37" font-family="Menlo,Consolas,monospace" font-size="13" font-weight="700" text-anchor="start" fill="#6ce2c4">07  /  SOFTWARE REPAIR</text>
+<rect x="688" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="706" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="724" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="742" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="760" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="778" y="30" width="14" height="4" rx="2" fill="#286253"/>
+<rect x="796" y="30" width="14" height="4" rx="2" fill="#6ce2c4"/>
+<rect x="814" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<rect x="832" y="30" width="14" height="4" rx="2" fill="#32455e"/>
+<text x="34" y="82" font-family="Arial,Helvetica,sans-serif" font-size="30" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="812">Can the test catch the defect?</text>
+<rect x="34" y="117" width="397" height="202" rx="10" fill="#142135" stroke="#32455e"/>
+<g transform="translate(59.0 151) scale(1.08)">
+<path d="M-5 -5L-10 0L-5 5M5 -5L10 0L5 5M2 -9L-2 9" fill="none" stroke="#8cc6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="82" y="158" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#8cc6ff" data-width="335">Behavior</text>
+<path d="M50.0 178h365.0" fill="none" stroke="#32455e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="51" y="212" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="363">Restore the earlier code.</text>
+<text x="51" y="238" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="363">A repeated title disappears.</text>
+<circle cx="60" cy="281" r="9" fill="#3b2831"/>
+<path d="M56.0 277l8 8m0 -8l-8 8" fill="none" stroke="#ffa69a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="80" y="287" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#ffa69a" data-width="341">The behavior test must fail.</text>
+<rect x="449" y="117" width="397" height="202" rx="10" fill="#142135" stroke="#32455e"/>
+<g transform="translate(474.0 151) scale(1.08)">
+<path d="M-9 -5L0 -10L9 -5V5L0 10L-9 5ZM-9 -5L0 0L9 -5M0 0V10M-4.5 -7.5L4.5 -2.5" fill="none" stroke="#ffd085" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="497" y="158" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#ffd085" data-width="335">Package integrity</text>
+<path d="M465.0 178h365.0" fill="none" stroke="#32455e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="466" y="212" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="363">Restore the old package.</text>
+<text x="466" y="238" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="363">Its contents differ from the fix.</text>
+<circle cx="475" cy="281" r="9" fill="#3b2831"/>
+<path d="M471.0 277l8 8m0 -8l-8 8" fill="none" stroke="#ffa69a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="495" y="287" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#ffa69a" data-width="341">The integrity check must fail.</text>
+<rect x="34" y="344" width="812" height="81" rx="10" fill="#123631" stroke="#286253"/>
+<g transform="translate(58 370) scale(0.88)">
+<path d="M-8 0L-2 6L9 -6" fill="none" stroke="#6ce2c4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="80" y="376" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="700" text-anchor="start" fill="#6ce2c4" data-width="756">On the corrected files</text>
+<text x="80" y="403" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="750">Both copies of Blue appear. The package contains the tested code.</text>
 </svg>

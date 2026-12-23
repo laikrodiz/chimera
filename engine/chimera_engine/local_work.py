@@ -13,7 +13,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from . import builtin
+from . import board_reads, builtin
 from .context import closure
 from .fingerprint import environment, environment_difference, requirements, task_checks
 from .gate import readiness
@@ -74,8 +74,14 @@ def save(path, data, *, first=False):
         tmp.unlink(missing_ok=True)
 
 
-def load(path):
+def _parse(path):
     return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load(path):
+    """Read saved JSON. Do not change the result: a status board may share it."""
+    reads = board_reads.active()
+    return reads.load(path, _parse) if reads else _parse(path)
 
 
 def _git_user(root):
@@ -455,7 +461,7 @@ def _assess(project, files, task=None, *, issues=None, pending=()):
         a.start_problems = ["missing start"]
     reconciled = sorted(task.links("reconciled"))
     a.drift = find_drift(project, changed, reconciled)
-    a.rules = find_rule_drift(project, changed, (a.saved or {}).get("records", {}), reconciled)
+    a.rules = find_rule_drift(project, changed, (a.saved or {}).get("records", {}), reconciled, task=task)
     payload.extend([ready, a.start_problems, settings, reconciled, a.drift])
     if a.saved and a.saved.get("plan"):
         from . import documentation
@@ -865,6 +871,9 @@ def observe(project, task_id, criterion, result, note, *, by=None, tested_revisi
         raise ChimeraError("invalid criterion ID")
     if not (folder / "start.json").is_file():
         raise ChimeraError(f"start {task.id} before recording observations")
+    if (folder / "plan.json").exists():
+        from . import planning
+        planning.checked(project, task.id)
     from . import parallel_run
     run = parallel_run.load_run(project.root)
     if run and run.get("status") != "landed" and task.id in (run.get("tasks") or {}):
@@ -1390,6 +1399,52 @@ def _blockers(project, task, files, prepared, integration=None):
             yield f"no project check covers {path}"
 
 
+def preview(project, task_ids):
+    """Run focused checks without creating or changing any acceptance evidence."""
+    from . import planning
+
+    ids = list(planning.finish_order(project, task_ids))
+    plan = planning.checked(project, ids[0], together=ids[1:])
+    if not plan:
+        raise ChimeraError("check needs planned local tasks. Use finish for a direct edit.")
+    integration = plan["integration"] if set(ids) == set(plan["tasks"]) else None
+    files, issues = working_files(project), project.issues()
+    selected, problems = [], []
+    for tid in ids:
+        task = project.task(tid)
+        item = _prepare(project, task, files, issues=issues)
+        # Work in progress may still need descriptions and manual observations.
+        # Changed requirements, check definitions and new risks still stop the run.
+        if errors := item.assessment.errors + item.problems:
+            raise ChimeraError(tid + ": " + "\n".join(errors))
+        selected.append((tid, item.verifying))
+
+    cache = {}
+    print("PROVISIONAL · selected checks only. Run finish for acceptance.")
+    for tid, verifying in selected:
+        result = verify_task(verifying, tid, shared_cache=cache)
+        for key, check in result.results.items():
+            print(f"{tid} · {key}: {check['state']}")
+        for c in verifying.task(tid).meta["acceptance"]:
+            if c["method"] == "manual":
+                print(f"{tid}/{c['id']}: manual observation outside preview")
+        problems.extend(f"{tid}: {msg}" for msg in result.problems)
+        for note in result.notes:
+            print(f"{tid}: {note}")
+    if integration:
+        result = run_required(project.root, project.policy, [integration], cache)[integration]
+        print(f"integration · {integration}: {result.state}")
+        if result.state != "passing":
+            problems.append(f"integration check {integration} did not pass")
+    if not cache:
+        problems.append("no automated checks selected")
+    if working_files(project) != files:
+        problems.append("working files changed during preview. Recheck on stable inputs.")
+    for message in problems:
+        print("PROBLEM " + message)
+    return int(bool(problems))
+
+
 def _durations(previous):
     """Prior timing can guide scheduling. No pass or waiver survives a new run."""
     result = {}
@@ -1491,6 +1546,11 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     errors.extend(prepared.problems)
 
     required = policy.always + ([integration] if integration else [])
+    # A single combined command may share checks across many tasks. Keep
+    # every result in each receipt, but only print a shared success once.
+    from .verify import cache_key
+    repeated = {name for name in required if name in policy.checks
+                and cache_key(project.root, name, policy.checks[name]) in shared_cache}
     checks = run_required(project.root, policy, required, shared_cache, durations=durations)
     for name in dict.fromkeys(required):
         spec = policy.checks.get(name)
@@ -1673,6 +1733,8 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     print(f"{verdict.upper()} · {task_id or 'project checks'}")
     printed = set()
     for name, r in results.items():
+        if name.startswith("always/") and name[7:] in repeated and r.get("state") == "passing":
+            continue
         detail = r.get("detail", "")
         if not detail and r.get("state") in {"failing", "invalid"}:
             detail = _failure_summary(r).strip()

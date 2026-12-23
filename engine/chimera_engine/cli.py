@@ -411,10 +411,11 @@ def cmd_impact(project, args):
     has_path = bool(args.path)
     has_changed = bool(getattr(args, "changed", False))
     has_situation = bool(getattr(args, "situation", None))
-    if not any((has_id, has_path, has_changed, has_situation)):
-        raise ChimeraError("give ID, --path FILE, --changed, or --situation \"...\"")
-    if has_id and (has_path or has_changed):
-        raise ChimeraError("use ID alone, or combine --path / --changed / --situation")
+    topics = args.action or args.resource
+    if not any((has_id, has_path, has_changed, has_situation, topics)):
+        raise ChimeraError("give ID, --path FILE, --changed, --action, --resource or --situation \"...\"")
+    if has_id and (has_path or has_changed or topics):
+        raise ChimeraError("use ID alone, or combine --path / --changed / --action / --resource / --situation")
 
     if has_id:
         hit = {args.id}
@@ -463,6 +464,9 @@ def cmd_impact(project, args):
     for rec, matched in path_matching_rules(project, target_paths, is_patterns=False):
         must_follow[rec.id] = (rec, matched)
 
+    from .records import matching_topics
+    for rec, reasons in matching_topics(project, args.action, args.resource):
+        must_follow[rec.id] = (rec, reasons)
     reconcile = []
     hit = set()
     for p in target_paths:
@@ -511,7 +515,14 @@ def evidence_dir(project, task_id):
 
 
 def cmd_check(project, args):
-    task = project.task(args.id)
+    if project.policy.workflow == "local" and (project.policy.data.get("planning")
+            or len(args.ids) > 1 or planning.path(project, args.ids[0]).exists()):
+        from .local_work import preview
+        with reuse_git_mode(project.source):
+            return preview(project, args.ids)
+    if len(args.ids) != 1:
+        raise ChimeraError("Git-based check takes one task ID")
+    task = project.task(args.ids[0])
     prints = compute(project, task.id, probes={})
     v = verify_task(project, task.id)
     current = environment(project.policy, project.root, task, probes={})
@@ -537,10 +548,34 @@ def cmd_check(project, args):
 
 def _print_run_board(project):
     """Print an at-a-glance run board for all open/recent tasks and active integration runs."""
+    from contextlib import redirect_stdout
+    from io import StringIO
+
+    from .board_reads import BoardReads, reuse_reads
+
+    warn_broken(project)
+    if project.policy.workflow != "local":
+        return _render_run_board(project)
+    # Hold the output until the reused listing is confirmed. If files came or went, read directly.
+    out, code, error = StringIO(), 0, None
+    reads = BoardReads(project.root)
+    try:
+        with reuse_reads(reads), redirect_stdout(out):
+            code = _render_run_board(project)
+    except Exception as exc:  # noqa: BLE001 - re-raised below unless the listing was outdated
+        error = exc
+    if not reads.unchanged():
+        return _render_run_board(project)
+    sys.stdout.write(out.getvalue())
+    if error is not None:
+        raise error
+    return code
+
+
+def _render_run_board(project):
     from .gate import readiness
     from .local_work import finish_status, working_files
 
-    warn_broken(project)
     run = parallel_run.load_run(project.root)
     local = project.policy.workflow == "local"
     if run:
@@ -1595,18 +1630,25 @@ def cmd_brief(project, args):
         write_rules = "Edit only owned files. Leave tasks/**, knowledge/** and chimera.yml to the Lead. In Git use an isolated worktree. Commit only with permission."
         report = "Return changed files, checks executed with results, commit hash/worktree path (in Git), and any blockers or assumptions."
         related = _task_links(task)
+        worker = project.root / ".chimera/local/work" / task.id / "engineer"
+        rolling = local_wf and (worker.parent / "wave.json").exists()
         for other in sorted(project.records.values(), key=lambda r: r.id):
             if other.type != "task" or other.id == task.id or other.status != "active":
                 continue
             paths = _task_owns(other)
             scope = ", ".join(paths) or "(none)"
-            if not owns or not paths or patterns_overlap(owns, paths) or related & _task_links(other):
+            shared = related & _task_links(other)
+            # The common feature is already in the contract. Keep details for
+            # actual dependencies, shared interfaces, and ambiguous ownership.
+            if (rolling and owns and paths and not patterns_overlap(owns, paths)
+                    and all(key in project.records and project.get(key).type == "feature" for key in shared)):
+                active_siblings.append(f"  - {other.id}: {other.meta.get('title')}")
+            elif not owns or not paths or patterns_overlap(owns, paths) or shared:
                 outcome = str(other.meta.get("outcome") or other.summary or "").strip()
                 active_siblings.append(f"  - {other.id}: {other.meta.get('title')} | owns: {scope} | outcome: {outcome}")
             else:
                 active_siblings.append(f"  - {other.id}: {scope}")
-        worker = project.root / ".chimera/local/work" / task.id / "engineer"
-        if local_wf and (worker.parent / "wave.json").exists():
+        if rolling:
             write_rules = f"Work only in {worker}. Edit only owned files. No commits, workflow commands or edits to project policy."
             report = "Return changed files, checks and results. The Lead runs collect."
         elif is_git(project.root):
@@ -1683,7 +1725,8 @@ def cmd_brief(project, args):
         lines.extend(active_siblings)
         lines.append(
             "Shared interface note: Disjoint owns: does not guarantee independent behavior. Keep shared interfaces, "
-            "data shapes, and runtime invariants aligned with the settled contracts below; flag any interface assumption to Lead."
+            "data shapes, and runtime invariants aligned with the settled contracts below. Ask the Lead for "
+            "other task details if needed."
         )
     out_of_scope = task.meta.get("out_of_scope") or []
     if out_of_scope:
@@ -1719,6 +1762,10 @@ def cmd_check_scope(project, args):
 
 def cmd_integrate(project, args):
     task = project.task(args.task)
+    if project.policy.workflow == "local" and not args.no_merge and planning.path(project, task.id).exists():
+        plan = planning.checked(project, task.id)
+        from . import review
+        review.require(project, plan, "plan")
     owns = _task_owns(task)
     if not owns:
         raise ChimeraError(f"{task.id} has no owns: patterns; declare owns: before integrating")
@@ -1742,7 +1789,7 @@ def cmd_land(project, args):
     )
 
 
-def build_parser():
+def build_parser(*, submitting=False):
     p = argparse.ArgumentParser(prog="chimera", description=__doc__)
     p.add_argument("--root", type=Path, default=Path.cwd())
     p.add_argument("--as-of", help="evaluate effective dates on YYYY-MM-DD (read commands)")
@@ -1760,17 +1807,30 @@ def build_parser():
     s = sub.add_parser("show", help="one record, or one section of it")
     s.add_argument("id")
     s.add_argument("--section")
-    s = sub.add_parser("plan", help="show context and bind local tasks to the request",
+    s = sub.add_parser("plan", help="plan new local tasks with --submit or bind existing IDs to the request",
                        description="Pipe the full request, one obligation per line. Map 1-based lines: [1] on task acceptance criteria. Use product for multiple outcomes, even in one file. Use --integration CHECK for multiple tasks.")
     s.add_argument("route", choices=planning.ROUTES)
-    s.add_argument("ids", nargs="+")
+    # Older argparse versions lose trailing IDs after options with nargs="*".
+    s.add_argument("ids", nargs="*" if submitting else "+")
+    s.add_argument("--submit", action="store_true",
+                   help='read YAML or JSON for new tasks. Use request: | for multiple lines. No YAML comments. '
+                        '{request: "Find", tasks: [{outcome: "Find", owns: [src/find.py], source: [F-1], check: find}]}')
+    s.add_argument("--start", action="store_true", help="start eligible tasks unless independent review is required")
     s.add_argument("--also", action="append", default=[], choices=planning.ROUTES)
     s.add_argument("--integration")
     s.add_argument("--review", action="store_true", help="require independent plan and result reviews")
     s.add_argument("--max-chars", type=int)
-    s = sub.add_parser("amend", help="carry a request into new task IDs. Pipe only additions or corrections")
-    s.add_argument("previous", help="one task ID from the old plan")
-    s.add_argument("ids", nargs="+", help="new task IDs")
+    s = sub.add_parser("amend", help="revise a local request. Use --submit to keep work in place",
+                       description="Use --submit with YAML or JSON for an incremental amendment. "
+                       "Map replacement lines in --supersede order, then append new lines. "
+                       "Example: {request: 'Sort by date.', tasks: [{id: TASK-001, outcome: 'Sort by date'}]}. "
+                       "For a full replacement, supply fresh task IDs and pipe the correction as plain text.")
+    s.add_argument("previous", help="one task ID from the current plan")
+    s.add_argument("ids", nargs="*" if submitting else "+", help="fresh IDs for full replacement only")
+    s.add_argument("--submit", action="store_true", help="send only changed tasks by id and new tasks without id")
+    s.add_argument("--dry-run", action="store_true", help="preview the impact of --submit without writing")
+    s.add_argument("--revise-test", action="append", default=[], metavar="PATH",
+                   help="name each deliberately edited test. Requires independent review and rechecks every task")
     s.add_argument("--reason", required=True)
     s.add_argument("--supersede", action="append", type=int, default=[], help="replace this current request line")
     s.add_argument("--also", action="append", default=[], choices=planning.ROUTES)
@@ -1800,10 +1860,11 @@ def build_parser():
     s.add_argument("id")
     s.add_argument("--max-chars", type=int)
     for name, text in (("history", "decision, rule, policy, feature or task lineage"),
-                       ("check", "run the task's checks locally (Git-based provisional preview)"),
                        ("claim", "claim a ready task under your identity and start it")):
         s = sub.add_parser(name, help=text)
         s.add_argument("id")
+    s = sub.add_parser("check", help="provisional task checks. Include all planned IDs to test integration")
+    s.add_argument("ids", nargs="+", metavar="TASK-ID")
     s = sub.add_parser("status", help="run board (omit ID) or one task's freshness and revision")
     s.add_argument("id", nargs="?")
     s.add_argument("--handoff", action="store_true", help="show the shared local plan and next gate")
@@ -1832,6 +1893,8 @@ def build_parser():
     s.add_argument("--abort", action="store_true", help="discard a staged integration run safely without touching main or worker worktrees")
     s = sub.add_parser("impact", help="affected records, path-matched rules, and suggested playbook sections")
     s.add_argument("id", nargs="?")
+    s.add_argument("--action", action="append", default=[], help="match rules for this operation")
+    s.add_argument("--resource", action="append", default=[], help="match rules for this resource")
     s.add_argument("--path", nargs="+", help="one or more project-relative file paths")
     s.add_argument("--changed", action="store_true", help="inspect all currently changed/untracked files")
     s.add_argument("--situation", help="describe a mid-task shift to find matching playbook sections")
@@ -1897,7 +1960,7 @@ def main(argv=None):
             stream.reconfigure(errors="replace")
         except (AttributeError, ValueError):
             pass
-    args = build_parser().parse_args(argv)
+    args = build_parser(submitting="--submit" in (sys.argv[1:] if argv is None else argv)).parse_args(argv)
     try:
         today = as_date(args.as_of) if args.as_of else None
         root = args.root.resolve()
@@ -1938,10 +2001,22 @@ def main(argv=None):
             from . import rolling
             return rolling.wave(project, args.ids) if args.command == "wave" else rolling.collect(project, args.id)
         if args.command == "amend":
-            planning.amend(project, args, sys.stdin.read())
+            if args.submit:
+                from .amendment import submit
+                submit(project, args, sys.stdin.read())
+            elif args.dry_run or args.revise_test or not args.ids:
+                raise ChimeraError("use amend --submit for incremental work or supply fresh task IDs")
+            else:
+                planning.amend(project, args, sys.stdin.read())
             return 0
         if args.command == "plan":
-            planning.plan(project, args, sys.stdin.read())
+            if args.submit:
+                from .submission import submit
+                submit(project, args, sys.stdin.read())
+            elif args.ids:
+                planning.plan(project, args, sys.stdin.read())
+            else:
+                raise ChimeraError("provide task IDs or --submit. See plan --help")
             return 0
         if args.command in {"start", "finish", "observe"}:
             from . import local_work

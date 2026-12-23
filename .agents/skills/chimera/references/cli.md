@@ -4,7 +4,7 @@ Run from the project root: `python3 .chimera/chimera.py <command>`. Exit codes: 
 
 ## Plan a local change
 
-Run `plan ROUTE TASK-ID ... [--also ROUTE] [--integration CHECK] [--review]` with the complete request on standard input. See [local procedure](plan.md#decompose). This command includes the full mandatory task context. Use `context` again after a reset. For example, assign `lines: [1]` and `lines: [2]` to separate task criteria. Then run
+For new tasks use [one submission](#submit-tasks). For existing records run `plan ROUTE TASK-ID ... [--also ROUTE] [--integration CHECK] [--review]` with the complete request on standard input. See [local procedure](plan.md#decompose). This command includes the full mandatory task context. Use `context` again after a reset. For example, assign `lines: [1]` and `lines: [2]` to separate task criteria. Then run
 
 ```sh
 python3 .chimera/chimera.py plan product TASK-001 TASK-002 --integration round-trip <<'REQUEST'
@@ -18,6 +18,40 @@ Use `--also privacy` for personal data. Each task needs its own request line. If
 Set `mode: rigorous` for security, migration or incident work. Use `--also` to combine routes. Keep all check definitions stable. The plan is private under `.chimera/local/`. For changed requirements, use [amend](#amend-a-request). Never change scope silently.
 
 Use `status --handoff` to find pending work or the latest completion. Use `status TASK-ID --handoff` for a specific request. Read the full saved request, linked records, files and evidence before acting. The summary can abbreviate text. At a milestone, pass the task ID to the next Lead. A handoff does not start a session, approve a change or authorize release.
+
+## Submit tasks
+
+For new local tasks, pipe a YAML or JSON mapping to `plan ROUTE --submit`. Use existing source IDs and checks. Match [governing rules](records.md#action-and-resource-rules) with `chimera_actions` and `chimera_resources` when applicable. State the actual user requirements. Keep private details out of task fields. Use a literal block (`|`) for multiple request lines. YAML comments and folded requests can hide obligations and are rejected. Quote text that contains a space followed by `#`.
+
+For one authorized change, pipe a mapping like this to `plan feature --submit --start`.
+
+```json
+{"request":"List public titles.","tasks":[{"outcome":"List public titles in order","owns":["src/list.py"],"source":["F-LIST"],"check":"list-titles"}]}
+```
+
+For two tasks, map each requirement to a line.
+
+```yaml
+request: |
+  List public titles.
+  Keep repeats in the download.
+tasks:
+  - outcome: Show public titles in input order
+    owns: [src/list.py]
+    source: [F-LIST]
+    lines: [1]
+    check: list-titles
+  - outcome: Keep all titles in the file
+    owns: [src/download.py]
+    source: [F-EXPORT]
+    lines: [2]
+    check: export
+    depends_on: [1]
+```
+
+Use `plan product --submit --integration round-trip` for this example. Dependencies can name existing task IDs or 1-based positions in the batch. Omit dependencies for independent outcomes. Use `--start` only for authorized execution. If review is required, the plan stops before start. If a valid plan is saved but start fails, correct the blocker and run `start TASK-ID` with its existing IDs.
+
+For one task with one criterion and one request line, `outcome`, `owns`, `source` and `check` suffice. For several checks, replace `check` with an `acceptance` list. Give each criterion its own `lines`, `expect`, and `check` or `method: manual`. Set `proves`, `sensitivity`, roles and evidence as required. A task-level `source` supplies the default. Chimera assigns task IDs and any missing criterion IDs, uses the outcome for omitted title and summary, and defaults to Lead and standard mode. Include explicit task fields for different values. Only use defined checks. Keep policy, governing decisions and approvals separate.
 
 ## Evidence and reviews
 
@@ -60,7 +94,26 @@ Each changed deliverable still needs a successful restoration probe. Each regres
 
 ## Amend a request
 
-Keep the previous plan. Stop workers first. Preserve any edits separately and restore the old scoped files before amending. Prepare fresh task records. Use the current request line numbers to identify replaced lines. Keep all other lines in order and append the new lines. Map the resulting lines from 1 in the new criteria. Pipe **only the new message** to `amend OLD-ID NEW-ID ... --reason "what changed" [--supersede N] [--integration CHECK]`. Repeat `--supersede` only for lines explicitly replaced. Use `--also` for added work types. An amendment retains all previous routes and review requirements. It cancels old tasks after validation. Inspect the printed line mapping and repeat review if required. If a result was rejected because a locked test missed the defect, preserve your work separately, restore the planned deliverables, strengthen the existing test, then amend with empty standard input and a reason. The request stays unchanged. The new review includes the earlier findings.
+For a correction to a current local request, use `amend TASK-ID --submit`. Read the current request and affected criteria from the handoff and records. Preserve all duties that still apply. Use `--dry-run` to inspect the impact before interrupting Engineers. Stop the affected workers before applying the same command without `--dry-run`. Independent Engineers can keep working in isolated copies.
+
+```sh
+python3 .chimera/chimera.py amend TASK-001 --submit --supersede 2 --reason "Customer changed the order" <<'PLAN'
+request: |
+  Sort the download by title. Keep all duplicates.
+tasks:
+  - id: TASK-002
+    outcome: Download the complete list in title order
+    expect: Every title appears in order, including repeats
+    check: sorted-export
+PLAN
+```
+
+- Give any current task ID from the plan. Pipe only the correction and changed tasks. Each `--supersede N` replaces that numbered line in place, in argument order. Extra lines append. Use literal `|` or quoted JSON. Check the changed line numbers after applying the amendment.
+- Give existing tasks by `id`. Update `expect` for the criteria that change on each replaced line. For multiple criteria, use `acceptance: [{id: AC-2, expect: "..."}]`. Omitted criteria remain. Keep earlier sources, proof types, evidence and line links. Link any revised check or expectation to a changed line. Update the outcome, title and summary where needed. Keep unchanged constraints, owners, paths, dependencies and proof. Include affected integration work even when it uses other files.
+- For an added outcome include a [new task](#submit-tasks) without an ID, with explicit line numbers. Supply `--integration CHECK` when adding a second task. Add risks with `--also`. Keep check definitions stable. Prefer new named checks. For an authorized test correction name every edited test with `--revise-test PATH`. This requires independent review and a full recheck.
+- Keep existing deliverables in place. For new business rules, preserve existing records and use linked successors. New governing records require review. The command archives old decisions, affected evidence and worker copies under `.chimera/local/amendments/`. Inspect any archived worker edits before reuse. Recheck shared assumptions and undocumented dependencies. Wait for required fresh plan approval before editing affected files or collecting workers. Started tasks remain started. Start only new or unstarted work. Finish the full task set, with fresh result review when required.
+
+For a **full replacement** with different ownership or task boundaries, stop workers, preserve edits separately and restore the original scoped files. Prepare fresh IDs. Pipe only the new message to `amend OLD-ID NEW-ID ... --reason "what changed" [--supersede N] [--integration CHECK]`. This form removes the specified lines and appends the correction. Remap all lines. It cancels old tasks after validation. If a rejected result needs a repaired locked test with no request change, use this form with the repaired test and empty input. Retain the findings for review.
 
 ## Documentation evidence
 
@@ -85,6 +138,8 @@ Start with `doctor`. Use `doctor --storage` for a read-only inventory. Keep loca
 Use `update` for local versions and policy. `update --check` checks the published stable release. `update --mode pinned|notify|auto` sets a workstation preference only on explicit request. Projects can opt out with `updates: pinned`. Never migrate during read-only work. On authorized maintenance, preview `init --upgrade --dry-run` with the new package. Preserve custom edits and wait for pending work. Use `init --upgrade` from the external package or `update --apply` for an eligible release. For interrupted upgrades use `init --recover` from a complete package after the installer stops. Reload the local skill and run `doctor`. A version upgrade does not authorize product edits or policy changes.
 
 ## Local completion
+
+For development feedback, `check TASK-ID` runs the task’s automated criteria and known-defect checks. Include every task ID for combined behavior before a live trial. This optional preview does not run other project-wide checks, approve a result, or replace `finish`. Skip it if the full check is already appropriate.
 
 Check the whole named set before running expensive commands. Resolve preflight blockers together. A skipped command supplies no new evidence. If a check recovers on unchanged measured inputs, inspect the instability warning before approval. Keep the final combined run after approval.
 
@@ -128,7 +183,7 @@ Broken or draft files are skipped with a warning; they never stop you reading ot
 | `integrate SOURCE --task TASK-ID [--staged\|--direct] [--no-merge] [--commit]` | Check `owns:` scope and integrate a Git worktree/branch (into a run-owned `chimera/integrate-<run>` worktree for multi-task waves, or direct squash for a single task) or copy a non-Git staging directory atomically |
 | `land [--commit] [--keep-worktrees] [--abort]` | Land the staged `chimera/integrate-<run>` worktree onto the primary checkout (squashed by default, or `--commit` to fast-forward), preserving unrelated uncommitted user edits, blocking ignored-file overwrites, and auto-retiring clean merged run worktrees (`--abort` safely discards a staged run without touching main or worker worktrees) |
 | `claim TASK-ID` | Set `claimed_by` to you (`CHIMERA_PRINCIPAL`) and status `active` |
-| `check TASK-ID` | Run the task's checks locally (Git-based provisional preview with four fingerprints; in local mode prefer `finish TASK-ID`) |
+| `check TASK-ID [TASK-ID ...]` | Preview the selected started tasks. Naming the entire local plan also runs integration. No acceptance. Protected GitHub workflows keep the single-task Git preview. |
 | `status TASK-ID --handoff` | Current local request, evidence location, remaining action and review state |
 | `status [TASK-ID]` | Run board with no ID; with an ID, freshness, revision tag, and changed fingerprints |
 | `move TASK-ID STATE` | Change status locally |

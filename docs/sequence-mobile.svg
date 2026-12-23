@@ -1,29 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="390" height="537" viewBox="0 0 390 537" role="img" aria-labelledby="heading">
-<title id="heading">Which playlist stays on screen?</title>
-<rect width="390" height="537" rx="16" fill="#101723"/>
-<text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">SEQUENCE CHECK</text>
-<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">03 / 08</text>
-<text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">Which playlist stays on screen?</text>
-<text x="19" y="95" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="352">You switch playlists before the first one loads.</text>
-<path d="M34 139V374" fill="none" stroke="#35475e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="34" cy="141" r="14" fill="#8dbbff"/>
-<text x="34" y="146" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#101723">1</text>
-<text x="65" y="147" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="304">Open Morning</text>
-<text x="65" y="173" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="304">The first request starts.</text>
-<circle cx="34" cy="217" r="14" fill="#67e3cb"/>
-<text x="34" y="222" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#101723">2</text>
-<text x="65" y="223" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="304">Switch to Evening</text>
-<text x="65" y="249" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="304">Both requests are in progress.</text>
-<circle cx="34" cy="293" r="14" fill="#67e3cb"/>
-<text x="34" y="298" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#101723">3</text>
-<text x="65" y="299" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="304">Evening loads first</text>
-<text x="65" y="325" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="304">The page shows Evening.</text>
-<circle cx="34" cy="369" r="14" fill="#ffce80"/>
-<text x="34" y="374" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#101723">4</text>
-<text x="65" y="375" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="304">Morning arrives late</text>
-<text x="65" y="401" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="304">The page ignores the older reply.</text>
-<rect x="19" y="423" width="352" height="93" rx="11" fill="#132d31" stroke="#295655"/>
-<text x="35" y="450" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">EXPECTED RESULT</text>
-<text x="35" y="475" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700" text-anchor="start" fill="#f4f7fc">Evening stays on screen.</text>
-<text x="35" y="499" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="400" text-anchor="start" fill="#becbda">Check as soon as the late reply arrives.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="491" viewBox="0 0 390 491" role="img" aria-labelledby="heading detail">
+<title id="heading">Which playlist stays visible?</title>
+<desc id="detail">Morning starts loading first, but its reply arrives last. The display must keep Evening selected.</desc>
+<rect width="390" height="491" rx="16" fill="#0e1726"/>
+<text x="19" y="31" font-family="Menlo,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="start" fill="#6ce2c4">03  /  SEQUENCE CHECK</text>
+<rect x="275" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="286" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="297" y="24" width="8" height="4" rx="2" fill="#6ce2c4"/>
+<rect x="308" y="24" width="8" height="4" rx="2" fill="#32455e"/>
+<rect x="319" y="24" width="8" height="4" rx="2" fill="#32455e"/>
+<rect x="330" y="24" width="8" height="4" rx="2" fill="#32455e"/>
+<rect x="341" y="24" width="8" height="4" rx="2" fill="#32455e"/>
+<rect x="352" y="24" width="8" height="4" rx="2" fill="#32455e"/>
+<rect x="363" y="24" width="8" height="4" rx="2" fill="#32455e"/>
+<text x="19" y="64" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="352">Which playlist stays visible?</text>
+<path d="M34 108V333" fill="none" stroke="#32455e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="34" cy="107" r="15" fill="#17344e"/>
+<text x="34" y="112" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#8cc6ff">1</text>
+<text x="68" y="112" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="296">Open Morning</text>
+<text x="68" y="135" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="296">The first request starts.</text>
+<circle cx="34" cy="182" r="15" fill="#123631"/>
+<text x="34" y="187" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#6ce2c4">2</text>
+<text x="68" y="187" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="296">Switch to Evening</text>
+<text x="68" y="210" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="296">The second request starts.</text>
+<circle cx="34" cy="257" r="15" fill="#123631"/>
+<text x="34" y="262" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#6ce2c4">3</text>
+<text x="68" y="262" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="296">Evening arrives first</text>
+<text x="68" y="285" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="296">Show Evening.</text>
+<circle cx="34" cy="332" r="15" fill="#392e23"/>
+<text x="34" y="337" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="middle" fill="#ffd085">4</text>
+<text x="68" y="337" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="296">Morning arrives late</text>
+<text x="68" y="360" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="296">Ignore the older reply.</text>
+<rect x="19" y="389" width="352" height="79" rx="10" fill="#123631" stroke="#286253"/>
+<text x="34" y="419" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#6ce2c4" data-width="324">Evening stays on screen.</text>
+<text x="34" y="444" font-family="Arial,Helvetica,sans-serif" font-size="14.7" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="324">Check just after the late reply arrives.</text>
 </svg>

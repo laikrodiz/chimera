@@ -1,44 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="390" height="544" viewBox="0 0 390 544" role="img" aria-labelledby="heading">
-<title id="heading">Same songs, same order</title>
-<rect width="390" height="544" rx="16" fill="#101723"/>
-<text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">VERIFICATION</text>
-<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">05 / 08</text>
-<text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">Same songs, same order</text>
-<text x="19" y="96" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="352">Blue appears twice, in positions 1 and 3.</text>
-<text x="19" y="131" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Evening</text>
-<rect x="19.0" y="141" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
-<text x="60.375" y="166" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
-<rect x="108.75" y="141" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="150.125" y="166" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Echo</text>
-<rect x="198.5" y="141" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
-<text x="239.875" y="166" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
-<rect x="288.25" y="141" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="329.625" y="166" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Rain</text>
-<text x="19" y="208" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Public page</text>
-<rect x="19.0" y="218" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
-<text x="60.375" y="243" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
-<rect x="108.75" y="218" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="150.125" y="243" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Echo</text>
-<rect x="198.5" y="218" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
-<text x="239.875" y="243" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
-<rect x="288.25" y="218" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="329.625" y="243" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Rain</text>
-<text x="19" y="285" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="700" text-anchor="start" fill="#becbda">Download</text>
-<rect x="19.0" y="295" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
-<text x="60.375" y="320" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
-<rect x="108.75" y="295" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="150.125" y="320" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Echo</text>
-<rect x="198.5" y="295" width="82.75" height="39" rx="8" fill="#192e48" stroke="#8dbbff"/>
-<text x="239.875" y="320" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#8dbbff">Blue</text>
-<rect x="288.25" y="295" width="82.75" height="39" rx="8" fill="#192434" stroke="#35475e"/>
-<text x="329.625" y="320" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#f4f7fc">Rain</text>
-<circle cx="35" cy="376" r="12" fill="#243d56"/>
-<path d="M29 376l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="62" y="381" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="307">Verifier approves the result</text>
-<circle cx="35" cy="413" r="12" fill="#243d56"/>
-<path d="M29 413l4 4 8 -9" fill="none" stroke="#8dbbff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="62" y="418" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="307">Lead runs finish for both tasks</text>
-<rect x="19" y="441" width="352" height="82" rx="11" fill="#132d31" stroke="#295655"/>
-<text x="35" y="468" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">REQUEST VERIFIED</text>
-<text x="35" y="497" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="320">Both tasks passed the final check.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="460" viewBox="0 0 390 460" role="img" aria-labelledby="heading detail">
+<title id="heading">When is the request complete?</title>
+<desc id="detail">One task can pass while the full request is pending. The Lead must finish both tasks after the independent result review.</desc>
+<rect width="390" height="460" rx="16" fill="#0e1726"/>
+<text x="19" y="31" font-family="Menlo,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="start" fill="#6ce2c4">06  /  VERIFICATION</text>
+<rect x="275" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="286" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="297" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="308" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="319" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="330" y="24" width="8" height="4" rx="2" fill="#6ce2c4"/>
+<rect x="341" y="24" width="8" height="4" rx="2" fill="#32455e"/>
+<rect x="352" y="24" width="8" height="4" rx="2" fill="#32455e"/>
+<rect x="363" y="24" width="8" height="4" rx="2" fill="#32455e"/>
+<text x="19" y="64" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="352">When is the request complete?</text>
+<path d="M32 108V378" fill="none" stroke="#32455e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="32" cy="107" r="14" fill="#17344e"/>
+<g transform="translate(32 107) scale(0.76)">
+<path d="M-5 -5L-10 0L-5 5M5 -5L10 0L5 5M2 -9L-2 9" fill="none" stroke="#8cc6ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="60" y="112" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="178">Focused check</text>
+<text x="371" y="112" font-family="Menlo,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="end" fill="#8cc6ff" data-width="139">PROVISIONAL</text>
+<text x="60" y="137" font-family="Arial,Helvetica,sans-serif" font-size="14.6" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="309">The Lead can test just the download.</text>
+<text x="60" y="158" font-family="Arial,Helvetica,sans-serif" font-size="14.6" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="309">This leaves the task open.</text>
+<circle cx="32" cy="198" r="14" fill="#392e23"/>
+<g transform="translate(32 198) scale(0.76)">
+<path d="M-3 1L-6 4A4 4 0 0 0 0 10L4 6M3 -1L6 -4A4 4 0 0 0 0 -10L-4 -6M-4 4L4 -4" fill="none" stroke="#ffd085" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="60" y="203" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="178">Combined checks</text>
+<text x="371" y="203" font-family="Menlo,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="end" fill="#ffd085" data-width="139">REQUEST PENDING</text>
+<text x="60" y="228" font-family="Arial,Helvetica,sans-serif" font-size="14.6" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="309">The Lead runs both tasks together</text>
+<text x="60" y="249" font-family="Arial,Helvetica,sans-serif" font-size="14.6" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="309">on the final files.</text>
+<circle cx="32" cy="289" r="14" fill="#2a2846"/>
+<g transform="translate(32 289) scale(0.76)">
+<path d="M0 -10L9 -6L8 2Q7 7 0 10Q-7 7 -8 2L-9 -6ZM-4 -1L-1 2L4 -3" fill="none" stroke="#c2b5ff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="60" y="294" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="178">Result approved</text>
+<text x="371" y="294" font-family="Menlo,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="end" fill="#c2b5ff" data-width="139">REQUEST PENDING</text>
+<text x="60" y="319" font-family="Arial,Helvetica,sans-serif" font-size="14.6" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="309">A fresh Verifier checks the result.</text>
+<text x="60" y="340" font-family="Arial,Helvetica,sans-serif" font-size="14.6" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="309">The final run is still due.</text>
+<circle cx="32" cy="380" r="14" fill="#123631"/>
+<g transform="translate(32 380) scale(0.76)">
+<path d="M-8 0L-2 6L9 -6" fill="none" stroke="#6ce2c4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="60" y="385" font-family="Arial,Helvetica,sans-serif" font-size="16" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="178">Final check passes</text>
+<text x="371" y="385" font-family="Menlo,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="end" fill="#6ce2c4" data-width="139">REQUEST VERIFIED</text>
+<text x="60" y="410" font-family="Arial,Helvetica,sans-serif" font-size="14.6" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="309">The Lead runs finish for both tasks.</text>
+<text x="60" y="431" font-family="Arial,Helvetica,sans-serif" font-size="14.6" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="309">Chimera saves the receipt.</text>
 </svg>

@@ -79,7 +79,7 @@ The feature has a distinct user or business purpose, coherent boundaries, author
 - Identify confusing decisions, delays, effort, accessibility needs, and costly errors along that journey.
 - Design feedback, empty states, failure recovery, transitions, and completion alongside the primary path.
 - Preserve intentional visual, editorial, or interaction preferences. Record their authority and scope without turning soft preferences into universal rules.
-- Prototype consequential uncertainty cheaply. Compare representative tasks and observable behavior using declared criteria.
+- When experience is uncertain, try one small end-to-end prototype early within approved scope. Test in context. Compare the intended experience with what you observe before expanding. Keep the approved constraints and discard failed experiments.
 - Define subjective acceptance with concrete examples or a rubric and an authorized reviewer. Automate only the properties that can be assessed meaningfully.
 - Prefer fewer complete experiences. Every added control should justify its cognitive and operational cost.
 - Validate the implemented experience in its actual environment, including realistic content and relevant device or human constraints.

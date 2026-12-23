@@ -1,28 +1,34 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="390" height="609" viewBox="0 0 390 609" role="img" aria-labelledby="heading">
+<svg xmlns="http://www.w3.org/2000/svg" width="390" height="445" viewBox="0 0 390 445" role="img" aria-labelledby="heading detail">
 <title id="heading">Where should the Lead resume?</title>
-<rect width="390" height="609" rx="16" fill="#101723"/>
-<text x="19" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">SESSION HANDOFF</text>
-<text x="371" y="32" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="end" fill="#becbda">07 / 08</text>
-<text x="19" y="65" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f7fc" data-width="352">Where should the Lead resume?</text>
-<rect x="19" y="86" width="352" height="56" rx="11" fill="#192e48" stroke="#345471"/>
-<text x="35" y="120" font-family="Menlo,Consolas,monospace" font-size="16" font-weight="700" text-anchor="start" fill="#8dbbff">status --handoff</text>
-<rect x="19" y="166" width="352" height="122" rx="11" fill="#192434" stroke="#35475e"/>
-<circle cx="39" cy="189" r="4" fill="#ffce80"/>
-<text x="53" y="194" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#ffce80">REQUEST PENDING</text>
-<text x="35" y="221" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc">Result approved</text>
-<text x="35" y="247" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="318">Run finish for both tasks.</text>
-<text x="35" y="270" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="318">Chimera saves the completion receipt.</text>
-<rect x="19" y="300" width="352" height="122" rx="11" fill="#192434" stroke="#35475e"/>
-<circle cx="39" cy="323" r="4" fill="#ffce80"/>
-<text x="53" y="328" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#ffce80">REQUEST PENDING</text>
-<text x="35" y="355" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc">Download changed</text>
-<text x="35" y="381" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="318">Check the revised file.</text>
-<text x="35" y="404" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="318">Repeat review if required.</text>
-<rect x="19" y="434" width="352" height="122" rx="11" fill="#132d31" stroke="#295655"/>
-<circle cx="39" cy="457" r="4" fill="#67e3cb"/>
-<text x="53" y="462" font-family="Menlo,Consolas,monospace" font-size="12" font-weight="700" text-anchor="start" fill="#67e3cb">REQUEST VERIFIED</text>
-<text x="35" y="489" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" text-anchor="start" fill="#f4f7fc">Completion recorded</text>
-<text x="35" y="515" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="318">The checks and approvals still apply.</text>
-<text x="35" y="538" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="318">Report the verified result.</text>
-<text x="19" y="586" font-family="Arial,Helvetica,sans-serif" font-size="15" font-weight="400" text-anchor="start" fill="#becbda" data-width="352">Several requests open? Select a task ID.</text>
+<desc id="detail">Use a task ID for a specific request. Resume from saved records, the actual files and current evidence.</desc>
+<rect width="390" height="445" rx="16" fill="#0e1726"/>
+<text x="19" y="31" font-family="Menlo,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="start" fill="#6ce2c4">08  /  SESSION HANDOFF</text>
+<rect x="275" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="286" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="297" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="308" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="319" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="330" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="341" y="24" width="8" height="4" rx="2" fill="#286253"/>
+<rect x="352" y="24" width="8" height="4" rx="2" fill="#6ce2c4"/>
+<rect x="363" y="24" width="8" height="4" rx="2" fill="#32455e"/>
+<text x="19" y="64" font-family="Arial,Helvetica,sans-serif" font-size="21" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="352">Where should the Lead resume?</text>
+<rect x="19" y="86" width="352" height="43" rx="8" fill="#172538" stroke="#32455e"/>
+<text x="36" y="113" font-family="Arial,Helvetica,sans-serif" font-size="20" font-weight="700" text-anchor="start" fill="#6ce2c4">›</text>
+<text x="60" y="113" font-family="Menlo,Consolas,monospace" font-size="14" font-weight="400" text-anchor="start" fill="#f4f8ff" data-width="301">status TASK-002 --handoff</text>
+<text x="19" y="164" font-family="Arial,Helvetica,sans-serif" font-size="16.3" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="206">Amended plan</text>
+<text x="371" y="164" font-family="Menlo,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="end" fill="#c2b5ff" data-width="133">REQUEST PENDING</text>
+<text x="19" y="189" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="352">Get approval before editing affected files.</text>
+<path d="M19 215h352" fill="none" stroke="#32455e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="19" y="240" font-family="Arial,Helvetica,sans-serif" font-size="16.3" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="206">Download changed</text>
+<text x="371" y="240" font-family="Menlo,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="end" fill="#ffd085" data-width="133">REQUEST PENDING</text>
+<text x="19" y="265" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="352">Check the changed file and its dependencies.</text>
+<path d="M19 291h352" fill="none" stroke="#32455e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="19" y="316" font-family="Arial,Helvetica,sans-serif" font-size="16.3" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="206">Result approved</text>
+<text x="371" y="316" font-family="Menlo,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="end" fill="#8cc6ff" data-width="133">REQUEST PENDING</text>
+<text x="19" y="341" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="352">Run finish again for the full request.</text>
+<path d="M19 367h352" fill="none" stroke="#32455e" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="19" y="392" font-family="Arial,Helvetica,sans-serif" font-size="16.3" font-weight="700" text-anchor="start" fill="#f4f8ff" data-width="206">Receipt is current</text>
+<text x="371" y="392" font-family="Menlo,Consolas,monospace" font-size="11.5" font-weight="700" text-anchor="end" fill="#6ce2c4" data-width="133">REQUEST VERIFIED</text>
+<text x="19" y="417" font-family="Arial,Helvetica,sans-serif" font-size="14.5" font-weight="400" text-anchor="start" fill="#c0ccdc" data-width="352">Report the verified result and its limits.</text>
 </svg>

@@ -255,7 +255,8 @@ def require(project, data, stage, *, files=None, statuses=None, probes=None):
             if decision.get("approved") is True:
                 return
             raise ChimeraError(f"REQUEST PENDING: {action} rejected — resolve findings {decision.get('findings', '')}")
-    if stage == "plan" and any((work.state_dir(project) / tid / "start.json").exists() for tid in data["tasks"]):
+    if stage == "plan" and "continuation" not in data and any(
+            (work.state_dir(project) / tid / "start.json").exists() for tid in data["tasks"]):
         raise ChimeraError("REQUEST PENDING: restore the original review plan decision or amend the request")
     raise ChimeraError(f"REQUEST PENDING: fresh Verifier required. Run {action}")
 
@@ -387,12 +388,15 @@ def run(project, args):
     from . import planning
 
     task = project.task(args.id)
-    data = planning.checked(project, task.id)
+    data = planning.checked(project, task.id, inspecting=args.stage == "plan")
     if project.policy.workflow != "local" or not data or not data.get("review"):
         raise ChimeraError("no independent review requested for this local plan")
     stage = args.stage
     if stage == "result":
         require(project, data, "plan")
+    elif "continuation" in data:
+        from .amendment import reviewable
+        reviewable(project, data)
     elif any((work.state_dir(project) / tid / "start.json").exists() for tid in data["tasks"]):
         raise ChimeraError("plan review closed when work started")
     files = work.working_files(project) if stage == "result" else None

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="1509" viewBox="0 0 420 1509" role="img" aria-labelledby="request-paths-mobile-title request-paths-mobile-desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="request-paths-mobile-title">How the workflow adapts to the request</title>
+<desc id="request-paths-mobile-desc">Four paths grow with size and risk. A question gets an answer and no files change. A small safe edit uses existing checks, and moves to a plan if new risk appears. One planned change is clarified, locked, built, and given a final check before it is Verified. Large or high-risk work can split into tasks, gets a plan review when required, is locked, and is built by the Lead or optional Engineers in separate copies. All parts are checked together, a different Verifier reviews the result when required, the checks run again after approval, and the request is Verified.</desc>
+<rect x="1" y="1" width="418" height="1507" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="20" y="38" font-size="21" font-weight="700" fill="#0F172A">How much checking is needed?</text>
+<rect x="20" y="54" width="34" height="22" rx="6" fill="#FFFFFF" stroke="#475569" stroke-width="2.2" stroke-dasharray="6 4"/>
+<text x="64" y="71" font-size="16" font-weight="400" fill="#334155">Only when required</text>
+<rect x="16" y="94" width="388" height="175" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+<rect x="32" y="128" width="8" height="6" rx="1.5" fill="#0F172A"/>
+<rect x="43" y="122" width="8" height="12" rx="1.5" fill="#CBD5E1"/>
+<rect x="54" y="116" width="8" height="18" rx="1.5" fill="#CBD5E1"/>
+<rect x="65" y="110" width="8" height="24" rx="1.5" fill="#CBD5E1"/>
+<text x="88" y="126" font-size="19" font-weight="700" fill="#0F172A">Question</text>
+<text x="88" y="149" font-size="16" font-weight="400" fill="#334155">Read only</text>
+<path d="M50 189V215" stroke="#0F172A" stroke-width="4"/>
+<circle cx="50" cy="189" r="10" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="3"/>
+<text x="78" y="195" font-size="17" font-weight="700" fill="#1E3A8A">Lead answers</text>
+<polygon points="50.0,222.0 58.1,209.0 41.9,209.0" fill="#0F172A"/>
+<g transform="translate(50 235) scale(1.1)"><circle r="11" fill="#15803D"/><path d="M-5 .5L-1.5 4L5.5 -3.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="78" y="241" font-size="17" font-weight="700" fill="#14532D">No file edits</text>
+<rect x="16" y="285" width="388" height="221" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+<rect x="32" y="319" width="8" height="6" rx="1.5" fill="#0F172A"/>
+<rect x="43" y="313" width="8" height="12" rx="1.5" fill="#0F172A"/>
+<rect x="54" y="307" width="8" height="18" rx="1.5" fill="#CBD5E1"/>
+<rect x="65" y="301" width="8" height="24" rx="1.5" fill="#CBD5E1"/>
+<text x="88" y="317" font-size="19" font-weight="700" fill="#0F172A">Small edit</text>
+<text x="88" y="340" font-size="16" font-weight="400" fill="#334155">Easy to undo</text>
+<path d="M50 380V452" stroke="#0F172A" stroke-width="4"/>
+<circle cx="50" cy="380" r="10" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="3"/>
+<text x="78" y="386" font-size="17" font-weight="700" fill="#1E3A8A">Lead edits</text>
+<polygon points="50.0,413.0 58.1,400.0 41.9,400.0" fill="#0F172A"/>
+<circle cx="50" cy="426" r="10" fill="#0F766E" stroke="#0F766E" stroke-width="3"/>
+<text x="78" y="432" font-size="17" font-weight="700" fill="#115E59">Run existing tests</text>
+<polygon points="50.0,459.0 58.1,446.0 41.9,446.0" fill="#0F172A"/>
+<g transform="translate(50 472) scale(1.1)"><circle r="11" fill="#15803D"/><path d="M-5 .5L-1.5 4L5.5 -3.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="78" y="478" font-size="17" font-weight="700" fill="#14532D">Done</text>
+<path class="wire" d="M50 506 L50 553.06" fill="none" stroke="#B45309" stroke-width="3.4"/>
+<polygon points="50.0,564.0 57.4,552.1 42.6,552.1" fill="#B45309"/>
+<text x="72" y="530" font-size="16" font-weight="600" fill="#78350F">New risk or repeated failures?</text>
+<text x="72" y="551" font-size="16" font-weight="600" fill="#78350F">Make a plan.</text>
+<rect x="16" y="564" width="388" height="313" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+<rect x="32" y="598" width="8" height="6" rx="1.5" fill="#0F172A"/>
+<rect x="43" y="592" width="8" height="12" rx="1.5" fill="#0F172A"/>
+<rect x="54" y="586" width="8" height="18" rx="1.5" fill="#0F172A"/>
+<rect x="65" y="580" width="8" height="24" rx="1.5" fill="#CBD5E1"/>
+<text x="88" y="596" font-size="19" font-weight="700" fill="#0F172A">Planned change</text>
+<text x="88" y="619" font-size="16" font-weight="400" fill="#334155">New behavior</text>
+<path d="M50 659V823" stroke="#0F172A" stroke-width="4"/>
+<circle cx="50" cy="659" r="10" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="3"/>
+<text x="78" y="665" font-size="17" font-weight="700" fill="#1E3A8A">Plan</text>
+<polygon points="50.0,692.0 58.1,679.0 41.9,679.0" fill="#0F172A"/>
+<circle cx="50" cy="705" r="13" fill="#FFFFFF"/>
+<g transform="translate(50 705) scale(0.95)"><rect x="-9" y="-2" width="18" height="13" rx="2.5" fill="#0F766E"/><path d="M-5.5 -2V-6a5.5 5.5 0 0 1 11 0V-2" fill="none" stroke="#0F766E" stroke-width="3"/></g>
+<text x="78" y="711" font-size="17" font-weight="700" fill="#115E59">Lock plan</text>
+<polygon points="50.0,738.0 58.1,725.0 41.9,725.0" fill="#0F172A"/>
+<circle cx="50" cy="751" r="10" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="3"/>
+<text x="78" y="757" font-size="17" font-weight="700" fill="#1E3A8A">Build</text>
+<polygon points="50.0,784.0 58.1,771.0 41.9,771.0" fill="#0F172A"/>
+<circle cx="50" cy="797" r="10" fill="#0F766E" stroke="#0F766E" stroke-width="3"/>
+<text x="78" y="803" font-size="17" font-weight="700" fill="#115E59">Check</text>
+<polygon points="50.0,830.0 58.1,817.0 41.9,817.0" fill="#0F172A"/>
+<g transform="translate(50 843) scale(1.1)"><circle r="11" fill="#15803D"/><path d="M-5 .5L-1.5 4L5.5 -3.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="78" y="849" font-size="17" font-weight="700" fill="#14532D">Verified</text>
+<rect x="16" y="893" width="388" height="600" rx="12" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+<rect x="32" y="927" width="8" height="6" rx="1.5" fill="#0F172A"/>
+<rect x="43" y="921" width="8" height="12" rx="1.5" fill="#0F172A"/>
+<rect x="54" y="915" width="8" height="18" rx="1.5" fill="#0F172A"/>
+<rect x="65" y="909" width="8" height="24" rx="1.5" fill="#0F172A"/>
+<text x="88" y="925" font-size="19" font-weight="700" fill="#0F172A">Large or high-risk work</text>
+<text x="88" y="948" font-size="16" font-weight="400" fill="#334155">Several outcomes, security, private</text>
+<text x="88" y="969" font-size="16" font-weight="400" fill="#334155">data, migrations or critical rules</text>
+<path d="M50 1009V1423" stroke="#0F172A" stroke-width="4"/>
+<circle cx="50" cy="1009" r="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="3" stroke-dasharray="5 3"/>
+<text x="78" y="1015" font-size="17" font-weight="700" fill="#1E3A8A">Split into tasks</text>
+<text x="78" y="1036" font-size="16" font-weight="400" fill="#334155">For several results</text>
+<polygon points="50.0,1058.0 58.1,1045.0 41.9,1045.0" fill="#0F172A"/>
+<circle cx="50" cy="1071" r="10" fill="#FFFFFF" stroke="#6D28D9" stroke-width="3" stroke-dasharray="5 3"/>
+<text x="78" y="1077" font-size="17" font-weight="700" fill="#4C1D95">Plan review</text>
+<text x="78" y="1098" font-size="16" font-weight="400" fill="#334155">First Verifier</text>
+<polygon points="50.0,1120.0 58.1,1107.0 41.9,1107.0" fill="#0F172A"/>
+<circle cx="50" cy="1133" r="13" fill="#FFFFFF"/>
+<g transform="translate(50 1133) scale(0.95)"><rect x="-9" y="-2" width="18" height="13" rx="2.5" fill="#0F766E"/><path d="M-5.5 -2V-6a5.5 5.5 0 0 1 11 0V-2" fill="none" stroke="#0F766E" stroke-width="3"/></g>
+<text x="78" y="1139" font-size="17" font-weight="700" fill="#115E59">Lock plan</text>
+<text x="78" y="1160" font-size="16" font-weight="400" fill="#334155">Before any edits</text>
+<polygon points="50.0,1182.0 58.1,1169.0 41.9,1169.0" fill="#0F172A"/>
+<circle cx="50" cy="1195" r="10" fill="#1D4ED8" stroke="#1D4ED8" stroke-width="3"/>
+<text x="78" y="1201" font-size="17" font-weight="700" fill="#1E3A8A">Build</text>
+<text x="78" y="1222" font-size="16" font-weight="400" fill="#334155">Lead or Engineers in separate copies</text>
+<polygon points="50.0,1244.0 58.1,1231.0 41.9,1231.0" fill="#0F172A"/>
+<circle cx="50" cy="1257" r="10" fill="#0F766E" stroke="#0F766E" stroke-width="3"/>
+<text x="78" y="1263" font-size="17" font-weight="700" fill="#115E59">Check together</text>
+<text x="78" y="1284" font-size="16" font-weight="400" fill="#334155">All parts combined</text>
+<polygon points="50.0,1306.0 58.1,1293.0 41.9,1293.0" fill="#0F172A"/>
+<circle cx="50" cy="1319" r="10" fill="#FFFFFF" stroke="#6D28D9" stroke-width="3" stroke-dasharray="5 3"/>
+<text x="78" y="1325" font-size="17" font-weight="700" fill="#4C1D95">Result review</text>
+<text x="78" y="1346" font-size="16" font-weight="400" fill="#334155">Second Verifier</text>
+<polygon points="50.0,1368.0 58.1,1355.0 41.9,1355.0" fill="#0F172A"/>
+<circle cx="50" cy="1381" r="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="3" stroke-dasharray="5 3"/>
+<text x="78" y="1387" font-size="17" font-weight="700" fill="#115E59">Check again</text>
+<text x="78" y="1408" font-size="16" font-weight="400" fill="#334155">After approval</text>
+<polygon points="50.0,1430.0 58.1,1417.0 41.9,1417.0" fill="#0F172A"/>
+<g transform="translate(50 1443) scale(1.1)"><circle r="11" fill="#15803D"/><path d="M-5 .5L-1.5 4L5.5 -3.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="78" y="1449" font-size="17" font-weight="700" fill="#14532D">Verified</text>
+<text x="78" y="1470" font-size="16" font-weight="400" fill="#334155">All checks pass</text>
+</svg>

@@ -1,37 +1,86 @@
 # Chimera
 
-**Chimera helps you build and maintain products with AI agents.** It keeps your requirements, decisions, and test results in your project.
+**Chimera gives AI agents a shared record of what to build and how to check it.**
 
-We built Chimera because a project usually lasts longer than one conversation. When you change plans or switch agents, you can see which decisions still apply and what needs another check.
+Most products last longer than one conversation. Chimera keeps your decisions, plans, and test results in your project. When you switch agents, the next one can see which rules still apply and where to resume.
 
 [Get started](docs/getting-started.md) · [Download 2.6.0](https://github.com/laikrodiz/chimera/releases/download/v2.6.0/chimera-2.6.0.zip) · [Upgrade](docs/getting-started.md#upgrade-an-existing-project) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v2.6.0)
 
-## How it works
+## How a planned change works
 
-You tell your main agent, the **Lead**, what you want to achieve. Chimera gives the Lead a set of instructions called a **skill**. The Lead reads the relevant project rules, asks you about open decisions, and chooses how to do the work.
-
-Chimera’s **local Python checker** runs your tests and records the results. You can see what passed, what failed, and what still needs review. Chimera marks a planned request as verified only after the required checks and reviews pass. You decide when to deliver.
+You set the goal. The **Lead** is your main AI agent. Chimera’s **skill** tells it how to plan and build the change. The **Local Checker** runs tests on your computer. When required, a separate agent called a **Verifier** reviews the plan or result.
 
 <picture>
-  <source media="(max-width: 600px)" srcset="docs/workflow-overview-mobile.svg">
-  <img src="docs/workflow-overview.svg" alt="The Lead answers questions without editing files. Small, reversible changes use existing checks. New or higher-risk work gets a plan, checks, and independent reviews when required.">
+  <source media="(max-width: 600px)" srcset="docs/main-flow-mobile.svg">
+  <img src="docs/main-flow.svg" alt="You describe the outcome. The Lead reads the project rules and plans a check for each result. Before editing, the Local Checker saves the agreed plan and original files. The Lead builds and updates the records. The checker runs the tests and records any required reviews. You decide when to release. Future chats can use the updated records and results.">
 </picture>
 
-## What you gain
+**Why lock the plan?** Chimera saves the agreed checks and original files for comparison. You can still edit the files. If a required check disappears, the request stays open.
 
-- **Continuity across sessions.** The Lead keeps your business rules and the reasons behind decisions in plain text files. A new agent can read them and continue the work.
-- **Manageable tasks.** Even when working alone, the Lead splits a large request into outcomes you can check separately. A final check covers how the parts work together.
-- **Checks matched to the risk.** The Lead links each planned requirement to a test or a recorded observation. Privacy and security rules add specific checks. For recorded software fixes, the test must also catch the original bug.
-- **Independent review.** When your project rules require review, one independent agent checks the plan before work begins. Another checks the combined result against your request.
-- **Fewer restarts.** Before you change a requirement, Chimera shows which tasks need revision or fresh checks. Unrelated work can continue. Affected tasks keep their files and history. Chimera checks the revised result as a whole.
-- **Parallel work.** Agents can work on independent tasks in separate project copies. Independent tests can also run together, even with one agent.
+<details>
+<summary>What carries over to the next chat?</summary>
 
-## How to begin
+The Lead updates the project documentation as the product changes. It keeps business rules, exceptions, and the reasons for decisions in plain text. You can read and share these **project records** in `PROJECT.md` and `knowledge/`.
 
-[Install Chimera](docs/getting-started.md#install-chimera) and open your project with an AI agent that can read files and run commands. Ask the agent to record the project’s purpose and connect your checks. You can use Chimera for [software, documents, processes, and research](.agents/skills/chimera/references/kinds.md).
+Detailed plans, original file copies, and test reports stay on your computer in `.chimera/local/`. This **local evidence** lets a new agent in the same folder see what passed, what changed, and where to resume. A fresh copy from Git needs its own checks.
 
-Independent reviews and parallel agents require separate sessions. Teams can also [require checks and approvals before merging on GitHub](.agents/skills/chimera/references/guide.md).
+</details>
 
-**Run only trusted code.** Local checks have your access to files and the network. A passing result covers only the checks and observations you configured.
+## How the workflow adapts
 
-[Changing requirements](docs/upgrade26.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [How we tested Chimera](docs/validation26.md)
+The Lead chooses a path based on size and risk. Existing checks may be enough for a small edit. Several outcomes need separate tasks. Even one task can require review if it affects privacy or security.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/request-paths-mobile.svg">
+  <img src="docs/request-paths.svg" alt="A question leaves files untouched. A small edit covered by existing checks skips a full plan. A planned change includes checks for each requirement. Multiple outcomes get separate tasks and a combined check. Multiple tasks or higher risks trigger independent reviews by default.">
+</picture>
+
+<details>
+<summary>When do Engineers and Verifiers get involved?</summary>
+
+The Lead gives each outcome a task and a check. It can assign independent tasks to helper agents called **Engineers**. Each works in a separate project copy. The Lead can also do the tasks in order. Either way, Chimera checks that the parts work together. Independent tests can run in parallel even with one agent.
+
+By default, Chimera requires two independent reviews for requests with several tasks or higher risks. One **Verifier** reviews the plan before editing. A different Verifier reviews the combined result. After approval, Chimera checks the final files again.
+
+Each Verifier needs a fresh session. If a required reviewer is unavailable, the request stays open. You can [change the review settings](.agents/skills/chimera/references/cli.md#review-selection) or request review for one plan.
+
+</details>
+
+## What if I change a requirement?
+
+Tell the Lead what changed. Before editing, Chimera uses shared files, rules, and tests to show which tasks need attention. The Lead also looks for connections missing from the project records.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/mid-work-change-mobile.svg">
+  <img src="docs/mid-work-change.svg" alt="Before applying a correction, preview which tasks to revise, recheck, keep, or add. Independent tasks can continue. The whole revised request still needs a combined check and any required reviews.">
+</picture>
+
+The Lead pauses affected work. Existing tasks keep their files and history. Earlier approvals cover only the original request. Chimera checks the revised result as a whole. [How to revise a request](docs/upgrade26.md)
+
+## What can keep a request open?
+
+Every line of the recorded request needs a test or a recorded observation. This includes instructions about what must stay unchanged. A rule linked to a file or action can require an extra check even when you never mention it again.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/verification-checks-mobile.svg">
+  <img src="docs/verification-checks.svg" alt="A missing check for a matching rule can block a plan. A repair test must pass on the fix and catch the original problem. Built-in checks can verify a document’s structure. A person or a reviewer must judge its quality.">
+</picture>
+
+**Verified** means the recorded requirements passed their checks and any required reviews. If a check fails, the Lead fixes the problem and runs the checks again. You decide when to release.
+
+<details>
+<summary>How does Chimera check a repair or a document?</summary>
+
+For a planned software repair, the checker runs the test on the fixed code. It restores the original code in a temporary copy and runs the same test. That test must catch the original bug. If it passes both times, the fix stays unverified.
+
+For documents, processes, and research, built-in checks can verify required sections, phrases, links, or table columns. You can try each check on a sample with a deliberate error to see whether the check detects it. For judgments about quality or a real-world trial, the Lead records who checked the work and what they observed.
+
+</details>
+
+## Get started
+
+You need Python 3.10 or later and an agent that can read files and run commands. [Install Chimera](docs/getting-started.md#install-chimera) or [upgrade an existing project](docs/getting-started.md#upgrade-an-existing-project). Ask your agent to record your rules and connect your tests.
+
+**Run only trusted code.** Local checks use your file and network permissions.
+
+[Project types](.agents/skills/chimera/references/kinds.md) · [Changing requirements](docs/upgrade26.md) · [Review settings](.agents/skills/chimera/references/cli.md#review-selection) · [GitHub](.agents/skills/chimera/references/guide.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Test results](docs/validation26.md)

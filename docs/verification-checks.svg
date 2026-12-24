@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="522" viewBox="0 0 920 522" role="img" aria-labelledby="verification-checks-title verification-checks-desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="verification-checks-title">What the checker actually verifies</title>
+<desc id="verification-checks-desc">Three situations. First, matching saved rules join a new request, and the checker asks whether every requirement and rule has a check. A missing check stops the work from starting. Second, a software fix runs the same test on a restored copy of the original files and on the fixed files. The test must catch the bug in the original and pass on the fix. Third, for documents, processes and research, the checker tests file structure such as sections, links and tables, while a person or Verifier judges quality and records evidence. Missing evidence keeps the request unverified.</desc>
+<rect x="1" y="1" width="918" height="520" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="20" y="40" font-size="21" font-weight="700" fill="#0F172A">What counts as evidence?</text>
+<rect x="16" y="64" width="290" height="440" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+<circle cx="46" cy="95" r="15" fill="#0F172A"/>
+<text x="46" y="101" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="70" y="101" font-size="18" font-weight="700" fill="#0F172A">Saved rules apply</text>
+<text x="31" y="130" font-size="16" font-weight="400" fill="#334155">Even in a new chat</text>
+<rect x="30" y="148" width="125" height="84" rx="10" fill="#F1F5F9" stroke="#1E293B" stroke-width="2.2"/>
+<text x="92.5" y="184.81" font-size="17" font-weight="700" fill="#0F172A" text-anchor="middle">Your</text>
+<text x="92.5" y="205.81" font-size="17" font-weight="700" fill="#0F172A" text-anchor="middle">request</text>
+<rect x="167" y="148" width="125" height="84" rx="10" fill="#FFFBEB" stroke="#B45309" stroke-width="2.2"/>
+<text x="229.5" y="184.81" font-size="17" font-weight="700" fill="#78350F" text-anchor="middle">Matching</text>
+<text x="229.5" y="205.81" font-size="17" font-weight="700" fill="#78350F" text-anchor="middle">saved rule</text>
+<path class="wire" d="M92.5 232 L92.5 251.06" fill="none" stroke="#0F172A" stroke-width="3.4"/>
+<polygon points="92.5,262.0 99.9,250.1 85.1,250.1" fill="#0F172A"/>
+<path class="wire" d="M229.5 232 L229.5 251.06" fill="none" stroke="#0F172A" stroke-width="3.4"/>
+<polygon points="229.5,262.0 236.9,250.1 222.1,250.1" fill="#0F172A"/>
+<rect x="30" y="262" width="262" height="68" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.2"/>
+<text x="161" y="289.74" font-size="18" font-weight="700" fill="#115E59" text-anchor="middle">Check the plan</text>
+<text x="161" y="313.88" font-size="16" font-weight="400" fill="#334155" text-anchor="middle">Do both have checks?</text>
+<path class="wire" d="M161 330 L161 345.06" fill="none" stroke="#0F172A" stroke-width="3.4"/>
+<polygon points="161.0,356.0 168.4,344.1 153.6,344.1" fill="#0F172A"/>
+<rect x="30" y="356" width="262" height="64" rx="10" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2.2"/>
+<g transform="translate(54 388) scale(1)"><circle r="11" fill="#B91C1C"/><path d="M-4 -4L4 4M4 -4L-4 4" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/></g>
+<text x="76" y="383" font-size="16" font-weight="400" fill="#334155">A check is missing</text>
+<text x="76" y="405" font-size="17" font-weight="700" fill="#7F1D1D">Plan blocked</text>
+<rect x="30" y="430" width="262" height="64" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="2.2"/>
+<g transform="translate(54 462) scale(1)"><circle r="11" fill="#15803D"/><path d="M-5 .5L-1.5 4L5.5 -3.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="76" y="457" font-size="16" font-weight="400" fill="#334155">Both have checks</text>
+<text x="76" y="479" font-size="17" font-weight="700" fill="#14532D">Plan can proceed</text>
+<rect x="315" y="64" width="290" height="440" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+<circle cx="345" cy="95" r="15" fill="#0F172A"/>
+<text x="345" y="101" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="369" y="101" font-size="18" font-weight="700" fill="#0F172A">Test the fix</text>
+<text x="330" y="130" font-size="16" font-weight="400" fill="#334155">Restore the bug in a copy</text>
+<rect x="329" y="148" width="262" height="44" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.2"/>
+<text x="460" y="175.31" font-size="17" font-weight="700" fill="#115E59" text-anchor="middle">Run the same test twice</text>
+<path class="wire" d="M391.5 192 L391.5 207.06" fill="none" stroke="#0F172A" stroke-width="3.4"/>
+<polygon points="391.5,218.0 398.9,206.1 384.1,206.1" fill="#0F172A"/>
+<rect x="329" y="218" width="125" height="112" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+<text x="391.5" y="242" font-size="17" font-weight="700" fill="#0F172A" text-anchor="middle">Original</text>
+<text x="391.5" y="262" font-size="17" font-weight="700" fill="#0F172A" text-anchor="middle">copy</text>
+<rect x="336" y="273" width="111" height="50" rx="8" fill="#FEF2F2" stroke="#B91C1C" stroke-width="1.6"/>
+<text x="391.5" y="294" font-size="16" font-weight="700" fill="#7F1D1D" text-anchor="middle">Detect</text>
+<text x="391.5" y="314" font-size="16" font-weight="700" fill="#7F1D1D" text-anchor="middle">the bug</text>
+<path class="wire" d="M528.5 192 L528.5 207.06" fill="none" stroke="#0F172A" stroke-width="3.4"/>
+<polygon points="528.5,218.0 535.9,206.1 521.1,206.1" fill="#0F172A"/>
+<rect x="466" y="218" width="125" height="112" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+<text x="528.5" y="242" font-size="17" font-weight="700" fill="#0F172A" text-anchor="middle">Fixed</text>
+<text x="528.5" y="262" font-size="17" font-weight="700" fill="#0F172A" text-anchor="middle">copy</text>
+<rect x="473" y="273" width="111" height="50" rx="8" fill="#F0FDF4" stroke="#15803D" stroke-width="1.6"/>
+<text x="528.5" y="294" font-size="16" font-weight="700" fill="#14532D" text-anchor="middle">Must</text>
+<text x="528.5" y="314" font-size="16" font-weight="700" fill="#14532D" text-anchor="middle">pass</text>
+<path class="wire" d="M391.5 330 L391.5 334.5 Q391.5 339 396 339 L460 339" fill="none" stroke="#0F172A" stroke-width="3.4"/>
+<path class="wire" d="M528.5 330 L528.5 334.5 Q528.5 339 524 339 L460 339" fill="none" stroke="#0F172A" stroke-width="3.4"/>
+<path class="wire" d="M460 338 L460 345.06" fill="none" stroke="#0F172A" stroke-width="3.4"/>
+<polygon points="460.0,356.0 467.4,344.1 452.6,344.1" fill="#0F172A"/>
+<rect x="329" y="356" width="262" height="64" rx="10" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2.2"/>
+<g transform="translate(353 388) scale(1)"><circle r="11" fill="#B91C1C"/><path d="M-4 -4L4 4M4 -4L-4 4" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/></g>
+<text x="375" y="383" font-size="16" font-weight="400" fill="#334155">Both versions pass</text>
+<text x="375" y="405" font-size="17" font-weight="700" fill="#7F1D1D">Stays unverified</text>
+<rect x="329" y="430" width="262" height="64" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="2.2"/>
+<g transform="translate(353 462) scale(1)"><circle r="11" fill="#15803D"/><path d="M-5 .5L-1.5 4L5.5 -3.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="375" y="457" font-size="16" font-weight="400" fill="#334155">Bug caught, fix passes</text>
+<text x="375" y="479" font-size="17" font-weight="700" fill="#14532D">Test accepted</text>
+<rect x="614" y="64" width="290" height="440" rx="14" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.8"/>
+<circle cx="644" cy="95" r="15" fill="#0F172A"/>
+<text x="644" y="101" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="668" y="101" font-size="18" font-weight="700" fill="#0F172A">Beyond software</text>
+<text x="629" y="130" font-size="16" font-weight="400" fill="#334155">Documents, processes, research</text>
+<rect x="628" y="148" width="262" height="86" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.2"/>
+<text x="641" y="174.74" font-size="18" font-weight="700" fill="#115E59">Check the file</text>
+<text x="641" y="198.88" font-size="16" font-weight="400" fill="#334155">Look for required</text>
+<text x="641" y="218.88" font-size="16" font-weight="400" fill="#334155">sections, links or tables.</text>
+<rect x="628" y="244" width="262" height="86" rx="10" fill="#F5F3FF" stroke="#6D28D9" stroke-width="2.2"/>
+<text x="641" y="270.74" font-size="18" font-weight="700" fill="#4C1D95">Judge the quality</text>
+<text x="641" y="294.88" font-size="16" font-weight="400" fill="#334155">A person or Verifier</text>
+<text x="641" y="314.88" font-size="16" font-weight="400" fill="#334155">records what they saw.</text>
+<path class="wire" d="M759 330 L759 345.06" fill="none" stroke="#0F172A" stroke-width="3.4"/>
+<polygon points="759.0,356.0 766.4,344.1 751.6,344.1" fill="#0F172A"/>
+<rect x="628" y="356" width="262" height="64" rx="10" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2.2"/>
+<g transform="translate(652 388) scale(1)"><circle r="11" fill="#B91C1C"/><path d="M-4 -4L4 4M4 -4L-4 4" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/></g>
+<text x="674" y="383" font-size="16" font-weight="400" fill="#334155">Evidence missing</text>
+<text x="674" y="405" font-size="17" font-weight="700" fill="#7F1D1D">Stays unverified</text>
+<rect x="628" y="430" width="262" height="64" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="2.2"/>
+<g transform="translate(652 462) scale(1)"><circle r="11" fill="#15803D"/><path d="M-5 .5L-1.5 4L5.5 -3.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="674" y="457" font-size="16" font-weight="400" fill="#334155">Required checks pass</text>
+<text x="674" y="479" font-size="17" font-weight="700" fill="#14532D">Requirement met</text>
+</svg>

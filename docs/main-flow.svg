@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="712" viewBox="0 0 920 712" role="img" aria-labelledby="main-flow-title main-flow-desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="main-flow-title">How a planned change works</title>
+<desc id="main-flow-desc">You share a goal. The Lead writes a plan with a check for every requirement. An independent Verifier reviews the plan when required. The local checker then locks the plan and saves the original files before any edits. The Lead builds the change and updates descriptions. The checker tests the final files and sends failures back for repair. A different Verifier reviews the result when required, and after approval the checks run again. The request is then marked Verified and you decide when to release. Project Records and Local Evidence stay in the project folder, and each new chat starts by reading the records.</desc>
+<rect x="1" y="1" width="918" height="710" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="22" y="40" font-size="21" font-weight="700" fill="#0F172A">Who does what, from request to release</text>
+<rect x="686" y="22" width="34" height="22" rx="6" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.2" stroke-dasharray="6 4"/>
+<text x="730" y="39" font-size="16" font-weight="400" fill="#334155">Only when required</text>
+<rect x="12" y="64" width="896" height="102" rx="12" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M24 64H110V166H24a12 12 0 0 1 -12 -12V76a12 12 0 0 1 12 -12z" fill="#1E293B"/>
+<text x="24" y="111.5" font-size="18" font-weight="700" fill="#FFFFFF">You</text>
+<text x="24" y="130.5" font-size="15" font-weight="400" fill="#FFFFFF">Owner</text>
+<rect x="12" y="172" width="896" height="126" rx="12" fill="#EFF6FF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M24 172H110V298H24a12 12 0 0 1 -12 -12V184a12 12 0 0 1 12 -12z" fill="#1D4ED8"/>
+<text x="24" y="222" font-size="18" font-weight="700" fill="#FFFFFF">Lead</text>
+<text x="24" y="241" font-size="15" font-weight="400" fill="#FFFFFF">Main AI</text>
+<text x="24" y="260" font-size="15" font-weight="400" fill="#FFFFFF">agent</text>
+<rect x="12" y="304" width="896" height="116" rx="12" fill="#F5F3FF" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M24 304H110V420H24a12 12 0 0 1 -12 -12V316a12 12 0 0 1 12 -12z" fill="#6D28D9"/>
+<text x="24" y="349" font-size="18" font-weight="700" fill="#FFFFFF">Verifier</text>
+<text x="24" y="368" font-size="15" font-weight="400" fill="#FFFFFF">Separate</text>
+<text x="24" y="387" font-size="15" font-weight="400" fill="#FFFFFF">AI reviewer</text>
+<rect x="12" y="426" width="896" height="126" rx="12" fill="#F0FDFA" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M24 426H110V552H24a12 12 0 0 1 -12 -12V438a12 12 0 0 1 12 -12z" fill="#0F766E"/>
+<text x="24" y="465" font-size="18" font-weight="700" fill="#FFFFFF">Local</text>
+<text x="24" y="487" font-size="18" font-weight="700" fill="#FFFFFF">Checker</text>
+<text x="24" y="506" font-size="15" font-weight="400" fill="#FFFFFF">Python</text>
+<text x="24" y="525" font-size="15" font-weight="400" fill="#FFFFFF">program</text>
+<rect x="12" y="558" width="896" height="140" rx="12" fill="#FFFBEB" stroke="#CBD5E1" stroke-width="1.2"/>
+<path d="M24 558H110V698H24a12 12 0 0 1 -12 -12V570a12 12 0 0 1 12 -12z" fill="#B45309"/>
+<text x="24" y="604" font-size="18" font-weight="700" fill="#FFFFFF">Project</text>
+<text x="24" y="626" font-size="18" font-weight="700" fill="#FFFFFF">Memory</text>
+<text x="24" y="645" font-size="15" font-weight="400" fill="#FFFFFF">In your</text>
+<text x="24" y="664" font-size="15" font-weight="400" fill="#FFFFFF">folder</text>
+<path class="wire" d="M239 155 L239 170.3" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="239.0,183.0 247.5,169.3 230.5,169.3" fill="#0F172A"/>
+<path class="wire" d="M239 287 L239 302.3" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="239.0,315.0 247.5,301.3 230.5,301.3" fill="#0F172A"/>
+<path class="wire" d="M239 409 L239 424.3" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="239.0,437.0 247.5,423.3 230.5,423.3" fill="#0F172A"/>
+<path class="wire" d="M338 481 L345 481 Q352 481 352 474 L352 238.65 Q352 235 355.65 235 L359.3 235" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="372.0,235.0 358.3,226.5 358.3,243.5" fill="#0F172A"/>
+<path class="wire" d="M404 287 L404 424.3" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="404.0,437.0 412.5,423.3 395.5,423.3" fill="#0F172A"/>
+<path class="wire" d="M572 511 L733.3 511" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="746.0,511.0 732.3,502.5 732.3,519.5" fill="#0F172A"/>
+<path class="wire" d="M821 437 L821 167.7" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="821.0,155.0 812.5,168.7 829.5,168.7" fill="#0F172A"/>
+<path class="wire" d="M540 437 L540 298.1" fill="none" stroke="#B91C1C" stroke-width="3.5"/>
+<polygon points="540.0,287.0 532.5,299.1 547.5,299.1" fill="#B91C1C"/>
+<text x="472" y="349" font-size="16" font-weight="600" fill="#7F1D1D" text-anchor="middle">If a test fails,</text>
+<text x="472" y="369" font-size="16" font-weight="600" fill="#7F1D1D" text-anchor="middle">fix the work</text>
+<text x="472" y="389" font-size="16" font-weight="600" fill="#7F1D1D" text-anchor="middle">and retest.</text>
+<path class="wire" d="M581.98 461 L667 461 Q679 461 679 449 L679 418.98" fill="none" stroke="#6D28D9" stroke-width="2.8" stroke-dasharray="7 5"/>
+<polygon points="679.0,409.0 672.2,420.0 685.8,420.0" fill="#6D28D9"/>
+<polygon points="572.0,461.0 583.0,467.8 583.0,454.2" fill="#6D28D9"/>
+<text x="659" y="535" font-size="16" font-weight="600" fill="#14532D" text-anchor="middle">Checks pass</text>
+<path class="wire" d="M121 580 L121 239.35 Q121 235 125.35 235 L129.7 235" fill="none" stroke="#B45309" stroke-width="3" stroke-dasharray="7 5"/>
+<polygon points="140.0,235.0 128.7,228.0 128.7,242.0" fill="#B45309"/>
+<rect x="140" y="75" width="198" height="80" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+<circle cx="166" cy="102.44" r="15" fill="#1E293B"/>
+<text x="166" y="108.44" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="186" y="108.74" font-size="18" font-weight="700" fill="#0F172A">Set the goal</text>
+<text x="153" y="132.88" font-size="16" font-weight="400" fill="#334155">Make key choices.</text>
+<rect x="140" y="183" width="198" height="104" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.2"/>
+<circle cx="166" cy="202.44" r="15" fill="#1D4ED8"/>
+<text x="166" y="208.44" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="186" y="208.74" font-size="18" font-weight="700" fill="#1E3A8A">Make a plan</text>
+<text x="153" y="232.88" font-size="16" font-weight="400" fill="#334155">Read saved rules.</text>
+<text x="153" y="252.88" font-size="16" font-weight="400" fill="#334155">Plan a check for</text>
+<text x="153" y="272.88" font-size="16" font-weight="400" fill="#334155">each requirement.</text>
+<rect x="140" y="315" width="198" height="94" rx="10" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.2" stroke-dasharray="7 5"/>
+<text x="153" y="345.74" font-size="18" font-weight="700" fill="#4C1D95">Plan review</text>
+<text x="153" y="369.88" font-size="16" font-weight="400" fill="#334155">A separate agent</text>
+<text x="153" y="389.88" font-size="16" font-weight="400" fill="#334155">checks the plan.</text>
+<rect x="140" y="437" width="198" height="104" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.2"/>
+<circle cx="166" cy="456.44" r="15" fill="#0F766E"/>
+<text x="166" y="462.44" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="186" y="462.74" font-size="18" font-weight="700" fill="#115E59">Lock the plan</text>
+<text x="153" y="486.88" font-size="16" font-weight="400" fill="#334155">Save the plan and</text>
+<text x="153" y="506.88" font-size="16" font-weight="400" fill="#334155">original files</text>
+<text x="153" y="526.88" font-size="16" font-weight="400" fill="#334155">before edits.</text>
+<g transform="translate(310 519) scale(1.35)"><rect x="-9" y="-2" width="18" height="13" rx="2.5" fill="#0F766E"/><path d="M-5.5 -2V-6a5.5 5.5 0 0 1 11 0V-2" fill="none" stroke="#0F766E" stroke-width="3"/></g>
+<rect x="372" y="183" width="200" height="104" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.2"/>
+<circle cx="398" cy="202.44" r="15" fill="#1D4ED8"/>
+<text x="398" y="208.44" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">4</text>
+<text x="418" y="208.74" font-size="18" font-weight="700" fill="#1E3A8A">Build</text>
+<text x="385" y="232.88" font-size="16" font-weight="400" fill="#334155">Make the change.</text>
+<text x="385" y="252.88" font-size="16" font-weight="400" fill="#334155">Update the</text>
+<text x="385" y="272.88" font-size="16" font-weight="400" fill="#334155">documentation.</text>
+<rect x="372" y="437" width="200" height="104" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.2"/>
+<circle cx="398" cy="466.44" r="15" fill="#0F766E"/>
+<text x="398" y="472.44" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
+<text x="418" y="472.74" font-size="18" font-weight="700" fill="#115E59">Run checks</text>
+<text x="385" y="496.88" font-size="16" font-weight="400" fill="#334155">Test the final files</text>
+<text x="385" y="516.88" font-size="16" font-weight="400" fill="#334155">against the plan.</text>
+<rect x="582" y="315" width="194" height="94" rx="10" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.2" stroke-dasharray="7 5"/>
+<text x="595" y="335.74" font-size="18" font-weight="700" fill="#4C1D95">Result review</text>
+<text x="595" y="359.88" font-size="16" font-weight="400" fill="#334155">Another agent</text>
+<text x="595" y="379.88" font-size="16" font-weight="400" fill="#334155">reviews the result.</text>
+<text x="595" y="399.88" font-size="16" font-weight="400" fill="#334155">Checks run again.</text>
+<rect x="746" y="437" width="150" height="104" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="2.2"/>
+<circle cx="772" cy="456.44" r="15" fill="#15803D"/>
+<text x="772" y="462.44" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">6</text>
+<text x="792" y="462.74" font-size="18" font-weight="700" fill="#14532D">Verified</text>
+<text x="759" y="486.88" font-size="16" font-weight="400" fill="#334155">All required</text>
+<text x="759" y="506.88" font-size="16" font-weight="400" fill="#334155">checks and</text>
+<text x="759" y="526.88" font-size="16" font-weight="400" fill="#334155">reviews passed.</text>
+<rect x="746" y="75" width="150" height="80" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+<circle cx="772" cy="92.44" r="15" fill="#1E293B"/>
+<text x="772" y="98.44" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="792" y="98.74" font-size="18" font-weight="700" fill="#0F172A">Decide</text>
+<text x="759" y="122.88" font-size="16" font-weight="400" fill="#334155">Release now</text>
+<text x="759" y="142.88" font-size="16" font-weight="400" fill="#334155">or wait.</text>
+<rect x="114" y="569" width="384" height="118" rx="10" fill="#FFFFFF" stroke="#B45309" stroke-width="2"/>
+<rect x="510" y="569" width="386" height="118" rx="10" fill="#FFFFFF" stroke="#B45309" stroke-width="2"/>
+<g transform="translate(139 592) scale(1)"><path d="M-11 -7a2 2 0 0 1 2-2h5l3 3h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-18a2 2 0 0 1-2-2z" fill="#B45309"/></g>
+<text x="160" y="598" font-size="18" font-weight="700" fill="#78350F">Project Records</text>
+<text x="128" y="623" font-size="16" font-weight="400" fill="#334155">Shared rules, decisions, descriptions.</text>
+<text x="128" y="644" font-size="16" font-weight="400" fill="#334155">The Lead keeps them current.</text>
+<text x="128" y="667" font-size="16" font-weight="700" fill="#78350F">New chats start with these records.</text>
+<g transform="translate(535 592) scale(1)"><path d="M-11 -7a2 2 0 0 1 2-2h5l3 3h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-18a2 2 0 0 1-2-2z" fill="#B45309"/></g>
+<text x="556" y="598" font-size="18" font-weight="700" fill="#78350F">Local Evidence</text>
+<text x="524" y="623" font-size="16" font-weight="400" fill="#334155">Private plans, original files, reports.</text>
+<text x="524" y="644" font-size="16" font-weight="400" fill="#334155">The checker saves them on this computer.</text>
+</svg>

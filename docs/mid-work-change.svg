@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="656" viewBox="0 0 920 656" role="img" aria-labelledby="mid-work-change-title mid-work-change-desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="mid-work-change-title">What happens when you change a requirement</title>
+<desc id="mid-work-change-desc">You change one requirement in a request with Tasks A, B and C. Before any files change, the local checker shows an impact preview. Task A is revised. Task B depends on A, so its files stay but it is checked again. Task C is unrelated, so its files and passing report are kept. A new Task D can be added. The plan is reviewed when required, the Lead makes the changes, and all tasks are checked together, including Task C. The result is reviewed when required, checks run again after approval, and the request is Verified.</desc>
+<rect x="1" y="1" width="918" height="654" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="22" y="40" font-size="21" font-weight="700" fill="#0F172A">What changes when you revise a requirement?</text>
+<rect x="240" y="66" width="384" height="488" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.5"/>
+<text x="264" y="108" font-size="20" font-weight="700" fill="#115E59">Impact preview</text>
+<text x="264" y="136" font-size="17" font-weight="400" fill="#334155">The Local Checker shows what is</text>
+<text x="264" y="158" font-size="17" font-weight="400" fill="#334155">affected before any files change.</text>
+<text x="22" y="84" font-size="18" font-weight="700" fill="#0F172A">Your request</text>
+<rect x="22" y="100" width="180" height="66" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+<text x="35" y="127.74" font-size="18" font-weight="700" fill="#0F172A">You revise a</text>
+<text x="35" y="149.74" font-size="18" font-weight="700" fill="#0F172A">requirement</text>
+<path class="wire" d="M112 166 L112 189.3" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="112.0,202.0 120.5,188.3 103.5,188.3" fill="#0F172A"/>
+<rect x="22" y="202" width="180" height="72" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+<text x="36" y="233" font-size="18" font-weight="700" fill="#0F172A">Task A</text>
+<text x="36" y="256" font-size="16" font-weight="400" fill="#334155">Changed</text>
+<path class="wire" d="M202 238 L253.06 238" fill="none" stroke="#B91C1C" stroke-width="3.4"/>
+<polygon points="264.0,238.0 252.1,230.6 252.1,245.4" fill="#B91C1C"/>
+<rect x="264" y="202" width="346" height="72" rx="10" fill="#FFFFFF" stroke="#B91C1C" stroke-width="2.2"/>
+<rect x="276" y="220" width="98" height="36" rx="18" fill="#B91C1C"/>
+<text x="325" y="244" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">Revise</text>
+<text x="388" y="233" font-size="16" font-weight="400" fill="#334155">Update the task</text>
+<text x="388" y="254" font-size="16" font-weight="400" fill="#334155">and its files.</text>
+<rect x="22" y="290" width="180" height="72" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+<text x="36" y="321" font-size="18" font-weight="700" fill="#0F172A">Task B</text>
+<text x="36" y="344" font-size="16" font-weight="400" fill="#334155">Depends on A</text>
+<path class="wire" d="M202 326 L253.06 326" fill="none" stroke="#B45309" stroke-width="3.4"/>
+<polygon points="264.0,326.0 252.1,318.6 252.1,333.4" fill="#B45309"/>
+<rect x="264" y="290" width="346" height="72" rx="10" fill="#FFFFFF" stroke="#B45309" stroke-width="2.2"/>
+<rect x="276" y="308" width="98" height="36" rx="18" fill="#B45309"/>
+<text x="325" y="332" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">Recheck</text>
+<text x="388" y="321" font-size="16" font-weight="400" fill="#334155">Keep its files.</text>
+<text x="388" y="342" font-size="16" font-weight="400" fill="#334155">Run its checks again.</text>
+<rect x="22" y="378" width="180" height="72" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
+<text x="36" y="409" font-size="18" font-weight="700" fill="#0F172A">Task C</text>
+<text x="36" y="432" font-size="16" font-weight="400" fill="#334155">Unrelated</text>
+<path class="wire" d="M202 414 L253.06 414" fill="none" stroke="#15803D" stroke-width="3.4"/>
+<polygon points="264.0,414.0 252.1,406.6 252.1,421.4" fill="#15803D"/>
+<rect x="264" y="378" width="346" height="72" rx="10" fill="#FFFFFF" stroke="#15803D" stroke-width="2.2"/>
+<rect x="276" y="396" width="98" height="36" rx="18" fill="#15803D"/>
+<text x="325" y="420" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">Keep</text>
+<text x="388" y="409" font-size="16" font-weight="400" fill="#334155">Keep its files and</text>
+<text x="388" y="430" font-size="16" font-weight="400" fill="#334155">passing results.</text>
+<rect x="22" y="466" width="180" height="72" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2" stroke-dasharray="7 5"/>
+<text x="36" y="497" font-size="18" font-weight="700" fill="#0F172A">New Task D</text>
+<text x="36" y="520" font-size="16" font-weight="400" fill="#334155">Only if you add it</text>
+<path class="wire" d="M202 502 L253.06 502" fill="none" stroke="#1D4ED8" stroke-width="3.4"/>
+<polygon points="264.0,502.0 252.1,494.6 252.1,509.4" fill="#1D4ED8"/>
+<rect x="264" y="466" width="346" height="72" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.2"/>
+<rect x="276" y="484" width="98" height="36" rx="18" fill="#1D4ED8"/>
+<text x="325" y="508" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">Add</text>
+<text x="388" y="497" font-size="16" font-weight="400" fill="#334155">Give the new task</text>
+<text x="388" y="518" font-size="16" font-weight="400" fill="#334155">its own check.</text>
+<path class="wire" d="M112 274 L112 280.34" fill="none" stroke="#64748B" stroke-width="2.6"/>
+<polygon points="112.0,290.0 118.6,279.3 105.4,279.3" fill="#64748B"/>
+<text x="676" y="84" font-size="18" font-weight="700" fill="#0F172A">Final steps</text>
+<path class="wire" d="M624 133 L663.3 133" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="676.0,133.0 662.3,124.5 662.3,141.5" fill="#0F172A"/>
+<rect x="676" y="100" width="222" height="66" rx="10" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.2" stroke-dasharray="7 5"/>
+<text x="689" y="126.74" font-size="18" font-weight="700" fill="#4C1D95">Plan review</text>
+<text x="689" y="150.88" font-size="16" font-weight="400" fill="#334155">When required</text>
+<path class="wire" d="M787 166 L787 189.3" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="787.0,202.0 795.5,188.3 778.5,188.3" fill="#0F172A"/>
+<rect x="676" y="202" width="222" height="72" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.2"/>
+<text x="689" y="231.74" font-size="18" font-weight="700" fill="#1E3A8A">Make the changes</text>
+<text x="689" y="255.88" font-size="16" font-weight="400" fill="#334155">Revised and new tasks</text>
+<path class="wire" d="M787 274 L787 353.3" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="787.0,366.0 795.5,352.3 778.5,352.3" fill="#0F172A"/>
+<rect x="676" y="366" width="222" height="84" rx="10" fill="#FFFFFF" stroke="#0F766E" stroke-width="2.2"/>
+<text x="689" y="391.74" font-size="18" font-weight="700" fill="#115E59">Check all tasks</text>
+<text x="689" y="415.88" font-size="16" font-weight="400" fill="#334155">Include the parts</text>
+<text x="689" y="435.88" font-size="16" font-weight="400" fill="#334155">you kept.</text>
+<path class="wire" d="M610 414 L665.06 414" fill="none" stroke="#15803D" stroke-width="3.4"/>
+<polygon points="676.0,414.0 664.1,406.6 664.1,421.4" fill="#15803D"/>
+<path class="wire" d="M787 450 L787 461.3" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="787.0,474.0 795.5,460.3 778.5,460.3" fill="#0F172A"/>
+<rect x="676" y="474" width="222" height="84" rx="10" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.2" stroke-dasharray="7 5"/>
+<text x="689" y="499.74" font-size="18" font-weight="700" fill="#4C1D95">Result review</text>
+<text x="689" y="523.88" font-size="16" font-weight="400" fill="#334155">If approved, run</text>
+<text x="689" y="543.88" font-size="16" font-weight="400" fill="#334155">the checks again.</text>
+<path class="wire" d="M787 558 L787 577.3" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="787.0,590.0 795.5,576.3 778.5,576.3" fill="#0F172A"/>
+<rect x="676" y="590" width="222" height="46" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="2.2"/>
+<g transform="translate(701 612.44) scale(1)"><circle r="11" fill="#15803D"/><path d="M-5 .5L-1.5 4L5.5 -3.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></g>
+<text x="719" y="618.74" font-size="18" font-weight="700" fill="#14532D">Verified</text>
+<rect x="22" y="590" width="602" height="46" rx="10" fill="#FFFBEB" stroke="#B45309" stroke-width="2"/>
+<g transform="translate(49 613) scale(1)"><path d="M-11 -7a2 2 0 0 1 2-2h5l3 3h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-18a2 2 0 0 1-2-2z" fill="#B45309"/></g>
+<text x="72" y="619" font-size="17" font-weight="600" fill="#78350F">Chimera saves the earlier plan in a private archive.</text>
+</svg>

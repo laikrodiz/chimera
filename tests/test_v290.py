@@ -1,4 +1,4 @@
-"""Public migration and upgrade contracts. Dialog responses are simulated in temporary projects."""
+"""Public migration and upgrade contracts in temporary projects and home directories."""
 
 import importlib.util
 import json
@@ -114,6 +114,11 @@ class Adoption(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.base = Path(temp.name).resolve()
+        home = self.base / "home"
+        home.mkdir()
+        env = patch.dict(os.environ, HOME=str(home), USERPROFILE=str(home))
+        env.start()
+        self.addCleanup(env.stop)
         self.root = self.base / "user project"
         self.root.mkdir()
         self.put("AGENTS.md", "Use old delivery.\nKeep release notes in Spanish.\n")
@@ -190,9 +195,91 @@ class Adoption(unittest.TestCase):
 
     def decide(self, ticket, approve=True, rollback=False, app=None):
         app = app or self.tool()
-        with patch.object(app, "confirm", return_value=approve) as human:
-            app.run(self.root, self.spec if not rollback else None, ticket, rollback)
-            human.assert_called_once()
+        return app.run(
+            self.root, self.spec if not rollback else None, ticket, rollback, reply="Yes" if approve else "No"
+        )
+
+    def test_chat_preview_ends_with_question_and_only_a_later_reply_can_apply(self):
+        before = files(self.root)
+        report = self.preview()
+        self.assertIn("migrate", report["question"].lower())
+        self.assertIn("?", report["question"])
+        self.assertEqual(files(self.root), before)
+        ticket = report["id"]
+        for args in (("--reply", ticket), ("--review", ticket), ("--reply", "wrong", "yes")):
+            self.call("--plan", self.spec, *args, ok=False)
+        self.assertEqual(files(self.root), before)
+        result = json.loads(self.call("--plan", self.spec, "--reply", ticket, "Yes"))
+        self.assertEqual(result["preview"], ticket)
+        self.assertTrue((self.root / "chimera.yml").is_file())
+        undo = json.loads(self.call("--rollback"))
+        self.assertIn("roll back", undo["question"].lower())
+        self.call("--rollback", "--reply", ticket, "yes", ok=False)
+        self.assertTrue((self.root / "chimera.yml").is_file())
+        self.call("--rollback", "--reply", undo["id"], "yes")
+        self.assertEqual(files(self.root), before)
+        # Restoring identical files must not reactivate an old approval.
+        self.call("--plan", self.spec, "--reply", ticket, "yes", ok=False)
+        self.assertEqual(files(self.root), before)
+
+    def test_cancel_or_replacement_invalidates_a_preview_even_when_files_match(self):
+        before = files(self.root)
+        first = self.preview()["id"]
+        second = self.preview()["id"]
+        self.assertNotEqual(first, second)
+        self.call("--plan", self.spec, "--reply", first, "yes", ok=False)
+        answer = json.loads(self.call("--plan", self.spec, "--reply", second, "no"))
+        self.assertIn("Cancelled", answer["result"])
+        self.call("--plan", self.spec, "--reply", second, "yes", ok=False)
+        self.assertEqual(files(self.root), before)
+
+    def test_only_one_process_can_use_a_reply(self):
+        before = files(self.root)
+        ticket = self.preview()["id"]
+        argv = [sys.executable, "-B", SCRIPT, self.root, "--plan", self.spec, "--reply", ticket, "Yes"]
+        processes = [
+            subprocess.Popen(argv, cwd=self.base, stdout=subprocess.PIPE, stderr=subprocess.PIPE) for _ in range(2)
+        ]
+        for process in processes:
+            output, error = process.communicate(timeout=20)
+            self.assertNotIn(b"Traceback", error)
+            if process.returncode == 0:
+                self.assertEqual(json.loads(output)["preview"], ticket)
+        self.assertEqual(sorted(p.returncode for p in processes), [0, 1])
+        self.decide(json.loads(self.call("--rollback"))["id"], rollback=True)
+        self.assertEqual(files(self.root), before)
+
+    def test_approval_is_specific_to_the_proposal_and_operation(self):
+        before = files(self.root)
+        preview = self.preview()
+        self.call("--rollback", "--reply", preview["id"], "Yes", ok=False)
+        other = self.base / "other.json"
+        other.write_bytes(self.spec.read_bytes())
+        other.chmod(0o600)
+        self.assertIn("changed", self.call("--plan", other, "--reply", preview["id"], "Yes", ok=False))
+        self.call("--plan", self.spec, "--reply", preview["id"], "Yes", ok=False)
+        self.assertEqual(files(self.root), before)
+
+    def test_only_plain_answers_are_recognized_and_neither_the_id_nor_files_can_approve(self):
+        before = files(self.root)
+        report = self.preview()
+        self.assertIn("question", report)
+        for reply in ("", "yes?", "yes, except the rules", "not yet", "yes\nno", "approved", "/chimera-migrate"):
+            self.call("--plan", self.spec, "--reply", report["id"], reply, ok=False)
+            self.assertEqual(files(self.root), before)
+        with self.assertRaises(ChimeraError):
+            self.tool().run(self.root, self.spec, report["id"])
+        self.assertEqual(files(self.root), before)
+
+    def test_skill_waits_for_the_human_in_the_same_chat(self):
+        guidance = (SKILL / "SKILL.md").read_text().lower()
+        for rule in ("end your turn", "next human message", "same chat", "--reply", "preview only"):
+            self.assertIn(rule, guidance)
+        self.assertNotIn("--review", guidance)
+        self.assertNotIn("dialog", guidance)
+        bridge = (PACKAGE / ".claude/skills/chimera-migrate/SKILL.md").read_text()
+        self.assertIn("disable-model-invocation: true", bridge)
+        self.assertIn("same chat", bridge.lower())
 
     def test_preview_cancel_and_unknown_flags_are_read_only(self):
         before = files(self.root)
@@ -235,23 +322,18 @@ class Adoption(unittest.TestCase):
         self.preview(spec, ok=False)
         self.assertEqual(files(self.root), before)
 
-    def test_approval_is_bound_to_inputs_and_rechecked_after_dialog(self):
+    def test_approval_is_bound_to_inputs_and_rechecked_after_reply(self):
         preview = self.preview()
-        app = self.tool()
-        with patch.object(app, "confirm") as ask:
-            with self.assertRaises(ChimeraError):
-                app.run(self.root, self.spec, "wrong", False)
-            ask.assert_not_called()
-
-        def drift(*a):
-            self.put("src/main.py", "edited while waiting")
-            return True
-
-        with patch.object(app, "confirm", side_effect=drift):
-            with self.assertRaises(ChimeraError):
-                app.run(self.root, self.spec, preview["id"], False)
+        with self.assertRaises(ChimeraError):
+            self.decide("wrong")
+        self.put("src/main.py", "edited while waiting")
+        with self.assertRaises(ChimeraError):
+            self.decide(preview["id"])
         self.assertFalse((self.root / "chimera.yml").exists())
         self.assertEqual((self.root / "src/main.py").read_text(), "edited while waiting")
+        self.put("src/main.py", "pass")
+        with self.assertRaises(ChimeraError):
+            self.decide(preview["id"])
         preview = self.preview()
         self.spec.write_text(self.spec.read_text().replace("Book loans", "New scope"))
         with self.assertRaises(ChimeraError):
@@ -282,6 +364,9 @@ class Adoption(unittest.TestCase):
         undo = json.loads(self.call("--rollback"))
         self.decide(undo["id"], False, True)
         self.assertTrue((self.root / "chimera.yml").exists())
+        with self.assertRaises(ChimeraError):
+            self.decide(undo["id"], rollback=True)
+        undo = json.loads(self.call("--rollback"))
         self.decide(undo["id"], rollback=True)
         self.assertEqual(files(self.root), before)
         self.assertFalse((self.root / ".chimera").exists())
@@ -377,17 +462,20 @@ class Adoption(unittest.TestCase):
         self.call("--plan", self.spec, ok=False)
         self.assertFalse((self.root / "chimera.yml").exists())
 
-    def test_migration_uses_no_ui_in_preview_and_no_stdin_approval(self):
-        app = self.tool()
+    def test_migration_uses_no_ui_and_no_stdin_approval(self):
+        source = SCRIPT.read_text()
+        for desktop in ("osascript", "tkinter", "messagebox", "input(", "sys.stdin"):
+            self.assertNotIn(desktop, source)
         self.spec.write_text(json.dumps(self.proposal()))
-        with patch.object(app, "confirm") as ask:
-            report = app.run(self.root, self.spec)
-            ask.assert_not_called()
-        with patch.object(sys, "platform", "darwin"), patch.object(subprocess, "run") as ui:
-            ui.return_value.returncode = 1
-            self.assertFalse(app.confirm(report))
-            self.assertEqual(ui.call_args.kwargs["stdin"], subprocess.DEVNULL)
-            self.assertIn(report["id"], str(ui.call_args.args))
+        p = subprocess.run(
+            [sys.executable, "-B", SCRIPT, self.root, "--plan", self.spec],
+            input="yes\n",
+            text=True,
+            capture_output=True,
+            check=True,
+            timeout=20,
+        )
+        self.assertIn("question", json.loads(p.stdout))
         self.assertFalse((self.root / "chimera.yml").exists())
 
     def test_premature_success_cannot_be_imported_from_history(self):
@@ -427,7 +515,7 @@ class Adoption(unittest.TestCase):
         self.call("--rollback", ok=False)
         self.assertEqual(files(self.root), before)
 
-    def test_late_save_after_dialog_survives(self):
+    def test_late_save_after_reply_survives(self):
         ticket = self.preview()["id"]
         app = self.tool()
         replace = install.replace
@@ -498,21 +586,24 @@ class Adoption(unittest.TestCase):
         self.assertFalse((self.root / "chimera.yml").exists())
 
     def test_approval_names_overwrites_and_all_scheduled_commands(self):
-        app = self.tool()
         report = self.preview()
-        with patch.object(sys, "platform", "darwin"), patch.object(subprocess, "run") as ui:
-            ui.return_value.returncode = 1
-            self.assertFalse(app.confirm(report))
-            shown = ui.call_args.args[0][-2]
-            for field in ("tests/test_main.py", "AGENTS.md", "old sdlc", "ledger.csv", str(self.root)):
-                self.assertIn(field, shown)
+        self.assertEqual(report["root"], str(self.root))
+        self.assertIn("AGENTS.md", report["edit"])
+        self.assertIn("ledger.csv", report["archive"])
+        self.assertEqual(report["backup"], "old sdlc/")
+        self.assertEqual(report["checks"], self.proposal()["checks"])
 
-    def test_helper_fails_closed_without_a_desktop(self):
+    def test_missing_pending_preview_fails_closed(self):
         app = self.tool()
         report = self.preview()
-        with patch.object(sys, "platform", "linux"), patch.dict(sys.modules, {"tkinter": None}):
-            with self.assertRaisesRegex(ChimeraError, "unavailable"):
-                app.confirm(report)
+        pending = app.pending_path(self.root)
+        self.assertNotIn(self.root, pending.parents)
+        self.assertEqual(pending.stat().st_mode & 0o077, 0)
+        for sensitive in ("F-LOAN", str(self.root), "ledger.csv", "tests/test_main.py"):
+            self.assertNotIn(sensitive, pending.read_text())
+        pending.unlink()
+        with self.assertRaises(ChimeraError):
+            self.decide(report["id"])
         self.assertFalse((self.root / "chimera.yml").exists())
 
     def test_git_ignored_history_is_archived_privately(self):
@@ -538,9 +629,9 @@ class Adoption(unittest.TestCase):
         moved = self.base / "moved"
         shutil.copytree(self.root, moved)
         app = self.tool()
-        with patch.object(app, "confirm") as ask, self.assertRaises(ChimeraError):
-            app.run(moved, None, ticket, True)
-        ask.assert_not_called()
+        with self.assertRaises(ChimeraError):
+            app.run(moved, None, ticket, True, reply="Yes")
+        self.assertTrue((moved / "chimera.yml").exists())
 
     def test_reject_replacing_application_configuration_or_skipping_a_project_rule(self):
         self.put("requirements.txt", "PyYAML\n")
@@ -682,8 +773,8 @@ def interrupt(path, data, *args):
     write(path, data, *args)
     if path == project / "chimera.yml":
         os._exit(47)
-with patch.dict(run.__globals__, confirm=lambda summary: True), patch.object(install, "write", interrupt):
-    run(project, Path(sys.argv[3]), sys.argv[4])
+with patch.object(install, "write", interrupt):
+    run(project, Path(sys.argv[3]), sys.argv[4], reply="Yes")
 """
         child = subprocess.run(
             [sys.executable, "-B", "-c", runner, SCRIPT, self.root, self.spec, ticket],
@@ -706,4 +797,4 @@ with patch.dict(run.__globals__, confirm=lambda summary: True), patch.object(ins
         self.assertTrue((self.root / "knowledge").is_dir())
         self.assertFalse((self.root / ".chimera").exists())
         self.assertFalse((self.root / "old sdlc").exists())
-        self.assertEqual(self.preview()["id"], ticket)
+        self.assertNotEqual(self.preview()["id"], ticket)

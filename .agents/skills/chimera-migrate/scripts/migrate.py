@@ -1,4 +1,4 @@
-"""Plan a one-time adoption. Only the local approval dialog can authorize writes."""
+"""Preview adoption or rollback. The chat agent checks who replied. This helper checks what they approved."""
 
 from __future__ import annotations
 
@@ -10,8 +10,8 @@ import json
 import os
 from pathlib import Path
 import re
+import secrets
 import stat
-import subprocess
 import sys
 import tempfile
 from zipfile import BadZipFile, ZipFile, ZipInfo, ZIP_DEFLATED
@@ -500,7 +500,6 @@ def undo(root):
 def review(root, plan, rollback):
     scan, stamps = inventory(root)
     if rollback:
-        require(plan is None, "rollback cannot take a plan")
         edits, modes, bundle, created = undo(root)
         summary = {
             "operation": "rollback",
@@ -515,12 +514,14 @@ def review(root, plan, rollback):
         )
         if os.name == "posix":
             require(plan.stat().st_mode & 0o077 == 0, "use a private proposal file with permissions 0600")
-        spec = json.loads(plan.read_bytes(), object_pairs_hook=unique)
+        raw = plan.read_bytes()
+        spec = json.loads(raw, object_pairs_hook=unique)
         require(isinstance(spec, dict), "the proposal must be one JSON object")
         edits, bundle, retired_lines = build(root, spec, scan, stamps)
         records, modes = spec["records"], {}
         summary = dict(
             operation="migrate",
+            backup=ARCHIVE + "/",
             kind=spec["kind"],
             project=spec["project"],
             archive=sorted(k for k, v in edits.items() if v is None),
@@ -542,61 +543,45 @@ def review(root, plan, rollback):
     for name in edits:
         mode, previous = install.original(regular(root, name))
         expected[name] = (mode, digest(previous))
-    summary["id"] = digest(
+    fingerprint = digest(
         [
             summary,
+            None if rollback else [str(plan.resolve()), digest(raw)],
             scan["snapshot"],
             {k: digest(v) for k, v in edits.items()},
             expected,
             modes,
             sorted(str(p) for p in created),
         ]
-    )[:24]
-    return summary, edits, modes, records, created, expected
+    )
+    return summary, fingerprint, edits, modes, records, created, expected
 
 
-def confirm(summary):
-    """Ask the person at the workstation. Arguments, piped input and environment variables cannot approve."""
-    operation = "Roll back" if summary["operation"] == "rollback" else "Migrate"
-    details = [operation + " this project?", summary["root"], "Preview " + summary["id"]]
-    if "project" in summary:
-        details.append("Install Chimera " + VERSION + ". Store the original files in old sdlc/.")
-    for key in ("archive", "edit", "restore", "remove", "records", "checks"):
-        if summary.get(key):
-            names = list(summary[key])
-            details.append(
-                f"{key.title()} ({len(names)})  " + ", ".join(names[:5]) + (" …" if len(names) > 5 else "")
-            )
-    for spec in summary.get("checks", {}).values():
-        if "command" in spec:
-            details.append("Check command  " + json.dumps(spec["command"], ensure_ascii=False))
-    details.append("Only approve if this matches the preview you reviewed.")
-    message = "\n\n".join(details)
-    if sys.platform == "darwin":
-        script = """on run argv
-set actionName to item 2 of argv
-display dialog (item 1 of argv) with title "Chimera migration" buttons {"Cancel", actionName} default button "Cancel" cancel button "Cancel" with icon caution
-return button returned of result
-end run"""
-        p = subprocess.run(
-            ["/usr/bin/osascript", "-e", script, "--", message, operation],
-            text=True,
-            capture_output=True,
-            check=False,
-            stdin=subprocess.DEVNULL,
-        )
-        return p.returncode == 0 and p.stdout.strip() == operation
-    try:
-        from tkinter import TclError, messagebox
-    except ImportError as exc:
-        raise ChimeraError("local confirmation unavailable. No changes made") from exc
-    try:
-        return messagebox.askokcancel("Chimera migration", message, default="cancel", icon="warning")
-    except TclError as exc:
-        raise ChimeraError("local confirmation unavailable. No changes made") from exc
+def pending_path(root):
+    """Keep only the latest offer per project. No project data or user message goes in this file."""
+    path = regular(Path.home().resolve(), f".agents/chimera/previews/{digest(str(root))}.json")
+    require(root not in path.parents, "preview state must be outside the project")
+    return path
 
 
-def run(root, plan=None, ticket=None, rollback=False):
+def take_reply(path, ticket, reply, rollback):
+    """Consume the exact preview once, including on cancellation or a failed attempt."""
+    answer = reply.strip().casefold() if isinstance(reply, str) else ""
+    require(answer in {"yes", "no"}, "wait for a clear Yes or No in the same chat")
+    require(path.is_file(), "no pending preview. Preview again")
+    saved = local_work.load(path)
+    require(
+        isinstance(saved, dict) and saved.get("id") == ticket and saved.get("rollback") is rollback,
+        "different preview or operation. Review the current preview",
+    )
+    # A second process cannot use the same reply. Do not write if another preview won the race.
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        claimed = path.replace(Path(tmp) / "reply.json")
+        require(local_work.load(claimed) == saved, "preview changed. Preview again")
+    return saved["fingerprint"] if answer == "yes" else None
+
+
+def run(root, plan=None, ticket=None, rollback=False, *, reply=None):
     require(
         root.is_dir()
         and not root.is_symlink()
@@ -606,17 +591,26 @@ def run(root, plan=None, ticket=None, rollback=False):
     )
     root = root.resolve()
     require(not (root / install.PENDING).exists(), "interrupted install. Inspect and recover first")
+    require((ticket is None) == (reply is None), "provide both the preview ID and the later chat reply")
+    require(not rollback or plan is None, "rollback cannot take a plan")
     if plan is None and not rollback:
         require(ticket is None, "preview the proposal first")
         return inventory(root)[0]
-    summary, edits, modes, records, created, expected = review(root, plan, rollback)
+
+    pending = pending_path(root)
     if ticket is None:
-        return summary
-    require(ticket == summary["id"], "preview changed. Review the current plan")
-    if not confirm(summary):
+        pending.unlink(missing_ok=True)
+        summary, fingerprint, *_ = review(root, plan, rollback)
+        ticket = secrets.token_hex(12)
+        local_work.save(pending, dict(id=ticket, fingerprint=fingerprint, rollback=rollback))
+        action = "roll back this migration" if rollback else "migrate this project"
+        return dict(summary, id=ticket, question=f"Do you want me to {action} now? Reply Yes or No.")
+
+    approved = take_reply(pending, ticket, reply, rollback)
+    if approved is None:
         return {"result": "Cancelled. No changes made."}
-    current, *_ = review(root, plan, rollback)
-    require(current == summary, "project or plan changed during confirmation. Preview again")
+    _, fingerprint, edits, modes, records, created, expected = review(root, plan, rollback)
+    require(approved == fingerprint, "project or plan changed since preview. Preview again")
 
     def verify():
         for name, body in edits.items():
@@ -648,10 +642,16 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("root", type=Path)
     parser.add_argument("--plan", type=Path)
-    parser.add_argument("--review", help="open a local confirmation dialog for this preview ID")
+    parser.add_argument(
+        "--reply",
+        nargs=2,
+        metavar=("PREVIEW_ID", "ANSWER"),
+        help="relay the next human chat reply (Yes or No) for the matching preview",
+    )
     parser.add_argument("--rollback", action="store_true")
     args = parser.parse_args()
     try:
-        print(encode(run(args.root, args.plan, args.review, args.rollback)).decode(), end="")
+        ticket, reply = args.reply or (None, None)
+        print(encode(run(args.root, args.plan, ticket, args.rollback, reply=reply)).decode(), end="")
     except (ChimeraError, ValueError, OSError, TypeError, KeyError, BadZipFile, csv.Error, yaml.YAMLError) as exc:
         parser.exit(1, f"Blocked: {exc}\n")

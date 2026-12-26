@@ -4,9 +4,9 @@
 
 Describe the result you want and what must stay the same. Your agent turns those requirements into tasks and checks. Chimera saves the rules, exceptions and reasons for decisions in your project. When you switch agents or start a new chat, the next agent can see what still applies and where to resume.
 
-[Get started](#get-started) · [Download 2.9.0](https://github.com/laikrodiz/chimera/releases/download/v2.9.0/chimera-2.9.0.zip) · [Installation guide](docs/getting-started.md) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v2.9.0)
+[Get started](#get-started) · [Download 2.9.1](https://github.com/laikrodiz/chimera/releases/download/v2.9.1/chimera-2.9.1.zip) · [Installation guide](docs/getting-started.md) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v2.9.1)
 
-**New in 2.9** · [Bring an existing project into Chimera](#bring-an-existing-project-into-chimera). Preview what will change, keep the work you need and decide whether to proceed.
+**New in 2.9.1** · [Review a migration in chat](#bring-an-existing-project-into-chimera). The agent shows the proposed changes and waits for your reply. Rollback works the same way.
 
 ## How a planned change works
 
@@ -30,16 +30,18 @@ Detailed plans, original file copies, and test reports stay on your computer in 
 
 ## Bring an existing project into Chimera
 
-If you already have code, documentation or unfinished tasks, start with the [full installation](docs/getting-started.md#install-chimera). Then enter **`/chimera-migrate`** yourself. The agent can work from an existing process such as Lean-SDLC, your own instructions or a project with no formal workflow.
+If you already have code, documentation or unfinished tasks, [install the full package](docs/getting-started.md#install-chimera). Start a new chat in the project and enter **`/chimera-migrate`** yourself. The agent can work from a process such as Lean-SDLC, your own instructions or a project with no formal workflow.
+
+The agent asks you to resolve gaps and conflicting rules. It then shows which files will change, which requirements will carry over and which checks will run. Your project stays unchanged while you review the report.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/migration-mobile.svg">
-  <img src="docs/migration.svg" alt="The preview leaves project files untouched. Code, tests and useful documents stay in place. Current rules become project records. Open tasks become proposals. The original workflow goes into a private archive. Cancel to leave the project unchanged, or approve the matching preview in a local dialog.">
+  <img src="docs/migration.svg" alt="The preview leaves project files untouched. Code, tests and useful documents stay in place. Current rules become project records. Open tasks become proposals. The original workflow goes into a private archive. Reply Yes in chat to proceed or No to cancel.">
 </picture>
 
-The agent asks about gaps or conflicting rules before it can proceed. Review the proposed edits and test commands. **Only your confirmation in the local dialog allows the migration to write files.** If the project changes while you decide, Chimera requires a new preview.
+**Reply Yes or No in the same chat.** Each preview works once. If you ask for a change, the agent revises the proposal and asks again. You never need to copy a preview ID.
 
-To undo the migration before starting new work, use `/chimera-migrate rollback`. Chimera previews the restoration and stops if it would overwrite later edits. [Migration and recovery guide](docs/upgrade29.md)
+To undo the migration before starting new work, enter `/chimera-migrate rollback`. Chimera shows what it would restore and waits for a new reply. It stops if restoring a file would overwrite a later edit. [Migration and recovery guide](docs/upgrade29.md)
 
 ## What you see in chat
 
@@ -114,7 +116,7 @@ You need Python 3.10 or later and an agent that can read files and run commands.
 | Your project | Where to start |
 |---|---|
 | Starting from scratch | [Install Chimera](docs/getting-started.md#install-chimera), describe your product and [connect your checks](docs/getting-started.md#connect-your-checks). |
-| Existing work without Chimera | [Preview a migration](docs/upgrade29.md#start-the-preview) with the full package and a local desktop. |
+| Existing work without Chimera | [Preview a migration](docs/upgrade29.md#start-the-preview) with the separate migration skill. |
 | Already using Chimera | [Upgrade the checker](docs/getting-started.md#upgrade-an-existing-project). Keep your existing records and settings. |
 
 New shared installations enable [automatic updates](docs/upgrade22.md#choose-an-update-policy) for compatible releases. Chimera respects saved preferences and pinned projects. Updates never start a migration.

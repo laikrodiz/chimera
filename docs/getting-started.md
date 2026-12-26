@@ -12,24 +12,24 @@ These commands work on macOS and Linux. Run them in the same terminal so the pac
 
 ### Prepare the package
 
-Download the [full package](https://github.com/laikrodiz/chimera/releases/download/v2.9.0/chimera-2.9.0.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.9.0/SHA256SUMS) into the same folder. The package includes the checker, the main skill and the separate migration skill. Open that folder in your terminal and check the download.
+Download the [full package](https://github.com/laikrodiz/chimera/releases/download/v2.9.1/chimera-2.9.1.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.9.1/SHA256SUMS) into the same folder. The package includes the checker, the main skill and the separate migration skill. Open that folder in your terminal and check the download.
 
 ```sh
 shasum -a 256 --ignore-missing -c SHA256SUMS
 ```
 
-The checksum list includes both release downloads. The command skips files you did not download. Continue only if it reports `chimera-2.9.0.zip: OK`. Extract the package and install its Python dependency.
+The checksum list includes both release downloads. The command skips files you did not download. Continue only if it reports `chimera-2.9.1.zip: OK`. Extract the package and install its Python dependency.
 
 ```sh
-python3 -m zipfile -e chimera-2.9.0.zip chimera-2.9.0
-PACKAGE="$PWD/chimera-2.9.0/chimera"
-python3 -m venv chimera-2.9.0/.venv
-. chimera-2.9.0/.venv/bin/activate
+python3 -m zipfile -e chimera-2.9.1.zip chimera-2.9.1
+PACKAGE="$PWD/chimera-2.9.1/chimera"
+python3 -m venv chimera-2.9.1/.venv
+. chimera-2.9.1/.venv/bin/activate
 python3 -m pip install -r "$PACKAGE/requirements.txt"
 python3 "$PACKAGE/tools/chimera.py" --version
 ```
 
-Check that the version is `2.9.0`. Keep this Python environment active when you run your agent.
+Check that the version is `2.9.1`. Keep this Python environment active when you run your agent.
 
 Install the shared skills under `~/.agents/skills/`.
 
@@ -42,7 +42,7 @@ Start a new agent session so it can discover the skills. A fresh shared installa
 <details>
 <summary>Using an agent that imports a skill ZIP directly</summary>
 
-If your agent can import a skill folder from a ZIP, use [chimera-2.9.0-skill.zip](https://github.com/laikrodiz/chimera/releases/download/v2.9.0/chimera-2.9.0-skill.zip). Verify the download with the same checksum command. Look for `chimera-2.9.0-skill.zip: OK`. This archive contains the `chimera/` skill folder and its checker. Your agent still needs Python and the dependency listed in `scripts/requirements.txt`.
+If your agent can import a skill folder from a ZIP, use [chimera-2.9.1-skill.zip](https://github.com/laikrodiz/chimera/releases/download/v2.9.1/chimera-2.9.1-skill.zip). Verify the download with the same checksum command. Look for `chimera-2.9.1-skill.zip: OK`. This archive contains the `chimera/` skill folder and its checker. Your agent still needs Python and the dependency listed in `scripts/requirements.txt`.
 
 The skill ZIP omits the migration helper. Use the full package for migration and for the terminal commands in this guide.
 
@@ -50,9 +50,11 @@ The skill ZIP omits the migration helper. Use the full package for migration and
 
 ### Migrate an existing project
 
-Open the existing project and enter `/chimera-migrate` yourself. If your client uses a skill selector, choose `$chimera-migrate`. The agent shows the proposed records, file changes and checks. Resolve any open questions. Compare the project path and preview ID with the local confirmation dialog. Choose **Cancel** to leave the project unchanged.
+Open the existing project and enter `/chimera-migrate` yourself. If your client uses a skill selector, choose `$chimera-migrate`. The agent shows the proposed records, file changes and checks. Resolve any open questions.
 
-After you choose **Migrate**, review the check results and keep the private `old sdlc/` folder for recovery. The migration includes setup. You can skip the new project steps below. [Preview, approval and rollback](upgrade29.md)
+In 2.9.1, the agent ends the report with a question and waits. Reply **Yes** to migrate or **No** to cancel in the same chat. If the project or the proposal changes, review the new preview before you decide. If you only want a report, ask for a preview only.
+
+After migration, review the check results and keep the private `old sdlc/` folder for recovery. The migration includes setup. You can skip the new project steps below. [Preview, approval and rollback](upgrade29.md)
 
 ### Add Chimera to a project
 
@@ -81,7 +83,7 @@ Describe the result you want and any rules the agent must preserve. For a reques
 
 If the project already uses Chimera, check its version with `python3 .chimera/chimera.py --version`. Installing the shared skills leaves this project copy in place. If automatic updates are enabled, Chimera can upgrade it before new recorded work. Use the steps below to upgrade now.
 
-Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. You can upgrade directly from 2.8.1 to 2.9.0. For a 1.x installation, read the [migration notes](upgrade20.md) first.
+Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. You can upgrade directly from 2.8.1 or 2.9.0 to 2.9.1. For a 1.x installation, read the [migration notes](upgrade20.md) first.
 
 If you marked tests `parallel_safe: true`, confirm that they can run together in a temporary project copy. Chimera 2.8 also uses that setting [before it brings back an Engineer’s work](upgrade28.md#collect-completed-work).
 

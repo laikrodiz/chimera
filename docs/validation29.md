@@ -1,8 +1,18 @@
-# Chimera 2.9 validation
+# Chimera 2.9 migration tests
 
-The [migration command](upgrade29.md) was tested in disposable local projects. No live project was converted. Model sessions supplied analysis and proposed data. The test harness controlled the local confirmation response in memory. The shipping command has no test approval flag.
+## 2.9.1 chat confirmation
 
-## What the models did
+All 648 tests passed without skips. The [migration tests](../tests/test_v290.py) run the preview and the reply in separate processes. They check that cancellation, an unclear reply, a changed project, a changed proposal and a reused ID cannot apply a migration. Two processes that answer the same preview can apply it only once. Rollback needs its own preview and reply.
+
+We replayed six proposals from the original Sol 6.2 and Astra 6.3 trials on disposable copies. For each proposal we cancelled, checked the original files, requested another preview, approved it, ran the configured checks and rolled back. All six restored the original file contents. Both proposals with missing information stopped before approval.
+
+The test harness supplied the answers to the helper. These tests cover the [chat confirmation rules](upgrade29.md#how-chat-confirmation-works) and file changes. They do not measure how reliably a live chat client identifies the person replying.
+
+## 2.9.0 desktop confirmation
+
+The original [migration command](https://github.com/laikrodiz/chimera/blob/v2.9.0/docs/upgrade29.md) used a desktop prompt. We tested it in disposable local projects. No live project was converted. Model sessions supplied analysis and proposed data. The test harness controlled the desktop confirmation response in memory.
+
+### What the models did
 
 Sol 6.2 and Astra 6.3 each examined the following cases. The models had access to the project sources and the proposal instructions. The harness tested each model's proposal against the installed helper.
 
@@ -18,11 +28,11 @@ For each of the six clear proposals, the harness first simulated cancellation an
 
 An early Sol proposal used an invalid record ID. The helper rejected it. We added an example to the proposal guide and repeated the no-workflow case with fresh sessions. In a delegated session Astra declined to start a human-only skill. We used the model's proposed data separately. These trials test interpretation and preservation. They do not measure client command discovery or prove that a model will find every rule in a large project.
 
-## Regression results
+### Regression results
 
-The 2.8.1 baseline passed 606 tests. The candidate passed all 642 tests without skips. The original tests were unchanged. We ran the ordinary and adversarial suites in isolated copies with temporary home directories and automatic network checks disabled.
+The 2.8.1 baseline passed 606 tests. Version 2.9.0 passed all 642 tests without skips. The original tests were unchanged. We ran the ordinary and adversarial suites in isolated copies with temporary home directories and automatic network checks disabled.
 
-The [36 new regressions](../tests/test_v290.py) cover explicit invocation settings, fresh and existing update preferences, unresolved work, ledger owners and dependencies, preservation of mixed documents, approval changes, archive integrity, later edits and interrupted installation. A child process exited during a write. Recovery restored the original files and a new preview succeeded. A Git project kept the private archive out of its tracked files.
+The [36 original regressions](https://github.com/laikrodiz/chimera/blob/v2.9.0/tests/test_v290.py) cover explicit invocation settings, fresh and existing update preferences, unresolved work, ledger owners and dependencies, preservation of mixed documents, approval changes, archive integrity, later edits and interrupted installation. A child process exited during a write. Recovery restored the original files and a new preview succeeded. A Git project kept the private archive out of its tracked files.
 
 All 60 routing comparisons matched the baseline. We checked 17 routes, 44 playbook entries, all five project types and an upgrade from 2.8.1. The upgrade preview left the project unchanged. A second installation made no further edits.
 

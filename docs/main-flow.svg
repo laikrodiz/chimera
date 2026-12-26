@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="920" height="712" viewBox="0 0 920 712" role="img" aria-labelledby="main-flow-title main-flow-desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title id="main-flow-title">How a planned change works</title>
-<desc id="main-flow-desc">You share a goal. The Lead writes a plan with a check for every requirement. An independent Verifier reviews the plan when required. The local checker then locks the plan and saves the original files before any edits. The Lead builds the change and updates descriptions. The checker tests the final files and sends failures back for repair. A different Verifier reviews the result when required, and after approval the checks run again. The request is then marked Verified and you decide when to release. Project Records and Local Evidence stay in the project folder, and each new chat starts by reading the records.</desc>
+<desc id="main-flow-desc">You set a goal. The Lead plans a check for each requirement. The Local Checker records the starting point before edits. The Lead makes the change and updates the records. The checker tests the final files and sends failures back for repair. When required, separate Verifiers review the plan and the result. Checks run again after approval. The Lead explains what passed and what to try. You decide when to release. The records stay in the project for future chats.</desc>
 <rect x="1" y="1" width="918" height="710" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
 <text x="22" y="40" font-size="21" font-weight="700" fill="#0F172A">Who does what, from request to release</text>
 <rect x="686" y="22" width="34" height="22" rx="6" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.2" stroke-dasharray="6 4"/>
@@ -43,7 +43,8 @@
 <polygon points="404.0,437.0 412.5,423.3 395.5,423.3" fill="#0F172A"/>
 <path class="wire" d="M572 511 L733.3 511" fill="none" stroke="#0F172A" stroke-width="4.5"/>
 <polygon points="746.0,511.0 732.3,502.5 732.3,519.5" fill="#0F172A"/>
-<path class="wire" d="M821 437 L821 167.7" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<path class="wire" d="M821 437 V299.7 M821 183 V167.7" fill="none" stroke="#0F172A" stroke-width="4.5"/>
+<polygon points="821,287 812.5,300.7 829.5,300.7" fill="#0F172A"/>
 <polygon points="821.0,155.0 812.5,168.7 829.5,168.7" fill="#0F172A"/>
 <path class="wire" d="M540 437 L540 298.1" fill="none" stroke="#B91C1C" stroke-width="3.5"/>
 <polygon points="540.0,287.0 532.5,299.1 547.5,299.1" fill="#B91C1C"/>
@@ -76,8 +77,8 @@
 <circle cx="166" cy="456.44" r="15" fill="#0F766E"/>
 <text x="166" y="462.44" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
 <text x="186" y="462.74" font-size="18" font-weight="700" fill="#115E59">Lock the plan</text>
-<text x="153" y="486.88" font-size="16" font-weight="400" fill="#334155">Save the plan and</text>
-<text x="153" y="506.88" font-size="16" font-weight="400" fill="#334155">original files</text>
+<text x="153" y="486.88" font-size="16" font-weight="400" fill="#334155">Record the plan</text>
+<text x="153" y="506.88" font-size="16" font-weight="400" fill="#334155">and file state</text>
 <text x="153" y="526.88" font-size="16" font-weight="400" fill="#334155">before edits.</text>
 <g transform="translate(310 519) scale(1.35)"><rect x="-9" y="-2" width="18" height="13" rx="2.5" fill="#0F766E"/><path d="M-5.5 -2V-6a5.5 5.5 0 0 1 11 0V-2" fill="none" stroke="#0F766E" stroke-width="3"/></g>
 <rect x="372" y="183" width="200" height="104" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.2"/>
@@ -105,9 +106,16 @@
 <text x="759" y="486.88" font-size="16" font-weight="400" fill="#334155">All required</text>
 <text x="759" y="506.88" font-size="16" font-weight="400" fill="#334155">checks and</text>
 <text x="759" y="526.88" font-size="16" font-weight="400" fill="#334155">reviews passed.</text>
+<rect x="626" y="183" width="270" height="104" rx="10" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2.2"/>
+<circle cx="652" cy="202.44" r="15" fill="#1D4ED8"/>
+<text x="652" y="208.44" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="672" y="208.74" font-size="18" font-weight="700" fill="#1E3A8A">Report the result</text>
+<text x="639" y="232.88" font-size="16" fill="#334155">Explain what passed and</text>
+<text x="639" y="252.88" font-size="16" fill="#334155">what to try. Show the final</text>
+<text x="639" y="272.88" font-size="16" fill="#334155">status of each task.</text>
 <rect x="746" y="75" width="150" height="80" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="2.2"/>
 <circle cx="772" cy="92.44" r="15" fill="#1E293B"/>
-<text x="772" y="98.44" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">7</text>
+<text x="772" y="98.44" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">8</text>
 <text x="792" y="98.74" font-size="18" font-weight="700" fill="#0F172A">Decide</text>
 <text x="759" y="122.88" font-size="16" font-weight="400" fill="#334155">Release now</text>
 <text x="759" y="142.88" font-size="16" font-weight="400" fill="#334155">or wait.</text>
@@ -120,6 +128,6 @@
 <text x="128" y="667" font-size="16" font-weight="700" fill="#78350F">New chats start with these records.</text>
 <g transform="translate(535 592) scale(1)"><path d="M-11 -7a2 2 0 0 1 2-2h5l3 3h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-18a2 2 0 0 1-2-2z" fill="#B45309"/></g>
 <text x="556" y="598" font-size="18" font-weight="700" fill="#78350F">Local Evidence</text>
-<text x="524" y="623" font-size="16" font-weight="400" fill="#334155">Private plans, original files, reports.</text>
+<text x="524" y="623" font-size="16" font-weight="400" fill="#334155">Private plans, file snapshots, reports.</text>
 <text x="524" y="644" font-size="16" font-weight="400" fill="#334155">The checker saves them on this computer.</text>
 </svg>

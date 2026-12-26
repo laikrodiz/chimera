@@ -4,9 +4,9 @@
 
 Most products last longer than one conversation. Chimera keeps your decisions, plans, and test results in your project. When you switch agents, the next one can see which rules still apply and where to resume.
 
-[Get started](docs/getting-started.md) · [Download 2.8.0](https://github.com/laikrodiz/chimera/releases/download/v2.8.0/chimera-2.8.0.zip) · [Upgrade](docs/getting-started.md#upgrade-an-existing-project) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v2.8.0)
+[Get started](docs/getting-started.md) · [Download 2.8.1](https://github.com/laikrodiz/chimera/releases/download/v2.8.1/chimera-2.8.1.zip) · [Upgrade](docs/getting-started.md#upgrade-an-existing-project) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v2.8.1)
 
-**New in [2.8](docs/upgrade28.md)** · Your agent starts with shorter instructions and loads the guides it needs. For parallel work, it can prepare several assignments in one step. Chimera can also run independent tests together before bringing each change into your project.
+**New in 2.8.1** · [See what changed and what to try](#what-you-see-in-chat) without scrolling through the work history. The final reply puts the result and a practical example above the updated task table.
 
 ## How a planned change works
 
@@ -14,7 +14,7 @@ You set the goal. The **Lead** is your main AI agent. Chimera’s **skill** tell
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/main-flow-mobile.svg">
-  <img src="docs/main-flow.svg" alt="You describe the outcome. The Lead reads the project rules and plans a check for each result. Before editing, the Local Checker saves the agreed plan and original files. The Lead builds and updates the records. The checker runs the tests and records any required reviews. You decide when to release. Future chats can use the updated records and results.">
+  <img src="docs/main-flow.svg" alt="You set a goal. The Lead plans the work and its checks. The Local Checker records the starting point before edits. The Lead builds and updates the records. The checker runs tests and records the required reviews. The Lead reports the result and what to try. You decide when to release.">
 </picture>
 
 **Why lock the plan?** Chimera saves the agreed checks and original files for comparison. You can still edit the files. If a required check disappears, the request stays open. Passing one task does not verify the full request.
@@ -27,6 +27,17 @@ The Lead updates the project documentation as the product changes. It keeps busi
 Detailed plans, original file copies, and test reports stay on your computer in `.chimera/local/`. This **local evidence** lets a new agent in the same folder see what passed, what changed, and where to resume. A fresh copy from Git needs its own checks.
 
 </details>
+
+## What you see in chat
+
+For one task, the Lead uses a short message. For several tasks, you see a table before edits begin. Each row has a task ID, an outcome and a status. The Lead gives short updates as work progresses and flags blockers immediately. You can ask for the full table at any time.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/task-updates-mobile.svg">
+  <img src="docs/task-updates.svg" alt="Example with two tasks. TASK-014 adds name search and TASK-015 adds a status filter. The Lead reports progress in one line. The final reply explains what passed and how to try both changes together, then shows both task IDs with their latest status.">
+</picture>
+
+The **Result** explains what changed, which checks passed and what remains untested. The Lead includes elapsed time only when it has a measurement for the whole request. **Try** gives you a safe example and the expected result. If work stops, **Next** explains who can unblock it and how.
 
 ## How the workflow adapts
 
@@ -42,7 +53,7 @@ The Lead chooses a path based on size and risk. Existing checks may be enough fo
 
 The Lead gives each outcome a task and a check, even when it does all the work itself. For independent tasks, the Lead can choose helper agents called **Engineers**.
 
-Chimera checks that the selected tasks are ready, then prepares a separate project copy and instructions for each Engineer. Your AI tool starts the agents. The Lead brings their changes back one at a time. Chimera checks each change before and after it enters the project, then checks that the parts work together.
+Chimera checks that the selected tasks are ready, then [prepares the assignments together](docs/upgrade28.md#prepare-a-set-of-engineers). Each Engineer gets a separate project copy and instructions. Your AI tool starts the agents. The Lead brings their changes back one at a time. Chimera checks each change before and after it enters the project, then checks that the parts work together.
 
 Independent tests can run in parallel even with one agent. Only mark tests as [safe to run together](docs/upgrade28.md#collect-completed-work) if they can run without interfering with each other.
 
@@ -89,4 +100,4 @@ You need Python 3.10 or later and an agent that can read files and run commands.
 
 **Run only trusted code.** Local checks use your file and network permissions.
 
-[Project types](.agents/skills/chimera/references/kinds.md) · [Changing requirements](docs/upgrade26.md) · [Review settings](.agents/skills/chimera/references/cli.md#review-selection) · [GitHub](.agents/skills/chimera/references/guide.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Test results](docs/validation28.md)
+[Project types](.agents/skills/chimera/references/kinds.md) · [Changing requirements](docs/upgrade26.md) · [Review settings](.agents/skills/chimera/references/cli.md#review-selection) · [GitHub](.agents/skills/chimera/references/guide.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Reporting tests](docs/validation281.md) · [Performance tests](docs/validation28.md)

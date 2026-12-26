@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="435" viewBox="0 0 920 435" role="img" aria-labelledby="task-updates-title task-updates-desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<title id="task-updates-title">Example of a two-task request in chat</title>
+<desc id="task-updates-desc">A user asks for contact search and filtering. The Lead lists TASK-014 and TASK-015 before editing, then gives a short update during testing. The final message explains that the checks and reviews passed, tells the user how to try both features together and shows the same two IDs as verified.</desc>
+<rect x="1" y="1" width="918" height="433" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="20" y="39" font-size="17" font-weight="600" fill="#475569">Example request</text>
+<text x="184" y="40" font-size="21" font-weight="700" fill="#0F172A">“Find contacts by name and filter the results by status.”</text>
+<rect x="20" y="66" width="410" height="188" rx="12" fill="#FFFFFF" stroke="#93B8F4" stroke-width="1.8"/>
+<circle cx="53" cy="98" r="15" fill="#1D4ED8"/>
+<text x="53" y="104" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">1</text>
+<text x="79" y="104" font-size="20" font-weight="700" fill="#1E3A8A">Before edits</text>
+<text x="38" y="148" font-size="15" font-weight="600" fill="#475569">ID</text>
+<text x="143" y="148" font-size="15" font-weight="600" fill="#475569">Outcome</text>
+<text x="320" y="148" font-size="15" font-weight="600" fill="#475569">Status</text>
+<path d="M38 158H412" stroke="#CBD5E1"/>
+<path d="M38 199H412" stroke="#CBD5E1"/>
+<text x="38" y="185" font-size="15" font-weight="500" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">TASK-014</text>
+<text x="143" y="185" font-size="16" font-weight="500" fill="#0F172A">Search by name</text>
+<circle cx="327" cy="179.5" r="5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+<text x="341" y="185" font-size="16" font-weight="400" fill="#475569">Planned</text>
+<text x="38" y="226" font-size="15" font-weight="500" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">TASK-015</text>
+<text x="143" y="226" font-size="16" font-weight="500" fill="#0F172A">Filter by status</text>
+<circle cx="327" cy="220.5" r="5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.8"/>
+<text x="341" y="226" font-size="16" font-weight="400" fill="#475569">Planned</text>
+<rect x="20" y="283" width="410" height="132" rx="12" fill="#EFF6FF" stroke="#93B8F4" stroke-width="1.8"/>
+<circle cx="53" cy="315" r="15" fill="#1D4ED8"/>
+<text x="53" y="321" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
+<text x="79" y="321" font-size="20" font-weight="700" fill="#1E3A8A">During work</text>
+<text x="38" y="359" font-size="17" font-weight="400" fill="#334155">TASK-014 passed its checks. I’m now</text>
+<text x="38" y="383" font-size="17" font-weight="400" fill="#334155">testing search and filtering together.</text>
+<path d="M53 259v19m-8-8 8 8 8-8 M440 349h19m-8-8 8 8-8 8" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="470" y="66" width="430" height="349" rx="12" fill="#FFFFFF" stroke="#67B187" stroke-width="1.8"/>
+<circle cx="503" cy="98" r="15" fill="#15803D"/>
+<text x="503" y="104" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+<text x="529" y="104" font-size="20" font-weight="700" fill="#14532D">Final reply</text>
+<text x="882" y="104" font-size="16" font-weight="500" fill="#475569" text-anchor="end">12 min elapsed</text>
+<text x="488" y="148" font-size="17" font-weight="700" fill="#0F172A">Result</text>
+<text x="488" y="172" font-size="17" font-weight="400" fill="#334155">Name search and filtering work together.</text>
+<text x="488" y="195" font-size="17" font-weight="400" fill="#334155">All checks and both reviews passed.</text>
+<text x="488" y="231" font-size="17" font-weight="700" fill="#0F172A">Try</text>
+<text x="488" y="255" font-size="17" font-weight="400" fill="#334155">Search for Lee, then choose Active.</text>
+<text x="488" y="278" font-size="17" font-weight="400" fill="#334155">Only active matches should appear.</text>
+<text x="488" y="316" font-size="15" font-weight="600" fill="#475569">ID</text>
+<text x="593" y="316" font-size="15" font-weight="600" fill="#475569">Outcome</text>
+<text x="790" y="316" font-size="15" font-weight="600" fill="#475569">Status</text>
+<path d="M488 326H882" stroke="#CBD5E1"/>
+<path d="M488 367H882" stroke="#CBD5E1"/>
+<text x="488" y="353" font-size="15" font-weight="500" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">TASK-014</text>
+<text x="593" y="353" font-size="16" font-weight="500" fill="#0F172A">Search by name</text>
+<circle cx="797" cy="347.5" r="8" fill="#15803D"/>
+<path d="M793.4 347.6l2.4 2.4 5-5.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="811" y="353" font-size="16" font-weight="600" fill="#14532D">Verified</text>
+<text x="488" y="394" font-size="15" font-weight="500" fill="#334155" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">TASK-015</text>
+<text x="593" y="394" font-size="16" font-weight="500" fill="#0F172A">Filter by status</text>
+<circle cx="797" cy="388.5" r="8" fill="#15803D"/>
+<path d="M793.4 388.6l2.4 2.4 5-5.6" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="811" y="394" font-size="16" font-weight="600" fill="#14532D">Verified</text>
+</svg>

@@ -42,6 +42,11 @@ def contents(path):
     return path.read_bytes() if path.exists() else None
 
 
+def original(path):
+    data = contents(path)
+    return (path.stat().st_mode & 0o777 if data is not None else None), data
+
+
 def write(path, data, mode=None):
     if data is None:
         path.unlink(missing_ok=True)
@@ -57,6 +62,13 @@ def write(path, data, mode=None):
         tmp.unlink(missing_ok=True)
 
 
+def remove_empty(paths):
+    """Remove only directories created by this operation, from the leaves up."""
+    for path in sorted(paths, key=lambda x: len(x.parts), reverse=True):
+        if path.is_dir() and not path.is_symlink() and not any(path.iterdir()):
+            path.rmdir()
+
+
 def recover(root):
     from zipfile import ZipFile
     journal = target(root, PENDING)
@@ -64,7 +76,11 @@ def recover(root):
         raise ChimeraError("no interrupted upgrade to recover")
     with ZipFile(journal) as z:
         changes = {}
-        for name, (mode, after) in json.loads(z.read("index")).items():
+        index = json.loads(z.read("index"))
+        created = {target(root, n) for n in json.loads(z.read("created"))} if "created" in z.namelist() else set()
+        if created and not created <= {p for n in (*index, PENDING) for p in (root/n).parents if root in p.parents}:
+            raise ChimeraError("unexpected recovery directory")
+        for name, (mode, after) in index.items():
             path = target(root, name)
             before = z.read("old/" + name) if mode is not None else None
             current = contents(path)
@@ -76,9 +92,10 @@ def recover(root):
     for path, (data, mode) in changes.items():
         write(path, data, mode)
     journal.unlink()
+    remove_empty(created)
 
 
-def replace(root, changes, validate):
+def replace(root, changes, validate, *, expected=None, created=()):
     """Publish a complete recovery copy before replacing any file. Keep the last backup."""
     from zipfile import ZipFile, ZIP_DEFLATED
     journal = target(root, PENDING)
@@ -87,20 +104,30 @@ def replace(root, changes, validate):
     journal.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=journal.parent) as tmp:
         stage = Path(tmp) / "before.zip"
+        # A migration may include private, untracked records. The journal inherits this mode.
+        stage.touch(mode=0o600)
         index = {}
         with ZipFile(stage, "w", compression=ZIP_DEFLATED) as z:
             for name, data in changes.items():
                 path = target(root, name)
-                mode = None
-                if path.exists():
-                    mode = path.stat().st_mode & 0o777
-                    z.writestr("old/" + name, path.read_bytes())
+                mode, previous = original(path)
+                if expected is not None and (mode, digest(previous)) != expected[name]:
+                    raise ChimeraError(f"changed since preview: {name}")
+                if previous is not None:
+                    z.writestr("old/" + name, previous)
                 index[name] = mode, digest(data)
             z.writestr("index", json.dumps(index))
+            if created:
+                z.writestr("created", json.dumps(sorted(p.relative_to(root).as_posix() for p in created)))
         os.link(stage, journal)  # exclusive even with a concurrent installer
     try:
         for name, data in changes.items():
-            write(target(root, name), data)
+            path = target(root, name)
+            if expected is not None:
+                mode, previous = original(path)
+                if (mode, digest(previous)) != expected[name]:
+                    raise ChimeraError(f"changed during installation: {name}")
+            write(path, data)
         validate()
         os.replace(journal, journal.with_name("upgrade.previous.zip"))
     except BaseException:

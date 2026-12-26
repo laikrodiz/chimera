@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="420" height="1608" viewBox="0 0 420 1608" role="img" aria-labelledby="main-flow-mobile-title main-flow-mobile-desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="1654" viewBox="0 0 420 1654" role="img" aria-labelledby="main-flow-mobile-title main-flow-mobile-desc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif">
 <title id="main-flow-mobile-title">How a planned change works</title>
-<desc id="main-flow-mobile-desc">You set a goal. The Lead plans a check for each requirement. The Local Checker records the starting point before edits. The Lead makes the change and updates the records. The checker tests the final files and sends failures back for repair. When required, separate Verifiers review the plan and the result. Checks run again after approval. The Lead explains what passed and what to try. You decide when to release. The records stay in the project for future chats.</desc>
-<rect x="1" y="1" width="418" height="1606" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
-<text x="20" y="38" font-size="21" font-weight="700" fill="#0F172A">From your request to release</text>
+<desc id="main-flow-mobile-desc">You set a goal. The Lead plans a check for each requirement. The Local Checker records the starting point before edits. The Lead makes the change and updates the records. The checker tests the final files and sends failures back for repair. When required, separate Verifiers review the plan and the result. Checks run again after approval. The Lead explains what passed and what to try. You decide when to release. The next chat can use the project records and the evidence saved on this computer.</desc>
+<rect x="1" y="1" width="418" height="1652" rx="16" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+<text x="20" y="38" font-size="21" font-weight="700" fill="#0F172A">From request to verified change</text>
 <rect x="20" y="54" width="34" height="22" rx="6" fill="#FFFFFF" stroke="#6D28D9" stroke-width="2.2" stroke-dasharray="6 4"/>
-<text x="64" y="71" font-size="16" font-weight="400" fill="#334155">Only when required</text>
+<text x="64" y="71" font-size="16" font-weight="400" fill="#334155">Review if required</text>
 <path d="M38 124V1285" stroke="#0F172A" stroke-width="4.5"/>
 <rect x="72" y="94" width="306" height="89" rx="10" fill="#F1F5F9" stroke="#1E293B" stroke-width="2.2"/>
 <text x="87" y="118" font-size="15" font-weight="600" fill="#0F172A">You</text>
@@ -15,7 +15,7 @@
 <rect x="72" y="203" width="306" height="110" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.2"/>
 <text x="87" y="227" font-size="15" font-weight="600" fill="#1E3A8A">Lead, main AI agent</text>
 <text x="87" y="252" font-size="19" font-weight="700" fill="#1E3A8A">Make a plan</text>
-<text x="87" y="276" font-size="17" font-weight="400" fill="#334155">Read saved rules. Give each</text>
+<text x="87" y="276" font-size="17" font-weight="400" fill="#334155">Read project rules. Give each</text>
 <text x="87" y="297" font-size="17" font-weight="400" fill="#334155">requirement a check.</text>
 <circle cx="38" cy="233" r="17" fill="#1D4ED8"/>
 <text x="38" y="239" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">2</text>
@@ -43,7 +43,7 @@
 <rect x="72" y="751" width="306" height="110" rx="10" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.2"/>
 <text x="87" y="775" font-size="15" font-weight="600" fill="#115E59">Local Checker</text>
 <text x="87" y="800" font-size="19" font-weight="700" fill="#115E59">Run checks</text>
-<text x="87" y="824" font-size="17" font-weight="400" fill="#334155">Test the final files against</text>
+<text x="87" y="824" font-size="17" font-weight="400" fill="#334155">Test all changes against</text>
 <text x="87" y="845" font-size="17" font-weight="400" fill="#334155">the plan.</text>
 <circle cx="38" cy="781" r="17" fill="#0F766E"/>
 <text x="38" y="787" font-size="17" font-weight="700" fill="#FFFFFF" text-anchor="middle">5</text>
@@ -86,13 +86,13 @@
 <path class="wire" d="M378 791 L390 791 Q400 791 400 781 L400 638.45 Q400 633 394.55 633 L389.1 633" fill="none" stroke="#B91C1C" stroke-width="3.5"/>
 <polygon points="378.0,633.0 390.1,640.5 390.1,625.5" fill="#B91C1C"/>
 <text x="225" y="733" font-size="16" font-weight="600" fill="#7F1D1D" text-anchor="middle">Fix the work and retest if needed</text>
-<rect x="16" y="1386" width="388" height="206" rx="12" fill="#FFFBEB" stroke="#B45309" stroke-width="2.2"/>
-<g transform="translate(40 1413) scale(1)"><path d="M-11 -7a2 2 0 0 1 2-2h5l3 3h10a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-18a2 2 0 0 1-2-2z" fill="#B45309"/></g>
-<text x="62" y="1419" font-size="19" font-weight="700" fill="#78350F">Project Memory</text>
-<text x="32" y="1450" font-size="17" font-weight="700" fill="#78350F">Project Records</text>
-<text x="32" y="1472" font-size="16" font-weight="400" fill="#334155">Shared rules, decisions, descriptions.</text>
-<text x="32" y="1504" font-size="17" font-weight="700" fill="#78350F">Local Evidence</text>
-<text x="32" y="1526" font-size="16" font-weight="400" fill="#334155">Private plans, file snapshots, reports.</text>
-<path d="M32 1542H388" stroke="#B45309" stroke-width="1.2"/>
-<text x="32" y="1569" font-size="16" font-weight="700" fill="#78350F">Each new chat reads the records first.</text>
+<rect x="16" y="1386" width="388" height="250" rx="12" fill="#FFFBEB" stroke="#B45309" stroke-width="1.8"/>
+<text x="34" y="1419" font-size="19" font-weight="700" fill="#78350F">What the next agent can read</text>
+<text x="34" y="1453" font-size="17" font-weight="700" fill="#78350F">Shared project records</text>
+<text x="34" y="1477" font-size="16" font-weight="400" fill="#334155">Rules, decisions and open tasks.</text>
+<text x="34" y="1502" font-size="15" font-weight="600" fill="#78350F" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">PROJECT.md  +  knowledge/</text>
+<path d="M34 1519H386" fill="none" stroke="#D6B678" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="34" y="1550" font-size="17" font-weight="700" fill="#78350F">Private evidence on this computer</text>
+<text x="34" y="1576" font-size="16" font-weight="400" fill="#334155">Plans, original files and test results.</text>
+<text x="34" y="1603" font-size="15" font-weight="600" fill="#78350F" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace">.chimera/local/</text>
 </svg>

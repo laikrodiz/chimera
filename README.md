@@ -1,23 +1,23 @@
 # Chimera
 
-**Chimera gives AI agents a shared record of what to build and how to check it.**
+**Chimera keeps your project decisions in one place and checks an AI agent’s work against them.**
 
-Most products last longer than one conversation. Chimera keeps your decisions, plans, and test results in your project. When you switch agents, the next one can see which rules still apply and where to resume.
+Describe the result you want and what must stay the same. Your agent turns those requirements into tasks and checks. Chimera saves the rules, exceptions and reasons for decisions in your project. When you switch agents or start a new chat, the next agent can see what still applies and where to resume.
 
-[Get started](docs/getting-started.md) · [Download 2.8.1](https://github.com/laikrodiz/chimera/releases/download/v2.8.1/chimera-2.8.1.zip) · [Upgrade](docs/getting-started.md#upgrade-an-existing-project) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v2.8.1)
+[Get started](#get-started) · [Download 2.9.0](https://github.com/laikrodiz/chimera/releases/download/v2.9.0/chimera-2.9.0.zip) · [Installation guide](docs/getting-started.md) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v2.9.0)
 
-**New in 2.8.1** · [See what changed and what to try](#what-you-see-in-chat) without scrolling through the work history. The final reply puts the result and a practical example above the updated task table.
+**New in 2.9** · [Bring an existing project into Chimera](#bring-an-existing-project-into-chimera). Preview what will change, keep the work you need and decide whether to proceed.
 
 ## How a planned change works
 
-You set the goal. The **Lead** is your main AI agent. Chimera’s **skill** tells it how to plan and build the change. The **Local Checker** runs tests on your computer and saves the results. When required, a separate agent called a **Verifier** reviews the plan or result.
+Chimera has two parts. A **skill** guides your main agent, the **Lead**, through planning and implementation. A **local checker** runs your tests and saves the results on your computer. When the work needs an independent review, a separate agent acts as the **Verifier**.
 
 <picture>
   <source media="(max-width: 600px)" srcset="docs/main-flow-mobile.svg">
-  <img src="docs/main-flow.svg" alt="You set a goal. The Lead plans the work and its checks. The Local Checker records the starting point before edits. The Lead builds and updates the records. The checker runs tests and records the required reviews. The Lead reports the result and what to try. You decide when to release.">
+  <img src="docs/main-flow.svg" alt="You set the goal. The Lead plans a check for each requirement. Chimera saves the plan and original files, then checks the combined result. Failed checks send the work back for repair. Required reviews must pass. The Lead reports the result and you decide when to release.">
 </picture>
 
-**Why lock the plan?** Chimera saves the agreed checks and original files for comparison. You can still edit the files. If a required check disappears, the request stays open. Passing one task does not verify the full request.
+**Why save the plan before editing?** It gives the checker a fixed point of comparison. If a required check disappears, the request stays open. Even if every task passes on its own, the combined result still has to work.
 
 <details>
 <summary>What carries over to the next chat?</summary>
@@ -27,6 +27,19 @@ The Lead updates the project documentation as the product changes. It keeps busi
 Detailed plans, original file copies, and test reports stay on your computer in `.chimera/local/`. This **local evidence** lets a new agent in the same folder see what passed, what changed, and where to resume. A fresh copy from Git needs its own checks.
 
 </details>
+
+## Bring an existing project into Chimera
+
+If you already have code, documentation or unfinished tasks, start with the [full installation](docs/getting-started.md#install-chimera). Then enter **`/chimera-migrate`** yourself. The agent can work from an existing process such as Lean-SDLC, your own instructions or a project with no formal workflow.
+
+<picture>
+  <source media="(max-width: 600px)" srcset="docs/migration-mobile.svg">
+  <img src="docs/migration.svg" alt="The preview leaves project files untouched. Code, tests and useful documents stay in place. Current rules become project records. Open tasks become proposals. The original workflow goes into a private archive. Cancel to leave the project unchanged, or approve the matching preview in a local dialog.">
+</picture>
+
+The agent asks about gaps or conflicting rules before it can proceed. Review the proposed edits and test commands. **Only your confirmation in the local dialog allows the migration to write files.** If the project changes while you decide, Chimera requires a new preview.
+
+To undo the migration before starting new work, use `/chimera-migrate rollback`. Chimera previews the restoration and stops if it would overwrite later edits. [Migration and recovery guide](docs/upgrade29.md)
 
 ## What you see in chat
 
@@ -96,8 +109,16 @@ For documents, processes, and research, built-in checks can verify required sect
 
 ## Get started
 
-You need Python 3.10 or later and an agent that can read files and run commands. [Install Chimera](docs/getting-started.md#install-chimera) or [upgrade an existing project](docs/getting-started.md#upgrade-an-existing-project). Ask your agent to record your rules and connect your tests.
+You need Python 3.10 or later and an agent that can read files and run commands.
+
+| Your project | Where to start |
+|---|---|
+| Starting from scratch | [Install Chimera](docs/getting-started.md#install-chimera), describe your product and [connect your checks](docs/getting-started.md#connect-your-checks). |
+| Existing work without Chimera | [Preview a migration](docs/upgrade29.md#start-the-preview) with the full package and a local desktop. |
+| Already using Chimera | [Upgrade the checker](docs/getting-started.md#upgrade-an-existing-project). Keep your existing records and settings. |
+
+New shared installations enable [automatic updates](docs/upgrade22.md#choose-an-update-policy) for compatible releases. Chimera respects saved preferences and pinned projects. Updates never start a migration.
 
 **Run only trusted code.** Local checks use your file and network permissions.
 
-[Project types](.agents/skills/chimera/references/kinds.md) · [Changing requirements](docs/upgrade26.md) · [Review settings](.agents/skills/chimera/references/cli.md#review-selection) · [GitHub](.agents/skills/chimera/references/guide.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Reporting tests](docs/validation281.md) · [Performance tests](docs/validation28.md)
+[Project types](.agents/skills/chimera/references/kinds.md) · [Changing requirements](docs/upgrade26.md) · [Review settings](.agents/skills/chimera/references/cli.md#review-selection) · [GitHub](.agents/skills/chimera/references/guide.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Migration tests](docs/validation29.md) · [Reporting tests](docs/validation281.md) · [Performance tests](docs/validation28.md)

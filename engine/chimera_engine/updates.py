@@ -104,7 +104,7 @@ def shared():
 
 
 def install_shared():
-    """Update the single shared Agent Skills directory. Keep provider links intact."""
+    """Preflight both skills. The migration helper never enters a project bundle."""
     package = Path(__file__).resolve().parents[2]
     root = shared()
     if (not (package / SHARED / "SKILL.md").is_file() or root.is_symlink()
@@ -116,6 +116,32 @@ def install_shared():
     for folder in ("tools", "engine", "integrations"):
         files.update(install.tree(package / folder, "scripts/" + folder))
     files["scripts/requirements.txt"] = (package / "requirements.txt").read_bytes()
+    fresh = not (root / install.MANIFEST).exists() and not (root / "SKILL.md").exists()
+    packages = [(root, files)]
+    companion = package / (SHARED + "-migrate")
+    if companion.is_dir():
+        packages.append((root.with_name(companion.name), {
+            k.lstrip("/"): v for k, v in install.tree(companion, "").items()}))
+        # Claude needs a provider-native manual-only entry. Never change provider settings.
+        bridge = package / ".claude/skills/chimera-migrate/SKILL.md"
+        claude = Path.home().resolve() / ".claude/skills"
+        if bridge.is_file() and claude.is_dir() and claude.resolve() != root.parent:
+            packages.append((claude / companion.name, {"SKILL.md": bridge.read_bytes()}))
+    changes = [(dest, _shared_delta(dest, bodies)) for dest, bodies in packages]
+    if any((dest / install.PENDING).exists() for dest, _ in changes):
+        raise ChimeraError("interrupted shared installation. Run update --recover")
+    for dest, delta in changes:
+        if delta:
+            def verify(dest=dest, delta=delta):
+                if any(install.contents(dest / k) != v for k, v in delta.items()):
+                    raise ChimeraError("shared installation did not verify")
+            install.replace(dest, delta, verify)
+    if fresh and not settings().exists():
+        configure("auto")
+    print(f"Shared Chimera {VERSION} · {sum(len(delta) for _, delta in changes)} files changed")
+
+
+def _shared_delta(root, files):
     marker = install.target(root, install.MANIFEST)
     known = install.metadata(marker)["files"] if marker.exists() else {}
     legacy = json.loads(Path(__file__).with_name("legacy.json").read_bytes())
@@ -128,17 +154,12 @@ def install_shared():
         if prev is not None and name != install.MANIFEST:
             key = name[8:] if name.startswith("scripts/") else SHARED + "/" + name
             stock = prev.replace((NOTE + "\n").encode(), b"", 1) if name == "SKILL.md" else prev
-            if digest(prev) != known.get(name) and digest(stock) not in legacy.get(key, []):
+            if digest(prev) != known.get(name) and (root != shared() or digest(stock) not in legacy.get(key, [])):
                 raise ChimeraError(f"modified shared file: {name}")
         changes[name] = body
     if marker.exists() and version(install.metadata(marker)["version"]) > version(VERSION):
         raise ChimeraError("refusing shared downgrade")
-    if changes:
-        def verify():
-            if any(install.contents(root / k) != v for k, v in files.items()):
-                raise ChimeraError("shared installation did not verify")
-        install.replace(root, changes, verify)
-    print(f"Shared Chimera {VERSION} · {len(changes)} files changed")
+    return changes
 
 
 def invoke(tool, root, *args):
@@ -232,7 +253,13 @@ def run(root, args):
     elif args.install:
         install_shared()
     elif args.recover:
-        install.recover(shared())
+        roots = (shared(), shared().with_name("chimera-migrate"),
+                 Path.home().resolve()/".claude/skills/chimera-migrate")
+        pending = [dest for dest in roots if (dest / install.PENDING).is_file()]
+        if not pending:
+            raise ChimeraError("no interrupted upgrade to recover")
+        for dest in pending:
+            install.recover(dest)
         print("Shared installation restored")
     elif args.check or args.apply:
         try:

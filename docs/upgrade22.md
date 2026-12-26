@@ -26,8 +26,8 @@ To install the shared skill from the extracted package, run `python3 "$PACKAGE/t
 | Mode | Behavior |
 |---|---|
 | `pinned` | Skip remote checks and automatic upgrades. |
-| `notify` | Announce a new stable version once. This is the default for a managed shared installation. |
-| `auto` | Allow compatible updates from the official release or a newer installed package before new recorded work. |
+| `notify` | Announce a new stable version once. This was the default through 2.8.1. |
+| `auto` | Allow compatible updates from the official release or a newer installed package before new recorded work. This is the default for [new shared installations from 2.9](upgrade29.md#install-and-update). |
 
 Set `updates: pinned` in a project's `chimera.yml` to keep that project fixed. An explicit `init --upgrade` from an external package remains a manual maintenance operation.
 

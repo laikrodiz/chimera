@@ -161,7 +161,7 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
     tasks = [project.task(tid) for tid in args.ids]
     lines = [line for line in request.splitlines() if line.strip()]
     if not lines:
-        raise ChimeraError("pipe the complete request, one obligation per line, to plan")
+        raise ChimeraError("pipe the complete request to plan in the original line order")
     if len(set(args.ids)) != len(tasks):
         raise ChimeraError("use distinct task IDs")
     errors, _ = project.issues()

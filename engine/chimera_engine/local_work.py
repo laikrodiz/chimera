@@ -786,7 +786,7 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
         print(f"Start already saved for {task.id}.")
         return 0
     set_field(project.root / task.path, "status", "active")
-    print(f"Started {task.id}. Saved the local requirements.")
+    print(f"Started {task.id}" if plan else f"Started {task.id}. Saved the local requirements.")
     _tell_start(project, task, None if plan else f"starting {task_plan_summary(task)}.")
     return 0
 
@@ -1225,7 +1225,7 @@ def _prepare(project, task, files, *, issues=None, pending=()):
         if late_scripts:
             notes.append(
                 "check script(s) written or changed after start: " + ", ".join(late_scripts)
-                + " — confirm each fails on a real defect (sensitivity not shown)"
+                + " — check restoration evidence or confirm each detects a real defect"
             )
         for entry in restarts:
             diff_text = "; ".join(entry.get("changes", [])) or "no contract or check changes"
@@ -1621,8 +1621,8 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
             )
         if uncovered:
             hints.append(
-                "To cover files with a command check, set covers: (for example, covers: [\"src/**\"] or "
-                "covers: [\"*\"] for a project-wide suite), or exclude generated files in artifacts.exclude."
+                "Set covers: to the files the command actually tests, including integration. "
+                "Use patterns only when every match is tested. Exclude only genuine generated artifacts."
             )
 
     env_files = set((project.policy.environment or {}).get("files") or [])
@@ -1724,13 +1724,23 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
         save(folder / "finish.json", report)
     evidence = (folder / "finish.json").relative_to(project.root)
     # Only compact the display, after rerunning all checks and saving evidence.
-    if (integration and verdict == "verified" and prev_report
-            and not (notes or warnings or hints or restarts or late_scripts or observed_evidence)
+    member_passed = verdict == "verified" and task is not None and bool(saved.get("plan"))
+    if (integration and member_passed and not (warnings or hints or restarts or late_scripts or observed_evidence)
             and all(r.get("state") == "passing" for r in results.values())
-            and _display_evidence(report) == _display_evidence(prev_report)):
-        print(f"VERIFIED · {task_id} · unchanged · {evidence}")
-        return 0
-    print(f"{verdict.upper()} · {task_id or 'project checks'}")
+            and all(note.startswith("governing file changed: ") for note in notes)):
+        if prev_report and _display_evidence(report) == _display_evidence(prev_report):
+            extra = f", {len(notes)} governing changes" if notes else ""
+            print(f"{task_id} passed · unchanged{extra} · {evidence}")
+            return 0
+        if not notes:
+            criteria = [f"{c['id']}={c['check']}" for c in verifying.task(task_id).meta["acceptance"]]
+            shared = [f"always/{key}: passing" for key in dict.fromkeys(required) if key not in repeated]
+            print(f"{task_id} passed · {', '.join(criteria + shared)} · {evidence}")
+            return 0
+    if member_passed:
+        print(f"{task_id} passed" if integration else f"TASK VERIFIED · {task_id}")
+    else:
+        print(f"{verdict.upper()} · {task_id or 'project checks'}")
     printed = set()
     for name, r in results.items():
         if name.startswith("always/") and name[7:] in repeated and r.get("state") == "passing":
@@ -1826,7 +1836,7 @@ def finish_many(project, task_ids):
     snap = working_files(project)
     shared_cache, probes = {}, {}
     if len(unique_ids) > 1:
-        print(f"Running wave finish on {len(unique_ids)} task(s) against one snapshot...")
+        print(f"Checking {len(unique_ids)} tasks together")
     failures, unassessed = {}, set()
     issues = project.issues()
     for index, tid in enumerate(unique_ids):

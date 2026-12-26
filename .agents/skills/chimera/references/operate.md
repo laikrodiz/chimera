@@ -1,11 +1,7 @@
 # Operate
 
 ## Principles
-- A system is not done when deployed; it is done when people can run it, notice failures and recover.
-- Measure what users and the business experience, not only what machines report.
-- In an incident, restore service first, then understand, then prevent recurrence.
-- Learn without blame; fix the system that allowed the mistake.
-- Applies equally to software, automated business processes, AI pipelines and human workflows.
+Name accountable operators. Verify outcomes through user experience.
 
 ## Route
 | Section | Situation |
@@ -16,78 +12,19 @@
 | [outcomes](#outcomes) | Checking whether delivered work produced the intended business value |
 
 ## readiness
-
-**Operational readiness** — Confirm a system can be operated before it goes live.
-
-- Owner and on-call (or responsible person) named; escalation path written down.
-- Signals and alerts exist for the main user journey: write one or two user-facing service objectives (how fast, how many errors), alert on symptoms users feel rather than noisy internals, give every alert an owner and runbook link, and track queue age and quality for human or AI steps.
-- Rollback or forward-fix path tested; data migrations reversible or protected by backup.
-- Runbook covers start, stop, common failures and who to call. Training done for human operators.
-- Limits and costs known: capacity, quotas, supplier rate limits, spend alerts.
-- Outcome measurement planned: metric, baseline, `measure_at` on the objective (see [outcomes](#outcomes)).
-
-### Completion
-
-A named owner could handle the first failure tonight without the builder, and user-facing failures page someone with enough context to act.
+Before release, test rollback, data recovery, capacity, quotas and costs. Set user-visible service objectives. Test alerts for user impact. Give each alert an owner and runbook. Document owner, runbook, training, on-call and escalation. Set baseline and measure_at.
 
 ## observe
-
-*(Merged into [readiness](#readiness) to avoid collision with the `chimera observe` CLI command.)*
+See [readiness](#readiness).
 
 ## incident
-
-**Incident response** — Respond to a live failure: stabilize, communicate, recover, then investigate.
-
-1. Declare it. Name one incident lead. Open one log with timestamps.
-2. Assess impact: who is affected, how badly, is it growing?
-3. Stabilize first: roll back, disable the feature, fail over, pause the automation. Prefer reversible actions.
-4. Communicate on a fixed cadence to affected people and stakeholders: what we know, what we do, next update.
-5. Verify recovery from the user's side, not only the dashboard.
-6. Close with a timeline and hand over to [postmortem](#postmortem).
-
-Act within incident authority: emergency rollback is pre-authorized; data deletion, customer-facing statements and permanent fixes follow normal approval.
-
-### Completion
-
-Service is restored and verified, stakeholders were informed, and the timeline is captured.
+Appoint a lead. Timestamp actions. Assess harm. Within stated incident authority contain damage and restore service first. Prefer reversible steps. Require normal authorization for permanent changes and external statements. Communicate on schedule. Verify user recovery. Preserve evidence for [postmortem](#postmortem).
 
 ## postmortem
-
-**Postmortem** — Learn from incidents and near misses and prevent the class of failure.
-
-- Blameless: describe decisions people and agents made and why they seemed right at the time.
-- Timeline, impact, detection (how and how late), response, root cause (use diagnose/root-cause).
-- Ask why the system allowed it: missing check, weak boundary, unclear ownership, misleading signal.
-- Actions: few, owned, dated, and structural where possible (route to improve/enforce). Each becomes a task.
-- Update the affected rule, component or process records.
-
-### Output
-
-```
-Impact · Detection · Timeline · Cause · What made it possible · Actions (owner, date, task ID)
-```
-
-### Completion
-
-Actions exist as tasks with owners, and the same failure class is prevented or detected sooner.
+Document timeline, impact, decisions, detection, causes and enabling conditions without blame. Assign dated prevention tasks, update records and test safeguards.
 
 ## outcomes
-
-**Business outcomes** — Measure whether delivered work produced the intended business value, and decide what to do next.
-
-Delivery and value are separate lifecycles. An objective moves through stages:
-`hypothesis → baseline → measuring → evaluated → retained | revised | retired`.
-
-- Before building: write the metric, owner, baseline (or plan to get one) and observation window on the objective.
-- When supporting work is delivered: set `stage: measuring` and `measure_at`. The gate reminds you; `chimera due` lists what is due.
-- Measure honestly: compare with baseline, consider seasonality and other changes, report uncertainty.
-- Decide with the owner: retain, revise the approach, or retire the feature. Record it as a decision.
-- Never present technical acceptance as business success.
-
-### Completion
-
-The objective has an evaluated result and a recorded decision about what happens next.
+Before building record hypothesis, metric, owner, baseline or baseline plan and observation window. On delivery set stage to measuring and set measure_at. Use due for follow-up. Evaluate against baseline and confounders. Owner chooses retain, revise or retire. Record the decision and evidence. Technical acceptance alone establishes no business outcome.
 
 ## Completion
-
-Owners can detect, respond to and recover from failures, and business outcomes are being measured on schedule.
+Confirm owners can detect, respond and recover. Schedule outcome measurement.

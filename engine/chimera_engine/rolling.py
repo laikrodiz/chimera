@@ -1,14 +1,15 @@
 """One coordinator collects isolated Engineer edits as each task becomes ready."""
 
-import json
+import copy
 import shutil
 import tempfile
 from pathlib import Path
 
 from . import local_work as work, planning
+from .context import render
 from .parallel_run import integrate_nongit_atomic
-from .records import ChimeraError, Project, WorkTree, matches_owns, ownership_conflict
-from .verify import verify_task, run_check
+from .records import ChimeraError, Project, WorkTree, matches_owns, ownership_conflict, parse, replace_field
+from .verify import check_staged, verify_task
 
 
 def copy_inputs(root, files, dest):
@@ -36,6 +37,36 @@ def active(project, tid):
     return t
 
 
+def prepare(project, ids):
+    """Check all requested starts and full brief budgets before starting any Engineer."""
+    if project.policy.workflow != "local":
+        raise ChimeraError("wave --prepare requires local workflow")
+    if len(set(ids)) != len(ids):
+        raise ChimeraError("duplicate task")
+    if not planning.checked(project, ids[0], together=ids[1:]):
+        raise ChimeraError("plan before preparing Engineers")
+    held = [r for r in project.records.values() if r.type == "task" and r.status in {"active", "verified"}]
+    preview = copy.copy(project)
+    preview.records = dict(project.records)
+    for tid in ids:
+        task = project.task(tid)
+        folder = work.state_dir(project) / tid
+        if task.status not in {"proposed", "ready"} or (folder / "start.json").exists():
+            raise ChimeraError(f"{tid} is {task.status} or already started. Inspect active work before using plain wave.")
+        if problem := ownership_conflict(task, held):
+            raise ChimeraError(f"overlapping active tasks: {tid} {problem}")
+        if any(p.exists() or p.is_symlink() for p in (folder / "engineer", folder / "wave.json")):
+            raise ChimeraError(f"preserved prior work at {folder}")
+        preview.records[tid] = parse(task.path, replace_field(task.path, task.raw, "status", "active"))
+    for tid in ids:
+        context, code = render(preview, tid)
+        if code:
+            raise ChimeraError(context.rstrip())
+    # start_many rechecks readiness, stale dependencies and required plan approval.
+    work.start_many(project, ids)
+    return Project(project.root, today=project.today)
+
+
 def wave(project, ids):
     tasks = [active(project, tid) for tid in ids]
     if len(set(ids)) != len(ids):
@@ -53,14 +84,18 @@ def wave(project, ids):
         if not receipt.exists():
             if root.exists():
                 raise ChimeraError(f"preserved prior work at {root}")
-            root.mkdir()
-            copy_inputs(project.root, files, root)
-            if worker_files(root) != files:
-                raise ChimeraError(f"cannot reproduce project in {root}. Use the existing Git workflow.")
+            # Keep interrupted copies out of the worker path. Never clean up an Engineer's edits.
+            with tempfile.TemporaryDirectory(dir=folder) as temp:
+                staged = Path(temp).resolve() / "copy"
+                copy_inputs(project.root, files, staged)
+                if worker_files(staged) != files:
+                    raise ChimeraError(f"cannot reproduce project in {root}. Use the existing Git workflow.")
+                staged.rename(root)
             work.save(receipt, files, first=True)
         roots[task.id] = dict(name=f"Engineer {task.id}", root=str(root), owns=task.links("owns"))
-    print(json.dumps(roots))
-    return 0
+    if work.working_files(project) != files:
+        raise ChimeraError("inputs changed during preparation. Inspect preserved worker copies before dispatch.")
+    return roots
 
 
 def collect(project, tid):
@@ -92,15 +127,12 @@ def collect(project, tid):
         copy_inputs(project.root, current, dest)
         copy_inputs(root, changed, patch)
         copy_inputs(patch, changed, dest)
-        result = verify_task(project, tid, run_root=dest)
+        # Share only inside this staged tree. The installed files receive fresh checks below.
+        cache = {}
+        result = verify_task(project, tid, run_root=dest, shared_cache=cache)
         if result.problems:
             raise ChimeraError("worker checks failed: " + ", ".join(result.problems))
-        for name in project.policy.always:
-            if (
-                name not in result.results
-                and run_check(dest, name, project.policy.checks[name]).state != "passing"
-            ):
-                raise ChimeraError(f"combined inputs failed {name}")
+        check_staged(dest, project.policy, cache)
         if work.working_files(project) != current or worker_files(root) != tree:
             raise ChimeraError("inputs changed during integration")
         rc = integrate_nongit_atomic(project, task, owns, patch)

@@ -70,22 +70,30 @@ def workflow(g):
         g.change(f"knowledge/{key}.md", owns=[f"deliverables/{i}.md"])
     g.record("RULE-X", type="rule", status="active", authority="Owner", source="Policy", paths=["deliverables/**"])
     output = {"plan": g.cli("plan", "product", *ids, "--integration", "links-resolve", stdin="\n".join(request))}
-    g.decide("plan")
+    # Include the exact CLI output read by each fresh reviewer and the decision response.
+    def review(stage, who):
+        packet = g.cli("review", stage, ids[0])
+        decision = g.decide(stage, who=who, info=json.loads(packet))
+        output["review_" + stage] = [packet, decision]
+
+    review("plan", "Verifier Alice")
     output["start"] = g.cli("start", *ids)
-    output["briefs"] = "".join(g.cli("brief", key, "--role", "engineer") for key in ids)
+    output["briefs"] = [g.cli("brief", key, "--role", "engineer") for key in ids]
     for i, line in enumerate(request):
         g.put(f"deliverables/{i}.md", line + ".")
     output["pending"] = g.cli("finish", *ids, ok=False)
     g.assertIn("REQUEST PENDING", output["pending"])
-    g.decide("result", who="Test second")
+    review("result", "Test second")
     output["final"] = g.cli("finish", *ids)
     g.assertIn("REQUEST VERIFIED", output["final"])
     g.assertEqual(len(list(g.root.glob(".chimera/local/work/*/finish.json"))), 5)
-    g.assertEqual(output["briefs"].count("### RULE-X"), 5)
-    counts = {key: len(encode(text)) for key, text in output.items()}
+    for brief in output["briefs"]:
+        g.assertEqual(brief.count("### RULE-X"), 1)
+    chunks = {key: [v] if isinstance(v, str) else v for key, v in output.items()}
+    counts = {key: sum(len(encode(s)) for s in group) for key, group in chunks.items()}
     return {
         "copies_in_plan": output["plan"].count("### RULE-X"),
-        "relay_prompts": sum(s.count("Tell the user:") for s in output.values()),
+        "relay_prompts": sum(s.count("Tell the user:") for group in chunks.values() for s in group),
         "tokens": counts,
         "total": sum(counts.values()),
     }

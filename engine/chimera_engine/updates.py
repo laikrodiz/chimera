@@ -18,9 +18,7 @@ from .install import version
 REPO = "laikrodiz/chimera"
 MODES = ("pinned", "notify", "auto")
 SHARED = ".agents/skills/chimera"
-NOTE = ('If the current project does not have \x60.chimera/chimera.py\x60 yet and needs a new installation, '
-        'run \x60python3 "<installed skill folder>/scripts/tools/chimera.py" --root . init --kind <kind>\x60. '
-        'Choose software, document, process, research or general. For an existing installation, use the upgrade instructions instead.')
+NOTE = 'If the current project does not have `.chimera/chimera.py` yet see references/cli.md#start-a-project. For upgrades see #maintenance.'
 
 
 def settings():

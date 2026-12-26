@@ -268,13 +268,39 @@ def _run_group(root, items, workers, durations):
     return [done[id(item)] for item in items]
 
 
+def _groups(items, policy):
+    """Group before filtering. Even a completed serial check separates parallel groups."""
+    enabled = policy.workflow == "local" and policy.check_workers > 1
+    return itertools.groupby(items, key=lambda item: enabled and item.parallel)
+
+
+def _execute(root, items, policy, parallel, durations=None):
+    if parallel:
+        return _run_group(root, items, policy.check_workers, durations)
+    # Serial results are lazy so a failed staging check stops the next command.
+    # Built-ins use context-local state and stay on this thread.
+    return (_run_group(root, [item], 1, None)[0]
+            if policy.workflow == "local" and "builtin" not in item.spec else item.run(root)
+            for item in items)
+
+
+def check_staged(root, policy, task_cache):
+    """Require each remaining project check before copying any worker edits."""
+    items = (Item(name, policy.checks[name]) for name in policy.always)
+    for parallel, group in _groups(items, policy):
+        todo = [i for i in group if cache_key(root, i.check, i.spec) not in task_cache]
+        if not todo:
+            continue
+        # Preserve explicitly repeated staging checks, without racing a command against itself.
+        distinct = len({i.check for i in todo}) == len(todo)
+        for result in _execute(root, todo, policy, parallel and distinct):
+            if result.state != "passing":
+                raise ChimeraError(f"combined inputs failed {result.check} ({result.state})")
+
+
 def _run_items(root, items, cache, policy, durations=None):
     """Run every item missing from `cache`. Only this thread writes to `cache`."""
-    # Protected platform gates keep their serial, silent behavior.
-    local = policy.workflow == "local"
-    # Form groups before filtering duplicates. A previously completed serial step
-    # still separates the groups on either side of it.
-    for parallel, group in itertools.groupby(items, key=lambda item: local and policy.check_workers > 1 and item.parallel):
+    for parallel, group in _groups(items, policy):
         todo = {}
         for item in group:
             key = cache_key(root, item.check, item.spec, item.sensitivity)
@@ -282,15 +308,9 @@ def _run_items(root, items, cache, policy, durations=None):
                 todo.setdefault(key, item)
         if not todo:
             continue
-        if parallel:
-            results = _run_group(root, list(todo.values()), policy.check_workers, durations)
-            for key, result in zip(todo, results):
-                cache[key] = result
-        else:
-            for key, item in todo.items():
-                # Built-ins use context-local state and stay on this thread.
-                cache[key] = (_run_group(root, [item], 1, None)[0] if local and "builtin" not in item.spec
-                              else item.run(root))
+        results = _execute(root, list(todo.values()), policy, parallel, durations)
+        for key, result in zip(todo, results):
+            cache[key] = result
 
 
 def run_required(root, policy, names, shared_cache, *, durations=None):

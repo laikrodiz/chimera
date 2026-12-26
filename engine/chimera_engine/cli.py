@@ -10,7 +10,7 @@ import shutil
 import subprocess
 import sys
 import time
-from contextlib import contextmanager
+from contextlib import contextmanager, redirect_stdout
 from pathlib import Path
 
 from . import VERSION
@@ -1614,6 +1614,12 @@ def cmd_brief(project, args):
     if code:
         print(ctx_text.rstrip())
         return code
+    print(_brief_text(project, task, role, ctx_text))
+    print(f"prepared a brief for {role.capitalize()} {task.id}", file=sys.stderr)
+    return 0
+
+
+def _brief_text(project, task, role, ctx_text):
     local_wf = project.policy.workflow == "local"
     rev_tag = None
     if local_wf and role == "verifier":
@@ -1625,10 +1631,10 @@ def cmd_brief(project, args):
     active_siblings = []
     if role == "engineer":
         owns = _task_owns(task)
-        model_tier = "Match the Lead’s model and effort unless the user specifies otherwise."
+        model_tier = "Match Lead model and effort unless overridden."
         writable = (", ".join(owns) if owns else "UNDECLARED — set owns: on the task before parallel dispatch.")
-        write_rules = "Edit only owned files. Leave tasks/**, knowledge/** and chimera.yml to the Lead. In Git use an isolated worktree. Commit only with permission."
-        report = "Return changed files, checks executed with results, commit hash/worktree path (in Git), and any blockers or assumptions."
+        write_rules = "Only owned edits. Lead owns tasks/**, knowledge/** and chimera.yml. Isolate Git worktree. Commits need permission."
+        report = "Report files changed, checks, results, blockers, assumptions and Git hash/worktree."
         related = _task_links(task)
         worker = project.root / ".chimera/local/work" / task.id / "engineer"
         rolling = local_wf and (worker.parent / "wave.json").exists()
@@ -1649,8 +1655,8 @@ def cmd_brief(project, args):
             else:
                 active_siblings.append(f"  - {other.id}: {scope}")
         if rolling:
-            write_rules = f"Work only in {worker}. Edit only owned files. No commits, workflow commands or edits to project policy."
-            report = "Return changed files, checks and results. The Lead runs collect."
+            write_rules = f"Only owned files in {worker}. No commits, workflow commands or policy edits."
+            report = "Return changes, checks and results. Lead runs collect."
         elif is_git(project.root):
             c = closure(project, task.id)
             rec_paths = [task.path] + [project.get(i).path for i in c.full if i in project.records]
@@ -1713,9 +1719,9 @@ def cmd_brief(project, args):
             lines.append(f"This short revision is for manual observations only. For a plan or result decision "
                          f"use the full hash from review plan {task.id} or review result {task.id}.")
     lines.extend([
-        f"Model profile: {model_tier}",
+        f"Model: {model_tier}",
         f"Writable scope: {writable}",
-        f"Boundary rules: {write_rules}",
+        write_rules,
         "Isolate temporary files, server ports and browser profiles.",
     ])
     if worktree_note:
@@ -1724,18 +1730,33 @@ def cmd_brief(project, args):
         lines.append("Active wave siblings:")
         lines.extend(active_siblings)
         lines.append(
-            "Shared interface note: Disjoint owns: does not guarantee independent behavior. Keep shared interfaces, "
-            "data shapes, and runtime invariants aligned with the settled contracts below. Ask the Lead for "
-            "other task details if needed."
+            "Shared interfaces: Disjoint owns: does not guarantee independent behavior. "
+            "Honor data contracts and invariants. Ask Lead if unclear."
         )
     out_of_scope = task.meta.get("out_of_scope") or []
     if out_of_scope:
         lines.append("Out of scope: " + "; ".join(str(x) for x in out_of_scope))
-    lines.append(f"Report format: {report}")
+    lines.append(report)
     lines.append("")
     lines.append(ctx_text.rstrip())
-    print("\n".join(lines))
-    print(f"prepared a brief for {role_label} {task.id}", file=sys.stderr)
+    return "\n".join(lines)
+
+
+def cmd_wave(project, args):
+    from . import rolling
+    if args.prepare:
+        # Keep start notices visible without mixing them into the assignment JSON.
+        with redirect_stdout(sys.stderr):
+            project = rolling.prepare(project, args.ids)
+    assignments = rolling.wave(project, args.ids)
+    if args.prepare:
+        warn_broken(project)
+        for tid, item in assignments.items():
+            context, code = render(project, tid)
+            if code:
+                raise ChimeraError(context.rstrip())
+            item["brief"] = _brief_text(project, project.task(tid), "engineer", context)
+    print(json.dumps(assignments, ensure_ascii=False, separators=(",", ":")))
     return 0
 
 
@@ -1808,7 +1829,7 @@ def build_parser(*, submitting=False):
     s.add_argument("id")
     s.add_argument("--section")
     s = sub.add_parser("plan", help="plan new local tasks with --submit or bind existing IDs to the request",
-                       description="Pipe the full request, one obligation per line. Map 1-based lines: [1] on task acceptance criteria. Use product for multiple outcomes, even in one file. Use --integration CHECK for multiple tasks.")
+                       description="Keep the original request lines and order. Mask secrets. Map nonblank lines from 1 to acceptance criteria. Use product for multiple outcomes, even in one file. Use --integration CHECK for multiple tasks.")
     s.add_argument("route", choices=planning.ROUTES)
     # Older argparse versions lose trailing IDs after options with nargs="*".
     s.add_argument("ids", nargs="*" if submitting else "+")
@@ -1852,7 +1873,9 @@ def build_parser(*, submitting=False):
     verdict = s.add_mutually_exclusive_group()
     verdict.add_argument("--approve", action="store_true")
     verdict.add_argument("--reject", action="store_true")
-    s = sub.add_parser("wave", help="prepare isolated copies for active Engineers")
+    s = sub.add_parser("wave", help="prepare isolated Engineer copies for the selected local tasks")
+    s.add_argument("--prepare", action="store_true",
+                   help="validate and start the exact unstarted set and include full Engineer briefs in JSON")
     s.add_argument("ids", nargs="+")
     s = sub.add_parser("collect", help="check and integrate one finished Engineer")
     s.add_argument("id")
@@ -1997,9 +2020,12 @@ def main(argv=None):
         if args.command in {"review", "witness"}:
             from . import review
             return review.run(project, args)
-        if args.command in {"wave", "collect"}:
+        if args.command == "wave":
+            with reuse_git_mode(project.source):
+                return cmd_wave(project, args)
+        if args.command == "collect":
             from . import rolling
-            return rolling.wave(project, args.ids) if args.command == "wave" else rolling.collect(project, args.id)
+            return rolling.collect(project, args.id)
         if args.command == "amend":
             if args.submit:
                 from .amendment import submit

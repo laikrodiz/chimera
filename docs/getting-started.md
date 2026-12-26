@@ -12,30 +12,39 @@ These commands work on macOS and Linux. Run them in the same terminal so the pac
 
 ### Prepare the package
 
-Download [chimera-2.6.0.zip](https://github.com/laikrodiz/chimera/releases/download/v2.6.0/chimera-2.6.0.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.6.0/SHA256SUMS) into the same folder. Open that folder in your terminal and check the download.
+Download the [full package](https://github.com/laikrodiz/chimera/releases/download/v2.8.0/chimera-2.8.0.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.8.0/SHA256SUMS) into the same folder. The full package includes the skill. Open that folder in your terminal and check the download.
 
 ```sh
-shasum -a 256 -c SHA256SUMS
+shasum -a 256 --ignore-missing -c SHA256SUMS
 ```
 
-If the check reports `OK`, extract the package and install its Python dependency.
+The checksum list includes both release downloads. The command skips files you did not download. Continue only if it reports `chimera-2.8.0.zip: OK`. Extract the package and install its Python dependency.
 
 ```sh
-python3 -m zipfile -e chimera-2.6.0.zip chimera-2.6.0
-PACKAGE="$PWD/chimera-2.6.0/chimera"
-python3 -m venv chimera-2.6.0/.venv
-. chimera-2.6.0/.venv/bin/activate
+python3 -m zipfile -e chimera-2.8.0.zip chimera-2.8.0
+PACKAGE="$PWD/chimera-2.8.0/chimera"
+python3 -m venv chimera-2.8.0/.venv
+. chimera-2.8.0/.venv/bin/activate
 python3 -m pip install -r "$PACKAGE/requirements.txt"
 python3 "$PACKAGE/tools/chimera.py" --version
 ```
 
-Check that the version is `2.6.0`. Keep this Python environment active when you run your agent.
+Check that the version is `2.8.0`. Keep this Python environment active when you run your agent.
 
 If your agent reads skills from `~/.agents/skills`, you can install the shared skill there. Each project keeps its own version of Chimera.
 
 ```sh
 python3 "$PACKAGE/tools/chimera.py" update --install
 ```
+
+<details>
+<summary>Using an agent that imports a skill ZIP directly</summary>
+
+If your agent can import a skill folder from a ZIP, use [chimera-2.8.0-skill.zip](https://github.com/laikrodiz/chimera/releases/download/v2.8.0/chimera-2.8.0-skill.zip). Verify the download with the same checksum command. Look for `chimera-2.8.0-skill.zip: OK`. This archive contains the `chimera/` skill folder and its checker. Your agent still needs Python and the dependency listed in `scripts/requirements.txt`.
+
+For the terminal commands in this guide, use the full package. Updating a shared skill leaves each existing project on its own installed version.
+
+</details>
 
 ### Add Chimera to a project
 
@@ -62,7 +71,9 @@ Describe the result you want and any rules the agent must preserve. At the end, 
 
 ## Upgrade an existing project
 
-Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. For a 1.x installation, read the [migration notes](upgrade20.md) first.
+Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. For a 1.x installation, read the [migration notes](upgrade20.md) first. You can upgrade directly from 2.6 to 2.8.
+
+If you marked tests `parallel_safe: true`, confirm that they can run together in a temporary project copy. Chimera 2.8 also uses that setting [before it brings back an Engineer’s work](upgrade28.md#collect-completed-work).
 
 [Prepare the new package](#prepare-the-package). In the same terminal, go to the folder that contains your project's `chimera.yml`. Preview the upgrade.
 
@@ -82,6 +93,7 @@ Start a new agent session to load the updated instructions. Keep the project run
 
 ## Further reading
 
+- [Preparing parallel work in 2.8](upgrade28.md) · [Compact guidance and independent reviews](upgrade27.md)
 - [Project settings and commands](../.agents/skills/chimera/references/cli.md) · [Independent reviews](../.agents/skills/chimera/references/cli.md#review-selection)
 - [How to choose checks](../.agents/skills/chimera/references/routing.md#common-routes) · [Parallel checks](upgrade241.md#choose-independent-checks) · [Parallel agents](../.agents/skills/chimera/references/coordinate.md#delegate)
 - [Revising requirements](upgrade26.md) · [Resuming work](upgrade22.md#resume-and-deliver) · [Updates and recovery](upgrade22.md)

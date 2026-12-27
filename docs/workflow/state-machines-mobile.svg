@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="2254" viewBox="0 0 592 2254" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="cstatemachinesmobile-title cstatemachinesmobile-desc">
+<title id="cstatemachinesmobile-title">Chimera · State machines and event order</title><desc id="cstatemachinesmobile-desc">A search panel is open and sends one request. A matching reply may show a result while waiting. Closing the panel cancels the request. A late reply leaves the panel closed and adds no result.</desc>
+<rect width="592" height="2254" fill="white"/>
+<rect x="0" y="0" width="592" height="116" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
+<g transform="translate(42 34) scale(0.46)">
+<g transform="translate(0 0)">
+<g transform="rotate(0)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#66E2BD" stroke="#66E2BD" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(-120)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#84BFFE" stroke="#84BFFE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(-240)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#CCB6FF" stroke="#CCB6FF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<circle cx="0" cy="0" r="5.7" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+</g>
+</g>
+<text x="71" y="42" fill="#FFFFFF" font-weight="700" font-size="26" text-anchor="start" letter-spacing="-0.8">Chimera</text>
+<text x="564" y="41" fill="#76E8CC" font-weight="700" font-size="17" text-anchor="end" font-family="Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="1.1">WORKFLOW DETAIL</text>
+<text x="28" y="93" fill="#FFF" font-weight="700" font-size="31.5" text-anchor="start" letter-spacing="-0.75">State machines and event order</text>
+<rect x="0" y="116" width="592" height="148" rx="0" fill="#EAF2F8" stroke="none" stroke-width="1.5"/>
+<g transform="translate(28 130) scale(1.0000)">
+<path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="61" y="148" fill="#19558E" font-weight="700" font-size="16.3" text-anchor="start" letter-spacing="1.4">HOW TO READ</text>
+<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Start at Waiting. Follow blue if the reply arrives first or</text>
+<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">orange if the panel closes first. The loop means the</text>
+<text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">panel must stay closed when a late reply arrives.</text>
+<text x="28" y="311" fill="#10263B" font-weight="700" font-size="25" text-anchor="start">Can a late reply reopen a closed panel?</text>
+<g transform="translate(28 335)">
+<rect x="143" y="1" width="250" height="59" rx="8" fill="#E7F2FE" stroke="none" stroke-width="1.5"/>
+<text x="268" y="38.44" fill="#19558E" font-weight="700" font-size="23" text-anchor="middle">Open</text>
+<path d="M268 61L268 114" fill="none" stroke="#19558E" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-9 -5.67L0 0L-9 5.67" fill="none" stroke="#19558E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(268 114) rotate(90)"/>
+<text x="287" y="94" fill="#19558E" font-weight="700" font-size="20" text-anchor="start">Request data</text>
+<rect x="143" y="120" width="250" height="62" rx="8" fill="#10273D" stroke="none" stroke-width="1.5"/>
+<text x="268" y="159.28" fill="#FFF" font-weight="700" font-size="24" text-anchor="middle">Waiting</text>
+<path d="M242 182v15q0 12-12 12H129q-12 0-12 12v62" fill="none" stroke="#19558E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-9 -5.67L0 0L-9 5.67" fill="none" stroke="#19558E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(117 283) rotate(90)"/>
+<path d="M294 182v15q0 12 12 12h101q12 0 12 12v62" fill="none" stroke="#AC412C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-9 -5.67L0 0L-9 5.67" fill="none" stroke="#AC412C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(419 283) rotate(90)"/>
+<rect x="4" y="225" width="230" height="38" rx="8" fill="#FFF" stroke="none" stroke-width="1.5"/>
+<text x="119" y="250.9" fill="#19558E" font-weight="700" font-size="20" text-anchor="middle">Matching reply</text>
+<rect x="305" y="225" width="224" height="38" rx="8" fill="#FFF" stroke="none" stroke-width="1.5"/>
+<text x="417" y="250.9" fill="#AC412C" font-weight="700" font-size="20" text-anchor="middle">User closes panel</text>
+<rect x="1" y="291" width="233" height="62" rx="8" fill="#E7F2FE" stroke="none" stroke-width="1.5"/>
+<text x="117.5" y="329.59" fill="#19558E" font-weight="700" font-size="22" text-anchor="middle">Showing result</text>
+<rect x="302" y="291" width="233" height="62" rx="8" fill="#FFF0E8" stroke="none" stroke-width="1.5"/>
+<text x="418.5" y="329.59" fill="#AC412C" font-weight="700" font-size="22" text-anchor="middle">Closed</text>
+<path d="M476 353v64q0 14-14 14H374q-14 0-14-14v-57" fill="none" stroke="#AC412C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-9 -5.67L0 0L-9 5.67" fill="none" stroke="#AC412C" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" transform="translate(360 360) rotate(-90)"/>
+<rect x="322" y="375" width="193" height="35" rx="8" fill="#FFF" stroke="none" stroke-width="1.5"/>
+<text x="418.5" y="399.4" fill="#AC412C" font-weight="700" font-size="20" text-anchor="middle">Late reply</text>
+<text x="116" y="390" fill="#22394D" font-weight="700" font-size="20" text-anchor="middle">Show the result</text>
+<text x="116" y="418" fill="#22394D" font-weight="700" font-size="20" text-anchor="middle">once.</text>
+<text x="268" y="478" fill="#AC412C" font-weight="700" font-size="21.5" text-anchor="middle">A late reply cannot reopen the panel</text>
+<text x="268" y="505" fill="#AC412C" font-weight="700" font-size="21.5" text-anchor="middle">or add a result.</text>
+</g>
+<rect x="28" y="873" width="536" height="88" rx="10" fill="#E7F2FE" stroke="none" stroke-width="1.5"/>
+<rect x="28" y="873" width="5" height="88" rx="2" fill="#19558E" stroke="none" stroke-width="1.5"/>
+<text x="52" y="910" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Guard · Accept a reply only while waiting and</text>
+<text x="52" y="938" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">only if its ID matches the active request.</text>
+<rect x="28" y="981" width="536" height="116" rx="10" fill="#E4F6F1" stroke="none" stroke-width="1.5"/>
+<rect x="28" y="981" width="5" height="116" rx="2" fill="#006653" stroke="none" stroke-width="1.5"/>
+<text x="52" y="1018" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Invariant · Once the panel closes, no reply from</text>
+<text x="52" y="1046" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">that request may change the display. Check this</text>
+<text x="52" y="1074" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">immediately after every event.</text>
+<text x="28" y="1145" fill="#10263B" font-weight="700" font-size="25" text-anchor="start">How the rule reaches the test</text>
+<path d="M55 1216L55 1335" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#697E91" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(55 1335) rotate(90)"/>
+<rect x="28" y="1169" width="54" height="42" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="55" y="1197.24" fill="white" font-weight="700" font-size="21" text-anchor="middle">03</text>
+<text x="103" y="1196" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Recognize a sequence risk</text>
+<text x="103" y="1228" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">Could order, delay or retries break a rule?</text>
+<text x="103" y="1257" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">Name its owner and allowed transitions.</text>
+<text x="103" y="1286" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">Record risks: [sequence] on the governing</text>
+<text x="103" y="1315" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">rule for future work.</text>
+<path d="M55 1390L55 1509" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#697E91" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(55 1509) rotate(90)"/>
+<rect x="28" y="1343" width="54" height="42" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="55" y="1371.24" fill="white" font-weight="700" font-size="21" text-anchor="middle">04</text>
+<text x="103" y="1370" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Require an automated test</text>
+<text x="103" y="1402" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">Add proves: [sequence] to a criterion on each</text>
+<text x="103" y="1431" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">affected software task. Link its rule, request</text>
+<text x="103" y="1460" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">lines and test command. Keep the other</text>
+<text x="103" y="1489" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">evidence.</text>
+<path d="M55 1564L55 1654" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#697E91" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(55 1654) rotate(90)"/>
+<rect x="28" y="1517" width="54" height="42" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="55" y="1545.24" fill="white" font-weight="700" font-size="21" text-anchor="middle">07</text>
+<text x="103" y="1544" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Use the simplest state model</text>
+<text x="103" y="1576" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">Prefer a derived value, flag, enum or function</text>
+<text x="103" y="1605" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">when sufficient. Guard transitions, isolate</text>
+<text x="103" y="1634" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">writers and prevent duplicate effects.</text>
+<rect x="28" y="1662" width="54" height="42" rx="8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="55" y="1690.24" fill="white" font-weight="700" font-size="21" text-anchor="middle">08</text>
+<text x="103" y="1689" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Check after each event</text>
+<text x="103" y="1721" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">Run normal and adverse orders. Check</text>
+<text x="103" y="1750" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">visible effects, stored data and external</text>
+<text x="103" y="1779" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">actions immediately. A later correction can</text>
+<text x="103" y="1808" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">hide a violation.</text>
+<rect x="28" y="1842" width="536" height="144" rx="10" fill="#F2EFFA" stroke="none" stroke-width="1.5"/>
+<rect x="28" y="1842" width="5" height="144" rx="2" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="52" y="1879" fill="#10263B" font-weight="400" font-size="21.2" text-anchor="start">Each affected task needs a passing test command.</text>
+<text x="52" y="1907" fill="#10263B" font-weight="400" font-size="21.2" text-anchor="start">A waiver or another task’s test cannot replace it.</text>
+<text x="52" y="1935" fill="#10263B" font-weight="400" font-size="21.2" text-anchor="start">The Lead identifies new risks. Reviewers judge the</text>
+<text x="52" y="1963" fill="#10263B" font-weight="400" font-size="21.2" text-anchor="start">test coverage.</text>
+<text x="28" y="2028" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
+<path d="M241 2022H564" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="2046" width="536" height="83" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
+<text x="52" y="2075" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Design and criteria</text>
+<path d="M52 2102L76 2102" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2102) rotate(0)"/>
+<rect x="89" y="2087" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
+<text x="109" y="2107.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">03</text>
+<text x="139" y="2109" fill="#006653" font-weight="700" font-size="22" text-anchor="start">Choose the checks</text>
+<rect x="28" y="2139" width="536" height="83" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
+<text x="52" y="2168" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Implementation and tests</text>
+<path d="M52 2195L76 2195" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2195) rotate(0)"/>
+<rect x="89" y="2180" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
+<text x="109" y="2200.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">08</text>
+<text x="139" y="2202" fill="#006653" font-weight="700" font-size="22" text-anchor="start">Verify the sequence</text>
+</svg>

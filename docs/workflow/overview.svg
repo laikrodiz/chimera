@@ -1,0 +1,196 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1158" viewBox="0 0 1080 1158" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="overview-title overview-desc">
+<title id="overview-title">Chimera workflow</title><desc id="overview-desc">Follow the twelve steps in order. Review is conditional at 05 and 09. A rejected plan returns to 04. A failed implementation, rejected result or failed final check returns to 07. The owner authorizes delivery separately.</desc>
+<rect x="1" y="1" width="1078" height="1156" rx="18" fill="#FCFDFE" stroke="#CBD6E0" stroke-width="2"/>
+<path d="M40 34L75 34" fill="none" stroke="#19558E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-6.6 -4.16L0 0L-6.6 4.16" fill="none" stroke="#19558E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(75 34) rotate(0)"/>
+<text x="86" y="40.6" fill="#19558E" font-weight="700" font-size="19.5" text-anchor="start">Next step</text>
+<path d="M247 34L282 34" fill="none" stroke="#6940A9" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<path d="M-6.6 -4.16L0 0L-6.6 4.16" fill="none" stroke="#6940A9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(282 34) rotate(0)"/>
+<text x="293" y="40.6" fill="#6940A9" font-weight="700" font-size="19.5" text-anchor="start">Skip optional review</text>
+<path d="M588 34L553 34" fill="none" stroke="#AC412C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<path d="M-6.6 -4.16L0 0L-6.6 4.16" fill="none" stroke="#AC412C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(553 34) rotate(180)"/>
+<text x="599" y="40.6" fill="#AC412C" font-weight="700" font-size="19.5" text-anchor="start">Revise or repair</text>
+<path d="M814 34L849 34" fill="none" stroke="#92520E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<path d="M-6.6 -4.16L0 0L-6.6 4.16" fill="none" stroke="#92520E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(849 34) rotate(0)"/>
+<text x="860" y="40.6" fill="#92520E" font-weight="700" font-size="19.5" text-anchor="start">Owner decides</text>
+<path d="M12 62H1068" fill="none" stroke="#CDD9E1" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M583 86v137" fill="none" stroke="#CDD9E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="583" cy="155" r="5" fill="#995005" stroke="none" stroke-width="1.5"/>
+<text x="611" y="117.5" fill="#10263B" font-weight="700" font-size="24.5" text-anchor="start" letter-spacing="-0.35">Choose the path</text>
+<text x="611" y="151.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Questions end with an answer. A small,</text>
+<text x="611" y="178.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">reversible edit can use existing checks if they</text>
+<text x="611" y="205.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">cover it.</text>
+<rect x="78" y="76" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#E8B66E" stroke-width="2"/>
+<rect x="90" y="90.5" width="45" height="39" rx="8" fill="#995005" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="117.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">01</text>
+<text x="147" y="100" fill="#995005" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">OWNER + LEAD</text>
+<text x="147" y="129" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Define the outcome</text>
+<g transform="translate(467 98) scale(1.0000)">
+<path d="M12 3a9 9 0 1 0 9 9 M12 7a5 5 0 1 0 5 5 M12 12l6-6 M17 7V4l3-3v3h3l-3 3Z" fill="none" stroke="#995005" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 145L293 163" fill="none" stroke="#3B5E7C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#3B5E7C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(293 163) rotate(90)"/>
+<rect x="78" y="167" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#91B9DA" stroke-width="2"/>
+<rect x="90" y="181.5" width="45" height="39" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="208.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">02</text>
+<text x="147" y="191" fill="#155C9C" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">LEAD + PYTHON ENGINE</text>
+<text x="147" y="220" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Retrieve project knowledge</text>
+<g transform="translate(467 189) scale(1.0000)">
+<path d="M12 6C8 3 6 3 2 4v15c4-1 6-1 10 2 4-3 6-3 10-2V4c-4-1-6-1-10 2v15" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 236L293 254" fill="none" stroke="#3B5E7C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#3B5E7C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(293 254) rotate(90)"/>
+<path d="M596 246H1052" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M583 268v137" fill="none" stroke="#CDD9E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="583" cy="337" r="5" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="611" y="299.5" fill="#10263B" font-weight="700" font-size="24.5" text-anchor="start" letter-spacing="-0.35">Combine the rules</text>
+<text x="611" y="333.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">The Lead selects every relevant route. Each</text>
+<text x="611" y="360.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">outcome needs evidence. Several tasks also</text>
+<text x="611" y="387.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">need a combined check.</text>
+<rect x="78" y="258" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#91B9DA" stroke-width="2"/>
+<rect x="90" y="272.5" width="45" height="39" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="299.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">03</text>
+<text x="147" y="282" fill="#155C9C" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">LEAD + PYTHON ENGINE</text>
+<text x="147" y="311" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Combine applicable routes</text>
+<g transform="translate(467 280) scale(1.0000)">
+<path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 327L293 345" fill="none" stroke="#3B5E7C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#3B5E7C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(293 345) rotate(90)"/>
+<rect x="78" y="349" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#91B9DA" stroke-width="2"/>
+<rect x="90" y="363.5" width="45" height="39" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="390.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">04</text>
+<text x="147" y="373" fill="#155C9C" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">LEAD</text>
+<text x="147" y="402" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Plan acceptance evidence</text>
+<g transform="translate(467 371) scale(1.0000)">
+<path d="M8 5H5a1 1 0 0 0-1 1v15h16V6a1 1 0 0 0-1-1h-3 M8 3h8v4H8z M8 12l1.5 1.5L12 11 M15 12h1.5 M8 17h8.5" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 418L293 436" fill="none" stroke="#3B5E7C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#3B5E7C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(293 436) rotate(90)"/>
+<path d="M596 428H1052" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M583 450v137" fill="none" stroke="#CDD9E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="583" cy="519" r="5" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="611" y="481.5" fill="#10263B" font-weight="700" font-size="24.5" text-anchor="start" letter-spacing="-0.35">Protect the plan</text>
+<text x="611" y="515.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">For higher risks or several tasks, a separate</text>
+<text x="611" y="542.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Verifier checks the plan by default. A rejection</text>
+<text x="611" y="569.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">sends it back to 04.</text>
+<rect x="78" y="440" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#BEA7E7" stroke-width="2"/>
+<rect x="90" y="454.5" width="45" height="39" rx="8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="481.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">05</text>
+<text x="147" y="464" fill="#6940A9" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">PLAN VERIFIER</text>
+<text x="147" y="493" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Review the plan</text>
+<g transform="translate(467 462) scale(1.0000)">
+<path d="M2 12Q12 -3 22 12Q12 27 2 12Z M15.1 12a3.1 3.1 0 1 0-6.2 0a3.1 3.1 0 1 0 6.2 0" fill="none" stroke="#6940A9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 509L293 527" fill="none" stroke="#3B5E7C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#3B5E7C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(293 527) rotate(90)"/>
+<rect x="78" y="531" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#7CBBAD" stroke-width="2"/>
+<rect x="90" y="545.5" width="45" height="39" rx="8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="572.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">06</text>
+<text x="147" y="555" fill="#056659" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">PYTHON ENGINE</text>
+<text x="147" y="584" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Lock the baseline</text>
+<g transform="translate(467 553) scale(1.0000)">
+<path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3" fill="none" stroke="#056659" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 600L293 618" fill="none" stroke="#3B5E7C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#3B5E7C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(293 618) rotate(90)"/>
+<path d="M596 610H1052" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M583 632v137" fill="none" stroke="#CDD9E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="583" cy="701" r="5" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="611" y="663.5" fill="#10263B" font-weight="700" font-size="24.5" text-anchor="start" letter-spacing="-0.35">Test the work</text>
+<text x="611" y="697.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">One Lead can do the work or delegate</text>
+<text x="611" y="724.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">independent tasks. Check the parts separately</text>
+<text x="611" y="751.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">and together.</text>
+<rect x="78" y="622" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#91B9DA" stroke-width="2"/>
+<rect x="90" y="636.5" width="45" height="39" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="663.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">07</text>
+<text x="147" y="646" fill="#155C9C" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">LEAD OR ENGINEERS</text>
+<text x="147" y="675" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Build the change</text>
+<g transform="translate(467 644) scale(1.0000)">
+<path d="M7 6l-5 6 5 6 M17 6l5 6-5 6 M14 3l-4 18" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 691L293 709" fill="none" stroke="#3B5E7C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#3B5E7C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(293 709) rotate(90)"/>
+<rect x="78" y="713" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#7CBBAD" stroke-width="2"/>
+<rect x="90" y="727.5" width="45" height="39" rx="8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="754.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">08</text>
+<text x="147" y="737" fill="#056659" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">PYTHON ENGINE + LEAD</text>
+<text x="147" y="766" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Verify and integrate</text>
+<g transform="translate(467 735) scale(1.0000)">
+<path d="M8 3h8 M10 3v6L4 19q-1 2 1.5 2h13q2.5 0 1.5-2L14 9V3 M8 14h8" fill="none" stroke="#056659" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 782L293 800" fill="none" stroke="#3B5E7C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#3B5E7C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(293 800) rotate(90)"/>
+<path d="M596 792H1052" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M583 814v137" fill="none" stroke="#CDD9E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="583" cy="883" r="5" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="611" y="845.5" fill="#10263B" font-weight="700" font-size="24.5" text-anchor="start" letter-spacing="-0.35">Challenge the result</text>
+<text x="611" y="879.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">If review applies, a fresh Verifier tests the</text>
+<text x="611" y="906.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">result. Every plan needs a final rerun. Failures</text>
+<text x="611" y="933.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">return to 07.</text>
+<rect x="78" y="804" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#BEA7E7" stroke-width="2"/>
+<rect x="90" y="818.5" width="45" height="39" rx="8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="845.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">09</text>
+<text x="147" y="828" fill="#6940A9" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">RESULT VERIFIER</text>
+<text x="147" y="857" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Challenge the result</text>
+<g transform="translate(467 826) scale(1.0000)">
+<path d="M16.5 9.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6 M7 9.5l2 2 3.5-4" fill="none" stroke="#6940A9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 873L293 891" fill="none" stroke="#3B5E7C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#3B5E7C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(293 891) rotate(90)"/>
+<rect x="78" y="895" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#7CBBAD" stroke-width="2"/>
+<rect x="90" y="909.5" width="45" height="39" rx="8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="936.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">10</text>
+<text x="147" y="919" fill="#056659" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">PYTHON ENGINE</text>
+<text x="147" y="948" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Rerun the whole request</text>
+<g transform="translate(467 917) scale(1.0000)">
+<path d="M20 9a8 8 0 1 0 0 6 M20 4v5h-5 M9 12l2 2 4-4" fill="none" stroke="#056659" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 964L293 982" fill="none" stroke="#3B5E7C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#3B5E7C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(293 982) rotate(90)"/>
+<path d="M596 974H1052" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M583 996v137" fill="none" stroke="#CDD9E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="583" cy="1065" r="5" fill="#0E6354" stroke="none" stroke-width="1.5"/>
+<text x="611" y="1027.5" fill="#10263B" font-weight="700" font-size="24.5" text-anchor="start" letter-spacing="-0.35">Decide on delivery</text>
+<text x="611" y="1061.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Verification covers the agreed checks. You</text>
+<text x="611" y="1088.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">decide whether to release and measure</text>
+<text x="611" y="1115.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">whether the change helped.</text>
+<rect x="78" y="986" width="430" height="68" rx="12" fill="#0E6354" stroke="#1B7668" stroke-width="2"/>
+<rect x="90" y="1000.5" width="45" height="39" rx="8" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="1027.24" fill="#0E6354" font-weight="700" font-size="21" text-anchor="middle">11</text>
+<text x="147" y="1010" fill="#FFFFFF" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">PYTHON ENGINE</text>
+<text x="147" y="1039" fill="#FFFFFF" font-weight="700" font-size="23.5" text-anchor="start">REQUEST VERIFIED</text>
+<g transform="translate(467 1008) scale(1.0000)">
+<path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7 12l3.5 3.5L17 9" fill="none" stroke="#FFFFFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 1055L293 1073" fill="none" stroke="#92520E" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#92520E" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(293 1073) rotate(90)"/>
+<rect x="78" y="1077" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#E8B66E" stroke-width="2"/>
+<rect x="90" y="1091.5" width="45" height="39" rx="8" fill="#995005" stroke="none" stroke-width="1.5"/>
+<text x="112.5" y="1118.24" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">12</text>
+<text x="147" y="1101" fill="#995005" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">PRODUCT OWNER</text>
+<text x="147" y="1130" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Authorize delivery</text>
+<g transform="translate(467 1099) scale(1.0000)">
+<path d="M14 4a5 5 0 1 1-.7 8.9L10 16H7v3H4v2H2v-5l8-8A5 5 0 0 1 14 4Z M16 8h.1" fill="none" stroke="#995005" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M293 428.5H63q-11 0-11 11V508.5q0 11 11 11H288" fill="none" stroke="#6940A9" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#6940A9" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(289 519.5) rotate(0)"/>
+<rect x="24" y="461" width="52" height="26" rx="6" fill="#F3EBFF" stroke="none" stroke-width="1.5"/>
+<text x="50" y="479.62" fill="#6940A9" font-weight="700" font-size="16.3" text-anchor="middle">Skip</text>
+<path d="M293 792.5H63q-11 0-11 11V872.5q0 11 11 11H288" fill="none" stroke="#6940A9" stroke-width="2.55" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#6940A9" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(289 883.5) rotate(0)"/>
+<rect x="24" y="825" width="52" height="26" rx="6" fill="#F3EBFF" stroke="none" stroke-width="1.5"/>
+<text x="50" y="843.62" fill="#6940A9" font-weight="700" font-size="16.3" text-anchor="middle">Skip</text>
+<path d="M508 474.0h21q12 0 12-12V395.0q0-12-12-12H513" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M-8 -5.04L0 0L-8 5.04" fill="none" stroke="#AC412C" stroke-width="2.67" stroke-linecap="round" stroke-linejoin="round" transform="translate(513 383) rotate(180)"/>
+<rect x="511" y="417" width="60" height="23" rx="5" fill="#FFF0E8" stroke="none" stroke-width="1.5"/>
+<text x="541" y="433.85" fill="#AC412C" font-weight="700" font-size="15.5" text-anchor="middle">Revise</text>
+<path d="M508 929.0h21q12 0 12-12V668.0q0-12-12-12H513" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M-8 -5.04L0 0L-8 5.04" fill="none" stroke="#AC412C" stroke-width="2.67" stroke-linecap="round" stroke-linejoin="round" transform="translate(513 656) rotate(180)"/>
+<path d="M508 747.0h33" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="541" cy="747" r="4" fill="#AC412C" stroke="none" stroke-width="1.5"/>
+<path d="M508 838.0h33" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<circle cx="541" cy="838" r="4" fill="#AC412C" stroke="none" stroke-width="1.5"/>
+<rect x="511" y="690" width="60" height="23" rx="5" fill="#FFF0E8" stroke="none" stroke-width="1.5"/>
+<text x="541" y="706.85" fill="#AC412C" font-weight="700" font-size="15.5" text-anchor="middle">Repair</text>
+</svg>

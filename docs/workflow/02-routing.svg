@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1383" viewBox="0 0 1200 1383" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c02routingsvg-title c02routingsvg-desc">
+<title id="c02routingsvg-title">Chimera · Choose the checks</title><desc id="c02routingsvg-desc">At 03, select all the risks that apply. At 04, combine their checks. One task can require several kinds of evidence. Step 03. Combine applicable routes. Select guidance for the work and every relevant risk. The engine adds recognized obligations. The Lead looks for risks the records missed. Step 04. Plan acceptance evidence. Map each request line to a criterion and a test or observation. Give each outcome a task and check. Test several outcomes together.</desc>
+<rect width="1200" height="1383" fill="white"/>
+<rect x="0" y="0" width="1200" height="126" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
+<g transform="translate(53 37) scale(0.55)">
+<g transform="translate(0 0)">
+<g transform="rotate(0)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#66E2BD" stroke="#66E2BD" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(-120)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#84BFFE" stroke="#84BFFE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(-240)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#CCB6FF" stroke="#CCB6FF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<circle cx="0" cy="0" r="5.7" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+</g>
+</g>
+<text x="82" y="46" fill="#FFFFFF" font-weight="700" font-size="29" text-anchor="start" letter-spacing="-0.8">Chimera</text>
+<path d="M217 23v29" fill="none" stroke="#537086" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="239" y="44" fill="#C6DAE8" font-weight="700" font-size="17" text-anchor="start" letter-spacing="1.5">PRODUCT WORKFLOW</text>
+<text x="1161" y="45" fill="#76E8CC" font-weight="700" font-size="18" text-anchor="end" font-family="Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="1.1">CHART  2 / 6</text>
+<rect x="797" y="32" width="27" height="9" rx="4" fill="#41617A" stroke="none" stroke-width="1.5"/>
+<rect x="830" y="32" width="27" height="9" rx="4" fill="#76E8CC" stroke="none" stroke-width="1.5"/>
+<rect x="863" y="32" width="27" height="9" rx="4" fill="#41617A" stroke="none" stroke-width="1.5"/>
+<rect x="896" y="32" width="27" height="9" rx="4" fill="#41617A" stroke="none" stroke-width="1.5"/>
+<rect x="929" y="32" width="27" height="9" rx="4" fill="#41617A" stroke="none" stroke-width="1.5"/>
+<rect x="962" y="32" width="27" height="9" rx="4" fill="#41617A" stroke="none" stroke-width="1.5"/>
+<text x="39" y="102" fill="#FFFFFF" font-weight="700" font-size="41" text-anchor="start" letter-spacing="-0.75">Choose the checks</text>
+<text x="1161" y="99" fill="#D6E4EE" font-weight="700" font-size="18.4" text-anchor="end" font-family="Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="0.7">STEPS  03–04</text>
+<rect x="0" y="126" width="1200" height="92" rx="0" fill="#EAF2F8" stroke="none" stroke-width="1.5"/>
+<g transform="translate(41.5 158.5) scale(1.1250)">
+<path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="80" y="178.6" fill="#19558E" font-weight="700" font-size="17.2" text-anchor="start" letter-spacing="1.2">HOW TO READ</text>
+<path d="M235 144v56" fill="none" stroke="#BBCEDB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="259" y="162" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 03, select all the risks that apply. At 04, combine their checks. One task can require</text>
+<text x="259" y="190" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">several kinds of evidence.</text>
+<rect x="0" y="218" width="1200" height="273" rx="0" fill="#F5F8FB" stroke="none" stroke-width="1.5"/>
+<g transform="translate(38 253)">
+<rect x="0" y="4" width="536" height="203" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="536" height="203" rx="16" fill="#FFF" stroke="#91B9DA" stroke-width="2.1"/>
+<rect x="20" y="17" width="50" height="35" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="45" y="41.4" fill="white" font-weight="700" font-size="20" text-anchor="middle">03</text>
+<text x="84" y="42" fill="#155C9C" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.05">LEAD + PYTHON ENGINE</text>
+<g transform="translate(483 21) scale(1.1667)">
+<path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Combine applicable routes</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Select guidance for the work and every relevant</text>
+<text x="22" y="153" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">risk. The engine adds recognized obligations. The</text>
+<text x="22" y="180" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Lead looks for risks the records missed.</text>
+</g>
+<g transform="translate(626 253)">
+<rect x="0" y="4" width="536" height="203" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="536" height="203" rx="16" fill="#FFF" stroke="#91B9DA" stroke-width="2.1"/>
+<rect x="20" y="17" width="50" height="35" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="45" y="41.4" fill="white" font-weight="700" font-size="20" text-anchor="middle">04</text>
+<text x="84" y="42" fill="#155C9C" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.05">LEAD</text>
+<g transform="translate(483 21) scale(1.1667)">
+<path d="M8 5H5a1 1 0 0 0-1 1v15h16V6a1 1 0 0 0-1-1h-3 M8 3h8v4H8z M8 12l1.5 1.5L12 11 M15 12h1.5 M8 17h8.5" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Plan acceptance evidence</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Map each request line to a criterion and a test or</text>
+<text x="22" y="153" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">observation. Give each outcome a task and check.</text>
+<text x="22" y="180" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Test several outcomes together.</text>
+</g>
+<path d="M579 354.5L619 354.5" fill="none" stroke="#335D7E" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-10 -6.3L0 0L-10 6.3" fill="none" stroke="#335D7E" stroke-width="3.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(619 354.5) rotate(0)"/>
+<path d="M306 461L306 485" fill="none" stroke="#697E91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(306 485) rotate(90)"/>
+<path d="M894 461L894 485" fill="none" stroke="#697E91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(894 485) rotate(90)"/>
+<g transform="translate(38 508)">
+<text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">Engineering principles in use</text>
+<circle cx="4.5" cy="56.27" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="63.66" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Simplicity.</text>
+<text x="129.73" y="63.66" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Remove obsolete behavior first. Use the</text>
+<text x="21" y="90.16" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">smallest design that meets the need.</text>
+<circle cx="4.5" cy="126.15" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="133.53" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Architecture.</text>
+<text x="153.5" y="133.53" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Set ownership, boundaries and</text>
+<text x="21" y="160.03" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">contracts. Validate inputs where they enter.</text>
+<circle cx="4.5" cy="196.03" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="203.41" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Domain modeling.</text>
+<text x="204.75" y="203.41" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Give each rule one authoritative</text>
+<text x="21" y="229.91" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">representation. Make invalid states hard to express.</text>
+<circle cx="4.5" cy="265.9" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="273.28" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">State machines.</text>
+<text x="183.5" y="273.28" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Define legal transitions, guards and</text>
+<text x="21" y="299.78" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">invariants. Link the rule to a sequence test at 08.</text>
+<circle cx="4.5" cy="335.77" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="343.15" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Concurrency.</text>
+<text x="159.23" y="343.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Separate writers and shared resources</text>
+<text x="21" y="369.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">before introducing locks.</text>
+<circle cx="4.5" cy="405.65" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="413.03" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Reliability.</text>
+<text x="129.73" y="413.03" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Make retries safe. Plan for partial failure,</text>
+<text x="21" y="439.53" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">interruption, recovery and restart.</text>
+<circle cx="4.5" cy="475.52" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="482.9" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Debugging.</text>
+<text x="139.5" y="482.9" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Reproduce the problem. Test competing</text>
+<text x="21" y="509.4" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">causes in controlled trials and find the first incorrect</text>
+<text x="21" y="535.9" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">state.</text>
+<circle cx="4.5" cy="571.9" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="579.28" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Repeated failures.</text>
+<text x="204" y="579.28" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Challenge the shared assumption</text>
+<text x="21" y="605.78" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">behind unsuccessful fixes.</text>
+<circle cx="4.5" cy="641.77" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="649.15" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Learning.</text>
+<text x="119.25" y="649.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Save the finding as a test, a constraint or a</text>
+<text x="21" y="675.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">design change that prevents recurrence.</text>
+</g>
+<g transform="translate(626 508)">
+<text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">What each route adds</text>
+<g transform="translate(0 45)">
+<rect x="0" y="0" width="120" height="40" rx="8" fill="#E7F0F9" stroke="none" stroke-width="1.5"/>
+<text x="60" y="26.38" fill="#19558E" font-weight="700" font-size="18.5" text-anchor="middle">Repair</text>
+<text x="146" y="28" fill="#4B6175" font-weight="700" font-size="25" text-anchor="middle">+</text>
+<rect x="172" y="0" width="130" height="40" rx="8" fill="#F0E9FA" stroke="none" stroke-width="1.5"/>
+<text x="237" y="26.38" fill="#654597" font-weight="700" font-size="18.5" text-anchor="middle">Privacy</text>
+<text x="328" y="28" fill="#4B6175" font-weight="700" font-size="25" text-anchor="middle">+</text>
+<rect x="354" y="0" width="182" height="40" rx="8" fill="#E0F4EF" stroke="none" stroke-width="1.5"/>
+<text x="445" y="26.38" fill="#006653" font-weight="700" font-size="18.5" text-anchor="middle">Performance</text>
+<path d="M60 40v8q0 11 11 11h363q11 0 11-11v-8M237 40v19" fill="none" stroke="#697E91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M268 59L268 73" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(268 73) rotate(90)"/>
+<text x="268" y="96" fill="#10263B" font-weight="700" font-size="19" text-anchor="middle">All three sets of checks apply</text>
+</g>
+<circle cx="4.5" cy="177.28" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="184.66" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Bug.</text>
+<text x="72.25" y="184.66" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Reproduce the defect, find its cause and require a</text>
+<text x="21" y="211.16" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">regression test.</text>
+<circle cx="4.5" cy="244.28" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="251.66" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Privacy.</text>
+<text x="105.98" y="251.66" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Minimize data. Verify exclusions across</text>
+<text x="21" y="278.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">outputs and logs. Check secrets for exposure.</text>
+<circle cx="4.5" cy="311.27" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="318.65" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Performance.</text>
+<text x="158.25" y="318.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Compare equivalent outputs against a</text>
+<text x="21" y="345.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">baseline in controlled trials. Report uncertainty.</text>
+<circle cx="4.5" cy="378.27" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="385.65" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Rules and security.</text>
+<text x="215.48" y="385.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Test allowed and denied behavior.</text>
+<text x="21" y="412.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Model threats at new boundaries.</text>
+<circle cx="4.5" cy="445.27" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="452.65" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Migration.</text>
+<text x="124.75" y="452.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Prove data preservation, compatibility and</text>
+<text x="21" y="479.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">recovery. Check dependency changes separately.</text>
+<circle cx="4.5" cy="512.27" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="519.65" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Refactoring.</text>
+<text x="146.5" y="519.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Demonstrate equivalent behavior.</text>
+<circle cx="4.5" cy="552.77" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="560.15" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Incident.</text>
+<text x="111.25" y="560.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Show containment, recovery and prevention.</text>
+<text x="21" y="586.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Release work needs readiness and authorization.</text>
+<rect x="0" y="608.5" width="536" height="75" rx="9" fill="#EDF3F7" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="609.5" width="4" height="73" rx="2" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="17" y="638.5" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">Security, migration and incident work require rigorous</text>
+<text x="17" y="663.5" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">mode. Output types also add evidence at 09.</text>
+</g>
+<path d="M600 511V1191.5" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38" y="1239.5" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
+<path d="M251 1233.5H1162" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="38" y="1257.5" width="554" height="93" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
+<text x="58" y="1291.5" fill="#22394D" font-weight="400" font-size="18.5" text-anchor="start">Every outcome has a check</text>
+<path d="M58 1320.5L82 1320.5" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(82 1320.5) rotate(0)"/>
+<rect x="95" y="1305.5" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
+<text x="115" y="1326.21" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">05</text>
+<text x="145" y="1327.5" fill="#006653" font-weight="700" font-size="20.3" text-anchor="start">Check review policy</text>
+<rect x="608" y="1257.5" width="554" height="93" rx="12" fill="#FFF1E9" stroke="none" stroke-width="1.5"/>
+<text x="628" y="1291.5" fill="#22394D" font-weight="400" font-size="18.5" text-anchor="start">An outcome has no evidence</text>
+<path d="M650 1320.5L628 1320.5" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#AC412C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(628 1320.5) rotate(180)"/>
+<rect x="665" y="1305.5" width="40" height="29" rx="6" fill="#AC412C" stroke="none" stroke-width="1.5"/>
+<text x="685" y="1326.21" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">04</text>
+<text x="715" y="1327.5" fill="#AC412C" font-weight="700" font-size="20.3" text-anchor="start">Revise the plan</text>
+</svg>

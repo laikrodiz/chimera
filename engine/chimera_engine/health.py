@@ -127,6 +127,10 @@ def storage(project):
                 key += " · " + (task.status if task else "unlinked")
             elif parts[0] == "amendments":
                 key = "amendment history and retired worker copies"
+            elif parts[0] == "scratch":
+                key = "managed scratch · " + (parts[1] if len(parts) > 1 else "other")
+            elif parts[0] == "recovery":
+                key = "worker recovery archives"
             elif parts[0].startswith("upgrade."):
                 key = "upgrade recovery copies"
             elif parts[0] == "work":
@@ -137,4 +141,4 @@ def storage(project):
     print(f"Private storage · {sum(sizes.values()):,} bytes · read only")
     for group, size in sizes.most_common():
         print(f"  {size:,} bytes · {group}")
-    print("Keep evidence and original files. Review any unsaved Engineer work before cleanup.")
+    print("Logical sizes. Keep evidence and originals. Use /chimera-clean to preview safe cleanup.")

@@ -19,6 +19,8 @@ Identify the current workflow, who needs what, constraints, exceptions, active o
 
 Prepare a private JSON proposal outside the project using [the proposal fields](references/proposal.md). Run the helper with `--plan "<file>"`. Report the project, active records, checks and commands, retained files, exact retirements, line ranges, backup and gaps. State that no project files changed. If blocked, ask only for the missing information. Resolving a question never approves migration.
 
+If Git hides a required path, show the path and the matching rule. Explain which shared files need a narrow exception. Keep private files excluded. Never edit Git settings, stage files or drop a check to make the preview pass. After a correction, repeat the preview and wait for a new reply.
+
 ## Confirm in chat
 
 1. Give the report in your **final reply**. For a preview only, stop after the report. Otherwise keep the exact command, private proposal and returned `id` for the next turn. Put the helper's `question` last and **end your turn**. Never call a confirmation tool or run another command in this turn. The user need not copy an ID.

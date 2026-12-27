@@ -14,6 +14,8 @@ Release only with permission and current evidence. Resolve documentation first.
 Limit changes to related work and records. Stack real dependencies only. Check local finish or the protected GitHub gate on the exact revision. Investigate failures. Never weaken policy, contracts or tests to pass. Recheck conflict resolutions. Confirm the merge completed and verify the actual merged revision. Preserve unrelated edits and evidence.
 
 ## release
+Stage disposable builds with [scratch](cli.md#scratch). Keep release evidence separate. Seal only after confirmed delivery.
+
 Run doctor and operate/readiness. Confirm target, owner, approvals, configuration, migration order, tested recovery and operator readiness. Stage risky rollout. Verify the actual delivered version from the user side. Monitor signals. Record delivery.ref, training and unresolved issues. Mark delivered after actual handover. Measure value separately.
 
 ## communicate

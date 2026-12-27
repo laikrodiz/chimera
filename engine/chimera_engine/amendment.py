@@ -231,6 +231,7 @@ def _publish(project, tasks, data, old, affected, starts, files):
                     "reasons.json",
                     "verifier-brief.json",
                     "wave.json",
+                    "workspace.json",
                     "engineer",
                 ):
                     preserve(folder / name)

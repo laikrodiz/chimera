@@ -1655,7 +1655,8 @@ def _brief_text(project, task, role, ctx_text):
             else:
                 active_siblings.append(f"  - {other.id}: {scope}")
         if rolling:
-            write_rules = f"Only owned files in {worker}. No commits, workflow commands or policy edits."
+            write_rules = (f"Only owned files in {worker}. No commits, workflow commands or policy edits."
+                           " Disposable output only in .chimera/local/scratch/.")
             report = "Return changes, checks and results. Lead runs collect."
         elif is_git(project.root):
             c = closure(project, task.id)
@@ -1879,6 +1880,14 @@ def build_parser(*, submitting=False):
     s.add_argument("ids", nargs="+")
     s = sub.add_parser("collect", help="check and integrate one finished Engineer")
     s.add_argument("id")
+    s = sub.add_parser("scratch", help="get a managed directory for disposable output")
+    target = s.add_mutually_exclusive_group()
+    target.add_argument("task", nargs="?", metavar="TASK-ID", help="active task (default: direct work)")
+    target.add_argument("--release", metavar="NAME", help="prepare a local release build")
+    target.add_argument("--released", metavar="NAME", help="seal a successful build and retain the latest two")
+    s = sub.add_parser("clean", help="preview cleanup of managed project copies and disposable output",
+                       allow_abbrev=False)
+    s.add_argument("--reply", nargs=2, metavar=("PREVIEW_ID", "ANSWER"), help="relay the next Yes or No in chat")
     s = sub.add_parser("context", help="everything a task needs, by relationship type")
     s.add_argument("id")
     s.add_argument("--max-chars", type=int)
@@ -2014,6 +2023,9 @@ def main(argv=None):
                 Path(args.report).write_text(json.dumps(result.as_dict(), indent=2, default=str), encoding="utf-8")
             return 0 if result.passed else 1
         project = Project(root, today=today)
+        if args.command in {"clean", "scratch"}:
+            from . import storage
+            return storage.run(project, args)
         if args.command == "reconcile":
             from . import documentation
             return documentation.reconcile(project, args.id)

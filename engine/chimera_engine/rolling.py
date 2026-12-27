@@ -90,8 +90,13 @@ def wave(project, ids):
                 copy_inputs(project.root, files, staged)
                 if worker_files(staged) != files:
                     raise ChimeraError(f"cannot reproduce project in {root}. Use the existing Git workflow.")
+                (staged / ".chimera/local/scratch").mkdir(mode=0o700, parents=True)
                 staged.rename(root)
             work.save(receipt, files, first=True)
+            from .storage import workspace
+            work.save(folder / "workspace.json", workspace(root, files), first=True)
+        if not root.is_dir() or root.resolve() != root:
+            raise ChimeraError(f"missing or redirected Engineer copy for {task.id}")
         roots[task.id] = dict(name=f"Engineer {task.id}", root=str(root), owns=task.links("owns"))
     if work.working_files(project) != files:
         raise ChimeraError("inputs changed during preparation. Inspect preserved worker copies before dispatch.")
@@ -138,4 +143,7 @@ def collect(project, tid):
         rc = integrate_nongit_atomic(project, task, owns, patch)
         if rc:
             return rc
+    # A collection receipt proves what entered the main copy. It does not approve retirement.
+    from .storage import collected
+    collected(root, base, {n: tree[n] for n in changed})
     return work.finish_many(Project(project.root, today=project.today), [tid])

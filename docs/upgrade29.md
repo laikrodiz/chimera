@@ -11,6 +11,20 @@ Open the project in a new agent session. Enter **`/chimera-migrate`** yourself. 
 3. **Review.** The agent shows the project path, the rules and tasks it will carry over, the checks it will configure, and the files it will keep, change or archive. For a mixed document, review the line ranges and the rules that would be removed.
 4. **Decide.** The agent ends its report with “Do you want me to migrate this project now?” Reply **Yes** to proceed or **No** to cancel. You do not need to copy an ID or run the command again. If you asked for a preview only, the agent stops after the report.
 
+## If Git hides required files
+
+Starting with 2.10.1, the migration helper asks Git which files the project can use. It checks paths for the proposed records, project instructions, checker, skills and declared check inputs. It also checks the files a command names directly in the project. It does this before asking for approval, before writing and during final validation. It does not run the checks during preview.
+
+If Git hides a required path, the report identifies the affected areas and shows the matching exclusion file, line and pattern when available. It groups similar paths. A rule can come from a nested `.gitignore`, the local repository or your global Git settings. A tracked file can remain visible even if a rule would exclude a new copy.
+
+1. Check that you selected the right project root. If a separate repository owns a required path, resolve that boundary first.
+2. Decide which files the project must share. If appropriate, allow only those paths and the parent folders Git needs to reach them. Keep credentials, private history and `.chimera/local/` excluded. The helper never edits Git settings or stages files.
+3. Run a fresh preview after a correction. Changes to the visible project files invalidate an earlier approval. An unrelated comment in a local exclusion file does not.
+
+The helper still adds privacy rules to the project's `.gitignore` as part of the approved migration. If that file itself is local only, check that other clones also protect private state. If Git already tracks a private migration destination, resolve that issue before migrating.
+
+Use the full 2.10.1 package to update the shared helper. The ordinary project skill ZIP omits migration. See [migration tests and limits](validation2101.md).
+
 ## How chat confirmation works
 
 Only a plain **Yes** or **No** in your next message in the same chat counts. You can ask a question or change your instructions instead. The agent will answer or revise the proposal and ask again. An earlier approval cannot apply to the revised proposal.
@@ -40,12 +54,12 @@ If a process stops during installation, first make sure it has exited. Use [inte
 
 ## Install and update
 
-If you used 2.9.0, update the shared skills to get chat confirmation. With the dependencies installed, run this from the extracted [full 2.9.1 package](getting-started.md#prepare-the-package).
+Update the shared skills to get the current Git checks and chat confirmation. With the dependencies installed, run this from the extracted [full 2.10.1 package](getting-started.md#prepare-the-package).
 
 ```sh
 python3 tools/chimera.py update --install
 ```
 
-Start a new chat after installation. The shared installation puts both skills under `~/.agents/skills/`. If the Claude skills folder exists, it also installs a manual entry there. The skill-only ZIP contains the ordinary skill and checker. The migration helper stays outside your project.
+Start a new chat after installation. The shared installation puts the main skill, migration helper and cleanup helper under `~/.agents/skills/`. If the Claude skills folder exists, it also installs a manual entry there. The skill-only ZIP contains the ordinary skill and checker. The migration and cleanup helpers stay outside your project.
 
 A fresh shared installation defaults to **automatic compatible updates**. Existing settings and project pins remain in effect. Eligible updates run before new recorded work. A major upgrade, pending work or a protected workflow still requires review or delay. Automatic updates never start migration. To receive notices instead, run `python3 tools/chimera.py update --mode notify` from the package. See [update policy](upgrade22.md#choose-an-update-policy) and [2.9 validation](validation29.md).

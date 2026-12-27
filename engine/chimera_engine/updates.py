@@ -18,6 +18,7 @@ from .install import version
 REPO = "laikrodiz/chimera"
 MODES = ("pinned", "notify", "auto")
 SHARED = ".agents/skills/chimera"
+MANUAL = ("chimera-migrate", "chimera-clean")
 NOTE = 'If the current project does not have `.chimera/chimera.py` yet see references/cli.md#start-a-project. For upgrades see #maintenance.'
 
 
@@ -104,7 +105,7 @@ def shared():
 
 
 def install_shared():
-    """Preflight both skills. The migration helper never enters a project bundle."""
+    """Preflight every shared skill. Manual helpers stay outside project bundles."""
     package = Path(__file__).resolve().parents[2]
     root = shared()
     if (not (package / SHARED / "SKILL.md").is_file() or root.is_symlink()
@@ -118,15 +119,17 @@ def install_shared():
     files["scripts/requirements.txt"] = (package / "requirements.txt").read_bytes()
     fresh = not (root / install.MANIFEST).exists() and not (root / "SKILL.md").exists()
     packages = [(root, files)]
-    companion = package / (SHARED + "-migrate")
-    if companion.is_dir():
-        packages.append((root.with_name(companion.name), {
+    for name in MANUAL:
+        companion = (package / SHARED).with_name(name)
+        if not companion.is_dir():
+            continue
+        packages.append((root.with_name(name), {
             k.lstrip("/"): v for k, v in install.tree(companion, "").items()}))
         # Claude needs a provider-native manual-only entry. Never change provider settings.
-        bridge = package / ".claude/skills/chimera-migrate/SKILL.md"
+        bridge = package / ".claude/skills" / name / "SKILL.md"
         claude = Path.home().resolve() / ".claude/skills"
         if bridge.is_file() and claude.is_dir() and claude.resolve() != root.parent:
-            packages.append((claude / companion.name, {"SKILL.md": bridge.read_bytes()}))
+            packages.append((claude / name, {"SKILL.md": bridge.read_bytes()}))
     changes = [(dest, _shared_delta(dest, bodies)) for dest, bodies in packages]
     if any((dest / install.PENDING).exists() for dest, _ in changes):
         raise ChimeraError("interrupted shared installation. Run update --recover")
@@ -253,8 +256,9 @@ def run(root, args):
     elif args.install:
         install_shared()
     elif args.recover:
-        roots = (shared(), shared().with_name("chimera-migrate"),
-                 Path.home().resolve()/".claude/skills/chimera-migrate")
+        roots = [shared()]
+        for name in MANUAL:
+            roots.extend([shared().with_name(name), Path.home().resolve()/".claude/skills"/name])
         pending = [dest for dest in roots if (dest / install.PENDING).is_file()]
         if not pending:
             raise ChimeraError("no interrupted upgrade to recover")

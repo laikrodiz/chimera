@@ -1,7 +1,7 @@
 # Build
 
 ## Principles
-Check current requirements. Keep edits reversible. Verify each increment.
+Check current requirements. Keep edits reversible. Verify each increment. Use [scratch](cli.md#scratch) for disposable test output and builds.
 
 ## Route
 | Section | Situation |

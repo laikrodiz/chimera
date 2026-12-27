@@ -1826,7 +1826,11 @@ def finish_many(project, task_ids):
     if not task_ids:
         if planning.pending(project):
             raise ChimeraError("pending plan: use finish TASK-ID ...")
-        return finish(project, None)
+        rc = finish(project, None)
+        if not rc and (state_dir(project).parent / "scratch/direct").is_dir():
+            from .storage import after_success
+            after_success(project, [], {})
+        return rc
     unique_ids = list(planning.finish_order(project, task_ids))
     plan = planning.checked(project, unique_ids[0], together=unique_ids[1:])
     if not plan and len(unique_ids) == 1:
@@ -1877,6 +1881,11 @@ def finish_many(project, task_ids):
                     if c["method"] == "manual" and "live" in c.get("proves", [])]
             extent = "live observations: " + ", ".join(live) if live else "project checks · no live trial recorded"
             print("REQUEST VERIFIED · " + " ".join(unique_ids) + " · " + basis + " · " + extent)
+            local = state_dir(current).parent
+            if (local / "scratch/tasks").is_dir() or any(
+                    (local / "work" / tid / "workspace.json").is_file() for tid in unique_ids):
+                from .storage import after_success
+                after_success(current, unique_ids, snap)
         else:
             print("REQUEST PENDING · when all tasks are built run finish " + " ".join(plan["tasks"]))
     return rc

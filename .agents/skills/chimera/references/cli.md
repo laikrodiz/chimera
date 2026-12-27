@@ -52,8 +52,15 @@ Run doctor. Fix obsolete or missing component paths. Compare full plan.json desc
 ## Rolling work
 After required approval run `wave --prepare ID ID ...` on the exact unstarted set from one local plan. It checks readiness, starts tasks and returns JSON by ID with name, root, owns and brief. The host dispatches only after success. Use `ready` if unsure. For already active tasks inspect existing work, then use `wave ID ...` and `brief TASK-ID --role engineer`. Collect completed workers one at a time in main with `collect TASK-ID`. Preserve disputed edits. Finish the full set. For deletions, links or history use `integrate SOURCE --task TASK-ID` then land for staged work.
 
+Stop workers before collection. Only the whole verified request retires unchanged, collected copies. Keep evidence outside disposable [scratch](#scratch).
+
+## Scratch
+For throwaway builds, test captures and diagnostics run `scratch TASK-ID` in the main project (`scratch` for direct work). Use the printed directory. It clears after success. Engineer copies have their own `.chimera/local/scratch/`. Keep proof, sessions and backups elsewhere. For a live preview put a `.keep` file in the directory before launch. Remove it only after shutdown.
+
+Use `scratch --release NAME` for a disposable local release build. After successful publication run `scratch --released NAME`. The two most recent successful builds stay. Use a unique name each time.
+
 ## Maintenance
-Start with doctor. Use doctor --storage for inventory. Check broken proposals, context size, unused controls and outdated mappings. Never delete work or backups without separate permission. Preserve evidence, backups and worker edits. Check all dependents before moving obsolete definitions to archived_checks.
+Start with doctor. Use doctor --storage for inventory. For older copies the user can launch `/chimera-clean`. Never delete work or backups without separate permission. Preserve evidence, backups and worker edits. Check broken proposals, context size, unused controls, outdated mappings and all dependents before moving obsolete definitions to archived_checks.
 `update` shows policy. --check queries releases. Set --mode pinned|notify|auto only on request. Respect updates: pinned. For authorized upgrades wait for pending work. Preserve custom files. From new package run init --upgrade --dry-run then init --upgrade. If interrupted use init --recover after installer stops. Reload and run doctor. Never upgrade during investigation. Maintenance authority excludes product and policy edits.
 
 ## Local completion

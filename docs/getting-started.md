@@ -12,24 +12,24 @@ These commands work on macOS and Linux. Run them in the same terminal so the pac
 
 ### Prepare the package
 
-Download the [full package](https://github.com/laikrodiz/chimera/releases/download/v2.10.1/chimera-2.10.1.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.10.1/SHA256SUMS) into the same folder. The package includes the checker, the main skill and two manual commands, `/chimera-migrate` and `/chimera-clean`. Open that folder in your terminal and check the download.
+Download the [full package](https://github.com/laikrodiz/chimera/releases/download/v2.11.0/chimera-2.11.0.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.11.0/SHA256SUMS) into the same folder. The package includes the checker, the main skill and two manual commands, `/chimera-migrate` and `/chimera-clean`. Open that folder in your terminal and check the download.
 
 ```sh
 shasum -a 256 --ignore-missing -c SHA256SUMS
 ```
 
-The checksum list includes both release downloads. The command skips files you did not download. Continue only if it reports `chimera-2.10.1.zip: OK`. Extract the package and install its Python dependency.
+The checksum list includes both release downloads. The command skips files you did not download. Continue only if it reports `chimera-2.11.0.zip: OK`. Extract the package and install its Python dependency.
 
 ```sh
-python3 -m zipfile -e chimera-2.10.1.zip chimera-2.10.1
-PACKAGE="$PWD/chimera-2.10.1/chimera"
-python3 -m venv chimera-2.10.1/.venv
-. chimera-2.10.1/.venv/bin/activate
+python3 -m zipfile -e chimera-2.11.0.zip chimera-2.11.0
+PACKAGE="$PWD/chimera-2.11.0/chimera"
+python3 -m venv chimera-2.11.0/.venv
+. chimera-2.11.0/.venv/bin/activate
 python3 -m pip install -r "$PACKAGE/requirements.txt"
 python3 "$PACKAGE/tools/chimera.py" --version
 ```
 
-Check that the version is `2.10.1`. Keep this Python environment active when you run your agent.
+Check that the version is `2.11.0`. Keep this Python environment active when you run your agent.
 
 Install the shared skills under `~/.agents/skills/`.
 
@@ -42,7 +42,7 @@ Start a new agent session so it can discover the skills. A fresh shared installa
 <details>
 <summary>Using an agent that imports a skill ZIP directly</summary>
 
-If your agent can import a skill folder from a ZIP, use [chimera-2.10.1-skill.zip](https://github.com/laikrodiz/chimera/releases/download/v2.10.1/chimera-2.10.1-skill.zip). Verify the download with the same checksum command. Look for `chimera-2.10.1-skill.zip: OK`. This archive contains the `chimera/` skill folder and its checker. Your agent still needs Python and the dependency listed in `scripts/requirements.txt`.
+If your agent can import a skill folder from a ZIP, use [chimera-2.11.0-skill.zip](https://github.com/laikrodiz/chimera/releases/download/v2.11.0/chimera-2.11.0-skill.zip). Verify the download with the same checksum command. Look for `chimera-2.11.0-skill.zip: OK`. This archive contains the `chimera/` skill folder and its checker. Your agent still needs Python and the dependency listed in `scripts/requirements.txt`.
 
 The skill ZIP omits the migration and cleanup helpers. Use the full package for both commands and for the terminal installation in this guide.
 
@@ -77,13 +77,15 @@ For a new software project, `doctor` reports that no checks are configured. The 
 2. Ask it to find the existing checks and connect them in `chimera.yml`. Review the commands before you run them. Local checks have your access to files and the network.
 3. Confirm that each command runs real tests and that `covers` matches the files it tests. List project-wide checks under `always`. Run `python3 .chimera/chimera.py doctor` again to check the configuration.
 
+Chimera can reuse passing results for built-in file checks. For a local test command, [enable reuse](upgrade211.md#choose-a-command) only when you can identify every input and the same inputs always give the same answer. Leave live checks unmarked.
+
 Describe the result you want and any rules the agent must preserve. For a request with several tasks, [follow the task IDs in chat](../README.md#what-you-see-in-chat). The final reply explains what passed, what remains open and what you can try.
 
 ## Upgrade an existing project
 
 If the project already uses Chimera, check its version with `python3 .chimera/chimera.py --version`. Installing the shared skills leaves this project copy in place. If automatic updates are enabled, Chimera can upgrade it before new recorded work. Use the steps below to upgrade now.
 
-Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. We tested direct upgrades from 2.6.0, 2.8.0, 2.8.1, 2.9.0, 2.9.1 and 2.10.0. For a 1.x installation, read the [migration notes](upgrade20.md) first.
+Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. We tested direct upgrades from 2.6.0, 2.8.0, 2.8.1, 2.9.0, 2.9.1 and 2.10.1. For a 1.x installation, read the [migration notes](upgrade20.md) first.
 
 If you marked tests `parallel_safe: true`, confirm that they can run together in a temporary project copy. Chimera 2.8 also uses that setting [before it brings back an Engineer’s work](upgrade28.md#collect-completed-work).
 
@@ -109,6 +111,7 @@ After the whole request passes verification, Chimera can remove eligible Enginee
 
 ## Further reading
 
+- [Reusing checks and builds](upgrade211.md) · [Verification trials and limits](validation211.md)
 - [Git visibility and migration tests](validation2101.md) · [Storage tests](validation210.md)
 - [Preparing parallel work in 2.8](upgrade28.md) · [Compact guidance and independent reviews](upgrade27.md)
 - [Project settings and commands](../.agents/skills/chimera/references/cli.md) · [Independent reviews](../.agents/skills/chimera/references/cli.md#review-selection)

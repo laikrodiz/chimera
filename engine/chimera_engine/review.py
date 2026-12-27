@@ -138,19 +138,23 @@ def location(project, data, stage):
     return work.state_dir(project) / min(data["tasks"]) / ("review-" + stage + ".json")
 
 
-def review_files(project, data, files):
-    """Keep unknown inputs. Skip only unrelated work records and excluded reports."""
-    # A recorded delivery is an administrative transition, not a new result.
-    # Preserve the exact bytes of all other fields (including the delivery reference).
+def task_status_files(project, data, files, *, executing=False):
+    """Keep every byte except a plan member's administrative progress field."""
     files = dict(files)
     for tid in data["tasks"]:
         task = project.task(tid)
-        if task.status == "delivered" and task.path in files:
+        if (task.status == "delivered" or executing and task.status == "active") and task.path in files:
             raw = (project.root / task.path).read_bytes()
-            normalized = re.sub(rb"(?m)^status: delivered(?=\r?$)", b"status: accepted", raw, count=1)
+            normalized = re.sub(rb"(?m)^status: " + task.status.encode() + rb"(?=\r?$)", b"status: accepted", raw, count=1)
             mode, _, original = files[task.path].partition(":")
             if digest(raw) == original:
                 files[task.path] = mode + ":" + digest(normalized)
+    return files
+
+
+def review_files(project, data, files):
+    """Keep unknown inputs. Skip only unrelated work records and excluded reports."""
+    files = task_status_files(project, data, files)
     if "task_risks" not in data:  # Existing reviews bind the entire tree.
         return files
     needed = set(data["tasks"]) | set(data.get("documents", {}))
@@ -234,6 +238,9 @@ def revision(project, data, stage, *, files=None, reports=None, statuses=None, p
             observations[tid] = [observations[tid], report["unstable"]]
         if report.get("documentation"):
             observations[tid] = [observations[tid], report["documentation"]]
+        if "execution_inputs" in report:
+            observations[tid] = [observations[tid], report["execution_inputs"],
+                                 report.get("outputs"), report.get("environment")]
         if report.get("restored"):
             from .regression import proof
             observations[tid] = [observations[tid], proof(report["restored"])]
@@ -261,7 +268,7 @@ def require(project, data, stage, *, files=None, statuses=None, probes=None):
     raise ChimeraError(f"REQUEST PENDING: fresh Verifier required. Run {action}")
 
 
-def witness(project, tree, source):
+def witness(project, tree, source, outputs=None):
     """Run explicitly supplied reviewer code once. Never execute saved output."""
     from .rolling import copy_inputs
 
@@ -277,7 +284,9 @@ def witness(project, tree, source):
         raise ChimeraError("include an assertion about actual behavior")
     with tempfile.TemporaryDirectory() as tmp:
         copy = Path(tmp).resolve()
-        copy_inputs(project.root, tree, copy)
+        copy_inputs(project.root, {**tree, **(outputs or {})}, copy)
+        if outputs and any(work._hash_path(copy, name) != expected for name, expected in outputs.items()):
+            raise ChimeraError("build changed before review")
         # Report actual assertion execution, including the zero-iteration case.
         # Two leading underscores trigger Python class name mangling.
         counter = "_chimera_hits"
@@ -354,6 +363,8 @@ def inspection(project, tasks, data, reports, tests, scoped):
             summary["proof"] = proof(report["restored"])
         if report.get("unstable"):
             summary["unstable"] = report["unstable"]
+        if report.get("outputs"):
+            summary["outputs"] = sorted(report["outputs"])
         if report.get("documentation"):
             docs = report["documentation"]
             records.update(docs["descriptions"])
@@ -461,8 +472,8 @@ def run(project, args):
                         if stage == "plan" else
                         "Before opening code, derive adverse cases and expected results from the request and contracts. "
                         "Read changed files, actual tests and affected callers in one batch where possible. "
-                        "Probe implementation risks too. Repeat listed checks only for doubt or a specific requirement. "
-                        "Run an independent trial. "
+                        "Use recorded results. Repeat listed checks only for doubt or a specific requirement. "
+                        "Run an independent trial that challenges an uncovered risk. "
                     )
                     + (
                         "Check each independent outcome has a task and test. Reject cosmetic splits. "
@@ -511,7 +522,8 @@ def run(project, args):
         if not software:
             raise ChimeraError("witness is only for reviewed software results")
         proof.unlink(missing_ok=True)
-        measured = witness(project, files, sys.stdin.read())
+        outputs = {p: h for r in reports.values() for p, h in r.get("outputs", {}).items() if h}
+        measured = witness(project, files, sys.stdin.read(), outputs)
         if rev != revision(project, data, stage, files=files, probes={}):
             raise ChimeraError("review inputs changed during witness")
         work.save(proof, dict(revision=rev, by=who, **measured))

@@ -18,10 +18,10 @@ from pathlib import Path
 
 from .builtin import select
 from .context import closure
-from .fingerprint import untracked
+from .fingerprint import task_checks, untracked
 from .policy import Policy
 from .records import CHAIN, DRAFT_STATES, GitRef, Project, ChimeraError, WorkTree, as_date, find_drift, git, is_text
-from .verify import critical_sources, run_check, verify_task
+from .verify import cache_key, critical_sources, run_required, verify_task
 
 LEGAL_BACKWARD = {("verified", "active")}
 
@@ -167,6 +167,41 @@ def readiness(head, base, task, policy, *, local=False, check_stale_deps=False, 
     return out
 
 
+def _shared_inputs(head, base):
+    """Only take extra snapshots when multiple gate consumers can share a result."""
+    from .local_work import working_files
+    names = list(head.policy.always)
+    for tid, task in head.records.items():
+        old = base.records.get(tid)
+        if task.type == "task" and rank(task.status) >= rank("verified") and (not old or old.status != task.status):
+            names.extend(task_checks(task))
+    keys = [cache_key(head.root, n, head.policy.checks[n]) for n in names if n in head.policy.checks]
+    if len(set(keys)) < len(keys):
+        return working_files(head)
+
+
+def _always(head, result, shared, before):
+    policy = head.policy
+    checks = run_required(head.root, policy, policy.always, shared)
+    for check_id in policy.always:
+        spec = policy.checks.get(check_id)
+        if spec is None:
+            result.blocked.append(f"always-run check {check_id} is not defined")
+            continue
+        r = checks[check_id]
+        result.verification.setdefault("always", {})[check_id] = r.as_dict()
+        if r.state != "passing":
+            waiver, expired = policy.waiver(check_id, None, head.today)
+            if r.state in {"flaky", "invalid"} and waiver and not expired:
+                result.info.append(f"always-run {check_id} is {r.state}; waived until {waiver['expires']}")
+            else:
+                result.blocked.append(f"always-run check {check_id} is {r.state}")
+    if before is not None:
+        from .local_work import working_files
+        if before != working_files(head):
+            result.blocked.append("project inputs changed during shared verification")
+
+
 def run_gate(root, platform, base=None, today=None, run_checks=True, checks_only=False):
     root = Path(root).resolve()
     base_ref = base or platform.base()
@@ -198,29 +233,19 @@ def run_gate(root, platform, base=None, today=None, run_checks=True, checks_only
         result.blocked.append(f"cannot evaluate: {exc}")
         return result
     result.base = git(root, "rev-parse", base_ref).strip()
+    shared = {}  # One raw result per head and gate. Each consumer applies its own waiver.
+    before_checks = _shared_inputs(head, base_project) if run_checks else None
     if checks_only:
         result.changed = changed_paths(root, since)
         for tid in sorted({i for i, r in head.records.items() if r.type == "task"}):
             b, h = base_project.records.get(tid), head.records.get(tid)
             bs, hs = (b.status if b else None), h.status
             if bs != hs and rank(hs) >= rank("verified"):
-                v = verify_task(head, tid)
+                v = verify_task(head, tid, shared_cache=shared)
                 result.verification[tid] = v.results
                 result.blocked += [f"{tid}: {p}" for p in v.problems]
                 result.info += [f"{tid}: {n}" for n in v.notes]
-        for check_id in policy.data.get("always", []) or []:
-            spec = policy.checks.get(check_id)
-            if spec is None:
-                result.blocked.append(f"always-run check {check_id} is not defined")
-                continue
-            r = run_check(root, check_id, spec)
-            result.verification.setdefault("always", {})[check_id] = r.as_dict()
-            if r.state != "passing":
-                waiver, expired = policy.waiver(check_id, None, head.today)
-                if r.state in {"flaky", "invalid"} and waiver and not expired:
-                    result.info.append(f"always-run {check_id} is {r.state}; waived until {waiver['expires']}")
-                else:
-                    result.blocked.append(f"always-run check {check_id} is {r.state}")
+        _always(head, result, shared, before_checks)
         return result
     author = platform.author()
     raw = platform.approvals()
@@ -301,7 +326,7 @@ def run_gate(root, platform, base=None, today=None, run_checks=True, checks_only
         if rank(hs) >= rank("verified"):
             moving_to_verified.append(h)
             if run_checks:
-                v = verify_task(head, tid)
+                v = verify_task(head, tid, shared_cache=shared)
                 result.verification[tid] = v.results
                 result.blocked += [f"{tid}: {p}" for p in v.problems]
                 result.info += [f"{tid}: {n}" for n in v.notes]
@@ -349,21 +374,8 @@ def run_gate(root, platform, base=None, today=None, run_checks=True, checks_only
         (result.blocked if moving_to_verified else result.warnings).append(f"drift: {message}")
 
     # Project-wide checks that run on every change, with or without a task.
-    for check_id in policy.data.get("always", []) or []:
-        spec = policy.checks.get(check_id)
-        if spec is None:
-            result.blocked.append(f"always-run check {check_id} is not defined")
-            continue
-        if not run_checks:
-            continue
-        r = run_check(root, check_id, spec)
-        result.verification.setdefault("always", {})[check_id] = r.as_dict()
-        if r.state != "passing":
-            waiver, expired = policy.waiver(check_id, None, head.today)
-            if r.state in {"flaky", "invalid"} and waiver and not expired:
-                result.info.append(f"always-run {check_id} is {r.state}; waived until {waiver['expires']}")
-            else:
-                result.blocked.append(f"always-run check {check_id} is {r.state}")
+    if run_checks:
+        _always(head, result, shared, before_checks)
 
     for w in policy.waivers:
         try:

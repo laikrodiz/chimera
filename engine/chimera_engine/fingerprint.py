@@ -11,6 +11,7 @@ forgetting an inclusion would let a change through unverified. Content comes fro
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import platform
 import shutil
@@ -72,6 +73,42 @@ def _identity(path, root):
         return None
 
 
+def _tool(path, measured):
+    """A restored executable can have the same size and timestamp but different bytes."""
+    try:
+        target = path.resolve()
+        if not target.is_file():
+            return None
+        if target not in measured:
+            h = hashlib.sha256()
+            with target.open("rb") as stream:
+                for block in iter(lambda: stream.read(1024 * 1024), b""):
+                    h.update(block)
+                mode = os.fstat(stream.fileno()).st_mode
+            measured[target] = digest([str(target), mode, h.hexdigest(), os.access(path, os.X_OK)])
+        return measured[target]
+    except OSError:
+        return None
+
+
+def _command_files(root, exe, spec, measured, outputs):
+    """Direct script arguments can be hidden from the normal working tree by ignore rules."""
+    identity = _tool(exe, measured)
+    if not identity:
+        return None
+    scripts = {}
+    for arg in spec["command"][1:]:
+        if arg.startswith("-") or arg in outputs:
+            continue
+        path = root / arg
+        try:
+            if path.is_file() and path.resolve().is_relative_to(root):
+                scripts[arg] = _tool(path, measured)
+        except OSError:
+            return None
+    return digest([identity, scripts])
+
+
 def _python_env(exe):
     """Index version-bearing names in this virtualenv only. No imports or package manager."""
     prefix = exe.parent.parent
@@ -105,6 +142,8 @@ def environment(policy, root, task=None, *, integration=None, probes=None):
     if integration:
         names.add(integration)
     tools = {name: policy.checks.get(name, {}).get("command") for name in names}
+    # A generated artifact passed to a consumer is measured after its producer runs.
+    outputs = {p for name in names for p in policy.checks.get(name, {}).get("outputs", ())}
     tools["<Chimera>"] = [sys.executable]
     for name, cmd in (env.get("commands") or {}).items():
         tools["probe:" + name] = cmd
@@ -121,16 +160,23 @@ def environment(policy, root, task=None, *, integration=None, probes=None):
                                        "Verification incomplete. Earlier evidence has not been refreshed.")
                 probes[key] = digest(output[0])
             parts["cmd:" + name] = probes[key]
-    seen = set()
+    seen, measured = {}, {}
     for name, cmd in sorted(tools.items()):
         if not cmd:
             continue
         exe = _executable(root, cmd)
         parts["executable:" + name] = _identity(exe, root)
+        spec = policy.checks.get(name, {})
+        if spec.get("reusable") is True:
+            from .verify import scrubbed_env
+            parts["variables:" + name] = digest(scrubbed_env(spec.get("env", [])))
+            parts["tool:" + name] = _command_files(root, exe, spec, measured, outputs)
         if exe.parent not in seen:
-            if packages := _python_env(exe):
-                parts["packages:" + name] = packages
-            seen.add(exe.parent)
+            seen[exe.parent] = _python_env(exe)
+        elif not spec.get("reusable"):
+            continue
+        if packages := seen[exe.parent]:
+            parts["packages:" + name] = packages
     return parts
 
 

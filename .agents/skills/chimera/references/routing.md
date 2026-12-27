@@ -5,7 +5,7 @@ Load matching sections only. Choose [kind](kinds.md). See [principles](principle
 [Knowledge](knowledge.md) · [Product](product.md) · [Design](design.md) · [Security](security.md) · [Plan](plan.md) · [Build](build.md) · [Verify](verify.md) · [Diagnose](diagnose.md) · [Coordinate](coordinate.md) · [Deliver](deliver.md) · [Operate](operate.md) · [Improve](improve.md)
 
 ### Common routes
-Covered small edits alone are lightweight. For [plan/decompose](plan.md#decompose) choose product for multiple outcomes, feature for new behavior, bug for every recorded repair, rule for decisions, document, process or research by output.
+For verified builds see [delivery](deliver.md#release). Covered small edits alone are lightweight. For [plan/decompose](plan.md#decompose) choose product for multiple outcomes, feature for new behavior, bug for every recorded repair, rule for decisions, document, process or research by output.
 
 Combine all risks. Consider permissions, private data, secrets, dependencies, migrations, critical rules, incidents, performance and release even in ordinary files. Match paths, links, chimera_actions and chimera_resources per task. Default standard. Security, migration and incident require rigorous. Check [threats](security.md#threat-model) on new boundaries or rigorous work. Test exclusions with synthetic markers across every output channel including logs.
 

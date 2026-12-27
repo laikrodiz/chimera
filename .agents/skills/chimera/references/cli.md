@@ -64,7 +64,7 @@ Start with doctor. Use doctor --storage for inventory. For older copies the user
 `update` shows policy. --check queries releases. Set --mode pinned|notify|auto only on request. Respect updates: pinned. For authorized upgrades wait for pending work. Preserve custom files. From new package run init --upgrade --dry-run then init --upgrade. If interrupted use init --recover after installer stops. Reload and run doctor. Never upgrade during investigation. Maintenance authority excludes product and policy edits.
 
 ## Local completion
-start snapshots requirements, tests and checks. Use `start --restart ID --reason "…"` only for legitimate baseline repairs. Report changes. check previews. Resolve preflight gaps and instability. Skipped checks add no proof. Direct finish checks project files only and cannot accept a pending task. Without Git expect coverage of all files. After edits rerun combined finish. Only REQUEST VERIFIED accepts the plan. Delivery also requires delivery.ref.
+start snapshots requirements, tests and checks. Use `start --restart ID --reason "…"` only for legitimate baseline repairs. Report changes. `check` gives early feedback only. Skip it when ready for `finish`. Resolve preflight gaps and instability. Skipped checks add no proof. Direct finish checks project files only and cannot accept a pending task. Without Git expect coverage of all files. After edits rerun combined finish. Only REQUEST VERIFIED accepts the plan. Delivery also requires delivery.ref.
 
 ## Find and read
 Use list, search, show ID --section HEADING, history ID, due, impact --path FILE, context TASK-ID and status --handoff. Check mandatory context before editing.

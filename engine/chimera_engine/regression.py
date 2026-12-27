@@ -4,7 +4,7 @@ from pathlib import Path
 import tempfile
 
 from . import local_work as work
-from .records import ChimeraError, matches, matches_owns
+from .records import ChimeraError, digest, matches, matches_owns
 from .rolling import copy_inputs
 from .verify import run_check
 
@@ -82,6 +82,25 @@ def _probe(project, folder, saved, files, key, name=None):
         result = run_check(root, key, project.policy.checks[key],
                            inspect_output=lambda output: markers.add(_signal(output)))
         return result, markers
+
+
+def replay(project, task, folder, saved, changed, previous, results, binding):
+    """Revalidate the whole restoration trial. A working-tree pass cannot replace any control."""
+    if not previous or previous.get("result") != "verified" or previous.get("unstable"):
+        return
+    restored = previous.get("restored")
+    if not restored or previous.get("restoration_seal") != digest([binding, restored]):
+        return
+    if any(results[key].get("execution", {}).get("reason") != "unchanged" for key in criteria(project, task)):
+        return
+    if set(targets(project, task, changed)) != set(restored):
+        return
+    for name in restored:
+        if name in saved["files"]:
+            original = folder / "original"
+            if not (original / name).is_file() or work._hash_path(original, name) != saved["files"][name]:
+                raise ChimeraError(f"original input changed: {name}")
+    return restored
 
 
 def verify(project, task, folder, saved, files, changed):

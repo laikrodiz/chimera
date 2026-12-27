@@ -448,7 +448,7 @@ def parse(path, raw):
 class Project:
     """All records from one source (working tree or Git revision), evaluated under one policy."""
 
-    def __init__(self, root, source=None, policy=None, today=None):
+    def __init__(self, root, source=None, policy=None, today=None, *, previous=None):
         from .policy import Policy
         self.root = Path(root).resolve()
         self.source = source or WorkTree(self.root)
@@ -462,6 +462,9 @@ class Project:
         self.records: dict[str, Record] = {}
         self._successors = {}
         self.broken: dict[str, str] = {}
+        # A combined finish can change a member's status between tasks. Read every
+        # record and rebuild relationships, but parse only new or changed text.
+        prior = {r.path: r for r in previous.records.values()} if previous is not None else {}
         scan = list(self.policy.knowledge_dirs) + (["tasks"] if self.legacy_tasks else [])
         for name in self.source.files(scan):
             if not name.endswith(".md") or Path(name).name.upper().startswith("README"):
@@ -469,7 +472,10 @@ class Project:
             if not matches(name, self.record_globs):
                 continue
             try:
-                record = parse(name, self.source.read(name))
+                raw = self.source.read(name)
+                record = prior.get(name)
+                if record is None or record.raw != raw:
+                    record = parse(name, raw)
             except (ChimeraError, UnicodeError) as exc:
                 self.broken[name] = str(exc)
                 continue

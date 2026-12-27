@@ -212,6 +212,17 @@ class Policy:
                 raise ChimeraError(f"chimera.yml: check {name} parallel_safe must be true or false")
             if safe and ("command" not in check or "builtin" in check or "against" in check):
                 raise ChimeraError(f"chimera.yml: check {name} parallel_safe applies only to command checks")
+            if not isinstance(check.get("reusable", False), bool):
+                raise ChimeraError(f"chimera.yml: check {name} reusable must be true or false")
+            if "reusable" in check and ("builtin" in check or "against" in check):
+                raise ChimeraError(f"chimera.yml: check {name} reusable applies only to command checks")
+            if "outputs" in check:
+                outputs = check["outputs"]
+                if (not check.get("reusable") or safe or not isinstance(outputs, list) or not outputs
+                        or any(not is_text(p) or p.startswith("/") or re.search(r"[\\*?\[\]:]", p)
+                               or set(p.split("/")) & {"", ".", "..", ".git", ".chimera"} for p in outputs)):
+                    raise ChimeraError(f"chimera.yml: check {name} outputs require a serial reusable command "
+                                       "and exact project-relative file paths")
             env = check.get("env", [])
             if not isinstance(env, list) or not all(is_text(v) for v in env):
                 raise ChimeraError(f"chimera.yml: check {name} env must list variable names to pass through")

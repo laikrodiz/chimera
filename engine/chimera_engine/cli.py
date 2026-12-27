@@ -809,9 +809,9 @@ def cmd_move(project, args, claim=False):
             snap = working_files(project)
             probes = {}
             last, fresh = finish_status(project, task, files=snap, probes=probes)
+            data = planning.checked(project, task.id)
+            ids = " ".join(data["tasks"]) if data else task.id
             if last and last.get("environment_issue"):
-                data = planning.checked(project, task.id)
-                ids = " ".join(data["tasks"]) if data else task.id
                 message = f"{last['environment_issue']}. Run finish {ids} before delivery."
                 if "environment" not in last:
                     message += (f" If it flags changed Chimera files after an intentional upgrade, check the upgrade, "
@@ -819,8 +819,8 @@ def cmd_move(project, args, claim=False):
                                 f"then finish {ids} and repeat any required result review.")
                 raise ChimeraError(message)
             if last is None or last.get("result") != "verified" or not fresh:
-                raise ChimeraError(f"delivery needs a fresh verified finish for {task.id}; run finish {task.id}")
-            planning.require_complete(project, planning.checked(project, task.id), snap, {task.id: (last, fresh)}, probes=probes)
+                raise ChimeraError(f"delivery needs a fresh verified finish for {task.id}; run finish {ids}")
+            planning.require_complete(project, data, snap, {task.id: (last, fresh)}, probes=probes)
             if probes and snap != working_files(project):
                 raise ChimeraError("files changed during environment checks. Verify again before delivery.")
             pending_sib = unverified_sibling_exemptions(project, task, files=snap)

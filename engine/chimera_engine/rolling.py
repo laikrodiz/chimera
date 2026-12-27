@@ -146,4 +146,4 @@ def collect(project, tid):
     # A collection receipt proves what entered the main copy. It does not approve retirement.
     from .storage import collected
     collected(root, base, {n: tree[n] for n in changed})
-    return work.finish_many(Project(project.root, today=project.today), [tid])
+    return work.finish_many(Project(project.root, today=project.today), [tid], stage="collect")

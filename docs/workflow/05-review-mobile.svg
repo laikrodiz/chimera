@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="592" height="2627" viewBox="0 0 592 2627" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c05reviewmobile-title c05reviewmobile-desc">
-<title id="c05reviewmobile-title">Chimera · Verify the complete result</title><desc id="c05reviewmobile-desc">If review is required, start at 09. Every planned request goes through 10. A rejection or failed check sends the work back to 07. Step 09. Challenge the result. When required, a different Verifier predicts failures from the original request, then examines the actual work. Approval belongs to this revision. Step 10. Rerun the whole request. Run final checks with all task IDs. Verify every criterion, the combined result, documentation and any required reviews on the current files.</desc>
-<rect width="592" height="2627" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="2670" viewBox="0 0 592 2670" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c05reviewmobile-title c05reviewmobile-desc">
+<title id="c05reviewmobile-title">Chimera · Verify the complete result</title><desc id="c05reviewmobile-desc">Step 09 adds an independent test when required. Step 10 checks the whole plan and decides which results still apply. Step 09. Challenge the result. A different Verifier reads the request, predicts what could go wrong and tests the actual result. Approval applies only to this revision. Step 10. Confirm the evidence. The engine checks all tasks together. It confirms the evidence for every requirement, the combined result, documentation and required reviews.</desc>
+<rect width="592" height="2670" fill="white"/>
 <rect x="0" y="0" width="592" height="116" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(42 34) scale(0.46)">
 <g transform="translate(0 0)">
@@ -24,12 +24,12 @@
 <path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="61" y="148" fill="#19558E" font-weight="700" font-size="16.3" text-anchor="start" letter-spacing="1.4">HOW TO READ</text>
-<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">If review is required, start at 09. Every planned</text>
-<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">request goes through 10. A rejection or failed check</text>
-<text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">sends the work back to 07.</text>
+<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Step 09 adds an independent test when required.</text>
+<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Step 10 checks the whole plan and decides which</text>
+<text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">results still apply.</text>
 <g transform="translate(28 292)">
-<rect x="0" y="4" width="536" height="238" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
-<rect x="0" y="0" width="536" height="238" rx="16" fill="#FFF" stroke="#BEA7E7" stroke-width="2.1"/>
+<rect x="0" y="4" width="536" height="209" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="536" height="209" rx="16" fill="#FFF" stroke="#BEA7E7" stroke-width="2.1"/>
 <rect x="20" y="17" width="50" height="35" rx="8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
 <text x="45" y="41.4" fill="white" font-weight="700" font-size="20" text-anchor="middle">09</text>
 <text x="84" y="42" fill="#6940A9" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.05">RESULT VERIFIER</text>
@@ -37,12 +37,11 @@
 <path d="M16.5 9.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6 M7 9.5l2 2 3.5-4" fill="none" stroke="#6940A9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Challenge the result</text>
-<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">When required, a different Verifier predicts</text>
-<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">failures from the original request, then examines</text>
-<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">the actual work. Approval belongs to this</text>
-<text x="22" y="213" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">revision.</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">A different Verifier reads the request, predicts</text>
+<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">what could go wrong and tests the actual result.</text>
+<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">Approval applies only to this revision.</text>
 </g>
-<g transform="translate(28 562)">
+<g transform="translate(28 533)">
 <text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">What counts as evidence</text>
 <g transform="translate(0 45)">
 <rect x="0" y="1" width="160" height="76" rx="8" fill="#F0E9FA" stroke="none" stroke-width="1.5"/>
@@ -61,10 +60,10 @@
 </g>
 <circle cx="4.5" cy="153.21" r="3.8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
 <text x="21" y="161.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Software.</text>
-<text x="125.75" y="161.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Run executable tests and inspect runtime</text>
-<text x="21" y="190.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">effects. For a required result review, the Verifier</text>
-<text x="21" y="219.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">writes independent assertions and runs them</text>
-<text x="21" y="248.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">against the actual artifacts.</text>
+<text x="125.75" y="161.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Read the recorded results. The Verifier</text>
+<text x="21" y="190.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">writes an independent test for a risk the existing</text>
+<text x="21" y="219.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">checks may have missed. Run it on a copy of the</text>
+<text x="21" y="248.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">actual work.</text>
 <circle cx="4.5" cy="283.21" r="3.8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
 <text x="21" y="291.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Documents.</text>
 <text x="153" y="291.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Check structure, wording and links.</text>
@@ -88,87 +87,91 @@
 <text x="138.25" y="637.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Use the designated reviewers. Critical</text>
 <text x="21" y="666.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">manual decisions require a human.</text>
 </g>
-<path d="M28 1269H564" fill="none" stroke="#CDD9E1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="115" y="1245" width="362" height="49" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
-<path d="M227 1257L227 1280" fill="none" stroke="#19558E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-8 -5.04L0 0L-8 5.04" fill="none" stroke="#19558E" stroke-width="2.67" stroke-linecap="round" stroke-linejoin="round" transform="translate(227 1280) rotate(90)"/>
-<text x="249" y="1276" fill="#19558E" font-weight="700" font-size="21" text-anchor="start">Approved</text>
-<g transform="translate(28 1302)">
-<rect x="0" y="4" width="536" height="209" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
-<rect x="0" y="0" width="536" height="209" rx="16" fill="#FFF" stroke="#7CBBAD" stroke-width="2.1"/>
+<path d="M28 1240H564" fill="none" stroke="#CDD9E1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="115" y="1216" width="362" height="49" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<path d="M227 1228L227 1251" fill="none" stroke="#19558E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-8 -5.04L0 0L-8 5.04" fill="none" stroke="#19558E" stroke-width="2.67" stroke-linecap="round" stroke-linejoin="round" transform="translate(227 1251) rotate(90)"/>
+<text x="249" y="1247" fill="#19558E" font-weight="700" font-size="21" text-anchor="start">Approved</text>
+<g transform="translate(28 1273)">
+<rect x="0" y="4" width="536" height="238" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="536" height="238" rx="16" fill="#FFF" stroke="#7CBBAD" stroke-width="2.1"/>
 <rect x="20" y="17" width="50" height="35" rx="8" fill="#056659" stroke="none" stroke-width="1.5"/>
 <text x="45" y="41.4" fill="white" font-weight="700" font-size="20" text-anchor="middle">10</text>
 <text x="84" y="42" fill="#056659" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.05">PYTHON ENGINE</text>
 <g transform="translate(483 21) scale(1.1667)">
 <path d="M20 9a8 8 0 1 0 0 6 M20 4v5h-5 M9 12l2 2 4-4" fill="none" stroke="#056659" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Rerun the whole request</text>
-<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">Run final checks with all task IDs. Verify every</text>
-<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">criterion, the combined result, documentation</text>
-<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">and any required reviews on the current files.</text>
+<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Confirm the evidence</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">The engine checks all tasks together. It confirms</text>
+<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">the evidence for every requirement, the</text>
+<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">combined result, documentation and required</text>
+<text x="22" y="213" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">reviews.</text>
 </g>
 <g transform="translate(28 1543)">
-<text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">Is the evidence still current?</text>
+<text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">Which checks run again?</text>
 <g transform="translate(0 45)">
-<text x="268" y="20" fill="#10263B" font-weight="700" font-size="20" text-anchor="middle">Do the inputs still match?</text>
+<text x="268" y="20" fill="#10263B" font-weight="700" font-size="20" text-anchor="middle">Can this result be reused?</text>
 <path d="M268 33v10 M129 58v-5q0-10 10-10h258q10 0 10 10v5" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5 -3.15L0 0L-5 3.15" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(129 58) rotate(90)"/>
 <rect x="0" y="65" width="258" height="67" rx="9" fill="#E0F5EF" stroke="none" stroke-width="1.5"/>
 <text x="129" y="91" fill="#10263B" font-weight="700" font-size="17.7" text-anchor="middle">Yes</text>
-<text x="129" y="116" fill="#006653" font-weight="700" font-size="18" text-anchor="middle">Run final checks</text>
+<text x="129" y="116" fill="#006653" font-weight="700" font-size="18" text-anchor="middle">Keep the passing result</text>
 <path d="M-5 -3.15L0 0L-5 3.15" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(407 58) rotate(90)"/>
 <rect x="278" y="65" width="258" height="67" rx="9" fill="#FFF0E8" stroke="none" stroke-width="1.5"/>
 <text x="407" y="91" fill="#10263B" font-weight="700" font-size="17.7" text-anchor="middle">No</text>
-<text x="407" y="116" fill="#AC412C" font-weight="700" font-size="18" text-anchor="middle">Renew affected evidence</text>
+<text x="407" y="116" fill="#AC412C" font-weight="700" font-size="18" text-anchor="middle">Run the check again</text>
 </g>
 <circle cx="4.5" cy="209.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="217.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Compare fingerprints.</text>
-<text x="256.5" y="217.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Check intent, governing</text>
-<text x="21" y="246.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">records, artifacts, tests and verification inputs.</text>
-<text x="21" y="275.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Track the interpreter, check tools, configured</text>
-<text x="21" y="304.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">environment files and version command results.</text>
+<text x="21" y="217.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Reuse a result.</text>
+<text x="183.25" y="217.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Built-in file checks can qualify</text>
+<text x="21" y="246.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">automatically. For a local command, declare</text>
+<text x="21" y="275.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">reusable: true only if all inputs are known and the</text>
+<text x="21" y="304.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">result is predictable.</text>
 <circle cx="4.5" cy="339.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="347.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Invalidate stale evidence.</text>
-<text x="290.5" y="347.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">A relevant change can</text>
-<text x="21" y="376.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">invalidate a result or approval. Repeat the affected</text>
-<text x="21" y="405.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">checks and reviews before claiming completion.</text>
+<text x="21" y="347.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Compare inputs.</text>
+<text x="200.5" y="347.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Check the plan, files, tests, tools,</text>
+<text x="21" y="376.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">declared environment and build outputs. Changes</text>
+<text x="21" y="405.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">can require new checks or a fresh review.</text>
 <circle cx="4.5" cy="440.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="448.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Keep failures distinct.</text>
-<text x="255" y="448.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Record passing, failing,</text>
-<text x="21" y="477.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">flaky and invalid checks separately. Preserve all</text>
-<text x="21" y="506.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">attempts. Skipped checks add no proof.</text>
+<text x="21" y="448.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Repeat external checks.</text>
+<text x="277.5" y="448.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Leave commands that</text>
+<text x="21" y="477.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">rely on a live service, the clock or random data</text>
+<text x="21" y="506.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">unmarked.</text>
 <circle cx="4.5" cy="541.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="549.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Limit waivers.</text>
-<text x="171.75" y="549.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Only eligible flaky or invalid checks</text>
-<text x="21" y="578.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">can use an authorized, unexpired waiver. A</text>
-<text x="21" y="607.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">reproducible failure still blocks completion.</text>
-<circle cx="4.5" cy="642.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="650.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Parallelize safely.</text>
-<text x="208.47" y="650.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Only adjacent independent</text>
-<text x="21" y="679.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">commands marked parallel_safe may overlap.</text>
-<text x="21" y="708.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Preserve serial boundaries and worker limits.</text>
+<text x="21" y="549.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Keep every attempt.</text>
+<text x="235.75" y="549.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Chimera cannot reuse a</text>
+<text x="21" y="578.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">failed, inconsistent or invalid run as a success.</text>
+<circle cx="4.5" cy="613.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="21" y="621.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Limit waivers.</text>
+<text x="171.75" y="621.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Only eligible flaky or invalid checks</text>
+<text x="21" y="650.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">can use a current, authorized waiver. A</text>
+<text x="21" y="679.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">reproducible failure blocks completion.</text>
+<circle cx="4.5" cy="714.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="21" y="722.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Schedule safely.</text>
+<text x="199.22" y="722.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">The parallel_safe setting controls</text>
+<text x="21" y="751.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">overlap. It never grants reuse.</text>
 </g>
-<text x="28" y="2308" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
-<path d="M241 2302H564" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="28" y="2326" width="536" height="83" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
-<text x="52" y="2355" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">All required evidence is current</text>
-<path d="M52 2382L76 2382" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2382) rotate(0)"/>
-<rect x="89" y="2367" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
-<text x="109" y="2387.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">11</text>
-<text x="139" y="2389" fill="#006653" font-weight="700" font-size="22" text-anchor="start">Record the verdict</text>
-<rect x="28" y="2419" width="536" height="83" rx="12" fill="#F3EDFF" stroke="none" stroke-width="1.5"/>
-<text x="52" y="2448" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Review is unnecessary</text>
-<path d="M52 2475L76 2475" fill="none" stroke="#6940A9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#6940A9" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2475) rotate(0)"/>
-<rect x="89" y="2460" width="40" height="29" rx="6" fill="#6940A9" stroke="none" stroke-width="1.5"/>
-<text x="109" y="2480.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">10</text>
-<text x="139" y="2482" fill="#6940A9" font-weight="700" font-size="22" text-anchor="start">Run final checks</text>
-<rect x="28" y="2512" width="536" height="83" rx="12" fill="#FFF1E9" stroke="none" stroke-width="1.5"/>
-<text x="52" y="2541" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Review or final check fails</text>
-<path d="M74 2568L52 2568" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#AC412C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(52 2568) rotate(180)"/>
-<rect x="89" y="2553" width="40" height="29" rx="6" fill="#AC412C" stroke="none" stroke-width="1.5"/>
-<text x="109" y="2573.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">07</text>
-<text x="139" y="2575" fill="#AC412C" font-weight="700" font-size="22" text-anchor="start">Repair the work</text>
+<text x="28" y="2351" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
+<path d="M241 2345H564" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="2369" width="536" height="83" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
+<text x="52" y="2398" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">All required evidence is current</text>
+<path d="M52 2425L76 2425" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2425) rotate(0)"/>
+<rect x="89" y="2410" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
+<text x="109" y="2430.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">11</text>
+<text x="139" y="2432" fill="#006653" font-weight="700" font-size="22" text-anchor="start">Record the verdict</text>
+<rect x="28" y="2462" width="536" height="83" rx="12" fill="#F3EDFF" stroke="none" stroke-width="1.5"/>
+<text x="52" y="2491" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Review is unnecessary</text>
+<path d="M52 2518L76 2518" fill="none" stroke="#6940A9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#6940A9" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2518) rotate(0)"/>
+<rect x="89" y="2503" width="40" height="29" rx="6" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="109" y="2523.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">10</text>
+<text x="139" y="2525" fill="#6940A9" font-weight="700" font-size="22" text-anchor="start">Confirm the evidence</text>
+<rect x="28" y="2555" width="536" height="83" rx="12" fill="#FFF1E9" stroke="none" stroke-width="1.5"/>
+<text x="52" y="2584" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Review or final check fails</text>
+<path d="M74 2611L52 2611" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#AC412C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(52 2611) rotate(180)"/>
+<rect x="89" y="2596" width="40" height="29" rx="6" fill="#AC412C" stroke="none" stroke-width="1.5"/>
+<text x="109" y="2616.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">07</text>
+<text x="139" y="2618" fill="#AC412C" font-weight="700" font-size="22" text-anchor="start">Repair the work</text>
 </svg>

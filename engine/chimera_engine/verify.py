@@ -78,10 +78,12 @@ class CheckResult:
     state: str
     attempts: list = field(default_factory=list)
     waiver: dict | None = None
+    execution: dict = field(default_factory=dict)
 
     def as_dict(self):
         return {"check": self.check, "state": self.state, "waiver": self.waiver,
-                "attempts": [a.__dict__ for a in self.attempts]}
+                "attempts": [a.__dict__ for a in self.attempts],
+                **({"execution": self.execution} if self.execution else {})}
 
 
 def run_builtin(root, spec):
@@ -165,6 +167,12 @@ def run_check(root, check_id, spec, *, inspect_output=None, cancel=None):
     if first.kind == "invalid":
         return result
     if first.kind == "pass":
+        if paths := spec.get("outputs"):
+            from .reuse import generated
+            missing = [p for p, h in generated(root, paths).items() if h is None]
+            if missing:
+                first.kind, first.note = "invalid", "missing or linked build outputs: " + ", ".join(missing)
+                return result
         result.state = "passing"
         return result
     for _ in range(spec.get("retries", 0)):
@@ -204,6 +212,10 @@ class Item:
 
 
 def cache_key(root, check_id, spec, sensitivity=False):
+    # Coverage belongs to each consumer, not to the underlying execution.
+    if spec.get("reusable") is True and not sensitivity:
+        spec = {k: v for k, v in spec.items() if k != "covers"}
+        check_id = None
     return (str(Path(root).resolve()), check_id, sensitivity, digest(spec))
 
 
@@ -271,7 +283,9 @@ def _run_group(root, items, workers, durations):
 def _groups(items, policy):
     """Group before filtering. Even a completed serial check separates parallel groups."""
     enabled = policy.workflow == "local" and policy.check_workers > 1
-    return itertools.groupby(items, key=lambda item: enabled and item.parallel)
+    # Look up consumers only after a producer has materialized its outputs.
+    for key, group in itertools.groupby(items, key=lambda i: object() if i.spec.get("outputs") else enabled and i.parallel):
+        yield key is True, group
 
 
 def _execute(root, items, policy, parallel, durations=None):
@@ -287,8 +301,13 @@ def _execute(root, items, policy, parallel, durations=None):
 def check_staged(root, policy, task_cache):
     """Require each remaining project check before copying any worker edits."""
     items = (Item(name, policy.checks[name]) for name in policy.always)
+    seen = {}
     for parallel, group in _groups(items, policy):
-        todo = [i for i in group if cache_key(root, i.check, i.spec) not in task_cache]
+        todo = []
+        for item in group:
+            key = cache_key(root, item.check, item.spec)
+            if key not in task_cache and seen.setdefault(key, item.check) == item.check:
+                todo.append(item)
         if not todo:
             continue
         # Preserve explicitly repeated staging checks, without racing a command against itself.
@@ -300,17 +319,36 @@ def check_staged(root, policy, task_cache):
 
 def _run_items(root, items, cache, policy, durations=None):
     """Run every item missing from `cache`. Only this thread writes to `cache`."""
+    lookup = getattr(cache, "lookup", None)
     for parallel, group in _groups(items, policy):
         todo = {}
         for item in group:
             key = cache_key(root, item.check, item.spec, item.sensitivity)
-            if key not in cache:
-                todo.setdefault(key, item)
+            if key in cache or key in todo:
+                continue
+            if lookup and (previous := lookup(key, item)):
+                cache[key] = previous
+            else:
+                todo[key] = item
         if not todo:
             continue
         results = _execute(root, list(todo.values()), policy, parallel, durations)
         for key, result in zip(todo, results):
+            item = todo[key]
+            reason = ("negative_control" if item.sensitivity else "builtin" if "builtin" in item.spec
+                      else "first_run" if policy.workflow == "github" else "not_declared")
+            result.execution = {"reason": reason}
+            if len(result.attempts) > 1:
+                result.execution["retries"] = "initial_failure"
             cache[key] = result
+
+
+def _consume(shared, key, name, previous):
+    result = copy.deepcopy(shared[key])
+    if result.check != name or key in previous:
+        result.execution = {"reason": "shared", "source": result.check}
+        result.check = name
+    return result
 
 
 def run_required(root, policy, names, shared_cache, *, durations=None):
@@ -320,8 +358,9 @@ def run_required(root, policy, names, shared_cache, *, durations=None):
     previous seconds and affects only the start order.
     """
     names = [n for n in names if n in policy.checks]
+    previous = set(shared_cache)
     _run_items(root, [Item(n, policy.checks[n]) for n in names], shared_cache, policy, durations)
-    return {n: copy.deepcopy(shared_cache[cache_key(root, n, policy.checks[n])]) for n in names}
+    return {n: _consume(shared_cache, cache_key(root, n, policy.checks[n]), n, previous) for n in names}
 
 
 @dataclass
@@ -349,6 +388,7 @@ def verify_task(project, task_id, run_root=None, shared_cache=None, durations=No
     v = TaskVerification(task_id)
     cache = {}
     shared = {} if shared_cache is None else shared_cache
+    previous = set(shared)
     criteria = [c for c in task.meta.get("acceptance", []) or []
                 if isinstance(c, dict) and c.get("method") == "automated"]
     # Run everything first, in criterion order, then judge the results one by one below.
@@ -364,7 +404,7 @@ def verify_task(project, task_id, run_root=None, shared_cache=None, durations=No
             if spec is None:
                 cache[key] = CheckResult(check_id, "missing")
             else:
-                cache[key] = copy.deepcopy(shared[cache_key(root, check_id, spec, sensitivity)])
+                cache[key] = _consume(shared, cache_key(root, check_id, spec, sensitivity), check_id, previous)
                 if not sensitivity and cache[key].state in {"flaky", "invalid"}:
                     waiver, expired = policy.waiver(check_id, task_id, project.today)
                     if waiver and not expired:

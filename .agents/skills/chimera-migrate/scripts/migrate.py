@@ -396,6 +396,8 @@ def build(root, spec, scan, stamps):
     config = load_yaml(profiles.render(kind), "chimera.yml")
     config.update(checks=checks, always=always)
     policy = Policy(config)
+    if notice := policy.reuse_notice():
+        raise ChimeraError(notice + " Update the proposal before preview.")
     if kind == "software":
         require(
             any("command" in checks[x] and checks[x].get("covers") for x in always),

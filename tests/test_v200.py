@@ -307,7 +307,7 @@ class Workflow(unittest.TestCase):
 
     def test_check_covering_a_report_prevents_approval_reuse(self):
         cfg = yaml.safe_load((self.root / "chimera.yml").read_text())
-        cfg["checks"]["reports"] = dict(command=[sys.executable, "-c", "pass"], covers=["evidence/**"])
+        cfg["checks"]["reports"] = dict(command=[sys.executable, "-c", "pass"], covers=["evidence/**"], reusable=False)
         self.change("chimera.yml", checks=cfg["checks"], always=cfg["always"] + ["reports"])
         self.put("evidence/other.md", "one")
         old = self.approve()

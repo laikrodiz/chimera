@@ -6,8 +6,8 @@ import functools
 import os
 from pathlib import Path
 
-from . import builtin
-from .fingerprint import engine_hash, task_checks
+from . import board_reads, builtin
+from .fingerprint import engine_hash, operands, request_checks
 from .records import Project, digest, matches
 from .verify import Attempt, CheckResult
 
@@ -17,6 +17,10 @@ def serialized(action):
 
     @functools.wraps(action)
     def run(project, task_ids, **options):
+        with board_reads.reuse_reads(board_reads.BoardReads(project.root, names_only=True)):
+            return locked(project, task_ids, **options)
+
+    def locked(project, task_ids, **options):
         from . import planning
 
         if os.name != "posix" or not task_ids or not any(c.get("reusable") for c in project.policy.checks.values()):
@@ -42,11 +46,7 @@ def serialized(action):
 
 
 def specifications(project, plan):
-    names = set(project.policy.always)
-    if plan["integration"]:
-        names.add(plan["integration"])
-    for tid in plan["tasks"]:
-        names.update(task_checks(project.task(tid)))
+    names = request_checks(project.policy, (project.task(tid) for tid in plan["tasks"]), plan["integration"])
     return [project.policy.checks.get(n, {}) for n in names]
 
 
@@ -107,6 +107,10 @@ class Runs(dict):
         self.plan = plan
         self.reasons = {}
         self.used = {}
+        self.pending = {}
+        self.before = {}
+        self.evidence = {}
+        self.defer_integration = False
         self.executed = 0
         self.rows = {}
         self.path = None
@@ -151,21 +155,44 @@ class Runs(dict):
         # Do not silently drop symlink targets, ignored scripts or explicit task-file inputs.
         if any(h.startswith("link:") for h in self.files.values()):
             return None
-        for arg in spec["command"][1:]:
+        records = {self.project.task(tid).path for tid in self.plan["tasks"]}
+        if any(matches(path, spec.get("covers", [])) for path in records):
+            return None
+        for arg in operands(spec["command"]):
             path = root / arg
             try:
-                if not arg.startswith("-") and arg not in self.outputs and path.is_file():
-                    if not path.is_relative_to(root) or path.relative_to(root).as_posix() not in self.files:
+                if arg not in self.outputs and path.is_file():
+                    if not path.is_relative_to(root):
+                        return None
+                    name = path.relative_to(root).as_posix()
+                    if name not in self.files or name in records:
                         return None
             except OSError:
                 return None
-        for tid in self.plan["tasks"]:
-            path = self.project.task(tid).path
-            if matches(path, spec.get("covers", [])) or path in spec["command"]:
-                return None
         return self.tree
 
+    def can_advance(self, item):
+        return item.spec.get("reusable") is True and self._binding(item) is not None
+
+    def schedule(self, items, durations):
+        """Run independent primary checks together. Only the owning task may publish its evidence."""
+        from .verify import _run_items
+
+        self.runtime = {k: v for runtime in self.before.values() for k, v in runtime.items()}
+        _run_items(self.project.root, items, self, self.project.policy, durations)
+        self.defer_integration = any(result.state != "passing" for result in self.values())
+        # Consume in normal task order. Each task still checks for drift and instability
+        # and applies its own coverage, waiver, review and reporting rules.
+        self.pending = {key: (result, self.used.pop(key, None)) for key, result in self.items()}
+        self.clear()
+        self.executed = 0
+
     def lookup(self, key, item):
+        if key in self.pending:
+            result, entry = self.pending.pop(key)
+            if entry is not None:
+                self.used[key] = entry
+            return result
         if not self.path or item.sensitivity or not (item.spec.get("reusable") is True or "builtin" in item.spec):
             return
         token = key[-1]

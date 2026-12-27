@@ -91,14 +91,23 @@ def _tool(path, measured):
         return None
 
 
+def operands(command):
+    """Include explicit file operands in both positional and --option=value form."""
+    for arg in command[1:]:
+        if arg.startswith("-"):
+            _, _, arg = arg.partition("=")
+        if arg:
+            yield arg
+
+
 def _command_files(root, exe, spec, measured, outputs):
     """Direct script arguments can be hidden from the normal working tree by ignore rules."""
     identity = _tool(exe, measured)
     if not identity:
         return None
     scripts = {}
-    for arg in spec["command"][1:]:
-        if arg.startswith("-") or arg in outputs:
+    for arg in operands(spec["command"]):
+        if arg in outputs:
             continue
         path = root / arg
         try:
@@ -207,6 +216,15 @@ def task_checks(task):
             if c.get("sensitivity"):
                 ids.add(c["sensitivity"])
     return sorted(i for i in ids if i)
+
+
+def request_checks(policy, tasks, integration):
+    names = set(policy.always)
+    if integration:
+        names.add(integration)
+    for task in tasks:
+        names.update(task_checks(task))
+    return names
 
 
 def compute(project, task_id, *, probes=None):

@@ -341,7 +341,7 @@ p.chmod(0o755)
         self.change(
             "chimera.yml",
             always=["run-built"],
-            checks=dict(cfg["checks"], **{"run-built": {"command": ["./build/t"], "covers": ["src/a.py"]}}),
+            checks=dict(cfg["checks"], **{"run-built": {"command": ["./build/t"], "reusable": False, "covers": ["src/a.py"]}}),
         )
         self.begin()
         self.cli("finish", "T-A")

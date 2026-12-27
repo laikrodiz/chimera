@@ -152,7 +152,7 @@ class LeanExecution(unittest.TestCase):
             config = yaml.safe_load((self.root / "chimera.yml").read_text())
             config["checks"]["external"] = dict(
                 command=[sys.executable, "-c", "import os,sys; assert not os.listdir(sys.argv[1])", external],
-                covers=["deliverables/**"],
+                reusable=False, covers=["deliverables/**"],
             )
             self.change("chimera.yml", checks=config["checks"], always=["external"])
             self.begin()

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="592" height="2670" viewBox="0 0 592 2670" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c05reviewmobile-title c05reviewmobile-desc">
-<title id="c05reviewmobile-title">Chimera · Verify the complete result</title><desc id="c05reviewmobile-desc">Step 09 adds an independent test when required. Step 10 checks the whole plan and decides which results still apply. Step 09. Challenge the result. A different Verifier reads the request, predicts what could go wrong and tests the actual result. Approval applies only to this revision. Step 10. Confirm the evidence. The engine checks all tasks together. It confirms the evidence for every requirement, the combined result, documentation and required reviews.</desc>
+<title id="c05reviewmobile-title">Chimera · Verify the complete result</title><desc id="c05reviewmobile-desc">At 09, a fresh Verifier tests a risk independently when review is required. At 10, the engine decides which results still apply. Step 09. Challenge the result. A different Verifier reads the request, predicts what could go wrong and tests the actual result. Approval applies only to this revision. Step 10. Confirm the evidence. Chimera checks every task against the plan, its starting state and the saved report. It also checks the combined result and required reviews.</desc>
 <rect width="592" height="2670" fill="white"/>
 <rect x="0" y="0" width="592" height="116" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(42 34) scale(0.46)">
@@ -24,8 +24,8 @@
 <path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="61" y="148" fill="#19558E" font-weight="700" font-size="16.3" text-anchor="start" letter-spacing="1.4">HOW TO READ</text>
-<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Step 09 adds an independent test when required.</text>
-<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Step 10 checks the whole plan and decides which</text>
+<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 09, a fresh Verifier tests a risk independently when</text>
+<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">review is required. At 10, the engine decides which</text>
 <text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">results still apply.</text>
 <g transform="translate(28 292)">
 <rect x="0" y="4" width="536" height="209" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
@@ -102,9 +102,9 @@
 <path d="M20 9a8 8 0 1 0 0 6 M20 4v5h-5 M9 12l2 2 4-4" fill="none" stroke="#056659" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Confirm the evidence</text>
-<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">The engine checks all tasks together. It confirms</text>
-<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">the evidence for every requirement, the</text>
-<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">combined result, documentation and required</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">Chimera checks every task against the plan, its</text>
+<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">starting state and the saved report. It also</text>
+<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">checks the combined result and required</text>
 <text x="22" y="213" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">reviews.</text>
 </g>
 <g transform="translate(28 1543)">
@@ -122,34 +122,34 @@
 <text x="407" y="116" fill="#AC412C" font-weight="700" font-size="18" text-anchor="middle">Run the check again</text>
 </g>
 <circle cx="4.5" cy="209.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="217.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Reuse a result.</text>
-<text x="183.25" y="217.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Built-in file checks can qualify</text>
-<text x="21" y="246.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">automatically. For a local command, declare</text>
-<text x="21" y="275.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">reusable: true only if all inputs are known and the</text>
-<text x="21" y="304.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">result is predictable.</text>
-<circle cx="4.5" cy="339.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="347.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Compare inputs.</text>
-<text x="200.5" y="347.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Check the plan, files, tests, tools,</text>
-<text x="21" y="376.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">declared environment and build outputs. Changes</text>
-<text x="21" y="405.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">can require new checks or a fresh review.</text>
+<text x="21" y="217.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Compare inputs.</text>
+<text x="200.5" y="217.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Check the plan, files, tests, tools,</text>
+<text x="21" y="246.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">declared environment and build outputs. Changes</text>
+<text x="21" y="275.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">can require new checks or another review.</text>
+<circle cx="4.5" cy="310.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="21" y="318.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Reuse a result.</text>
+<text x="183.25" y="318.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Built-in file checks can qualify</text>
+<text x="21" y="347.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">automatically. For a command, the Lead must know</text>
+<text x="21" y="376.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">that the inputs are tracked and the result is</text>
+<text x="21" y="405.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">repeatable.</text>
 <circle cx="4.5" cy="440.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="448.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Repeat external checks.</text>
-<text x="277.5" y="448.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Leave commands that</text>
-<text x="21" y="477.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">rely on a live service, the clock or random data</text>
-<text x="21" y="506.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">unmarked.</text>
+<text x="21" y="448.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Run fresh checks.</text>
+<text x="216.5" y="448.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Use reusable: false for live</text>
+<text x="21" y="477.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">services, clock readings, uncontrolled randomness</text>
+<text x="21" y="506.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">or uncertain inputs.</text>
 <circle cx="4.5" cy="541.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
 <text x="21" y="549.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Keep every attempt.</text>
-<text x="235.75" y="549.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Chimera cannot reuse a</text>
-<text x="21" y="578.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">failed, inconsistent or invalid run as a success.</text>
+<text x="235.75" y="549.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">A failed, inconsistent or</text>
+<text x="21" y="578.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">invalid run cannot supply a reusable pass.</text>
 <circle cx="4.5" cy="613.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
 <text x="21" y="621.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Limit waivers.</text>
 <text x="171.75" y="621.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Only eligible flaky or invalid checks</text>
 <text x="21" y="650.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">can use a current, authorized waiver. A</text>
 <text x="21" y="679.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">reproducible failure blocks completion.</text>
 <circle cx="4.5" cy="714.21" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="722.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Schedule safely.</text>
-<text x="199.22" y="722.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">The parallel_safe setting controls</text>
-<text x="21" y="751.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">overlap. It never grants reuse.</text>
+<text x="21" y="722.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Verify the reports.</text>
+<text x="214.73" y="722.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">A missing or altered report can</text>
+<text x="21" y="751.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">block completion even after the tests pass.</text>
 </g>
 <text x="28" y="2351" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
 <path d="M241 2345H564" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>

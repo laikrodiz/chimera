@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="592" height="2655" viewBox="0 0 592 2655" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c02routingmobile-title c02routingmobile-desc">
-<title id="c02routingmobile-title">Chimera · Choose the checks</title><desc id="c02routingmobile-desc">At 03, select all the risks that apply. At 04, combine their checks. One task can require several kinds of evidence. Step 03. Combine applicable routes. Select guidance for the work and every relevant risk. The engine adds recognized obligations. The Lead looks for risks the records missed. Step 04. Plan acceptance evidence. Map each request line to a criterion and a test or observation. Give each outcome a task and check. Test several outcomes together.</desc>
-<rect width="592" height="2655" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="2684" viewBox="0 0 592 2684" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c02routingmobile-title c02routingmobile-desc">
+<title id="c02routingmobile-title">Chimera · Choose the checks</title><desc id="c02routingmobile-desc">At 03, select all the risks that apply. At 04, combine their checks. One task can require several kinds of evidence. Step 03. Combine the routes. The Lead selects the routes for the work and its risks. Chimera adds the checks those routes require. The Lead looks for risks the records missed. Step 04. Plan the checks. Give each outcome a task. Link every requirement to a check or observation. For several tasks, add a test of the combined result.</desc>
+<rect width="592" height="2684" fill="white"/>
 <rect x="0" y="0" width="592" height="116" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(42 34) scale(0.46)">
 <g transform="translate(0 0)">
@@ -28,20 +28,21 @@
 <text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">their checks. One task can require several kinds of</text>
 <text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">evidence.</text>
 <g transform="translate(28 292)">
-<rect x="0" y="4" width="536" height="209" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
-<rect x="0" y="0" width="536" height="209" rx="16" fill="#FFF" stroke="#91B9DA" stroke-width="2.1"/>
+<rect x="0" y="4" width="536" height="238" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="536" height="238" rx="16" fill="#FFF" stroke="#91B9DA" stroke-width="2.1"/>
 <rect x="20" y="17" width="50" height="35" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
 <text x="45" y="41.4" fill="white" font-weight="700" font-size="20" text-anchor="middle">03</text>
 <text x="84" y="42" fill="#155C9C" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.05">LEAD + PYTHON ENGINE</text>
 <g transform="translate(483 21) scale(1.1667)">
 <path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Combine applicable routes</text>
-<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">Select guidance for the work and every relevant</text>
-<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">risk. The engine adds recognized obligations.</text>
-<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">The Lead looks for risks the records missed.</text>
+<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Combine the routes</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">The Lead selects the routes for the work and its</text>
+<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">risks. Chimera adds the checks those routes</text>
+<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">require. The Lead looks for risks the records</text>
+<text x="22" y="213" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">missed.</text>
 </g>
-<g transform="translate(28 533)">
+<g transform="translate(28 562)">
 <text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">Engineering principles in use</text>
 <circle cx="4.5" cy="57.21" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
 <text x="21" y="65.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Simplicity.</text>
@@ -82,12 +83,12 @@
 <text x="126" y="699.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Save the finding as a test, a constraint or</text>
 <text x="21" y="728.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">a design change that prevents recurrence.</text>
 </g>
-<path d="M28 1302H564" fill="none" stroke="#CDD9E1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="115" y="1278" width="362" height="49" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
-<path d="M232.38 1290L232.38 1313" fill="none" stroke="#19558E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-8 -5.04L0 0L-8 5.04" fill="none" stroke="#19558E" stroke-width="2.67" stroke-linecap="round" stroke-linejoin="round" transform="translate(232.38 1313) rotate(90)"/>
-<text x="254.38" y="1309" fill="#19558E" font-weight="700" font-size="21" text-anchor="start">Apply all</text>
-<g transform="translate(28 1335)">
+<path d="M28 1331H564" fill="none" stroke="#CDD9E1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="115" y="1307" width="362" height="49" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<path d="M232.38 1319L232.38 1342" fill="none" stroke="#19558E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-8 -5.04L0 0L-8 5.04" fill="none" stroke="#19558E" stroke-width="2.67" stroke-linecap="round" stroke-linejoin="round" transform="translate(232.38 1342) rotate(90)"/>
+<text x="254.38" y="1338" fill="#19558E" font-weight="700" font-size="21" text-anchor="start">Apply all</text>
+<g transform="translate(28 1364)">
 <rect x="0" y="4" width="536" height="209" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
 <rect x="0" y="0" width="536" height="209" rx="16" fill="#FFF" stroke="#91B9DA" stroke-width="2.1"/>
 <rect x="20" y="17" width="50" height="35" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
@@ -96,12 +97,12 @@
 <g transform="translate(483 21) scale(1.1667)">
 <path d="M8 5H5a1 1 0 0 0-1 1v15h16V6a1 1 0 0 0-1-1h-3 M8 3h8v4H8z M8 12l1.5 1.5L12 11 M15 12h1.5 M8 17h8.5" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Plan acceptance evidence</text>
-<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">Map each request line to a criterion and a test or</text>
-<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">observation. Give each outcome a task and</text>
-<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">check. Test several outcomes together.</text>
+<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Plan the checks</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">Give each outcome a task. Link every</text>
+<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">requirement to a check or observation. For</text>
+<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">several tasks, add a test of the combined result.</text>
 </g>
-<g transform="translate(28 1576)">
+<g transform="translate(28 1605)">
 <text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">What each route adds</text>
 <g transform="translate(0 45)">
 <rect x="0" y="0" width="120" height="40" rx="8" fill="#E7F0F9" stroke="none" stroke-width="1.5"/>
@@ -152,20 +153,20 @@
 <text x="17" y="756" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">rigorous mode. Output types also add evidence at</text>
 <text x="17" y="783" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">09.</text>
 </g>
-<text x="28" y="2429" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
-<path d="M241 2423H564" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="28" y="2447" width="536" height="83" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
-<text x="52" y="2476" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Every outcome has a check</text>
-<path d="M52 2503L76 2503" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2503) rotate(0)"/>
-<rect x="89" y="2488" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
-<text x="109" y="2508.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">05</text>
-<text x="139" y="2510" fill="#006653" font-weight="700" font-size="22" text-anchor="start">Check review policy</text>
-<rect x="28" y="2540" width="536" height="83" rx="12" fill="#FFF1E9" stroke="none" stroke-width="1.5"/>
-<text x="52" y="2569" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">An outcome has no evidence</text>
-<path d="M74 2596L52 2596" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#AC412C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(52 2596) rotate(180)"/>
-<rect x="89" y="2581" width="40" height="29" rx="6" fill="#AC412C" stroke="none" stroke-width="1.5"/>
-<text x="109" y="2601.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">04</text>
-<text x="139" y="2603" fill="#AC412C" font-weight="700" font-size="22" text-anchor="start">Revise the plan</text>
+<text x="28" y="2458" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
+<path d="M241 2452H564" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="2476" width="536" height="83" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
+<text x="52" y="2505" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Every outcome has a check</text>
+<path d="M52 2532L76 2532" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2532) rotate(0)"/>
+<rect x="89" y="2517" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
+<text x="109" y="2537.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">05</text>
+<text x="139" y="2539" fill="#006653" font-weight="700" font-size="22" text-anchor="start">Check review policy</text>
+<rect x="28" y="2569" width="536" height="83" rx="12" fill="#FFF1E9" stroke="none" stroke-width="1.5"/>
+<text x="52" y="2598" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">An outcome has no evidence</text>
+<path d="M74 2625L52 2625" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#AC412C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(52 2625) rotate(180)"/>
+<rect x="89" y="2610" width="40" height="29" rx="6" fill="#AC412C" stroke="none" stroke-width="1.5"/>
+<text x="109" y="2630.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">04</text>
+<text x="139" y="2632" fill="#AC412C" font-weight="700" font-size="22" text-anchor="start">Revise the plan</text>
 </svg>

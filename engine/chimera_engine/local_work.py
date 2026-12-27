@@ -81,7 +81,64 @@ def _parse(path):
 def load(path):
     """Read saved JSON. Do not change the result: a status board may share it."""
     reads = board_reads.active()
-    return reads.load(path, _parse) if reads else _parse(path)
+    data = reads.load(path, _parse) if reads else _parse(path)
+    if path.name == "start.json" and isinstance(data, dict) and (data.get("schema") == 3 or "inventory" in data):
+        return _expand_start(path, data)
+    return data
+
+
+def _inventory_path(local, key):
+    if not isinstance(key, str) or not re.fullmatch("[0-9a-f]{64}", key):
+        raise ChimeraError("invalid baseline inventory reference")
+    path = local / "baselines" / (key + ".json")
+    if path.resolve() != local.resolve() / "baselines" / path.name:
+        raise ChimeraError("redirected baseline inventory")
+    return path
+
+
+def _expand_start(path, data):
+    """Reconstruct exactly the files at this task's own start, including earlier status writes."""
+    key = data.get("inventory")
+    delta = data.get("task_files")
+    try:
+        base = _parse(_inventory_path(path.parents[2], key))
+    except (OSError, ValueError) as exc:
+        raise ChimeraError("missing or unreadable baseline inventory") from exc
+    if (data.get("schema") != 3 or not isinstance(base, dict) or digest(base) != key
+            or not isinstance(delta, dict) or base.keys() & delta.keys()
+            or data.get("seal") != digest([key, delta])):
+        raise ChimeraError("damaged baseline inventory")
+    return dict(data, files={**base, **delta})
+
+
+def _shared_inventory(project, files, tasks):
+    # Share immutable inputs only. Each task records the exact plan member
+    # files it saw, since earlier starts can already have changed their status.
+    if len(tasks) < 2 or len(files) < 256:
+        return
+    paths = {task.path for task in tasks}
+    base = {p: h for p, h in files.items() if p not in paths}
+    key = digest(base)
+    path = _inventory_path(state_dir(project).parent, key)
+    try:
+        save(path, base, first=True)
+    except FileExistsError:
+        if _parse(path) != base:
+            raise ChimeraError("conflicting baseline inventory")
+    return key, paths
+
+
+def _check_evidence(path, expected):
+    """Local evidence isn't in the working tree. A check may still have disturbed it."""
+    if not path.is_file() or path.is_symlink() or digest(load(path)) != expected:
+        raise ChimeraError(f"{path.parent.name}/{path.name} changed during verification. Verify again.")
+
+
+def save_start(path, data, *, first):
+    # Amendments change the contract, never the original files.
+    if data.get("schema") == 3:
+        data = {k: v for k, v in data.items() if k != "files"}
+    save(path, data, first=first)
 
 
 def _git_user(root):
@@ -113,6 +170,7 @@ def _hash_path(root, name):
 
 
 def working_files(project):
+    board_reads.invalidate()
     files = {}
     for name in project.source.files(["."]):
         if _is_pruned(name):
@@ -723,7 +781,7 @@ def task_plan_summary(task):
     return f"{task.id} \"{task.meta.get('title') or task.id}\" — owns {owns_txt}; success = {crit_txt}"
 
 
-def start(project, task_id, *, restart=False, reason=None, files=None):
+def start(project, task_id, *, restart=False, reason=None, files=None, inventory=None):
     task = project.task(task_id)
     if task.status in FINISHED:
         raise ChimeraError(f"{task.id} is {task.status}. Create a task for new work.")
@@ -791,8 +849,14 @@ def start(project, task_id, *, restart=False, reason=None, files=None):
                     f"current plan: {task_plan_summary(project.task(task.id))}.")
         return 0
     saved["checker_files"] = _checker_files(project, snap)
+    if not inventory and plan and len(plan["tasks"]) > 1:
+        inventory = _shared_inventory(project, snap, [project.task(t) for t in plan["tasks"]])
+    if inventory:
+        key, paths = inventory
+        delta = {p: snap[p] for p in paths if p in snap}
+        saved.update(schema=3, inventory=key, task_files=delta, seal=digest([key, delta]))
     try:
-        save(path, saved, first=True)
+        save_start(path, saved, first=True)
     except FileExistsError:
         _ensure_active_status(project, task)
         print(f"Start already saved for {task.id}.")
@@ -868,9 +932,11 @@ def start_many(project, task_ids, *, restart=False, reason=None):
         all_errors.extend(f"{task.id}: {msg}" for msg in t_errors)
     if all_errors:
         raise ChimeraError("cannot start wave:\n" + "\n".join(all_errors))
+    new = sum(not (state_dir(project) / t.id / "start.json").exists() for t in tasks)
+    inventory = _shared_inventory(project, snap, tasks) if new > 1 else None
     rc = 0
     for tid in unique_ids:
-        rc = max(rc, start(project, tid, restart=restart, reason=reason, files=snap))
+        rc = max(rc, start(project, tid, restart=restart, reason=reason, files=snap, inventory=inventory))
         tpath = project.task(tid).path
         snap[tpath] = _hash_path(project.root, tpath)
     return rc
@@ -1411,6 +1477,48 @@ def _blockers(project, task, files, prepared, integration=None):
             yield f"no project check covers {path}"
 
 
+def _schedule(project, selected, runs, integration, probes):
+    """Combine independent task checks after preflight. Keep ordered or mixed phases serial."""
+    from . import planning
+    from .verify import Item
+
+    policy = project.policy
+    if not runs.plan or len(selected) < 2 or policy.check_workers == 1 or "bug" in runs.plan["routes"]:
+        return
+    if runs.outputs or any(not Item(n, policy.checks[n]).parallel for n in policy.always):
+        return
+    ids = {tid for tid, _ in selected}
+    items = []
+    for tid, verifying in selected:
+        task = verifying.task(tid)
+        if ids.intersection(planning.ancestors(project, task)):
+            return
+        for c in task.meta["acceptance"]:
+            name = c.get("check")
+            if (c["method"] != "automated" or c.get("sensitivity") or name == integration
+                    or name not in policy.checks or verifying.policy.checks.get(name) != policy.checks[name]):
+                return
+            item = Item(name, policy.checks[name])
+            # A parallel-safe command can still read live task status. Moving
+            # it ahead of a sibling's status write also requires stable inputs.
+            if not item.parallel or not runs.can_advance(item):
+                return
+            items.append(item)
+    if len({item.check for item in items}) < 2:
+        return
+    durations = {}
+    for tid, verifying in selected:
+        report = state_dir(project) / tid / "finish.json"
+        if report.is_file():
+            durations.update(_durations(load(report)))
+        task = verifying.task(tid)
+        runs.before[tid] = environment(policy, project.root, task, integration=integration, probes=probes)
+        if any(not runs.before[tid].get("tool:" + c["check"]) for c in task.meta["acceptance"]):
+            runs.before.clear()
+            return
+    runs.schedule(items, durations)
+
+
 @reuse.serialized
 def preview(project, task_ids):
     """Run focused checks without creating or changing any acceptance evidence."""
@@ -1435,9 +1543,11 @@ def preview(project, task_ids):
     cache = reuse.Runs(project, plan, files, "check")
     probes, snapshots = {}, {}
     print("PROVISIONAL · selected checks only. Run finish for acceptance.")
+    _schedule(project, selected, cache, integration, probes)
     for tid, verifying in selected:
-        cache.runtime = environment(project.policy, project.root, verifying.task(tid),
-                                    integration=integration, probes=probes) if cache.commands else {}
+        cache.runtime = cache.before.get(tid) or (
+            environment(project.policy, project.root, verifying.task(tid),
+                        integration=integration, probes=probes) if cache.commands else {})
         snapshots[tid] = cache.runtime
         result = verify_task(verifying, tid, shared_cache=cache)
         for key, check in result.results.items():
@@ -1449,7 +1559,9 @@ def preview(project, task_ids):
         problems.extend(f"{tid}: {msg}" for msg in result.problems)
         for note in result.notes:
             print(f"{tid}: {note}")
-    if integration:
+    if integration and problems:
+        print(f"integration · {integration}: deferred until task checks pass")
+    elif integration:
         result = run_required(project.root, project.policy, [integration], cache)[integration]
         print(f"integration · {integration}: {result.state}")
         if result.state != "passing":
@@ -1501,7 +1613,8 @@ def _unstable(previous, results, assessment, runtime, observations, integration)
                         or key in previous.get("unstable", []))})
 
 
-def finish(project, task_id=None, *, files=None, shared_cache=None, integration=None, probes=None, prepared=None):
+def finish(project, task_id=None, *, files=None, shared_cache=None, integration=None, probes=None, prepared=None,
+           unchanged=None):
     task = project.task(task_id) if task_id else None
     folder = state_dir(project) / (task_id or "_direct")
     prev_report = load(folder / "finish.json") if (folder / "finish.json").is_file() else None
@@ -1520,8 +1633,9 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     version = assessment.version
     before_checked, before_links = assessment.checked, assessment.links
     observations = observation_signature(folder)
-    runtime = environment(project.policy, project.root, task, integration=integration,
-                          probes={} if probes is None else probes)
+    runs = shared_cache if isinstance(shared_cache, reuse.Runs) else None
+    runtime = (runs.before.get(task_id) if runs is not None else None) or environment(
+        project.policy, project.root, task, integration=integration, probes={} if probes is None else probes)
     errors, warnings = assessment.errors, assessment.warnings
     hints, results, task_check_results = [], {}, {}
     covered_files, covered_patterns, observed_evidence = set(), [], []
@@ -1530,7 +1644,6 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     any_evidence = False
     durations = _durations(prev_report)
     shared_cache = {} if shared_cache is None else shared_cache
-    runs = shared_cache if isinstance(shared_cache, reuse.Runs) else None
     if runs is not None:
         runs.runtime = runtime if runs.commands else {}
         started = runs.executed
@@ -1581,7 +1694,13 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
                     gaps.append(f"{c['id']}: waived check has no passing result")
     errors.extend(prepared.problems)
 
-    required = policy.always + ([integration] if integration else [])
+    required = policy.always
+    if integration and integration not in required:
+        if runs is not None and (runs.defer_integration or errors or gaps):
+            runs.defer_integration = True
+            gaps.append(f"integration {integration} deferred until task checks pass")
+        else:
+            required = [*required, integration]
     # A single combined command may share checks across many tasks. Keep
     # every result in each receipt, but only print a shared success once.
     from .verify import cache_key
@@ -1758,6 +1877,9 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
             report["execution_inputs"] = runs.tree
         if runs.outputs:
             report["outputs"] = runs.outputs
+        if task and saved:
+            path = folder / "start.json"
+            _check_evidence(path, runs.evidence[path])
         runs.publish(stable and files == after_files, report.get("unstable", ()))
     if any_failure_streak:
         report["any_failure_streak"] = any_failure_streak
@@ -1768,6 +1890,8 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
             report["verified_files"] = {p: h for p, h in files.items() if matches_owns(p, scope_pats)}
             if sibling_exempt:
                 report["sibling_exempt"] = dict(sibling_exempt)
+    if runs is not None:
+        runs.evidence[folder / "finish.json"] = digest(report)
     # Crash-safe ordering: downgrade accepted -> active BEFORE writing finish.json (so a failed
     # task never stays marked accepted), and write finish.json BEFORE upgrading to accepted (so a
     # task is never marked accepted without saved proof).
@@ -1790,6 +1914,9 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
             and all(r.get("state") == "passing" for r in results.values())
             and all(note.startswith("governing file changed: ") for note in notes)):
         if prev_report and _display_evidence(report) == _display_evidence(prev_report):
+            if unchanged is not None and not notes:
+                unchanged.append(task_id)
+                return 0
             extra = f", {len(notes)} governing changes" if notes else ""
             label = f"{task_id} passed" if integration else f"TASK VERIFIED · {task_id}"
             print(f"{label} · unchanged{extra} · {evidence}")
@@ -1907,12 +2034,17 @@ def finish_many(project, task_ids, *, stage="finish"):
     shared_cache, probes = reuse.Runs(project, plan, snap, stage), {}
     if len(unique_ids) > 1:
         print(f"Checking {len(unique_ids)} tasks together")
-    failures, unassessed = {}, set()
+    failures, unassessed, selected = {}, set(), []
     issues = project.issues()
     for index, tid in enumerate(unique_ids):
         task = project.task(tid)
         try:
             prepared = _prepare(project, task, snap, issues=issues, pending=unique_ids[:index])
+            selected.append((tid, prepared.verifying))
+            folder = state_dir(project) / tid
+            shared_cache.evidence[folder / "start.json"] = digest(prepared.assessment.saved)
+            if plan:
+                shared_cache.evidence[folder / "plan.json"] = digest(plan)
             if not index:
                 first = prepared
             if messages := list(_blockers(project, task, snap, prepared, integration)):
@@ -1922,15 +2054,23 @@ def finish_many(project, task_ids, *, stage="finish"):
             unassessed.add(tid)
     if failures:
         return _blocked(project, failures, unassessed)
+    _schedule(project, selected, shared_cache, integration, probes)
     rc = 0
     current = project
+    unchanged = [] if complete and len(unique_ids) > 1 else None
     for tid in unique_ids:
         rc = max(rc, finish(current, tid, files=snap, shared_cache=shared_cache, integration=integration,
-                            probes=probes, prepared=first))
+                            probes=probes, prepared=first, unchanged=unchanged))
         first = None  # The previous task may have written a new status or evidence.
+        board_reads.invalidate()
         tpath = current.task(tid).path
         snap[tpath] = _hash_path(current.root, tpath)
         current = Project(current.root, today=current.today, previous=current)
+    if not rc:
+        for path, expected in shared_cache.evidence.items():
+            _check_evidence(path, expected)
+        if unchanged:
+            print("Evidence unchanged in .chimera/local/work/ · " + " ".join(f"{tid}/finish.json" for tid in unchanged))
     if plan and not rc:
         if complete:
             from . import review

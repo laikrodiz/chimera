@@ -1,8 +1,4 @@
-"""Reuse unchanged reads while rendering one read-only local status board.
-
-Nothing here survives the board, reaches disk or holds a verdict. Only parsed JSON, one file
-listing and its pattern matches are kept. Every other command reads directly.
-"""
+"""Short-lived file selections. Only a read-only status board can also share parsed JSON."""
 from __future__ import annotations
 
 import time
@@ -33,14 +29,16 @@ def _state(path):
 
 
 class BoardReads:
-    def __init__(self, root):
+    def __init__(self, root, *, names_only=False):
         self.root = Path(root).resolve()
-        self._json = {}
+        self._json = None if names_only else {}
         self._files = None
         self._selected = {}
 
     def load(self, path, parse):
         """Return the parsed file. Callers share the value and must not change it."""
+        if self._json is None:
+            return parse(path)
         now, state = time.time_ns(), _state(path)
         known = self._json.get(path)
         if state is not None and known is not None and known[0] == state:
@@ -71,6 +69,14 @@ def active(root=None):
     """The current board's reads, only for its own root when one is given."""
     reads = _active.get()
     return reads if reads is None or root is None or Path(root).resolve() == reads.root else None
+
+
+def invalidate():
+    """A fresh snapshot or a command ends the current read phase."""
+    reads = _active.get()
+    if reads is not None and reads._json is None:
+        reads._files = None
+        reads._selected.clear()
 
 
 @contextmanager

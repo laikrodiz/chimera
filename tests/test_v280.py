@@ -249,7 +249,7 @@ class Collection(unittest.TestCase):
             if key in checks:
                 continue
             checks[key] = dict(command=[sys.executable, "-B", "-c", PROBE, str(self.log), key, peer or "-", action or "pass"],
-                               parallel_safe=safe, covers=["deliverables/guide.md"],
+                               parallel_safe=safe, reusable=False, covers=["deliverables/guide.md"],
                                timeout=0.25 if action == "timeout" else 10,
                                retries=1 if action == "retry" else 0)
         self.change("chimera.yml", checks=checks, always=[key for key, *_ in steps], check_workers=workers)

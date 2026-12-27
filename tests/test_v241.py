@@ -171,7 +171,7 @@ class Verification(unittest.TestCase):
                   " time.sleep(.01)\n"
                   "else:raise AssertionError('no overlap')\n")
         for a,b in (("x","y"), ("y","x")):
-            cfg["checks"][a] = dict(command=[sys.executable, "-c", script, a, b], parallel_safe=True)
+            cfg["checks"][a] = dict(command=[sys.executable, "-c", script, a, b], parallel_safe=True, reusable=False)
         self.change("chimera.yml", checks=cfg["checks"], always=["x", "y", "verify-a"], check_workers=2)
         self.focus()
         self.cli("start", "T-A")

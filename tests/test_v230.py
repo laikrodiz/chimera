@@ -126,7 +126,7 @@ class Lifecycle(unittest.TestCase):
             coverage={"code_requires_command_check": True},
             always=[],
             checks={
-                k: {"command": [sys.executable, "-B", "tests/" + k + ".py"], "covers": [v]}
+                k: {"command": [sys.executable, "-B", "tests/" + k + ".py"], "covers": [v], "reusable": False}
                 for k, v in (
                     ("verify-a", "src/a.py"),
                     ("verify-b", "src/b.py"),
@@ -505,7 +505,7 @@ class Lifecycle(unittest.TestCase):
         self.change(
             "chimera.yml",
             checks={
-                "verify-a": {"command": ["./missing"], "covers": ["src/a.py"]},
+                "verify-a": {"command": ["./missing"], "reusable": False, "covers": ["src/a.py"]},
                 "verify-b": {"command": [sys.executable, "-V"]},
             },
             waivers=[

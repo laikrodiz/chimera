@@ -1406,6 +1406,9 @@ def cmd_init(root, args):
             print(f"Documentation migration: repair {name} and run doctor.")
         for message in documentation.diagnostics(project):
             print("Documentation migration: " + message)
+        if notice := policy.reuse_notice():
+            # Existing auto-updaters forward documentation findings to the Lead.
+            print("Documentation migration: " + notice + " Review chimera.yml before planning.")
         all_changes = _bootstrap_runtime(root, skills_root, upgrade=True, preview=args.dry_run)
         if args.dry_run:
             print("Upgrade preview · " + (", ".join(all_changes) or "already up to date"))

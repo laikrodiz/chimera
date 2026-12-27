@@ -62,7 +62,7 @@ def sample(package, count, chrome):
         cmd = [sys.executable, "-B", "tests/check.py", str(log)]
         if chrome:
             cmd.append(str(chrome))
-        cfg.update(always=["doubled"], checks={"doubled": dict(command=cmd, covers=["src/**"])})
+        cfg.update(always=["doubled"], checks={"doubled": dict(command=cmd, covers=["src/**"], reusable=False)})
         write(root, "chimera.yml", yaml.safe_dump(cfg))
         write(root, "tests/check.py", CHECK)
         for i in range(count):

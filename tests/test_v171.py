@@ -130,7 +130,7 @@ class Efficiency(unittest.TestCase):
             "chimera.yml",
             checks={
                 "no-placeholders": dict(
-                    command=[sys.executable, "-c", "print(chr(97)*300)"], covers=["deliverables/**"]
+                    command=[sys.executable, "-c", "print(chr(97)*300)"], reusable=False, covers=["deliverables/**"]
                 ),
                 "unrelated": dict(command=["unused"], covers=["other/**"]),
             },

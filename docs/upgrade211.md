@@ -11,11 +11,15 @@ For a planned local request, `check` gives early feedback. Use it when the answe
 
 Follow the [project upgrade guide](getting-started.md#upgrade-an-existing-project). Run `init --upgrade --dry-run` with the new installer, inspect the changes, then use `init --upgrade`. Keep your project policy and records. An upgrade can change a running task's checker. Follow the normal restart instructions for an intentional checker change. Old reports remain available as history. They cannot supply a new reusable measurement.
 
-No policy change is necessary for built-in file checks, shared results in a single GitHub gate, or the fix for delivering prerequisites in the same request. Arbitrary project commands continue to run on each invocation unless you can establish the conditions below.
+`doctor` and upgrade previews report local commands without a reuse decision. They do not execute those commands or change the policy. During authorized maintenance the Lead inspects the checks and fills in missing decisions. Existing settings stay in place. If a command is locked by active work, finish that work first. Changing a check definition can invalidate previous evidence.
+
+An older plan can still run an unclassified command. It runs fresh each time. An incremental amendment preserves locked definitions and requires decisions on newly introduced commands. Unrelated commands, built-ins and archived checks do not block planning. GitHub gates still start fresh.
 
 ## Choose a command
 
-Use `reusable: true` only if you can identify all the inputs and identical inputs give a stable result. Specify the policy before planning. Never weaken a frozen check to increase reuse.
+For a new local plan, the Lead must classify each command used by acceptance criteria, sensitivity trials, `always` or `--integration`. The same rule applies to commands in new migration proposals. A missing decision stops the plan or preview before it saves any tasks. It does not start another review.
+
+The Lead reads the command, scripts and dependencies. Use `reusable: true` only if Chimera can track all inputs and identical inputs give a stable result. Use `reusable: false` if anything relevant can change independently or the inputs are uncertain. The engine requires an explicit choice. It cannot prove the choice is correct.
 
 ```yaml
 checks:
@@ -23,6 +27,9 @@ checks:
     command: [python3, -m, unittest, tests.test_totals]
     covers: [src/totals.py]
     reusable: true
+  service:
+    command: [python3, tests/check_service.py]
+    reusable: false
 environment:
   files: [requirements.txt]
   commands:
@@ -31,7 +38,7 @@ environment:
 
 The example assumes a project that has those files and uses PyYAML. Declare the actual tool versions and dependencies of your project. Keep version commands read-only and free of secrets. Use `env` for explicitly allowed variables. Chimera records a digest of the inherited environment for a reusable command. Normal output redaction still applies.
 
-- A reusable command may read visible project files, declared environment inputs and measured build outputs. It must not depend on progress fields, private receipts, unspecified ignored files, remote state, a clock, or an external service. Keep tests that need changing inputs or repeated samples unmarked.
+- A reusable command may read visible project files, declared environment inputs and measured build outputs. It must not depend on progress fields, private receipts, unspecified ignored files, remote state, a clock, or an external service. Use `false` for tests that need repeated samples.
 - `covers` describes what a check proves. It does not list everything that can change the answer. Chimera compares the visible project snapshot for commands, including files outside coverage. An unrelated edit can cost a rerun. Built-ins compare their selected files and link targets.
 - `parallel_safe` only controls scheduling. A command can be safe to run concurrently and still require a fresh execution every time.
 - The staged Engineer copy, installed project, independent witness and GitHub run have distinct responsibilities. They do not inherit one another's passes. Restoration trials still require a clean control and the original defects. Reuse requires the matching complete trial and intact originals.
@@ -59,8 +66,8 @@ Find the verified request with `status TASK-ID --handoff`. Status never executes
 
 ## Inspect repeated work
 
-Each local task keeps its report under `.chimera/local/work/<ID>/finish.json`. Inspect `checks.<name>.execution`. A first execution, changed inputs, changed environment, changed outputs, prior failure, unknown inputs, an undeclared command, and a negative control have different reasons. `shared` identifies another consumer within the run. `unchanged` points to a prior measurement. The recorded attempt time belongs to that execution. A successful retry after a failure does not become a reusable pass.
+Each local task keeps its report under `.chimera/local/work/<ID>/finish.json`. Inspect `checks.<name>.execution`. `reuse_disabled` means the project explicitly selected `false`. `not_declared` means the command has no decision. `shared` identifies another consumer within the run. `unchanged` points to a prior measurement. The recorded attempt time belongs to that execution. A successful retry after a failure does not become a reusable pass.
 
 The first task in ID order keeps one private `runs.json` for the plan. Removing this file costs a rerun. Its checksum detects accidental damage. Local users with write access are trusted. A checksum cannot authenticate their identity or make an incorrect input declaration safe. On POSIX systems, concurrent checks of the same plan wait for a reusable result under a file lock. Different plans and isolated copies do not share that lock.
 
-See the [2.11 validation report](validation211.md) for measurements and limits.
+See the [reuse measurements](validation211.md), [classification trials](validation2111.md) and [scheduling guide](upgrade212.md).

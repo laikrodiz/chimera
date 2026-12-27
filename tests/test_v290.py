@@ -176,7 +176,7 @@ class Adoption(unittest.TestCase):
             ],
             checks={
                 "unit": dict(
-                    command=["python3", "tests/test_main.py"], covers=["src/main.py", "tests/test_main.py"]
+                    command=["python3", "tests/test_main.py"], reusable=False, covers=["src/main.py", "tests/test_main.py"]
                 )
             },
             always=["unit"],
@@ -456,7 +456,7 @@ class Adoption(unittest.TestCase):
         self.assertTrue((self.root / "chimera.yml").exists())
 
     def test_reject_ambiguous_checks_and_duplicate_proposal_fields(self):
-        self.preview(dict(self.proposal(), checks={"unit": dict(command=["true"])}), ok=False)
+        self.preview(dict(self.proposal(), checks={"unit": dict(command=["true"], reusable=False)}), ok=False)
         spec = self.proposal()
         self.spec.write_text('{"unresolved":["unfinished work"],' + json.dumps(spec)[1:])
         self.call("--plan", self.spec, ok=False)

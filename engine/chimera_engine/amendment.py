@@ -7,7 +7,7 @@ from contextlib import ExitStack, nullcontext
 import yaml
 
 from . import local_work as work, parallel_run, planning, review, submission
-from .fingerprint import task_checks
+from .fingerprint import request_checks, task_checks
 from .context import closure
 from .records import FRONT, ChimeraError, Project, digest, is_text, parse, patterns_overlap, replace_field
 
@@ -244,7 +244,7 @@ def _publish(project, tasks, data, old, affected, starts, files):
                         saved[key] = current[key]
                 saved["plan"] = revision
                 preserve(folder / "start.json")
-                work.save(folder / "start.json", saved, first=True)
+                work.save_start(folder / "start.json", saved, first=True)
             preserve(path)
             work.save(path, data, first=True)
         visible = Project(project.root, today=project.today)
@@ -337,6 +337,9 @@ def _apply(project, args, correction, edits):
             planning.check_unstarted(project, tid, old, files)
         else:
             raise ChimeraError(f"{tid}: missing original start")
+    # checked() validated the original definitions. An inherited command can be
+    # locked without a reuse decision on plans from before 2.11.1.
+    locked_checks = request_checks(project.policy, (project.task(tid) for tid in ids), old["integration"])
     changes, additions = set(), []
     changed_lines = numbers.union(range(len(old["request"]) + 1, len(lines) + 1))
     for item in edits:
@@ -410,4 +413,5 @@ def _apply(project, args, correction, edits):
             return
         _publish(project, tasks, data, old, affected, starts, files)
 
-    planning.plan(project, args, "\n".join(lines), retain=old, amendments=history, continuing=ids, publish=publish)
+    planning.plan(project, args, "\n".join(lines), retain=old, amendments=history, continuing=ids,
+                  locked_checks=locked_checks, publish=publish)

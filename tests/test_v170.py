@@ -33,7 +33,7 @@ class Protections(unittest.TestCase):
             self.change(
                 "chimera.yml",
                 coverage={"code_requires_command_check": True},
-                checks={"unit": dict(command=[sys.executable, "-c", "assert True"], covers=["deliverables/**"])},
+                checks={"unit": dict(command=[sys.executable, "-c", "assert True"], reusable=False, covers=["deliverables/**"])},
                 always=["unit"],
             )
             self.change(

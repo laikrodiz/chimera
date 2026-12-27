@@ -31,6 +31,7 @@ environment:
 checks:
   doctor:
     command: [python3, tools/chimera.py, doctor]
+    reusable: false
     covers: ["chimera.yml"]
     timeout: 60
   skill-links:
@@ -38,11 +39,13 @@ checks:
     files: [".agents/skills/chimera/*.md", ".agents/skills/chimera/references/*.md"]
   unit-tests:
     parallel_safe: true
+    reusable: false
     command: [python3, -m, unittest, discover, -s, tests, -t, tests]
     covers: ["engine/**", "tools/**", "evals/**", "tests/test_*.py", "tests/helpers.py", ".agents/skills/chimera/**", "chimera.yml"]
     timeout: 600
   adversarial-tests:
     parallel_safe: true
+    reusable: false
     command: [python3, -m, unittest, discover, -s, tests/adversarial]
     covers: ["engine/**", "tools/**", "integrations/**", "tests/adversarial/**"]
     timeout: 180

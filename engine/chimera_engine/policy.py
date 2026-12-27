@@ -238,6 +238,23 @@ class Policy:
                 raise ChimeraError("chimera.yml: waivers need check, reason, approved_by and expires")
             as_date(w["expires"])
 
+    def reuse_notice(self, names=None):
+        """Missing decisions are safe to run fresh. Require them only when planning new work."""
+        if self.workflow != "local":
+            return
+        selected = self.checks if names is None else names
+        missing = sorted(str(k) for k in selected if (spec := self.checks.get(k))
+                         and "command" in spec and "builtin" not in spec and "reusable" not in spec)
+        if not missing:
+            return
+        shown = ", ".join(missing[:6])
+        if len(missing) > 6:
+            shown += f" (+{len(missing) - 6} more)"
+        noun = "command" if len(missing) == 1 else "commands"
+        return (f"Classify {len(missing)} {noun} ({shown}). Inspect the code and inputs. "
+                "Set reusable: true for deterministic checks with fully tracked inputs. "
+                "Set reusable: false for changing, external or uncertain inputs and side effects.")
+
     # -- authority --------------------------------------------------------------
     def classify(self, path, record_types=()):
         """Authority classes a changed path belongs to, as (class, required role)."""

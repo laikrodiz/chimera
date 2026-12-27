@@ -35,7 +35,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import builtin
+from . import board_reads, builtin
 from .records import ChimeraError, digest
 
 SAFE_ENV = ("PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "USER", "LOGNAME",
@@ -132,6 +132,7 @@ def run_once(root, spec, *, inspect_output=None, cancel=None):
         raise Cancelled()
     if "builtin" in spec:
         return run_builtin(root, spec)
+    board_reads.invalidate()  # Includes environment probes on the coordinator thread.
     start = time.monotonic()
     try:
         proc = subprocess.Popen(spec["command"], cwd=root, env=scrubbed_env(spec.get("env", [])),
@@ -259,6 +260,8 @@ def _terminate_checks():
 
 def _run_group(root, items, workers, durations):
     """Run checks that may overlap. Return results in the order of `items`, or raise and return none."""
+    # Also invalidate for serial subprocesses launched in a worker thread.
+    board_reads.invalidate()
     cancel, waiting, running, done = threading.Event(), _start_order(items, durations), {}, {}
     beat = time.monotonic() + HEARTBEAT_SECONDS
     with _terminate_checks(), ThreadPoolExecutor(max_workers=min(workers, len(items))) as pool:
@@ -335,8 +338,14 @@ def _run_items(root, items, cache, policy, durations=None):
         results = _execute(root, list(todo.values()), policy, parallel, durations)
         for key, result in zip(todo, results):
             item = todo[key]
-            reason = ("negative_control" if item.sensitivity else "builtin" if "builtin" in item.spec
-                      else "first_run" if policy.workflow == "github" else "not_declared")
+            if item.sensitivity:
+                reason = "negative_control"
+            elif "builtin" in item.spec:
+                reason = "builtin"
+            elif policy.workflow == "github" or item.spec.get("reusable") is True:
+                reason = "first_run"
+            else:
+                reason = "reuse_disabled" if item.spec.get("reusable") is False else "not_declared"
             result.execution = {"reason": reason}
             if len(result.attempts) > 1:
                 result.execution["retries"] = "initial_failure"

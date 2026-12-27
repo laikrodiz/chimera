@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="945" viewBox="0 0 592 945" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="scheduling-mobile-title scheduling-mobile-desc">
+<title id="scheduling-mobile-title">Chimera · Two checks can start together</title><desc id="scheduling-mobile-desc">The engine can start checks for TASK-001 and TASK-002 together when they are independent, safe to overlap and have stable inputs. If both pass, run the combined check. A failure defers the combined check until the problem is fixed.</desc>
+<rect width="592" height="945" fill="white"/>
+<rect x="0" y="0" width="592" height="118" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
+<g transform="translate(41 34) scale(0.48)">
+<g transform="translate(0 0)">
+<g transform="rotate(0)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#66E2BD" stroke="#66E2BD" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(-120)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#84BFFE" stroke="#84BFFE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(-240)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#CCB6FF" stroke="#CCB6FF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<circle cx="0" cy="0" r="5.7" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+</g>
+</g>
+<text x="81" y="43" fill="white" font-weight="700" font-size="26" text-anchor="start" letter-spacing="-0.6">Chimera</text>
+<text x="566" y="40" fill="#76E8CC" font-weight="700" font-size="18" text-anchor="end" font-family="Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="1.1">STEP  08</text>
+<text x="26" y="91" fill="white" font-weight="700" font-size="31" text-anchor="start" letter-spacing="-0.7">Two checks can start together</text>
+<text x="296" y="171" fill="#10263B" font-weight="700" font-size="25" text-anchor="middle">Independent tasks</text>
+<rect x="26" y="198" width="260" height="114" rx="12" fill="#EFF6FE" stroke="#9EBFDC" stroke-width="1.8"/>
+<text x="156" y="240" fill="#19558E" font-weight="700" font-size="20" text-anchor="middle" font-family="Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="1">TASK-001</text>
+<text x="156" y="280" fill="#10263B" font-weight="700" font-size="22" text-anchor="middle">Check the first part</text>
+<rect x="306" y="198" width="260" height="114" rx="12" fill="#EFF6FE" stroke="#9EBFDC" stroke-width="1.8"/>
+<text x="436" y="240" fill="#19558E" font-weight="700" font-size="20" text-anchor="middle" font-family="Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="1">TASK-002</text>
+<text x="436" y="280" fill="#10263B" font-weight="700" font-size="22" text-anchor="middle">Check the second part</text>
+<path d="M156.0 318v14q0 12 12 12H424.0q12 0 12-12v-14" fill="none" stroke="#19558E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M296 344L296 368" fill="none" stroke="#19558E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-8 -5.04L0 0L-8 5.04" fill="none" stroke="#19558E" stroke-width="2.67" stroke-linecap="round" stroke-linejoin="round" transform="translate(296 368) rotate(90)"/>
+<rect x="148" y="377" width="296" height="73" rx="12" fill="#10273D" stroke="none" stroke-width="1.5"/>
+<text x="296" y="423" fill="white" font-weight="700" font-size="27" text-anchor="middle">Did both pass?</text>
+<path d="M146 427H66q-12 0-12 12v99q0 10 10 10h34" fill="none" stroke="#006653" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(98 548) rotate(0)"/>
+<text x="77" y="534" fill="#006653" font-weight="700" font-size="21" text-anchor="middle">Yes</text>
+<rect x="110" y="483" width="456" height="130" rx="12" fill="#E4F6F1" stroke="#8CCDBC" stroke-width="1.8"/>
+<text x="132" y="523" fill="#006653" font-weight="700" font-size="25" text-anchor="start" letter-spacing="-0.25">Test the parts together</text>
+<text x="132" y="561" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">Run the combined check before</text>
+<text x="132" y="589" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">confirming the request.</text>
+<path d="M146 401H37q-11 0-11 11v272q0 12 12 12h60" fill="none" stroke="#AC412C" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#AC412C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(98 696) rotate(0)"/>
+<text x="77" y="682" fill="#AC412C" font-weight="700" font-size="21" text-anchor="middle">No</text>
+<rect x="110" y="631" width="456" height="130" rx="12" fill="#FFF1E9" stroke="#EFB39C" stroke-width="1.8"/>
+<text x="132" y="671" fill="#AC412C" font-weight="700" font-size="25" text-anchor="start" letter-spacing="-0.25">Wait for a fix</text>
+<text x="132" y="709" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">Report the failure and defer the combined</text>
+<text x="132" y="737" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">check.</text>
+<path d="M26 798H566" fill="none" stroke="#CDD9E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(29.5 825.5) scale(1.0417)">
+<path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="69" y="846" fill="#10263B" font-weight="700" font-size="23" text-anchor="start">When order matters</text>
+<text x="26" y="883" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">If one task depends on the other or a test reads</text>
+<text x="26" y="911" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">changing inputs, Chimera keeps the task order.</text>
+</svg>

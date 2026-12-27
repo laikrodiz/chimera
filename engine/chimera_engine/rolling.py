@@ -1,7 +1,10 @@
 """One coordinator collects isolated Engineer edits as each task becomes ready."""
 
 import copy
+import functools
+import os
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 
@@ -12,13 +15,41 @@ from .records import ChimeraError, Project, WorkTree, matches_owns, ownership_co
 from .verify import check_staged, verify_task
 
 
+@functools.lru_cache(maxsize=1)
+def _mac_clonefile():
+    import ctypes
+
+    return getattr(ctypes.CDLL(None), "clonefile", None)
+
+
+def _clone(src, target):
+    """Try a private copy-on-write file. Never link an editable copy back to its source."""
+    if sys.platform == "darwin":
+        clonefile = _mac_clonefile()
+        return clonefile is not None and clonefile(os.fsencode(src), os.fsencode(target), 0) == 0
+    if sys.platform.startswith("linux"):
+        import fcntl
+
+        if hasattr(fcntl, "FICLONE"):
+            with src.open("rb") as source, target.open("xb") as dest:
+                try:
+                    fcntl.ioctl(dest, fcntl.FICLONE, source.fileno())
+                except OSError:
+                    target.unlink()
+                    return False
+            shutil.copystat(src, target)
+            return True
+    return False
+
+
 def copy_inputs(root, files, dest):
     for name in files:
         src, target = root / name, dest / name
         if src.is_symlink() or src.resolve() != src or target.resolve() != target:
             raise ChimeraError(f"cannot isolate a linked file: {name}")
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, target)
+        if target.exists() or not _clone(src, target):
+            shutil.copy2(src, target)
 
 
 def worker_files(root):

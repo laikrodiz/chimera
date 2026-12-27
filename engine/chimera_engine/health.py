@@ -36,6 +36,8 @@ def launchers(project):
 
 
 def diagnostics(project, *, check_context=True):
+    if notice := project.policy.reuse_notice():
+        yield notice + " Update chimera.yml during authorized maintenance. Leave locked checks unchanged."
     yield from launchers(project)
     missing = {}
     for key, spec in project.policy.checks.items():

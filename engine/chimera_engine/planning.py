@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from . import VERSION, documentation, local_work as work, review
 from .context import closure, render
-from .fingerprint import requirements, task_checks
+from .fingerprint import request_checks, requirements
 from .records import (
     ChimeraError,
     digest,
@@ -41,11 +41,7 @@ def scope(project, task, files):
 
 
 def check_signature(project, tasks, integration):
-    names = set(project.policy.always)
-    if integration:
-        names.add(integration)
-    for task in tasks:
-        names.update(task_checks(task))
+    names = request_checks(project.policy, tasks, integration)
     return digest(
         [
             project.policy.always,
@@ -154,7 +150,7 @@ def finish_order(project, ids):
         yield tid
 
 
-def plan(project, args, request, *, amendments=None, retain=None, publish=None, continuing=()):
+def plan(project, args, request, *, amendments=None, retain=None, publish=None, continuing=(), locked_checks=()):
     if project.policy.workflow != "local":
         raise ChimeraError("plan is local only. Use the protected GitHub readiness gate.")
     routes = list(dict.fromkeys([args.route, *args.also]))
@@ -181,6 +177,9 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
         raise ChimeraError("\n".join(errors))
     if (len(tasks) > 1 or args.integration is not None) and args.integration not in project.policy.checks:
         errors.append("supply --integration CHECK for combined behavior")
+    names = request_checks(project.policy, tasks, args.integration)
+    if notice := project.policy.reuse_notice(names.difference(locked_checks)):
+        errors.append(notice + " Update chimera.yml before planning.")
     explicit = set(routes)
     task_risks = {}
     for task in tasks:

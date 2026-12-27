@@ -211,7 +211,7 @@ class Gates(unittest.TestCase):
         self.change(
             "chimera.yml",
             coverage={"code_requires_command_check": True},
-            checks={"reg": dict(command=[sys.executable, "tests/check.py"], covers=["src/**", "tests/**"])},
+            checks={"reg": dict(command=[sys.executable, "tests/check.py"], reusable=False, covers=["src/**", "tests/**"])},
             always=["reg"],
         )
         self.change(

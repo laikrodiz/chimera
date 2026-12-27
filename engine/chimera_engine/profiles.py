@@ -13,6 +13,7 @@ KINDS = {
         "checks": """  # Replace with your real test command; add it to `always` once it exists.
   # unit-tests:
   #   command: [python3, -m, unittest, discover, -s, tests]
+  #   reusable: false           # local commands need true for stable, tracked inputs or false otherwise
   #   covers: ["src/example.py"]  # list only the actual files this command tests
   #   env: []                   # optional: extra environment variable names to pass through
   #   timeout: 600

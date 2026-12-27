@@ -12,24 +12,24 @@ These commands work on macOS and Linux. Run them in the same terminal so the pac
 
 ### Prepare the package
 
-Download the [full package](https://github.com/laikrodiz/chimera/releases/download/v2.11.0/chimera-2.11.0.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.11.0/SHA256SUMS) into the same folder. The package includes the checker, the main skill and two manual commands, `/chimera-migrate` and `/chimera-clean`. Open that folder in your terminal and check the download.
+Download the [full package](https://github.com/laikrodiz/chimera/releases/download/v2.12.0/chimera-2.12.0.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.12.0/SHA256SUMS) into the same folder. The package includes the checker, the main skill and two manual commands, `/chimera-migrate` and `/chimera-clean`. Open that folder in your terminal and check the download.
 
 ```sh
 shasum -a 256 --ignore-missing -c SHA256SUMS
 ```
 
-The checksum list includes both release downloads. The command skips files you did not download. Continue only if it reports `chimera-2.11.0.zip: OK`. Extract the package and install its Python dependency.
+The checksum list includes both release downloads. The command skips files you did not download. Continue only if it reports `chimera-2.12.0.zip: OK`. Extract the package and install its Python dependency.
 
 ```sh
-python3 -m zipfile -e chimera-2.11.0.zip chimera-2.11.0
-PACKAGE="$PWD/chimera-2.11.0/chimera"
-python3 -m venv chimera-2.11.0/.venv
-. chimera-2.11.0/.venv/bin/activate
+python3 -m zipfile -e chimera-2.12.0.zip chimera-2.12.0
+PACKAGE="$PWD/chimera-2.12.0/chimera"
+python3 -m venv chimera-2.12.0/.venv
+. chimera-2.12.0/.venv/bin/activate
 python3 -m pip install -r "$PACKAGE/requirements.txt"
 python3 "$PACKAGE/tools/chimera.py" --version
 ```
 
-Check that the version is `2.11.0`. Keep this Python environment active when you run your agent.
+Check that the version is `2.12.0`. Keep this Python environment active when you run your agent.
 
 Install the shared skills under `~/.agents/skills/`.
 
@@ -42,7 +42,7 @@ Start a new agent session so it can discover the skills. A fresh shared installa
 <details>
 <summary>Using an agent that imports a skill ZIP directly</summary>
 
-If your agent can import a skill folder from a ZIP, use [chimera-2.11.0-skill.zip](https://github.com/laikrodiz/chimera/releases/download/v2.11.0/chimera-2.11.0-skill.zip). Verify the download with the same checksum command. Look for `chimera-2.11.0-skill.zip: OK`. This archive contains the `chimera/` skill folder and its checker. Your agent still needs Python and the dependency listed in `scripts/requirements.txt`.
+If your agent can import a skill folder from a ZIP, use [chimera-2.12.0-skill.zip](https://github.com/laikrodiz/chimera/releases/download/v2.12.0/chimera-2.12.0-skill.zip). Verify the download with the same checksum command. Look for `chimera-2.12.0-skill.zip: OK`. This archive contains the `chimera/` skill folder and its checker. Your agent still needs Python and the dependency listed in `scripts/requirements.txt`.
 
 The skill ZIP omits the migration and cleanup helpers. Use the full package for both commands and for the terminal installation in this guide.
 
@@ -77,7 +77,9 @@ For a new software project, `doctor` reports that no checks are configured. The 
 2. Ask it to find the existing checks and connect them in `chimera.yml`. Review the commands before you run them. Local checks have your access to files and the network.
 3. Confirm that each command runs real tests and that `covers` matches the files it tests. List project-wide checks under `always`. Run `python3 .chimera/chimera.py doctor` again to check the configuration.
 
-Chimera can reuse passing results for built-in file checks. For a local test command, [enable reuse](upgrade211.md#choose-a-command) only when you can identify every input and the same inputs always give the same answer. Leave live checks unmarked.
+The Lead [classifies each command](upgrade211.md#choose-a-command) in a new local plan. If a check depends on live data, the clock or any uncertain input, it must run again. A separate setting controls whether checks can safely run together. The engine can also reuse results from built-in file checks.
+
+During an upgrade or a `doctor` check, Chimera lists commands that still need a decision. A read-only check leaves your settings unchanged. The agent can fill in missing decisions when it has permission to configure checks.
 
 Describe the result you want and any rules the agent must preserve. For a request with several tasks, [follow the task IDs in chat](../README.md#what-you-see-in-chat). The final reply explains what passed, what remains open and what you can try.
 
@@ -85,9 +87,9 @@ Describe the result you want and any rules the agent must preserve. For a reques
 
 If the project already uses Chimera, check its version with `python3 .chimera/chimera.py --version`. Installing the shared skills leaves this project copy in place. If automatic updates are enabled, Chimera can upgrade it before new recorded work. Use the steps below to upgrade now.
 
-Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. We tested direct upgrades from 2.6.0, 2.8.0, 2.8.1, 2.9.0, 2.9.1 and 2.10.1. For a 1.x installation, read the [migration notes](upgrade20.md) first.
+Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. We tested direct upgrades from 2.6.0, 2.8.0, 2.8.1, 2.9.0, 2.9.1, 2.10.1, 2.11.0 and 2.11.1. For a 1.x installation, read the [migration notes](upgrade20.md) first.
 
-If you marked tests `parallel_safe: true`, confirm that they can run together in a temporary project copy. Chimera 2.8 also uses that setting [before it brings back an Engineer’s work](upgrade28.md#collect-completed-work).
+If you marked tests `parallel_safe: true`, confirm that they can run together in a temporary project copy. Chimera can now run eligible local checks together [across independent tasks](upgrade212.md#which-checks-can-run-together). Chimera also uses this setting [before it brings back an Engineer’s work](upgrade28.md#collect-completed-work).
 
 [Prepare the new package](#prepare-the-package). In the same terminal, go to the folder that contains your project's `chimera.yml`. Preview the upgrade.
 
@@ -107,11 +109,14 @@ Start a new agent session to load the updated instructions. Keep the project run
 
 ## Manage temporary files
 
+For large plans, several tasks can share a [starting file inventory](upgrade212.md#what-changes-on-disk). Keep the inventory with the task records.
+
 After the whole request passes verification, Chimera can remove eligible Engineer copies and managed temporary files. To review older copies, enter `/chimera-clean` yourself. Review the paths and recovery files before you confirm. Ordinary output folders and Git worktrees stay in place. See [storage, preview protection and recovery](upgrade210.md).
 
 ## Further reading
 
-- [Reusing checks and builds](upgrade211.md) · [Verification trials and limits](validation211.md)
+- [Local scheduling and storage](upgrade212.md) · [Verification trials and limits](validation212.md)
+- [Reusing checks and builds](upgrade211.md) · [How agents classify commands](validation2111.md)
 - [Git visibility and migration tests](validation2101.md) · [Storage tests](validation210.md)
 - [Preparing parallel work in 2.8](upgrade28.md) · [Compact guidance and independent reviews](upgrade27.md)
 - [Project settings and commands](../.agents/skills/chimera/references/cli.md) · [Independent reviews](../.agents/skills/chimera/references/cli.md#review-selection)

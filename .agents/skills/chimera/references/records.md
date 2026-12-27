@@ -29,12 +29,15 @@ Each criterion needs id, source, expect, method and [local mapping](cli.md#submi
 
 ```yaml
 checks:
-  unit: {command: [python3, -m, unittest, tests.test_total], covers: [src/total.py], reusable: true, timeout: 600, retries: 2}
+  unit: {command: [python3, -m, unittest, tests.test_total], covers: [src/total.py], reusable: true, parallel_safe: true, timeout: 600, retries: 2}
+  service: {command: [python3, tests/check_service.py], reusable: false}
   guide: {builtin: sections, files: [guide.md], require: [Refunds]}
   bad: {against: guide, files: [checks/missing.md]}
 ```
 
-Use `reusable: true` only for deterministic local commands on visible files and declared environment inputs. Exclude live services, clocks, random trials, ignored inputs, task status and other side effects. Leave uncertain checks unmarked. `covers` describes coverage only. For a reproducible build, list exact generated files under `outputs` and run that serial check first. Have subsequent checks read the same files without rebuilding or modifying them.
+Classify each local command from its code and dependencies. Set `reusable: true` for repeatable checks on visible files and declared environment inputs. Set `reusable: false` for live services, clocks, uncontrolled randomness, ignored inputs, task status, side effects or uncertainty. Inspect wrappers and fixtures. Names, `covers` and `parallel_safe` cannot establish repeatability. Set `parallel_safe: true` on new independent commands after checking shared writes, ports, devices and worker limits. Keep shared resources and timing trials serial. Omit both flags on built-ins. Sensitivity trials run separately.
+
+For a reproducible build, list every generated file under `outputs` and run that reusable serial check first. Consumers read the measured files without rebuilding or modifying them.
 
 Other builtins include exists (min_bytes), phrases (require, forbid), links, words (min, max), table (columns, nonempty, min_rows). A phrase check ignores spacing and case. A heading or matching phrase cannot prove meaning. allow_none can pass without a file. Sensitivity samples must fail. Use a glob in `covers` only if the check tests every matching file. With coverage.code_requires_command_check use passing command coverage for changed files. Manual evidence cannot substitute. Store trial evidence under evidence/. Set coverage.component_paths to require mappings.
 

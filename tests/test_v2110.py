@@ -119,7 +119,7 @@ class Executions(unittest.TestCase):
         self.cli("check", "T-A")
         self.cli("finish", "T-A")
         self.assertEqual(self.calls(), 2)
-        self.assertEqual(self.check()["execution"]["reason"], "not_declared")
+        self.assertEqual(self.check()["execution"]["reason"], "reuse_disabled")
 
     def test_identical_reusable_aliases_share_execution_but_keep_names(self):
         other = dict(command=[sys.executable, "-B", "tests/verify-a.py"], covers=["src/**"], reusable=True)
@@ -276,6 +276,7 @@ class Executions(unittest.TestCase):
             outputs=["dist/demo.txt"],
             also={
                 "rewrite": dict(
+                    reusable=False,
                     command=[
                         sys.executable,
                         "-c",

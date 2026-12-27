@@ -27,7 +27,7 @@ class Regression(unittest.TestCase):
     def setup_files(self, scripts, checks, criteria, *, review=False, retries=0, start=True):
         self.change("chimera.yml", coverage={"code_requires_command_check": True},
                     checks={k: dict(command=[sys.executable, f"tests/{k}.py"], covers=v,
-                                    retries=retries) for k, v in checks.items()}, always=list(checks))
+                                    retries=retries, reusable=False) for k, v in checks.items()}, always=list(checks))
         self.change("knowledge/T-A.md", owns=["src/**", "out/**", "tests/**"],
                     acceptance=[dict(id=f"AC-{i}", method="automated", source=["F-A"],
                                      expect=f"Check {key}", check=key, lines=[1], proves=proof)

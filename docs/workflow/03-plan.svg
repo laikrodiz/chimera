@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1398" viewBox="0 0 1200 1398" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c03plansvg-title c03plansvg-desc">
-<title id="c03plansvg-title">Chimera · Review and lock the plan</title><desc id="c03plansvg-desc">Check the review policy first. If review is required, 05 must pass before 06. A rejected plan returns to 04. Step 05. Review the plan. If required, a fresh Verifier asks whether the proposed checks could accept a wrong result. Can each task pass with only its prerequisites? Step 06. Lock the baseline. Save the requirements, sources, ownership, original files, tests and checks. Later verification compares the work with this baseline.</desc>
-<rect width="1200" height="1398" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1439" viewBox="0 0 1200 1439" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c03plansvg-title c03plansvg-desc">
+<title id="c03plansvg-title">Chimera · Review and lock the plan</title><desc id="c03plansvg-desc">Check the review policy first. If review is required, 05 must pass before 06. A rejected plan returns to 04. Step 05. Review the plan. If required, a fresh Verifier asks whether the proposed checks could accept a wrong result. Can each task pass with only its prerequisites? Step 06. Save the starting state. Chimera records the requirements, sources, ownership, tests and file versions for each task. This is the baseline for later checks.</desc>
+<rect width="1200" height="1439" fill="white"/>
 <rect x="0" y="0" width="1200" height="126" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(53 37) scale(0.55)">
 <g transform="translate(0 0)">
@@ -60,10 +60,10 @@
 <g transform="translate(483 21) scale(1.1667)">
 <path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3" fill="none" stroke="#056659" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Lock the baseline</text>
-<text x="22" y="126" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Save the requirements, sources, ownership,</text>
-<text x="22" y="153" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">original files, tests and checks. Later verification</text>
-<text x="22" y="180" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">compares the work with this baseline.</text>
+<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Save the starting state</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Chimera records the requirements, sources,</text>
+<text x="22" y="153" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">ownership, tests and file versions for each task.</text>
+<text x="22" y="180" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">This is the baseline for later checks.</text>
 </g>
 <path d="M579 354.5L619 354.5" fill="none" stroke="#335D7E" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-10 -6.3L0 0L-10 6.3" fill="none" stroke="#335D7E" stroke-width="3.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(619 354.5) rotate(0)"/>
@@ -85,32 +85,32 @@
 <text x="407" y="91" fill="#10263B" font-weight="700" font-size="17.7" text-anchor="middle">No</text>
 <text x="407" y="116" fill="#6940A9" font-weight="700" font-size="18" text-anchor="middle">Skip 05 and 09</text>
 </g>
-<circle cx="4.5" cy="208.28" r="3.8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
-<text x="21" y="215.66" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Automatic by default.</text>
-<text x="235.5" y="215.66" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Product plans, multiple tasks,</text>
-<text x="21" y="242.16" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">rigorous or critical work, security, migration, privacy,</text>
-<text x="21" y="268.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">secrets, dependencies, incidents and releases trigger</text>
-<text x="21" y="295.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">both reviews.</text>
-<circle cx="4.5" cy="328.27" r="3.8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
-<text x="21" y="335.65" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Project settings.</text>
-<text x="186.75" y="335.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">On requires both. Off disables</text>
-<text x="21" y="362.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">automatic selection. An explicit review request can still</text>
-<text x="21" y="388.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">require both.</text>
-<circle cx="4.5" cy="421.77" r="3.8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
-<text x="21" y="429.15" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Independent sessions.</text>
-<text x="248.5" y="429.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">A Verifier is a separate agent.</text>
-<text x="21" y="455.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Use a fresh session for each review. The Lead cannot</text>
-<text x="21" y="482.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">self-approve. A missing review keeps the request</text>
-<text x="21" y="508.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">open.</text>
-<circle cx="4.5" cy="541.77" r="3.8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
-<text x="21" y="549.15" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Review effort.</text>
-<text x="161.5" y="549.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Choose the model and reasoning effort</text>
-<text x="21" y="575.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">for the risk, within the owner’s limits and host</text>
-<text x="21" y="602.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">capabilities. Escalate unresolved doubts.</text>
-<rect x="0" y="624" width="536" height="75" rx="9" fill="#EDF3F7" stroke="none" stroke-width="1.5"/>
-<rect x="0" y="625" width="4" height="73" rx="2" fill="#6940A9" stroke="none" stroke-width="1.5"/>
-<text x="17" y="654" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">No review required? Bypass 05 and 09. The ordinary</text>
-<text x="17" y="679" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">checks and final verification still apply.</text>
+<circle cx="4.5" cy="216.38" r="3.8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="21" y="223.75" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Automatic by default.</text>
+<text x="235.5" y="223.75" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Product plans, multiple tasks,</text>
+<text x="21" y="250.25" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">rigorous or critical work, security, migration, privacy,</text>
+<text x="21" y="276.75" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">secrets, dependencies, incidents and releases trigger</text>
+<text x="21" y="303.25" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">both reviews.</text>
+<circle cx="4.5" cy="344.48" r="3.8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="21" y="351.86" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Project settings.</text>
+<text x="186.75" y="351.86" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">On requires both. Off disables</text>
+<text x="21" y="378.36" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">automatic selection. An explicit review request can still</text>
+<text x="21" y="404.86" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">require both.</text>
+<circle cx="4.5" cy="446.08" r="3.8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="21" y="453.46" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Independent sessions.</text>
+<text x="248.5" y="453.46" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">A Verifier is a separate agent.</text>
+<text x="21" y="479.96" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Use a fresh session for each review. The Lead cannot</text>
+<text x="21" y="506.46" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">self-approve. A missing review keeps the request</text>
+<text x="21" y="532.96" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">open.</text>
+<circle cx="4.5" cy="574.18" r="3.8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="21" y="581.56" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Review effort.</text>
+<text x="161.5" y="581.56" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Choose the model and reasoning effort</text>
+<text x="21" y="608.06" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">for the risk, within the owner’s limits and host</text>
+<text x="21" y="634.56" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">capabilities. Escalate unresolved doubts.</text>
+<rect x="0" y="664.5" width="536" height="75" rx="9" fill="#EDF3F7" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="665.5" width="4" height="73" rx="2" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="17" y="694.5" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">No review required? Bypass 05 and 09. The ordinary</text>
+<text x="17" y="719.5" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">checks and final verification still apply.</text>
 </g>
 <g transform="translate(626 508)">
 <text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">Changes and interruptions</text>
@@ -126,54 +126,58 @@
 <text x="407" y="91" fill="#10263B" font-weight="700" font-size="17.7" text-anchor="middle">Only the implementation</text>
 <text x="407" y="116" fill="#AC412C" font-weight="700" font-size="18" text-anchor="middle">Repair at 07</text>
 </g>
-<circle cx="4.5" cy="213.58" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="220.96" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Amend a requirement.</text>
-<text x="243.75" y="220.96" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Preview the impact on tasks,</text>
-<text x="21" y="247.46" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">shared files, tests and rules. Pause affected work.</text>
-<text x="21" y="273.96" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Keep unrelated work moving.</text>
-<circle cx="4.5" cy="312.38" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="319.75" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Preserve the agreement.</text>
-<text x="266" y="319.75" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Record the correction and</text>
-<text x="21" y="346.25" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">retain earlier versions. Recheck affected work and</text>
-<text x="21" y="372.75" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">obtain fresh approvals when required.</text>
-<circle cx="4.5" cy="411.18" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="418.56" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Keep records current.</text>
-<text x="240.5" y="418.56" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Update affected documentation</text>
-<text x="21" y="445.06" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">or explain why each record still applies. Reassess new</text>
-<text x="21" y="471.56" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">rules. Preserve limits, dates, owners and exceptions.</text>
-<circle cx="4.5" cy="509.98" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="21" y="517.36" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Resume from saved state.</text>
-<text x="281.75" y="517.36" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Read task status, plan and</text>
-<text x="21" y="543.86" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">evidence in .chimera/local/ before resuming. Check</text>
-<text x="21" y="570.36" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">current authority. The engine rejects illegal task</text>
-<text x="21" y="596.86" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">transitions.</text>
-<rect x="0" y="624" width="536" height="75" rx="9" fill="#EDF3F7" stroke="none" stroke-width="1.5"/>
-<rect x="0" y="625" width="4" height="73" rx="2" fill="#056659" stroke="none" stroke-width="1.5"/>
-<text x="17" y="654" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">Changed scope goes back to 03. A defect under the</text>
-<text x="17" y="679" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">same requirements goes to 07.</text>
+<circle cx="4.5" cy="208.28" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="21" y="215.66" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Share common records.</text>
+<text x="262.25" y="215.66" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">In large projects, tasks can</text>
+<text x="21" y="242.16" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">share a file inventory. Each keeps its exact starting</text>
+<text x="21" y="268.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">state, even if another task has already started.</text>
+<circle cx="4.5" cy="301.77" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="21" y="309.15" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Amend a requirement.</text>
+<text x="243.75" y="309.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Preview the impact on tasks,</text>
+<text x="21" y="335.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">shared files, tests and rules. Pause affected work.</text>
+<text x="21" y="362.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Keep unrelated work moving.</text>
+<circle cx="4.5" cy="395.27" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="21" y="402.65" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Preserve the agreement.</text>
+<text x="266" y="402.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Keep the earlier version and</text>
+<text x="21" y="429.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">the correction. Recheck affected work and obtain fresh</text>
+<text x="21" y="455.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">approvals when required.</text>
+<circle cx="4.5" cy="488.77" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="21" y="496.15" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Keep records current.</text>
+<text x="240.5" y="496.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Update affected documentation</text>
+<text x="21" y="522.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">or explain why it still applies. Preserve limits, dates,</text>
+<text x="21" y="549.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">owners and exceptions.</text>
+<circle cx="4.5" cy="582.27" r="3.8" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="21" y="589.65" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Resume from saved work.</text>
+<text x="281.75" y="589.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Read the plan, status and</text>
+<text x="21" y="616.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">evidence in .chimera/local/. Confirm current authority.</text>
+<text x="21" y="642.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">The engine rejects invalid status changes.</text>
+<rect x="0" y="664.5" width="536" height="75" rx="9" fill="#EDF3F7" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="665.5" width="4" height="73" rx="2" fill="#056659" stroke="none" stroke-width="1.5"/>
+<text x="17" y="694.5" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">Changed scope goes back to 03. A defect under the</text>
+<text x="17" y="719.5" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">same requirements goes to 07.</text>
 </g>
-<path d="M600 511V1207.0" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="38" y="1255" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
-<path d="M251 1249.0H1162" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="38" y="1273" width="364" height="93" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
-<text x="58" y="1307" fill="#22394D" font-weight="400" font-size="18.5" text-anchor="start">Baseline saved and tasks ready</text>
-<path d="M58 1336L82 1336" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(82 1336) rotate(0)"/>
-<rect x="95" y="1321" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
-<text x="115" y="1341.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">07</text>
-<text x="145" y="1343" fill="#006653" font-weight="700" font-size="20.3" text-anchor="start">Start the work</text>
-<rect x="418" y="1273" width="364" height="93" rx="12" fill="#F3EDFF" stroke="none" stroke-width="1.5"/>
-<text x="438" y="1307" fill="#22394D" font-weight="400" font-size="18.5" text-anchor="start">Review is unnecessary</text>
-<path d="M438 1336L462 1336" fill="none" stroke="#6940A9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#6940A9" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(462 1336) rotate(0)"/>
-<rect x="475" y="1321" width="40" height="29" rx="6" fill="#6940A9" stroke="none" stroke-width="1.5"/>
-<text x="495" y="1341.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">06</text>
-<text x="525" y="1343" fill="#6940A9" font-weight="700" font-size="20.3" text-anchor="start">Lock the baseline</text>
-<rect x="798" y="1273" width="364" height="93" rx="12" fill="#FFF1E9" stroke="none" stroke-width="1.5"/>
-<text x="818" y="1307" fill="#22394D" font-weight="400" font-size="18.5" text-anchor="start">Plan rejected</text>
-<path d="M840 1336L818 1336" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#AC412C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(818 1336) rotate(180)"/>
-<rect x="855" y="1321" width="40" height="29" rx="6" fill="#AC412C" stroke="none" stroke-width="1.5"/>
-<text x="875" y="1341.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">04</text>
-<text x="905" y="1343" fill="#AC412C" font-weight="700" font-size="20.3" text-anchor="start">Revise the plan</text>
+<path d="M600 511V1247.5" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38" y="1295.5" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
+<path d="M251 1289.5H1162" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="38" y="1313.5" width="364" height="93" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
+<text x="58" y="1347.5" fill="#22394D" font-weight="400" font-size="18.5" text-anchor="start">Baseline saved and tasks ready</text>
+<path d="M58 1376.5L82 1376.5" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(82 1376.5) rotate(0)"/>
+<rect x="95" y="1361.5" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
+<text x="115" y="1382.21" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">07</text>
+<text x="145" y="1383.5" fill="#006653" font-weight="700" font-size="20.3" text-anchor="start">Start the work</text>
+<rect x="418" y="1313.5" width="364" height="93" rx="12" fill="#F3EDFF" stroke="none" stroke-width="1.5"/>
+<text x="438" y="1347.5" fill="#22394D" font-weight="400" font-size="18.5" text-anchor="start">Review is unnecessary</text>
+<path d="M438 1376.5L462 1376.5" fill="none" stroke="#6940A9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#6940A9" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(462 1376.5) rotate(0)"/>
+<rect x="475" y="1361.5" width="40" height="29" rx="6" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="495" y="1382.21" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">06</text>
+<text x="525" y="1383.5" fill="#6940A9" font-weight="700" font-size="20.3" text-anchor="start">Save the starting state</text>
+<rect x="798" y="1313.5" width="364" height="93" rx="12" fill="#FFF1E9" stroke="none" stroke-width="1.5"/>
+<text x="818" y="1347.5" fill="#22394D" font-weight="400" font-size="18.5" text-anchor="start">Plan rejected</text>
+<path d="M840 1376.5L818 1376.5" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#AC412C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(818 1376.5) rotate(180)"/>
+<rect x="855" y="1361.5" width="40" height="29" rx="6" fill="#AC412C" stroke="none" stroke-width="1.5"/>
+<text x="875" y="1382.21" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">04</text>
+<text x="905" y="1383.5" fill="#AC412C" font-weight="700" font-size="20.3" text-anchor="start">Revise the plan</text>
 </svg>

@@ -44,4 +44,4 @@ All 60 routing comparisons matched. Installation and upgrade checks covered five
 
 ## Limits
 
-Chimera cannot infer every input of arbitrary code. An incorrect declaration can hide an undeclared external dependency. Leave uncertain checks unmarked. Local evidence assumes a trusted project and users. Concurrent sharing was exercised on macOS. No live GitHub gate, remote deployment, cross-machine cache or production performance claim is part of these trials.
+Chimera cannot infer every input of arbitrary code. An incorrect declaration can hide an undeclared external dependency. In 2.11.0, omitting the field kept uncertain checks fresh. In [2.11.1](validation2111.md), use `reusable: false`. Local evidence assumes a trusted project and users. Concurrent sharing was exercised on macOS. No live GitHub gate, remote deployment, cross-machine cache or production performance claim is part of these trials.

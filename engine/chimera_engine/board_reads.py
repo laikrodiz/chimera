@@ -34,6 +34,9 @@ class BoardReads:
         self._json = None if names_only else {}
         self._files = None
         self._selected = {}
+        # Immutable, content-addressed baselines are shared within a stable phase.
+        # Ordinary evidence remains uncached for writers.
+        self.inventories = {}
 
     def load(self, path, parse):
         """Return the parsed file. Callers share the value and must not change it."""
@@ -69,6 +72,12 @@ def active(root=None):
     """The current board's reads, only for its own root when one is given."""
     reads = _active.get()
     return reads if reads is None or root is None or Path(root).resolve() == reads.root else None
+
+
+def recheck_inventories():
+    reads = _active.get()
+    if reads:
+        reads.inventories.clear()
 
 
 def invalidate():

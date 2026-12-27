@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import heapq
 import json
 import os
 import re
@@ -39,13 +40,15 @@ def workspace(root, files):
 
 def collected(root, base, changes):
     marker = root.with_name("workspace.json")
-    if marker.is_file():
-        try:
-            entry = workspace(root, base)
-            if read(marker) == entry:
-                work.save(marker, dict(entry, collected=changes))
-        except ERRORS as exc:
-            print(f"Worker kept: {exc}", file=sys.stderr)
+    if not os.path.lexists(marker):
+        return False  # Older copies have no registration and cannot be auto-retired.
+    entry = workspace(root, base)
+    receipt = dict(entry, collected=changes)
+    previous = read(marker)
+    if previous != receipt:
+        require(previous == entry, "worker registration changed during collection")
+        work.save(marker, receipt)
+    return read(marker) == receipt
 
 
 def completed(project, folder):
@@ -64,20 +67,28 @@ def completed(project, folder):
     return report
 
 
-def safe_copy(project, folder, current):
+def safe_copy(project, folder, current, *, removing=False):
     """Retire only a registered copy whose exact edits were collected and verified."""
+    require(not os.path.lexists(folder / "collecting.json"), "interrupted collection pending")
     root = folder / "engineer"
     base = read(folder / "wave.json")
     data = dict(read(folder / "workspace.json"))
     changes = data.pop("collected", None)
-    require(data == workspace(root, base) and changes, "no matching collection receipt")
+    if removing:
+        # The recorded scratch directory may already have been removed.
+        require(data.get("owner") == identity(root) and data.get("wave") == digest(base) and changes,
+                "collection changed during removal")
+    else:
+        require(data == workspace(root, base) and changes, "no matching collection receipt")
     verified = completed(project, folder).get("verified_files", {})
     expected = {**base, **changes}
     tree = Snapshot.read(root, expected)
-    require(all(tree.files.get(k) == v for k, v in expected.items()), "worker changed since collection")
+    if not removing:
+        for name, value in expected.items():
+            require(tree.files.get(name) == value, f"worker changed since collection: {name!r}")
     require(
         all(
-            verified.get(k) == current.get(k) == h
+            verified.get(k) == h and (current is None or current.get(k) == h)
             and install.target(project.root, k).is_file()
             and work._hash_path(project.root, k) == h
             for k, h in changes.items()
@@ -85,13 +96,9 @@ def safe_copy(project, folder, current):
         "collected edits differ from verified files",
     )
     parents = {str(parent) + "/" for key in expected for parent in Path(key).parents}
-    require(
-        all(
-            n in parents or n == ".chimera/local/" or n.startswith(".chimera/local/scratch/")
-            for n in tree.directories()
-        ),
-        "additional worker directory",
-    )
+    for name in tree.directories():
+        require(name in parents or name == ".chimera/local/" or name.startswith(".chimera/local/scratch/"),
+                f"additional worker directory: {name!r}")
     return tree
 
 
@@ -174,6 +181,17 @@ def scratch(project, args):
         slot = scratch_slot(project, args.task)
     root = slot / "files"
     marker = slot / "owner.json"
+    pending = ticket(project, root)
+    if not os.path.lexists(slot):
+        # A person may already have removed the entire slot. Only forget our own valid marker.
+        for stale in (pending, pending.with_suffix(".held")):
+            if stale.is_file():
+                read_ticket(project, stale)
+                stale.unlink()
+    if slot.is_dir() and pending.is_file():
+        retire(project, [root])
+    require(not os.path.lexists(pending) and not os.path.lexists(pending.with_suffix(".held")),
+            "cleanup pending. Stop live use and inspect the retained files before reuse")
     if args.released is not None:
         data = scratch_owner(slot)
         if "sequence" not in data:
@@ -188,7 +206,7 @@ def scratch(project, args):
             release_copy(slot)
         print(f"Sealed {label}")
         old = expired(project)
-        retire(project, [(p / "files", lambda p=p: release_copy(p)) for p in old])
+        retire(project, [p / "files" for p in old])
         return
     start = task_start(project, args.task)
     if not slot.exists():
@@ -247,43 +265,173 @@ def protected(project, paths):
     return reasons
 
 
-def retire(project, entries):
-    """Automatic maintenance never changes the verification result."""
-    if not entries:
-        return
+def ticket(project, path):
+    return install.target(local(project), "retire/" + digest(path.relative_to(project.root).as_posix()) + ".json")
+
+
+def read_ticket(project, marker):
+    require(marker.lstat().st_nlink == 1, "linked retirement record")
+    data = dict(read(marker))
+    require(data.pop("seal", None) == digest(data), "damaged retirement record")
+    rel = Path(data["path"])
+    require(not rel.is_absolute() and ".." not in rel.parts, "invalid retirement path")
+    path = install.target(local(project), rel.as_posix())
+    require(marker.with_suffix(".json") == ticket(project, path), "misplaced retirement record")
+    return data
+
+
+def postpone(marker, *, disputed=False):
+    """Rotate a busy copy. Keep disputed operations for inspection without retrying them."""
     try:
-        busy = protected(project, [p for p, _ in entries])
+        if marker.is_file() and marker.resolve() == marker and marker.lstat().st_nlink == 1:
+            held = marker.with_suffix(".held")
+            if disputed and not os.path.lexists(held):
+                marker.rename(held)
+            else:
+                os.utime(marker, follow_symlinks=False)
+    except OSError:
+        pass
+
+
+def pending(project):
+    """Only these outstanding operations are visited. A retained task history can be arbitrarily large."""
+    directory = install.target(local(project), "retire")
+    if directory.is_dir():
+        for marker in heapq.nsmallest(8, directory.glob("*.json"), key=lambda p: p.lstat().st_mtime_ns):
+            try:
+                path = local(project) / read_ticket(project, marker)["path"]
+                try:
+                    path.parent.lstat()
+                except FileNotFoundError:
+                    marker.unlink()
+                    continue
+                yield path
+            except ERRORS as exc:
+                postpone(marker, disputed=True)
+                print(f"Storage kept: {marker} ({exc})", file=sys.stderr)
+
+
+def removal(project, path, current, hold):
+    """A marker authorizes retrying the same operation, never deleting an arbitrary path."""
+    root, slot = local(project), path.parent
+    rel = path.relative_to(root).as_posix()
+    marker = ticket(project, path)
+    require(not os.path.lexists(marker.with_suffix(".held")), "interrupted cleanup needs review")
+    prior = read_ticket(project, marker) if marker.exists() else {}
+    removing = "members" in prior
+    worker = path.name == "engineer" and slot.parent == root / "work" and ID_RE.fullmatch(slot.name)
+    release = slot.parent == root / "scratch/releases" and LABEL.fullmatch(slot.name)
+    owned = slot == root / "scratch/direct" or (
+        slot.parent == root / "scratch/tasks" and ID_RE.fullmatch(slot.name)
+    )
+    require(worker or (path.name == "files" and (release or owned)), "unregistered storage path")
+    require(path.resolve() == path, "redirected storage path")
+    registration = slot / ("workspace.json" if worker else "owner.json")
+    if not path.exists():
+        # A crash can split deletion of files/, its owner marker and the empty slot.
+        if removing and not worker and slot.exists():
+            require(identity(slot) == prior["slot"], "scratch slot replaced")
+            require(set(slot.iterdir()) <= {registration}, "new files in scratch slot")
+            if registration.exists():
+                require(digest(read(registration)) == prior["receipt"], "scratch owner changed")
+                registration.unlink()
+            slot.rmdir()
+        marker.unlink(missing_ok=True)
+        return
+    binding = dict(path=rel, slot=identity(slot), owner=identity(path), receipt=digest(read(registration)))
+    if prior:
+        require(all(prior[k] == v for k, v in binding.items()), "ownership changed during retirement")
+    if worker:
+        tree = safe_copy(project, slot, current, removing=removing)
+    elif release:
+        require(slot in expired(project), "release still required")
+        tree = Snapshot.read(path) if removing else release_copy(slot)
+    else:
+        tree = finished_scratch(project, slot).tree
+    require(tree.owner == binding["owner"], "directory changed during retirement")
+    if "waiting" in prior:
+        require(prior["waiting"] == tree.fingerprint, "contents changed while in use")
+    if removing:
+        require(tree.members() <= set(prior["members"]), "changed or extra files after interruption")
+    if hold:
+        if prior:
+            postpone(marker)
+        else:
+            data = dict(binding, waiting=tree.fingerprint)
+            work.save(marker, dict(data, seal=digest(data)), first=True)
+        print(f"Storage kept: .chimera/local/{rel} ({hold}, automatic retry)", file=sys.stderr)
+        return
+    if not removing:
+        data = dict(binding, members=sorted(tree.members()))
+        work.save(marker, dict(data, seal=digest(data)), first=not prior)
+    require(digest(read(registration)) == binding["receipt"], "registration changed before removal")
+    discard(tree)
+    marker.unlink()
+    if prior:
+        print(f"Storage cleared: .chimera/local/{rel}", file=sys.stderr)
+
+
+def retire(project, paths, *, current=None, retry=False):
+    """One live-use inspection per batch. Storage failures never change a verdict."""
+    try:
+        if retry:
+            paths = list(dict.fromkeys([*paths, *pending(project)]))
+        paths = [p for p in paths if not os.path.lexists(ticket(project, p).with_suffix(".held"))]
+        if not paths:
+            return
+        guards = {p: p if p.exists() else p.parent for p in paths}
     except ERRORS as exc:
         print(f"Storage kept: {exc}", file=sys.stderr)
         return
-    for path, validate in entries:
+    try:
+        busy = protected(project, list(guards.values()))
+    except ERRORS as exc:
+        busy = dict.fromkeys(guards.values(), f"inspection unavailable: {exc}")
+    for path in paths:
         try:
-            require(path not in busy, busy.get(path))
-            discard(validate())
+            label = path.relative_to(project.root).as_posix()
+            reason = busy.get(guards[path])
+            require(not reason or reason == "in use" or reason.startswith("inspection unavailable"), reason)
+            if reason and not path.exists():
+                postpone(ticket(project, path))
+                print(f"Storage kept: {label} ({reason}, automatic retry)", file=sys.stderr)
+                continue
+            removal(project, path, current, reason)
         except ERRORS as exc:
-            print(f"Storage kept: {path} ({exc})", file=sys.stderr)
+            print(f"Storage kept: {label} ({exc})", file=sys.stderr)
+            try:
+                marker = ticket(project, path)
+                if marker.is_file():
+                    # Preserve disputes across repeated finishes. Never recertify new files as disposable.
+                    postpone(marker, disputed=not isinstance(exc, OSError))
+            except ERRORS:
+                pass
+    try:
+        install.target(local(project), "retire").rmdir()  # No directory to scan on the normal path.
+    except ERRORS:
+        pass
 
 
 def after_success(project, ids, current):
     try:
-        entries = []
+        paths = []
         for tid in ids or [None]:
             slot = scratch_slot(project, tid)
             if slot.exists():
                 try:
                     data = scratch_owner(slot)
                     require(data.get("start") == task_start(project, tid), "retained earlier diagnostics")
-                    data["finished"] = True
-                    work.save(slot / "owner.json", data)
-                    entries.append((slot / "files", lambda slot=slot: finished_scratch(project, slot).tree))
+                    if not data.get("finished"):
+                        work.save(slot / "owner.json", dict(data, finished=True))
+                    paths.append(slot / "files")
                 except ERRORS as exc:
                     print(f"Storage kept: {slot} ({exc})", file=sys.stderr)
             if tid:
                 folder = local(project) / "work" / tid
                 worker = folder / "engineer"
                 if worker.exists() and (folder / "workspace.json").exists():
-                    entries.append((worker, lambda f=folder: safe_copy(project, f, current)))
-        retire(project, entries)
+                    paths.append(worker)
+        retire(project, paths, current=current, retry=True)
     except ERRORS as exc:
         print(f"Storage kept: {exc}", file=sys.stderr)
 
@@ -300,7 +448,7 @@ class Candidate:
         return ".chimera/local/recovery/" + self.tree.path.parent.name + "-" + self.tree.fingerprint[:20] + ".zip"
 
     def summary(self, project):
-        return dict(
+        result = dict(
             path=self.tree.path.relative_to(project.root).as_posix(),
             action=self.action,
             recovery=self.recovery() if self.action == "archive" else None,
@@ -310,6 +458,9 @@ class Candidate:
             saved=len(self.save),
             deleted=len(self.deleted),
         )
+        if self.action == "archive" and self.tree.path.name == "files":
+            result["warning"] = "Previously held scratch. Inspect it before approval. The recovery ZIP keeps every file."
+        return result
 
 
 def finished_scratch(project, slot):
@@ -355,6 +506,16 @@ def archive_copy(project, path, archived):
         ):
             save[key] = stamp
     deleted = sorted(wave.keys() - tree.files.keys())
+    if deleted and not archived:
+        # A stopped automatic deletion had a complete worker snapshot. Missing files
+        # in that copy must never be reported as a worker's deletion request.
+        marker = ticket(project, path)
+        for saved in (marker, marker.with_suffix(".held")):
+            if saved.is_file():
+                state = read_ticket(project, saved)
+                if "members" in state and tree.owner == state["owner"]:
+                    deleted = []
+                    break
     binding = digest([wave, task.raw, sorted(save), archived])
     return Candidate(tree, "archive", save, deleted, binding)
 
@@ -411,7 +572,14 @@ def candidates(project):
         try:
             require(path not in busy, busy.get(path))
             require(path.resolve() == path and path.is_dir(), "unsafe directory")
-            items.append(inspect())
+            item = inspect()
+            if item.action == "remove":
+                marker = ticket(project, path)
+                if os.path.lexists(marker) or os.path.lexists(marker.with_suffix(".held")):
+                    # A formerly busy slot can contain new work. It gets full recovery on explicit approval.
+                    require("CHIMERA-RECOVERY.json" not in item.tree.entries, "reserved recovery name")
+                    item.action, item.save = "archive", item.tree.files
+            items.append(item)
         except ERRORS as exc:
             held.append(dict(path=rel, reason=str(exc)))
     return items, held
@@ -447,6 +615,13 @@ def clean(project, reply):
     require(not protected(project, [i.tree.path for i in items]), "copy now in use")
     for item in items:
         discard(item.tree)
+        try:
+            record = ticket(project, item.tree.path)
+            for saved in (record, record.with_suffix(".held")):
+                if saved.is_file() and read_ticket(project, saved)["owner"] == item.tree.owner:
+                    saved.unlink()
+        except ERRORS as exc:
+            print(f"Retirement record kept: {exc}", file=sys.stderr)
     return dict(result="Cleaned", paths=[s["path"] for s in summaries], recovery=backups)
 
 
@@ -456,11 +631,11 @@ def run(project, args):
         not any(p.name == "local" and p.parent.name == ".chimera" for p in (project.root, *project.root.parents)),
         "manage storage in the main project, not inside a worker or a scratch directory",
     )
-    if args.command == "scratch":
-        scratch(project, args)
-    else:
-        try:
+    try:
+        if args.command == "scratch":
+            scratch(project, args)
+        else:
             print(json.dumps(clean(project, args.reply), indent=2))
-        except ERRORS as exc:
-            raise ChimeraError(f"cleanup stopped: {exc}") from exc
+    except ERRORS as exc:
+        raise ChimeraError(f"{'cleanup' if args.command == 'clean' else 'scratch'} stopped: {exc}") from exc
     return 0

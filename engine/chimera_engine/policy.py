@@ -56,6 +56,15 @@ DEFAULTS = {
 
 
 class Policy:
+    def guard(self, *, start=False):
+        """Freeze authority and scope. Check definitions and environment have separate locks."""
+        from .records import digest
+        return digest({k: self.data.get(k) for k in (
+            "planning", "independent_review", "acceptance_tests", "authority",
+            "knowledge_dirs", "skills_root", "coverage", "principals", "contract_role",
+            "acceptance", "waivers", "workflow", *(() if start else ("artifacts",)),
+        )})
+
     def __init__(self, data, origin="chimera.yml"):
         if not isinstance(data, dict) or not data:
             raise ChimeraError(f"{origin}: chimera.yml must be a nonempty mapping")

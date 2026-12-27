@@ -117,7 +117,7 @@ def closure(project, task_id):
     return c
 
 
-def render(project, task_id, max_chars=None, *, shown=None):
+def render(project, task_id, max_chars=None, *, shown=None, submitted=False):
     """Return (text, exit_code). Mandatory content is never truncated: it fails instead."""
     c = closure(project, task_id)
     task = project.get(task_id)
@@ -150,6 +150,7 @@ def render(project, task_id, max_chars=None, *, shown=None):
     if c.remaps:
         out.append("\nReferences resolved to the record in effect: " +
                    ", ".join(f"{a} → {b}" for a, b in sorted(c.remaps.items())))
+    task_index = len(out)
     out.append(f"\n## Task (full)\n{task.raw.strip()}")
     # Always check the full standalone size, even if a plan printed this record earlier.
     repeats = {}
@@ -185,7 +186,18 @@ def render(project, task_id, max_chars=None, *, shown=None):
             shown.setdefault(key, task_id)
         for index, reference in repeats.items():
             out[index] = reference
-    text = "\n".join(out) if repeats else mandatory
+    if submitted:
+        # Only the submitter already has the exact task body. Preserve the mapping
+        # and all normalized decisions. The independent brief always has the body.
+        summary = [f"{task_id} · {task.meta['owner']} · " + ", ".join(task.links("owns"))]
+        if task.links("depends_on"):
+            summary.append("after " + ", ".join(task.links("depends_on")))
+        for c in task.meta["acceptance"]:
+            detail = c.get("check") or "manual " + str(c.get("role", "verifier"))
+            lines = ",".join(map(str, c.get("lines", [])))
+            summary.append(f"{c['id']} [{lines}] {detail} · {c['expect']}")
+        out[task_index] = "\n".join(summary)
+    text = "\n".join(out) if submitted or repeats else mandatory
     dropped = 0
     for line in extra:
         if len(text) + len(line) + 1 > budget:

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="592" height="2979" viewBox="0 0 592 2979" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c04buildmobile-title c04buildmobile-desc">
-<title id="c04buildmobile-title">Chimera · Build and test the change</title><desc id="c04buildmobile-desc">At 07, separate branches show when Engineers can work together. At 08, the two outcomes show how to prove a repair. Step 07. Build the change. Build each task after its prerequisites. Respect file ownership. Update the product records as the work changes. Step 08. Test each part and the whole. Even with one Lead, Chimera can run eligible checks together. A combined test checks how the parts interact.</desc>
-<rect width="592" height="2979" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="2994" viewBox="0 0 592 2994" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c04buildmobile-title c04buildmobile-desc">
+<title id="c04buildmobile-title">Chimera · Build and test the change</title><desc id="c04buildmobile-desc">At 07, see what Engineers share and what they keep separate. At 08, see how to test a repair. Step 07. Choose tools and build. Reuse a trusted tool when it fits. Give each task a clear owner. Update project records as you work. Step 08. Test each part and the whole. Even with one Lead, Chimera can run eligible checks together. A combined test checks how the parts interact.</desc>
+<rect width="592" height="2994" fill="white"/>
 <rect x="0" y="0" width="592" height="116" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(42 34) scale(0.46)">
 <g transform="translate(0 0)">
@@ -19,15 +19,14 @@
 <text x="71" y="42" fill="#FFFFFF" font-weight="700" font-size="26" text-anchor="start" letter-spacing="-0.8">Chimera</text>
 <text x="564" y="41" fill="#76E8CC" font-weight="700" font-size="17" text-anchor="end" font-family="Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="1.1">CHART  4 / 6</text>
 <text x="28" y="93" fill="#FFFFFF" font-weight="700" font-size="33" text-anchor="start" letter-spacing="-0.75">Build and test the change</text>
-<rect x="0" y="116" width="592" height="148" rx="0" fill="#EAF2F8" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="116" width="592" height="120" rx="0" fill="#EAF2F8" stroke="none" stroke-width="1.5"/>
 <g transform="translate(28 130) scale(1.0000)">
 <path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="61" y="148" fill="#19558E" font-weight="700" font-size="16.3" text-anchor="start" letter-spacing="1.4">HOW TO READ</text>
-<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 07, separate branches show when Engineers can</text>
-<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">work together. At 08, the two outcomes show how to</text>
-<text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">prove a repair.</text>
-<g transform="translate(28 292)">
+<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 07, see what Engineers share and what they keep</text>
+<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">separate. At 08, see how to test a repair.</text>
+<g transform="translate(28 264)">
 <rect x="0" y="4" width="536" height="209" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
 <rect x="0" y="0" width="536" height="209" rx="16" fill="#FFF" stroke="#91B9DA" stroke-width="2.1"/>
 <rect x="20" y="17" width="50" height="35" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
@@ -36,12 +35,12 @@
 <g transform="translate(483 21) scale(1.1667)">
 <path d="M7 6l-5 6 5 6 M17 6l5 6-5 6 M14 3l-4 18" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Build the change</text>
-<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">Build each task after its prerequisites. Respect</text>
-<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">file ownership. Update the product records as</text>
-<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">the work changes.</text>
+<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Choose tools and build</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">Reuse a trusted tool when it fits. Give each task</text>
+<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">a clear owner. Update project records as you</text>
+<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">work.</text>
 </g>
-<g transform="translate(28 533)">
+<g transform="translate(28 505)">
 <text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">One Lead or several Engineers</text>
 <g transform="translate(0 45)">
 <rect x="184" y="1" width="168" height="38" rx="8" fill="#10273D" stroke="none" stroke-width="1.5"/>
@@ -59,7 +58,7 @@
 <path d="M268 156L268 168" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-5 -3.15L0 0L-5 3.15" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(268 168) rotate(90)"/>
 <rect x="98" y="173" width="340" height="36" rx="8" fill="#E0F4EF" stroke="none" stroke-width="1.5"/>
-<text x="268" y="197.38" fill="#006653" font-weight="700" font-size="18.5" text-anchor="middle">Lead collects each change</text>
+<text x="268" y="197.38" fill="#006653" font-weight="700" font-size="18.5" text-anchor="middle">Lead collects ready tasks</text>
 </g>
 <circle cx="4.5" cy="286.21" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
 <text x="21" y="294.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Split by outcome.</text>
@@ -72,33 +71,36 @@
 <text x="21" y="424.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Engineers. Give each a brief, exclusive files and a</text>
 <text x="21" y="453.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">private copy. Isolate ports, stores and outputs.</text>
 <circle cx="4.5" cy="488.21" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
-<text x="21" y="496.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Collect one change at a time.</text>
-<text x="329.5" y="496.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Inspect disputed</text>
-<text x="21" y="525.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">edits. Test changes in a temporary copy and again</text>
-<text x="21" y="554.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">in the main project. Other Engineers can keep</text>
-<text x="21" y="583.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">working.</text>
-<circle cx="4.5" cy="618.21" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
-<text x="21" y="626.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Compare alternatives.</text>
-<text x="256.5" y="626.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Give each candidate the</text>
-<text x="21" y="655.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">same inputs and criteria. Judge the work blind</text>
-<text x="21" y="684.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">when practical. Recheck the integrated result.</text>
-<circle cx="4.5" cy="719.21" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
-<text x="21" y="727.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Share a build.</text>
-<text x="171" y="727.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Build once when possible. Record</text>
-<text x="21" y="756.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">the exact output files so tests and reviewers can</text>
-<text x="21" y="785.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">inspect the same package.</text>
-<rect x="0" y="808" width="536" height="106" rx="9" fill="#EDF3F7" stroke="none" stroke-width="1.5"/>
-<rect x="0" y="809" width="4" height="104" rx="2" fill="#155C9C" stroke="none" stroke-width="1.5"/>
-<text x="17" y="838" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">On supported file systems, copies can share</text>
-<text x="17" y="865" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">unchanged disk blocks. Each copy remains</text>
-<text x="17" y="892" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">independently writable.</text>
+<text x="21" y="496.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Share one tool.</text>
+<text x="185.75" y="496.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Give Engineers read-only access</text>
+<text x="21" y="525.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">to the same proven tool. Keep their output files</text>
+<text x="21" y="554.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">separate.</text>
+<circle cx="4.5" cy="589.21" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="597.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Collect ready tasks together.</text>
+<text x="327.23" y="597.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Chimera checks</text>
+<text x="21" y="626.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">each change in order, first in a copy and then in the</text>
+<text x="21" y="655.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">main project. A failure stops collection.</text>
+<circle cx="4.5" cy="690.21" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="698.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Compare alternatives.</text>
+<text x="256.5" y="698.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Use the same inputs and</text>
+<text x="21" y="727.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">criteria. Judge results blind when practical.</text>
+<circle cx="4.5" cy="762.21" r="3.8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="21" y="770.2" fill="#10263B" font-weight="700" font-size="22.2" text-anchor="start">Share a build.</text>
+<text x="171" y="770.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">Build once when possible. Record</text>
+<text x="21" y="799.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">the exact output files so tests and reviewers can</text>
+<text x="21" y="828.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">inspect the same package.</text>
+<rect x="0" y="851" width="536" height="106" rx="9" fill="#EDF3F7" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="852" width="4" height="104" rx="2" fill="#155C9C" stroke="none" stroke-width="1.5"/>
+<text x="17" y="881" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">After verification, Chimera removes eligible copies.</text>
+<text x="17" y="908" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">It retries busy ones later and preserves disputed</text>
+<text x="17" y="935" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">edits.</text>
 </g>
-<path d="M28 1479H564" fill="none" stroke="#CDD9E1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="115" y="1455" width="362" height="49" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
-<path d="M218.75 1467L218.75 1490" fill="none" stroke="#19558E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-8 -5.04L0 0L-8 5.04" fill="none" stroke="#19558E" stroke-width="2.67" stroke-linecap="round" stroke-linejoin="round" transform="translate(218.75 1490) rotate(90)"/>
-<text x="240.75" y="1486" fill="#19558E" font-weight="700" font-size="21" text-anchor="start">Work ready</text>
-<g transform="translate(28 1512)">
+<path d="M28 1494H564" fill="none" stroke="#CDD9E1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="115" y="1470" width="362" height="49" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+<path d="M218.75 1482L218.75 1505" fill="none" stroke="#19558E" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-8 -5.04L0 0L-8 5.04" fill="none" stroke="#19558E" stroke-width="2.67" stroke-linecap="round" stroke-linejoin="round" transform="translate(218.75 1505) rotate(90)"/>
+<text x="240.75" y="1501" fill="#19558E" font-weight="700" font-size="21" text-anchor="start">Work ready</text>
+<g transform="translate(28 1527)">
 <rect x="0" y="4" width="536" height="209" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
 <rect x="0" y="0" width="536" height="209" rx="16" fill="#FFF" stroke="#7CBBAD" stroke-width="2.1"/>
 <rect x="20" y="17" width="50" height="35" rx="8" fill="#056659" stroke="none" stroke-width="1.5"/>
@@ -112,7 +114,7 @@
 <text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">checks together. A combined test checks how</text>
 <text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">the parts interact.</text>
 </g>
-<g transform="translate(28 1753)">
+<g transform="translate(28 1768)">
 <text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">Can the check detect a defect?</text>
 <g transform="translate(0 45)">
 <text x="268" y="21" fill="#10263B" font-weight="700" font-size="19.5" text-anchor="middle">Run the same acceptance test</text>
@@ -159,27 +161,27 @@
 <text x="17" y="810" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">automated test on each affected software task. A</text>
 <text x="17" y="837" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">correct final state can hide an earlier violation.</text>
 </g>
-<text x="28" y="2660" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
-<path d="M241 2654H564" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="28" y="2678" width="536" height="83" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
-<text x="52" y="2707" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Checks pass and review applies</text>
-<path d="M52 2734L76 2734" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2734) rotate(0)"/>
-<rect x="89" y="2719" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
-<text x="109" y="2739.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">09</text>
-<text x="139" y="2741" fill="#006653" font-weight="700" font-size="22" text-anchor="start">Review the result</text>
-<rect x="28" y="2771" width="536" height="83" rx="12" fill="#F3EDFF" stroke="none" stroke-width="1.5"/>
-<text x="52" y="2800" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Checks pass without review</text>
-<path d="M52 2827L76 2827" fill="none" stroke="#6940A9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#6940A9" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2827) rotate(0)"/>
-<rect x="89" y="2812" width="40" height="29" rx="6" fill="#6940A9" stroke="none" stroke-width="1.5"/>
-<text x="109" y="2832.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">10</text>
-<text x="139" y="2834" fill="#6940A9" font-weight="700" font-size="22" text-anchor="start">Confirm the evidence</text>
-<rect x="28" y="2864" width="536" height="83" rx="12" fill="#FFF1E9" stroke="none" stroke-width="1.5"/>
-<text x="52" y="2893" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">A check fails</text>
-<path d="M74 2920L52 2920" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#AC412C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(52 2920) rotate(180)"/>
-<rect x="89" y="2905" width="40" height="29" rx="6" fill="#AC412C" stroke="none" stroke-width="1.5"/>
-<text x="109" y="2925.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">07</text>
-<text x="139" y="2927" fill="#AC412C" font-weight="700" font-size="22" text-anchor="start">Repair the work</text>
+<text x="28" y="2675" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
+<path d="M241 2669H564" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="28" y="2693" width="536" height="83" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
+<text x="52" y="2722" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Checks pass and review applies</text>
+<path d="M52 2749L76 2749" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2749) rotate(0)"/>
+<rect x="89" y="2734" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
+<text x="109" y="2754.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">09</text>
+<text x="139" y="2756" fill="#006653" font-weight="700" font-size="22" text-anchor="start">Review the result</text>
+<rect x="28" y="2786" width="536" height="83" rx="12" fill="#F3EDFF" stroke="none" stroke-width="1.5"/>
+<text x="52" y="2815" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">Checks pass without review</text>
+<path d="M52 2842L76 2842" fill="none" stroke="#6940A9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#6940A9" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(76 2842) rotate(0)"/>
+<rect x="89" y="2827" width="40" height="29" rx="6" fill="#6940A9" stroke="none" stroke-width="1.5"/>
+<text x="109" y="2847.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">10</text>
+<text x="139" y="2849" fill="#6940A9" font-weight="700" font-size="22" text-anchor="start">Confirm the evidence</text>
+<rect x="28" y="2879" width="536" height="83" rx="12" fill="#FFF1E9" stroke="none" stroke-width="1.5"/>
+<text x="52" y="2908" fill="#22394D" font-weight="400" font-size="20" text-anchor="start">A check fails</text>
+<path d="M74 2935L52 2935" fill="none" stroke="#AC412C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 4"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#AC412C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(52 2935) rotate(180)"/>
+<rect x="89" y="2920" width="40" height="29" rx="6" fill="#AC412C" stroke="none" stroke-width="1.5"/>
+<text x="109" y="2940.71" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">07</text>
+<text x="139" y="2942" fill="#AC412C" font-weight="700" font-size="22" text-anchor="start">Repair the work</text>
 </svg>

@@ -126,7 +126,7 @@ def inventory(root, *, hashes=None, expected=None):
                 name not in {".keep", ".git", ".hg", ".svn"}
                 and "\\" not in key
                 and not any(ord(c) < 32 for c in key),
-                "pinned, nested repository or unsafe name",
+                f"pinned, nested repository or unsafe name: {key!r}",
             )
             info = os.stat(name, dir_fd=fd, follow_symlinks=False)
             require(info.st_dev == device, "mounted content")
@@ -138,7 +138,7 @@ def inventory(root, *, hashes=None, expected=None):
                 continue
             require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1, "linked or special file")
             if expected is not None and not key.startswith(".chimera/local/scratch/"):
-                require(key in expected, "extra worker files")
+                require(key in expected, f"extra worker files: {key!r}")
             if hashes is not None:
                 with os.fdopen(os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK, dir_fd=fd), "rb") as src:
                     hashes[key] = file_hash(src, info.st_mode)
@@ -171,6 +171,11 @@ class Snapshot:
 
     def directories(self):
         return {k + "/": v[2] for k, v in self.entries.items() if stat.S_ISDIR(v[2])}
+
+    def members(self):
+        """Only directory timestamps and sizes can change as children are unlinked."""
+        return {digest([k, v[:3] if stat.S_ISDIR(v[2]) else v, self.files.get(k)])
+                for k, v in self.entries.items()}
 
     def remove(self):
         """Recheck the whole snapshot, then unlink only matching entries by descriptor."""

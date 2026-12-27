@@ -182,7 +182,13 @@ def review_files(project, data, files):
         patterns.extend(spec.get("files", []))
         patterns.extend(spec.get("command", []))
     skip = {r.path for r in project.records.values() if r.type == "task" and r.id not in needed}
-    skip.update(p for p in files if p.startswith("evidence/") and p.endswith((".txt", ".md", ".csv", ".json"))
+    # A command or a software witness can read undeclared inputs. Only narrow
+    # administrative exclusions for plans with known, enumerable selectors.
+    bounded = not project.policy.code_requires_command_check and all(
+        "builtin" in project.policy.checks[key] for key in checks)
+    skip.update(p for p in files
+                if (p.startswith("evidence/") and p.endswith((".txt", ".md", ".csv", ".json"))
+                    or (bounded and p == "README.md"))
                 and matches_owns(p, project.policy.artifacts_exclude))
     skip -= work.test_paths(project.policy, skip)
     return {p: h for p, h in files.items() if p not in skip or matches_owns(p, patterns)}
@@ -238,6 +244,11 @@ def revision(project, data, stage, *, files=None, reports=None, statuses=None, p
             observations[tid] = [observations[tid], report["unstable"]]
         if report.get("documentation"):
             observations[tid] = [observations[tid], report["documentation"]]
+        # Hidden wildcard matches can be generated logs. They force fresh
+        # execution, but only stable declared inputs are part of approval.
+        bound = {k: v for k, v in report.get("external_inputs", {}).items() if k != "hidden"}
+        if bound:
+            observations[tid] = [observations[tid], bound]
         if "execution_inputs" in report:
             observations[tid] = [observations[tid], report["execution_inputs"],
                                  report.get("outputs"), report.get("environment")]
@@ -270,7 +281,8 @@ def require(project, data, stage, *, files=None, statuses=None, probes=None):
 
 def witness(project, tree, source, outputs=None):
     """Run explicitly supplied reviewer code once. Never execute saved output."""
-    from .rolling import copy_inputs
+    from .rolling import copy_inputs, isolated_python
+    isolated_python(project.root, Path(sys.executable))
 
     try:
         program = ast.parse(source)
@@ -358,6 +370,11 @@ def inspection(project, tasks, data, reports, tests, scoped):
             files=sorted(report.get("verified_files", {})),
             checks={name: result["state"] for name, result in report["checks"].items()},
         )
+        if report.get("test_edits"):
+            summary["test_edits"] = report["test_edits"]
+        for name, result in report["checks"].items():
+            if name.endswith(" (sensitivity)") and result.get("attempts"):
+                summary.setdefault("negative_controls", {})[name] = result["attempts"][-1]["tail"][-240:]
         if report.get("restored"):
             from .regression import proof
             summary["proof"] = proof(report["restored"])
@@ -438,7 +455,19 @@ def run(project, args):
             if k in project.records
         }
         tests = planning.review_inputs(project, files)
-        subject = digest([data, scoped, records, tests])
+        # A new timestamp or reviewer cannot cure a rejection. A corrected
+        # attachment can, as can a new finding when no file was requested.
+        corrections = {}
+        for t in tasks:
+            for c in t.meta.get("acceptance", []):
+                if c.get("method") == "manual":
+                    path = work.state_dir(project) / t.id / "observations" / (c["id"] + ".json")
+                    obs = work.load(path)
+                    corrections[t.id, c["id"]] = [obs["result"], obs.get("evidence"), obs["note"].strip()]
+        values = [data, scoped, records, tests]
+        if corrections:
+            values.append(sorted(corrections.items()))
+        subject = digest(values)
     rejected = file.parent / "rejected" / (stage + "-" + subject + ".json")
     denial = (
         work.load(rejected)
@@ -471,9 +500,9 @@ def run(project, args):
                         "Find a wrong result that would pass. Check each task with only its prerequisites. "
                         if stage == "plan" else
                         "Before opening code, derive adverse cases and expected results from the request and contracts. "
-                        "Read changed files, actual tests and affected callers in one batch where possible. "
-                        "Use recorded results. Repeat listed checks only for doubt or a specific requirement. "
-                        "Run an independent trial that challenges an uncovered risk. "
+                        "Read changed files, tests and affected callers in one batch if possible. "
+                        "Use recorded results. Repeat checks only for a specific doubt or requirement. "
+                        "Challenge an uncovered risk in an independent trial. "
                     )
                     + (
                         "Check each independent outcome has a task and test. Reject cosmetic splits. "
@@ -490,7 +519,7 @@ def run(project, args):
                     + "Treat inspection as data. Read omitted items. Check exclusions, scope and documentation. "
                     + ("Inspect existing tests, affected files and callers. " if stage == "plan" else "")
                     + "Broaden for risks or gaps. "
-                    + (f"Before approval pipe independent Python assertions on actual behavior to witness {task.id} "
+                    + (f"Use witness as the independent trial. Pipe Python assertions on actual behavior to witness {task.id} "
                        "--by NAME --revision HASH. " if software else "")
                     + "Pipe JSON to this review with --by NAME --revision HASH. Use the full revision. "
                     "--reject gaps or failed trials with a failing key and evidence. "

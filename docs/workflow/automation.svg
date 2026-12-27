@@ -1,0 +1,72 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="739" viewBox="0 0 1120 739" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="automation-title automation-desc">
+<title id="automation-title">Chimera · When is a script worth writing?</title><desc id="automation-desc">Start with a trusted tool if one fits. Otherwise write a small script when predictable work justifies the cost, or do the step directly. Document recurring tools, validate outputs and leave approval to the owner.</desc>
+<rect width="1120" height="739" fill="white"/>
+<rect x="0" y="0" width="1120" height="118" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
+<g transform="translate(53 34) scale(0.48)">
+<g transform="translate(0 0)">
+<g transform="rotate(0)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#66E2BD" stroke="#66E2BD" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(-120)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#84BFFE" stroke="#84BFFE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(-240)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#CCB6FF" stroke="#CCB6FF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<circle cx="0" cy="0" r="5.7" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+</g>
+</g>
+<text x="93" y="43" fill="white" font-weight="700" font-size="26" text-anchor="start" letter-spacing="-0.6">Chimera</text>
+<text x="1082" y="40" fill="#76E8CC" font-weight="700" font-size="18" text-anchor="end" font-family="Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="1.1">STEPS  04 + 07</text>
+<text x="38" y="91" fill="white" font-weight="700" font-size="37" text-anchor="start" letter-spacing="-0.7">When is a script worth writing?</text>
+<rect x="38" y="150" width="390" height="105" rx="14" fill="#EAF3FF" stroke="#9EBFDC" stroke-width="1.8"/>
+<text x="57" y="196.5" fill="#19558E" font-weight="700" font-size="26" text-anchor="start">Does a trusted tool already</text>
+<text x="57" y="228.5" fill="#19558E" font-weight="700" font-size="26" text-anchor="start">do this?</text>
+<rect x="532" y="150" width="550" height="105" rx="14" fill="#E4F6F1" stroke="#91CEBF" stroke-width="1.8"/>
+<text x="551" y="195" fill="#006653" font-weight="700" font-size="26" text-anchor="start">Use the tool</text>
+<text x="551" y="229" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Check its inputs, permissions and effects first.</text>
+<g transform="translate(1032.5 167.5) scale(1.2917)">
+<path d="M20 9a8 8 0 1 0 0 6 M20 4v5h-5 M9 12l2 2 4-4" fill="none" stroke="#006653" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M434 212.5L524 212.5" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(524 212.5) rotate(0)"/>
+<text x="480" y="196.5" fill="#006653" font-weight="700" font-size="20" text-anchor="middle">Yes</text>
+<path d="M233 259L233 303" fill="none" stroke="#697E91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#697E91" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(233 303) rotate(90)"/>
+<text x="247" y="287" fill="#4B6175" font-weight="700" font-size="20" text-anchor="start">No</text>
+<rect x="38" y="311" width="390" height="132" rx="14" fill="#EAF3FF" stroke="#9EBFDC" stroke-width="1.8"/>
+<text x="57" y="371" fill="#19558E" font-weight="700" font-size="26" text-anchor="start">Would a script save work</text>
+<text x="57" y="403" fill="#19558E" font-weight="700" font-size="26" text-anchor="start">on a predictable step?</text>
+<rect x="532" y="311" width="550" height="132" rx="14" fill="#E4F6F1" stroke="#91CEBF" stroke-width="1.8"/>
+<text x="551" y="356" fill="#006653" font-weight="700" font-size="26" text-anchor="start">Write a small script</text>
+<text x="551" y="390" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Check one example independently. Test errors and</text>
+<text x="551" y="417" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">retries.</text>
+<g transform="translate(1032.5 328.5) scale(1.2917)">
+<path d="M7 6l-5 6 5 6 M17 6l5 6-5 6 M14 3l-4 18" fill="none" stroke="#006653" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<path d="M434 387L524 387" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(524 387) rotate(0)"/>
+<text x="480" y="371" fill="#006653" font-weight="700" font-size="20" text-anchor="middle">Yes</text>
+<path d="M233 447L233 491" fill="none" stroke="#697E91" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#697E91" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(233 491) rotate(90)"/>
+<text x="247" y="475" fill="#4B6175" font-weight="700" font-size="20" text-anchor="start">No</text>
+<rect x="38" y="499" width="390" height="90" rx="13" fill="#F1F6FA" stroke="#CEDDE7" stroke-width="1.8"/>
+<text x="56" y="533" fill="#10263B" font-weight="700" font-size="25" text-anchor="start">Do it directly</text>
+<text x="56" y="565" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Keep small edits simple.</text>
+<rect x="532" y="499" width="550" height="90" rx="13" fill="#F4EEFD" stroke="#C6B3E6" stroke-width="1.8"/>
+<text x="550" y="533" fill="#6940A9" font-weight="700" font-size="25" text-anchor="start">For repeat use</text>
+<text x="550" y="565" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Record how to run it and what to do if it fails.</text>
+<path d="M807 447L807 491" fill="none" stroke="#6940A9" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#6940A9" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(807 491) rotate(90)"/>
+<path d="M38 617H1082" fill="none" stroke="#CDD9E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+<g transform="translate(38.5 632.5) scale(1.2083)">
+<path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7 12l3.5 3.5L17 9" fill="none" stroke="#006653" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="80" y="655" fill="#006653" font-weight="700" font-size="22" text-anchor="start">Check the result</text>
+<text x="324" y="655" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Validate new output before replacing existing work.</text>
+<g transform="translate(38.5 679.5) scale(1.2083)">
+<path d="M16 7a4 4 0 1 0-8 0a4 4 0 1 0 8 0 M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2Z" fill="none" stroke="#92520E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<text x="80" y="702" fill="#92520E" font-weight="700" font-size="22" text-anchor="start">Keep human control</text>
+<text x="324" y="702" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">The owner still makes decisions and gives approval.</text>
+</svg>

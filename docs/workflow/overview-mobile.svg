@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="520" height="1266" viewBox="0 0 520 1266" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="overview-mobile-title overview-mobile-desc">
-<title id="overview-mobile-title">Chimera workflow</title><desc id="overview-mobile-desc">Follow the twelve steps in order. Review is conditional at 05 and 09. A rejected plan returns to 04. A failed implementation, rejected result or failed final check returns to 07. At 08, eligible task checks can run together. At 10, the engine checks each report and reuses eligible results. The owner authorizes delivery separately.</desc>
+<title id="overview-mobile-title">Chimera workflow</title><desc id="overview-mobile-desc">Follow the twelve steps in order. Review is conditional at 05 and 09. A rejected plan returns to 04. A failed implementation, rejected result or failed final check returns to 07. At 07, the Lead chooses suitable tools. At 08, eligible task checks can run together. At 10, the engine checks each report and reuses eligible results. The owner authorizes delivery separately.</desc>
 <rect x="1" y="1" width="518" height="1264" rx="18" fill="#FCFDFE" stroke="#CBD6E0" stroke-width="2"/>
 <path d="M19 29L46 29" fill="none" stroke="#19558E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6.6 -4.16L0 0L-6.6 4.16" fill="none" stroke="#19558E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(46 29) rotate(0)"/>
@@ -60,7 +60,7 @@
 <rect x="80" y="697.5" width="45" height="39" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
 <text x="102.5" y="724.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">07</text>
 <text x="137" y="705" fill="#155C9C" font-weight="700" font-size="15.2" text-anchor="start" letter-spacing="0.65">LEAD OR ENGINEERS</text>
-<text x="137" y="734" fill="#10263B" font-weight="700" font-size="22.3" text-anchor="start">Build the change</text>
+<text x="137" y="734" fill="#10263B" font-weight="700" font-size="22.3" text-anchor="start">Choose tools and build</text>
 <path d="M258 754L258 773" fill="none" stroke="#3B5E7C" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#3B5E7C" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(258 773) rotate(90)"/>
 <rect x="68" y="777" width="380" height="72" rx="12" fill="#FFFFFF" stroke="#7CBBAD" stroke-width="2"/>

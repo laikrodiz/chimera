@@ -12,24 +12,24 @@ These commands work on macOS and Linux. Run them in the same terminal so the pac
 
 ### Prepare the package
 
-Download the [full package](https://github.com/laikrodiz/chimera/releases/download/v2.12.0/chimera-2.12.0.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.12.0/SHA256SUMS) into the same folder. The package includes the checker, the main skill and two manual commands, `/chimera-migrate` and `/chimera-clean`. Open that folder in your terminal and check the download.
+Download the [full package](https://github.com/laikrodiz/chimera/releases/download/v2.14.0/chimera-2.14.0.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.14.0/SHA256SUMS) into the same folder. The package includes the checker, the main skill and two manual commands, `/chimera-migrate` and `/chimera-clean`. Open that folder in your terminal and check the download.
 
 ```sh
 shasum -a 256 --ignore-missing -c SHA256SUMS
 ```
 
-The checksum list includes both release downloads. The command skips files you did not download. Continue only if it reports `chimera-2.12.0.zip: OK`. Extract the package and install its Python dependency.
+The checksum list covers the release files. The command skips files you did not download. Continue only if it reports `chimera-2.14.0.zip: OK`. Extract the package and install its Python dependency.
 
 ```sh
-python3 -m zipfile -e chimera-2.12.0.zip chimera-2.12.0
-PACKAGE="$PWD/chimera-2.12.0/chimera"
-python3 -m venv chimera-2.12.0/.venv
-. chimera-2.12.0/.venv/bin/activate
+python3 -m zipfile -e chimera-2.14.0.zip chimera-2.14.0
+PACKAGE="$PWD/chimera-2.14.0/chimera"
+python3 -m venv chimera-2.14.0/.venv
+. chimera-2.14.0/.venv/bin/activate
 python3 -m pip install -r "$PACKAGE/requirements.txt"
 python3 "$PACKAGE/tools/chimera.py" --version
 ```
 
-Check that the version is `2.12.0`. Keep this Python environment active when you run your agent.
+Check that the version is `2.14.0`. Keep this Python environment active when you run your agent.
 
 Install the shared skills under `~/.agents/skills/`.
 
@@ -42,7 +42,7 @@ Start a new agent session so it can discover the skills. A fresh shared installa
 <details>
 <summary>Using an agent that imports a skill ZIP directly</summary>
 
-If your agent can import a skill folder from a ZIP, use [chimera-2.12.0-skill.zip](https://github.com/laikrodiz/chimera/releases/download/v2.12.0/chimera-2.12.0-skill.zip). Verify the download with the same checksum command. Look for `chimera-2.12.0-skill.zip: OK`. This archive contains the `chimera/` skill folder and its checker. Your agent still needs Python and the dependency listed in `scripts/requirements.txt`.
+If your agent can import a skill folder from a ZIP, use [chimera-2.14.0-skill.zip](https://github.com/laikrodiz/chimera/releases/download/v2.14.0/chimera-2.14.0-skill.zip). Verify the download with the same checksum command. Look for `chimera-2.14.0-skill.zip: OK`. This archive contains the `chimera/` skill folder and its checker. Your agent still needs Python and the dependency listed in `scripts/requirements.txt`.
 
 The skill ZIP omits the migration and cleanup helpers. Use the full package for both commands and for the terminal installation in this guide.
 
@@ -87,7 +87,9 @@ Describe the result you want and any rules the agent must preserve. For a reques
 
 If the project already uses Chimera, check its version with `python3 .chimera/chimera.py --version`. Installing the shared skills leaves this project copy in place. If automatic updates are enabled, Chimera can upgrade it before new recorded work. Use the steps below to upgrade now.
 
-Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. We tested direct upgrades from 2.6.0, 2.8.0, 2.8.1, 2.9.0, 2.9.1, 2.10.1, 2.11.0 and 2.11.1. For a 1.x installation, read the [migration notes](upgrade20.md) first.
+Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. You can upgrade from the previous public release, 2.12.0, directly to 2.14.0. For a 1.x installation, read the [migration notes](upgrade20.md) first.
+
+If you are upgrading from 2.12.0, [review your file patterns and test signals](validation2121.md#before-upgrading). A pattern such as `src/**/*.py` also matches files directly under `src/`. A new sensitivity check must identify the expected defect so a setup error cannot count as proof.
 
 If you marked tests `parallel_safe: true`, confirm that they can run together in a temporary project copy. Chimera can now run eligible local checks together [across independent tasks](upgrade212.md#which-checks-can-run-together). Chimera also uses this setting [before it brings back an Engineer’s work](upgrade28.md#collect-completed-work).
 
@@ -111,10 +113,11 @@ Start a new agent session to load the updated instructions. Keep the project run
 
 For large plans, several tasks can share a [starting file inventory](upgrade212.md#what-changes-on-disk). Keep the inventory with the task records.
 
-After the whole request passes verification, Chimera can remove eligible Engineer copies and managed temporary files. To review older copies, enter `/chimera-clean` yourself. Review the paths and recovery files before you confirm. Ordinary output folders and Git worktrees stay in place. See [storage, preview protection and recovery](upgrade210.md).
+After the whole request passes verification, Chimera can remove eligible Engineer copies and managed temporary files. To review older copies, enter `/chimera-clean` yourself. Review the paths and recovery files before you confirm. This command leaves ordinary output folders and Git worktrees in place. See [storage and preview protection](upgrade210.md) and [collection, recovery and worktrees](upgrade213.md).
 
 ## Further reading
 
+- [Reusing a procedure](../README.md#when-work-repeats) · [Automation and handoff trials](validation214.md)
 - [Local scheduling and storage](upgrade212.md) · [Verification trials and limits](validation212.md)
 - [Reusing checks and builds](upgrade211.md) · [How agents classify commands](validation2111.md)
 - [Git visibility and migration tests](validation2101.md) · [Storage tests](validation210.md)

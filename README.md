@@ -2,9 +2,9 @@
 
 **AI agents build. Engineering principles guide. Evidence decides.**
 
-Chimera is a lightweight product development framework for AI agents. It keeps your requirements, decisions and exceptions in the project so a new agent can pick up where the last one stopped. A local Python engine checks each outcome and the work as a whole.
+Chimera is a lightweight product development framework for AI agents. It keeps requirements, decisions, exceptions and proven procedures in your project. A new agent can pick up the work, use the same tools and check the result against the same rules.
 
-[Get started](#get-started) · [Workflow charts](#explore-the-workflow) · [Parallel checks and reuse](#when-checks-run-again) · [State machines](#state-machines-and-event-order) · [Release 2.12.0](https://github.com/laikrodiz/chimera/releases/tag/v2.12.0)
+[Get started](#get-started) · [Workflow charts](#explore-the-workflow) · [Repeat work](#when-work-repeats) · [Check reuse](#when-checks-run-again) · [State machines](#state-machines-and-event-order) · [Release 2.14.0](https://github.com/laikrodiz/chimera/releases/tag/v2.14.0)
 
 > **Would the test have caught the bug?** For a planned software repair, Chimera runs the same test on the fix and on a copy with the bug restored. If both pass, the repair stays unverified.
 
@@ -12,11 +12,13 @@ Chimera is a lightweight product development framework for AI agents. It keeps y
 
 Your main agent, the **Lead**, finds the rules that apply and selects the relevant [engineering guidance](.agents/skills/chimera/references/principles.md). Each outcome you can verify separately gets its own task and check. For several tasks, a combined check tests how the parts work together.
 
-By default, higher-risk changes and multi-task plans require two independent reviews. One **Verifier** checks the plan. A different Verifier tests the result. The engine can [run independent checks together](#when-checks-run-again) and reuse results that still apply. It confirms the request only when every requirement has current evidence.
+The Lead chooses [what to automate](#when-work-repeats) before splitting work between agents. By default, higher-risk changes and multi-task plans require two independent reviews. One **Verifier** checks the plan. A different Verifier tests the result.
+
+A local Python engine runs the checks. It can [run independent checks together](#when-checks-run-again) and reuse results that still apply. It requires current evidence for every mapped requirement. The Lead and Verifiers check that the plan covers your full request. You decide when to release.
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/overview-mobile.svg">
-  <img src="docs/workflow/overview.svg" alt="The Lead finds the rules, selects routes and plans checks. If required, separate Verifiers review the plan and the result. Rejected plans return to step 04. Failed checks and rejected results return to 07. At 10 the engine confirms current evidence for every task. You authorize delivery separately.">
+  <img src="docs/workflow/overview.svg" alt="The Lead finds the rules, selects routes and plans checks. Separate Verifiers review the plan and result when required. Rejected plans return to 04. At 07 the team uses shared tools to build the change. Failed checks or rejected results return to 07. At 10 the engine confirms current evidence. You authorize delivery separately.">
 </picture>
 
 ## Explore the workflow
@@ -68,13 +70,17 @@ The plan Verifier asks which wrong result could pass the proposed tests. If the 
 <details>
 <summary><strong>07–08 · When can Engineers work in parallel?</strong></summary>
 
-The Lead can work alone or assign independent tasks to **Engineers**. Your AI tool launches them in separate workspaces. Chimera tests each Engineer’s change in a temporary copy and again in the main project. Where the file system supports it, these copies share disk space until a file changes.
+The Lead can work alone or assign independent tasks to **Engineers**. Your AI tool launches them in separate workspaces. If the tasks need the same calculation, the Lead can give both Engineers one proven tool and separate output files.
+
+As Engineers finish, the Lead can [collect one or several assignments](docs/upgrade213.md#collect-stopped-workers) in a single command. Chimera tests each change in a temporary copy and again in the main project. It stops at the first failure. If collection is interrupted, the Lead can [resume from the recorded state](docs/upgrade213.md#recover-after-interruption).
+
+After verification, Chimera removes eligible copies and retries busy ones later. It [protects disputed files and externally created Git worktrees](docs/upgrade213.md#where-disk-space-goes).
 
 Even with one Lead, the engine can run independent tests at the same time. Several checks and the Verifier can [inspect the same build](docs/upgrade211.md#share-a-build).
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/04-build-mobile.svg">
-  <img src="docs/workflow/04-build.svg" alt="Engineers work in separate copies. The Lead collects their changes one at a time. The engine can run independent checks together. A repair must pass its test and fail for the expected reason when the defect is restored.">
+  <img src="docs/workflow/04-build.svg" alt="Engineers can share a read-only tool and write to separate files. The Lead collects ready assignments together. Chimera tests each change in order and stops on failure. A repair must pass its test and fail for the expected reason when the defect is restored.">
 </picture>
 
 [Engineer assignments](docs/upgrade28.md) · [Regression tests](.agents/skills/chimera/references/cli.md#software-regression-checks) · [Sequence tests](#state-machines-and-event-order)
@@ -109,6 +115,21 @@ A task can pass while the combined check or a required review is still pending. 
 
 </details>
 
+## When work repeats
+
+The first time you ask for a report, the agent might have to work out how to produce it. Next time, the project can already contain the command, the inputs it needs and instructions for handling a failure.
+
+The Lead looks for a trusted tool before repeating a predictable step. If a batch or a second manual check makes automation worthwhile, the Lead verifies one example independently and scripts the repeatable part. A small one-off edit can stay simple.
+
+<picture>
+  <source media="(max-width: 683px)" srcset="docs/workflow/automation-mobile.svg">
+  <img src="docs/workflow/automation.svg" alt="Reuse a suitable tool, write a small script if the effort pays off, or do the step directly. Validate new output before replacing existing work. Save recurring tools and their instructions in the project. People keep approval authority.">
+</picture>
+
+The agent makes this choice during planning. Chimera does not monitor your activity in the background. **Reusing a tool and trusting a past result are separate decisions.** The same command can run every week with new inputs. Each new report still needs its own evidence.
+
+[Automation guidance](.agents/skills/chimera/references/build.md#automate) · [17 engineering principles](.agents/skills/chimera/references/principles.md) · [How repeated corrections become checks](.agents/skills/chimera/references/improve.md#enforce)
+
 ## When checks run again
 
 The Lead considers two questions when it sets up local checks.
@@ -130,7 +151,7 @@ In this example, both tasks are ready and their tests use separate resources. If
 
 Across tasks, the engine requires stable inputs and both `parallel_safe: true` and `reusable: true`. Dependencies, shared resources or checks that need a specific order can keep the work sequential.
 
-[How scheduling works](docs/upgrade212.md#which-checks-can-run-together) · [Timing and storage trials](docs/validation212.md#repeat-verification)
+[How scheduling works](docs/upgrade212.md#which-checks-can-run-together) · [Timing and storage trials](docs/validation213.md) · [Upgrade notes for existing checks](docs/validation2121.md#before-upgrading)
 
 </details>
 
@@ -144,7 +165,7 @@ Both checks pass before review. The build stays the same, but the live service c
   <img src="docs/workflow/reuse.svg" alt="At step 08 a local test and a live service check pass. At 09 a Verifier tests a separate risk. At 10 Chimera reuses the local result because its inputs match and checks the live service again.">
 </picture>
 
-Built-in file checks can qualify for reuse automatically. For each command in a new local plan, the Lead must record a reuse decision. If a command reads a live service, depends on the clock or has uncertain inputs, the Lead sets `reusable: false`. An independent test still runs separately when required.
+Built-in file checks can qualify for reuse automatically. For each command in a new local plan, the Lead must record a reuse decision. If a command reads a live service, depends on the clock or has uncertain inputs, the Lead sets `reusable: false`. Changed inputs, tools or tracked environment settings can invalidate a result. An independent test still runs separately when required.
 
 [Configure reusable checks](docs/upgrade211.md#choose-a-command) · [Verification trials and limits](docs/validation211.md)
 
@@ -192,7 +213,7 @@ After the full installation, enter `/chimera-migrate` to [preview the changes](d
 
 **Run only trusted code.** Local checks have your file and network permissions.
 
-[Project types](.agents/skills/chimera/references/kinds.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Validation report](docs/validation212.md)
+[Project types](.agents/skills/chimera/references/kinds.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Validation report](docs/validation214.md) · [Release preparation](docs/release.md)
 
 ---
 

@@ -133,6 +133,7 @@ def run_once(root, spec, *, inspect_output=None, cancel=None):
     if "builtin" in spec:
         return run_builtin(root, spec)
     board_reads.invalidate()  # Includes environment probes on the coordinator thread.
+    board_reads.recheck_inventories()
     start = time.monotonic()
     try:
         proc = subprocess.Popen(spec["command"], cwd=root, env=scrubbed_env(spec.get("env", [])),
@@ -184,8 +185,15 @@ def run_check(root, check_id, spec, *, inspect_output=None, cancel=None):
 
 
 def run_sensitivity(root, check_id, spec, *, cancel=None):
-    if "builtin" in spec and not all(builtin.select(root, spec["files"]).values()):
-        return CheckResult(check_id, "invalid", [Attempt(2, 0, "invalid", "known-bad sample missing")])
+    if "builtin" in spec:
+        selected = builtin.select(root, spec["files"])
+        if not all(selected.values()):
+            return CheckResult(check_id, "invalid", [Attempt(2, 0, "invalid", "known-bad sample missing")])
+        for name in {f for group in selected.values() for f in group}:
+            if (Path(root) / name).is_symlink():
+                return CheckResult(check_id, "invalid", [Attempt(2, 0, "invalid", "linked sample")])
+            if spec["builtin"] != "exists" and (error := builtin._read(root, name)[1]):
+                return CheckResult(check_id, "invalid", [Attempt(2, 0, "invalid", error)])
     attempt = run_once(root, spec, cancel=cancel)
     state = {0: "insensitive", 1: "sensitive"}.get(attempt.code, "invalid") if attempt.kind != "invalid" else "invalid"
     return CheckResult(check_id, state, [attempt])
@@ -442,6 +450,21 @@ def verify_task(project, task_id, run_root=None, shared_cache=None, durations=No
             v.problems.append(f"{cid}: covers critical rule {', '.join(crit)} but declares no sensitivity check")
         if c.get("sensitivity"):
             s = run(c["sensitivity"], sensitivity=True)
+            if s.state == "sensitive" and "command" in policy.checks[s.check]:
+                # Exit 1 alone also means import errors and missing fixtures. Keep
+                # the old convention only outside the new local plan contract.
+                from . import planning
+                plan = planning.path(project, task_id) if policy.workflow == "local" else None
+                if plan and plan.is_file() and "policy" in planning.saved_plan(plan):
+                    ids = [x["id"] for x in criteria if x.get("sensitivity") == s.check]
+                    signal = "CHIMERA_SENSITIVITY " + " ".join(ids)
+                    lines = s.attempts[-1].tail.splitlines()
+                    if not lines or lines[-1] != signal:
+                        v.results[s.check + " (sensitivity)"]["state"] = "invalid"
+                        v.problems.append(f"{cid}: {s.check} needs exit 1 with final line {signal} "
+                                          f"only for the intended defect. Got: {lines[-1][:160] if lines else 'no signal'}")
+                else:
+                    v.notes.append(f"{cid}: legacy exit-only sensitivity from {s.check}; inspect the failure.")
             if s.state == "insensitive":
                 v.problems.append(f"{cid}: sensitivity check {s.check} passed, so the test does not detect the known defect")
             elif s.state != "sensitive":

@@ -11,6 +11,7 @@ import sys
 import tempfile
 from pathlib import Path
 
+from . import retire
 from .records import FINISHED, PRUNE_DIRS, ChimeraError, git, is_git, matches_owns
 
 
@@ -56,7 +57,7 @@ def check_clean_git(root, *, check_ignored=False):
         if entry[:1].islower() or entry.startswith(b"S "):
             path = entry[2:].decode("utf-8", errors="replace")
             raise ChimeraError(f"hidden Git index flag in {root} can hide changes: {path}")
-    cmd = ["git", "-c", "core.fsmonitor=false", "status", "--porcelain=v1", "--no-renames", "-z",
+    cmd = ["git", "-c", "core.fsmonitor=false", "-c", "core.untrackedCache=false", "status", "--porcelain=v1", "--no-renames", "-z",
            "--untracked-files=normal", "--ignore-submodules=none"]
     if check_ignored:
         cmd.append("--ignored")
@@ -88,23 +89,89 @@ def load_run(root):
         not isinstance(data, dict)
         or not all(isinstance(data.get(k), str) and data.get(k) for k in req_str)
         or not isinstance(data.get("tasks"), dict)
+        or not all(isinstance(t, dict) for t in data["tasks"].values())
     ):
         raise ChimeraError(
             f"malformed integration manifest {path}. Inspect it or run `python3 .chimera/chimera.py land --abort`."
         )
+    # Checkouts still used by an open run are not leftovers.
+    using = set()
+    if data["status"] != "landed":
+        using = {data["integration_path"], *(t.get("worktree") for t in data["tasks"].values())}
+    earlier = data.get("preserved") if isinstance(data.get("preserved"), list) else []
+    data["preserved"] = [i for i in _merge_retained(earlier, retained_worktrees(root)) if i["path"] not in using]
     return data
 
 
+def _own_folder(path):
+    """Refuse to change records or checkouts through a redirected folder."""
+    retire.require(path.parent.resolve() == path.parent, f"redirected folder: {path.parent}")
+    return path
+
+
+def _write_json(path, data):
+    from .local_work import save
+    save(_own_folder(path), data)
+
+
 def save_run(root, data):
-    path = run_manifest_path(root)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".tmp")
-    tmp.write_text(json.dumps(data, indent=2, sort_keys=True), encoding="utf-8")
-    os.replace(tmp, path)
+    _write_json(run_manifest_path(root), data)
+
+
+def retained_path(root):
+    return run_manifest_path(root).with_name("retained-worktrees.json")
+
+
+def _merge_retained(*groups):
+    """One entry per path that still exists. A later reason replaces an earlier one."""
+    found = {}
+    for group in groups:
+        for item in group:
+            if isinstance(item, dict) and all(isinstance(item.get(k), str) for k in ("task", "path", "reason")):
+                found[item["path"]] = {k: item[k] for k in ("task", "path", "reason")}
+    return [item for path, item in found.items() if os.path.lexists(path)]
+
+
+def _read_retained(root):
+    path = retained_path(root)
+    if not os.path.lexists(path):
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(data, list):
+        raise ValueError("expected a list")
+    return data
+
+
+def retained_worktrees(root):
+    """Existing checkouts left by earlier runs, as task, path and reason. Reads only."""
+    try:
+        return _merge_retained(_read_retained(root))
+    except (OSError, ValueError) as exc:
+        return [dict(task="records", path=str(retained_path(root)), reason=f"unreadable list of kept checkouts: {exc}")]
+
+
+def _set_aside(path, label):
+    """Keep an unreadable record for inspection instead of overwriting it."""
+    saved = _own_folder(path).with_name(f"{label}-unreadable-{secrets.token_hex(4)}.json")
+    os.replace(path, saved)
+    return saved
+
+
+def _retain(root, items):
+    """Remember kept checkouts independently of the current run, which a later run replaces."""
+    try:
+        known = _read_retained(root)
+    except (OSError, ValueError):
+        known = []
+        _set_aside(retained_path(root), "retained")
+    entries = _merge_retained(known, items)
+    if entries != known:
+        _write_json(retained_path(root), entries)
+    return entries
 
 
 def clear_run(root):
-    run_manifest_path(root).unlink(missing_ok=True)
+    _own_folder(run_manifest_path(root)).unlink(missing_ok=True)
 
 
 def _check_ignored_overwrite(root, rel_files, note=""):
@@ -148,10 +215,60 @@ def _is_linked_worktree(keeper_root, path):
         return False
 
 
+def _integration_dir(root, run_id):
+    folder = Path(root).resolve() / ".chimera/local/worktrees"
+    path = folder / run_id
+    retire.require(path.parent == folder and path.resolve() == path, f"redirected or invalid integration path: {path}")
+    return path
+
+
+def _integration_path(root, run):
+    """The run record may name only the checkout and branch that its own ID implies."""
+    path = _integration_dir(root, run["run_id"])
+    retire.require(run["integration_path"] == str(path)
+                   and run["integration_branch"] == "chimera/integrate-" + run["run_id"],
+                   f"integration record does not match run {run['run_id']}: {run['integration_path']}")
+    return path
+
+
+def _integration_tip(root, run):
+    """Return the commit to land, only from this run's checkout on this run's branch."""
+    path = _integration_path(root, run)
+    owner, saved = _checkout_owner(root, path), run.get("owner")
+    # Device numbers can change after a restart. Removal compares them too, landing does not.
+    retire.require(saved is None or (isinstance(saved, list) and saved[1:] == owner[1:]),
+                   f"{path} is not proven to be the checkout this run created. Inspect it before continuing")
+    branch = "refs/heads/" + run["integration_branch"]
+    head = git(path, "rev-parse", "--symbolic-full-name", "HEAD").strip()
+    tip = _git_head(path)
+    retire.require(head == branch and git(root, "rev-parse", "--verify", branch).strip() == tip,
+                   f"HEAD of {path} is not the integration branch {run['integration_branch']}. "
+                   "Switch back to that branch before continuing")
+    return tip
+
+
+def _forget_missing(root, run):
+    """Release Git's entry for our missing checkout only. A general prune also drops unmounted user checkouts."""
+    path = _integration_path(root, run)
+    if os.path.lexists(path):
+        return
+    entries = git(root, "worktree", "list", "--porcelain").split("\n\n")
+    entry = next((e.splitlines() for e in entries if e.startswith(f"worktree {path}\n")), None)
+    if entry is None:
+        return
+    if f"branch refs/heads/{run['integration_branch']}" not in entry:
+        head = next((line[5:] for line in entry if line.startswith("HEAD ")), "unknown")
+        raise ChimeraError(
+            f"missing integration checkout {path} was not on its integration branch. Save its commit with "
+            f"`git branch NAME {head}`, run `git worktree remove {path}`, then retry")
+    git(root, "worktree", "remove", str(path))
+
+
 def _reattach_or_verify_integration(root, existing):
     """Ensure an active run's integration checkout is a genuine linked worktree; re-attach or fail loudly."""
-    ipath = Path(existing["integration_path"])
+    ipath = _integration_path(root, existing)
     if _is_linked_worktree(root, ipath):
+        _integration_tip(root, existing)
         return ipath
     if ipath.exists():
         if ipath.is_dir() and not any(ipath.iterdir()):
@@ -168,9 +285,11 @@ def _reattach_or_verify_integration(root, existing):
         capture_output=True,
     )
     if chk.returncode == 0:
-        subprocess.run(["git", "worktree", "prune"], cwd=root, capture_output=True)
+        _forget_missing(root, existing)
         ipath.parent.mkdir(parents=True, exist_ok=True)
         git(root, "worktree", "add", str(ipath), int_branch)
+        existing["owner"] = _checkout_owner(root, ipath)
+        save_run(root, existing)
         return ipath
     tasks = ", ".join(sorted(existing.get("tasks", {}).keys())) or "none"
     raise ChimeraError(
@@ -200,13 +319,16 @@ def _ensure_integration_worktree(root):
     base = _git_head(root)
     run_id = f"{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%d-%H%M%S')}-{secrets.token_hex(2)}"
     int_branch = f"chimera/integrate-{run_id}"
-    int_dir = (Path(root).resolve() / ".chimera" / "local" / "worktrees" / run_id).resolve()
+    int_dir = _integration_dir(root, run_id)
     int_dir.parent.mkdir(parents=True, exist_ok=True)
     try:
         git(root, "worktree", "add", "-b", int_branch, str(int_dir), base)
     except ChimeraError:
-        shutil.rmtree(int_dir, ignore_errors=True)
+        # A failing checkout hook can leave a complete checkout with its own files.
+        _retain(root, [dict(task="integration", path=str(int_dir), reason="creation failed")])
         raise
+    if existing:
+        _retain(root, existing["preserved"])
     data = {
         "run_id": run_id,
         "status": "active",
@@ -214,6 +336,7 @@ def _ensure_integration_worktree(root):
         "base": base,
         "integration_branch": int_branch,
         "integration_path": str(int_dir),
+        "owner": _checkout_owner(root, int_dir),
         "tasks": {},
         "preserved": [],
     }
@@ -221,36 +344,66 @@ def _ensure_integration_worktree(root):
     return data
 
 
-def _try_retire_worktree(keeper_root, wt_path, expected_commit, tip_commit):
-    """Safely remove a run-owned linked worktree only if clean, merged, and unmodified."""
-    p = Path(wt_path)
-    if not p.exists():
-        return True, "already removed"
+def _checkout_owner(root, path):
+    """Identify a checkout by its directory and by Git's own two-way link, never by its path alone."""
+    path = Path(path)
+    link = path / ".git"
+    retire.require(link.is_file() and not link.is_symlink(), "not a linked checkout")
+    admin = _git_dir_path(path)
+    retire.require(admin.parent == _git_common_dir(root) / "worktrees", "belongs to another repository")
+    back = Path((admin / "gitdir").read_text(encoding="utf-8").strip())
+    back = back if back.is_absolute() else admin / back
+    retire.require(back.parent.resolve() == path and back.name == ".git", "Git records a different location")
+    return [*retire.identity(path), str(admin)]
+
+
+def _retire_integration(root, run, *, landed=None):
+    """Remove only the unchanged checkout this run created. Return None, or the reason it was kept."""
+    path = Path(run["integration_path"])
+
+    def inspect():
+        tip = _integration_tip(root, run)  # The branch must hold every commit before its checkout can go.
+        retire.require(run.get("owner") == _checkout_owner(root, path), "not proven to be the checkout this run created")
+        retire.require(landed in (None, tip), "changed after landing")
+        check_clean_git(path, check_ignored=True)
+
     try:
-        resolved = p.resolve(strict=True)
-        if resolved == Path(keeper_root).resolve():
-            return False, "refused: path is primary checkout"
-        if not (resolved / ".git").is_file():
-            return False, "refused: not a linked worktree"
-        if _git_common_dir(resolved) != _git_common_dir(keeper_root):
-            return False, "refused: belongs to a different repository"
-        if _git_dir_path(resolved).parent != _git_common_dir(keeper_root) / "worktrees":
-            return False, "refused: unexpected worktree admin path"
-        if expected_commit and _git_head(resolved) != expected_commit:
-            return False, "preserved: worktree HEAD changed after integration"
-        if expected_commit:
-            anc = subprocess.run(
-                ["git", "merge-base", "--is-ancestor", expected_commit, tip_commit],
-                cwd=keeper_root,
-                capture_output=True,
-            )
-            if anc.returncode != 0:
-                return False, "preserved: commit is not an ancestor of landed revision"
-        check_clean_git(resolved, check_ignored=False)
-        git(keeper_root, "worktree", "remove", str(resolved))
-        return True, "retired"
-    except (ChimeraError, OSError) as exc:
-        return False, f"preserved: {exc}"
+        inspect()
+        retire.require(not retire.in_use([path]), "in use")
+        inspect()  # The process inventory takes time. Git itself refuses locked or edited checkouts.
+        git(root, "worktree", "remove", str(path))
+    except (ChimeraError, OSError, ValueError, subprocess.SubprocessError) as exc:
+        return str(exc)
+    return None
+
+
+def _drop_merged_branch(root, run):
+    """Return the branch name while it can still protect commits that the destination does not contain."""
+    branch = run["integration_branch"]
+    # With an upstream, `branch -d` compares against that instead of the destination.
+    if not subprocess.run(["git", "merge-base", "--is-ancestor", "refs/heads/" + branch, "refs/heads/" + run["branch"]],
+                          cwd=root, capture_output=True).returncode:
+        subprocess.run(["git", "branch", "-d", branch], cwd=root, capture_output=True)
+    left = subprocess.run(["git", "rev-parse", "--verify", "refs/heads/" + branch], cwd=root, capture_output=True)
+    return branch if not left.returncode else None
+
+
+def _close_run(root, run, kept):
+    """List this run's kept checkouts once. Earlier ones stay in the saved list and are only counted."""
+    paths = {item["path"] for item in kept}
+    earlier = [i for i in _retain(root, [*run.get("preserved", []), *kept]) if i["path"] not in paths]
+    for item in kept:
+        print(f"  Kept checkout ({item['task']}): {item['path']} — {item['reason']}")
+    if earlier:
+        print(f"  {len(earlier)} checkout(s) kept from earlier runs: {retained_path(root)}")
+
+
+def _worker_checkouts(root, run):
+    """No record shows who created these. Removing one can delete ignored files or a session's workspace."""
+    ours = {str(root), run["integration_path"]}
+    return _merge_retained(
+        dict(task=tid, path=info.get("worktree"), reason="not created by Chimera. Check ignored files before removing it")
+        for tid, info in sorted(run["tasks"].items()) if info.get("worktree") not in ours)
 
 
 def _merge_files(root, commit):
@@ -427,40 +580,39 @@ def abort_run(project):
     if not manifest.is_file():
         print("No active integration run to abort.")
         return 0
+    run = None
     try:
         run = load_run(root)
-    except ChimeraError:
-        clear_run(root)
-        print("Cleared corrupt integration manifest (.chimera/local/run.json).")
+        if run["status"] != "landed":
+            _integration_path(root, run)
+    except ChimeraError as exc:
+        print(f"  {exc}")
+        saved = _set_aside(manifest, "run")
+        folder = manifest.with_name("worktrees")
+        known = {item["path"] for item in retained_worktrees(root)}
+        _close_run(root, run or {}, [*(_worker_checkouts(root, run) if run else []), *(
+            dict(task="integration", path=str(p), reason="its run record is unreadable or does not match")
+            for p in (sorted(folder.iterdir()) if folder.is_dir() else []) if str(p) not in known)])
+        print(f"Cleared corrupt integration manifest (.chimera/local/run.json). Original kept at {saved}.")
         return 0
+    if run["status"] == "landed":
+        raise ChimeraError(f"no active integration run to abort; run {run['run_id']} already landed")
     int_path = Path(run["integration_path"])
-    preserved_int = None
-    preserved_branch = None
-    if is_git(root) and _is_linked_worktree(root, int_path):
-        try:
-            check_clean_git(int_path, check_ignored=False)
-            git(root, "worktree", "remove", str(int_path))
-            br_del = subprocess.run(["git", "branch", "-d", run["integration_branch"]], cwd=root, capture_output=True)
-            if br_del.returncode != 0:
-                preserved_branch = run["integration_branch"]
-        except ChimeraError as exc:
-            preserved_int = str(exc)
+    kept = _worker_checkouts(root, run)
+    reason = branch = None
+    if os.path.lexists(int_path):
+        reason = _retire_integration(root, run)
     elif is_git(root):
-        subprocess.run(["git", "worktree", "prune"], cwd=root, capture_output=True)
-        br_del = subprocess.run(["git", "branch", "-d", run["integration_branch"]], cwd=root, capture_output=True)
-        if br_del.returncode != 0:
-            chk = subprocess.run(["git", "rev-parse", "--verify", f"refs/heads/{run['integration_branch']}"], cwd=root, capture_output=True)
-            if chk.returncode == 0:
-                preserved_branch = run["integration_branch"]
-    clear_run(root)
+        _forget_missing(root, run)  # Failure keeps the run, its branch and Git's entry for another attempt.
+    if reason:
+        kept.append(dict(task="integration", path=str(int_path), reason=reason))
+    elif is_git(root):
+        branch = _drop_merged_branch(root, run)
     print(f"ABORTED run {run['run_id']}. Main checkout and worker worktrees were left untouched.")
-    if preserved_int:
-        print(f"  Preserved dirty integration checkout {int_path}: {preserved_int}")
-    if preserved_branch:
-        print(f"  Preserved integration branch {preserved_branch} (has unmerged commits; run `git branch -D {preserved_branch}` to delete it)")
-    for tid, info in sorted((run.get("tasks") or {}).items()):
-        if info.get("worktree"):
-            print(f"  Worker worktree ({tid}): {info['worktree']} (re-integrate when ready)")
+    _close_run(root, run, kept)
+    clear_run(root)
+    if branch:
+        print(f"  Preserved integration branch {branch} (has unmerged commits; run `git branch -D {branch}` to delete it)")
     return 0
 
 
@@ -493,7 +645,7 @@ def land_run(project, *, commit_merge=False, keep_worktrees=False, abort=False):
             "Run `python3 .chimera/chimera.py land --abort` to discard the staged run and re-integrate onto the new HEAD"
         )
 
-    tip = _git_head(int_path)
+    tip = _integration_tip(root, run)
     raw_diff = git(root, "diff", "--name-only", "--no-renames", "-z", run["base"], tip)
     land_files = sorted(f for f in raw_diff.split("\0") if f)
     if not land_files:
@@ -518,38 +670,22 @@ def land_run(project, *, commit_merge=False, keep_worktrees=False, abort=False):
             )
             return 1
 
-    retired_count = 0
-    preserved = []
-    if not keep_worktrees:
-        for tid, info in sorted(run.get("tasks", {}).items()):
-            wt = info.get("worktree")
-            if wt and not info.get("retired"):
-                ok, reason = _try_retire_worktree(root, wt, info.get("commit"), tip)
-                if ok:
-                    info["retired"] = True
-                    retired_count += 1
-                else:
-                    preserved.append({"task": tid, "path": wt, "reason": reason})
-        ok_int, reason_int = _try_retire_worktree(root, int_path, tip, tip)
-        if ok_int:
-            retired_count += 1
-            br_flag = "-d" if commit_merge else "-D"
-            subprocess.run(["git", "branch", br_flag, run["integration_branch"]], cwd=root, capture_output=True)
-        else:
-            preserved.append({"task": "integration", "path": str(int_path), "reason": reason_int})
-
-    if preserved or keep_worktrees:
-        run["status"] = "landed"
-        run["landed_head"] = _git_head(root)
-        run["preserved"] = preserved
+    kept = _worker_checkouts(root, run)
+    reason = "--keep-worktrees" if keep_worktrees else _retire_integration(root, run, landed=tip)
+    if reason:
+        kept.append(dict(task="integration", path=str(int_path), reason=reason))
+    # A squash is uncommitted and drops the merge history. Its branch stays until HEAD contains it.
+    branch = None if reason else _drop_merged_branch(root, run)
+    mode_note = "fast-forwarded and committed" if commit_merge else "squashed into working tree"
+    print(f"LANDED run {run['run_id']} ({len(land_files)} file(s) {mode_note}; {int(not reason)} worktree(s) retired).")
+    _close_run(root, run, kept)
+    if branch:
+        print(f"  Recovery branch {branch} keeps the unsquashed commits. Delete it with `git branch -D` when no longer needed.")
+    if kept:
+        run.update(status="landed", landed_head=_git_head(root), preserved=kept)
         save_run(root, run)
     else:
         clear_run(root)
-
-    mode_note = "fast-forwarded and committed" if commit_merge else "squashed into working tree"
-    print(f"LANDED run {run['run_id']} ({len(land_files)} file(s) {mode_note}; {retired_count} worktree(s) retired).")
-    for item in preserved:
-        print(f"  Preserved worktree ({item['task']}): {item['path']} — {item['reason']}")
     return 0
 
 

@@ -31,7 +31,7 @@ Stop. Run `impact --changed --situation "…"`. [Amend](cli.md#amend-a-request) 
 
 - Ambiguity → product/intent. Repeated failure or repair beyond one module → diagnose/root-cause and a recorded task. Event order → design/state.
 - Data → security/privacy. Credentials → security/secrets. Supplier, API or dependency → security/supply-chain. Compliance → security/risk.
-- Cleanup → build/refactor. Repetition → build/automate. Estimates → product/prioritize.
+- Cleanup → build/refactor. Repetition → [build/automate](build.md#automate). Repeated corrections → [improve/enforce](improve.md#enforce). Estimates → product/prioritize.
 - Alternatives → coordinate/compete. Unattended → coordinate/autonomous.
 - Commit, branch or pull request → deliver/integrate. Rollout → operate/readiness. Value → operate/outcomes.
 - Workflow issues → improve/evaluate or improve/skills on request.

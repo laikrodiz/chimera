@@ -491,7 +491,9 @@ class Lifecycle(unittest.TestCase):
         )
         assertion = "assert events(['begin', 'cancel', 'finish']) == []\n"
         self.put("tests/verify-a.py", "exec(open('src/a.py').read())\n" + assertion)
-        self.put("tests/mutant.py", "def events(seq): return ['sent']\n" + assertion)
+        self.put("tests/mutant.py", "def events(seq): return ['sent']\n"
+                 "if events(['begin', 'cancel', 'finish']) != []:\n"
+                 "    print('CHIMERA_SENSITIVITY AC-1')\n    raise SystemExit(1)\n")
         self.focus()
         self.decide("plan")
         self.cli("start", "T-A")

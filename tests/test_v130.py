@@ -486,7 +486,7 @@ class Chimera130Tests(unittest.TestCase):
             self.assertIn("ignored file", land_blocked.stderr)
             self.assertEqual((repo / "src/audio/local.secret").read_text(encoding="utf-8"), "precious-user-secret\n")
 
-            # Make wt2 dirty so auto-retire removes clean wt1 but preserves dirty wt2
+            # Chimera did not create wt1 or wt2, so land keeps both and removes only its integration checkout
             (wt2 / "scratch.tmp").write_text("keep dirty worktree\n", encoding="utf-8")
             (repo / "src/audio/local.secret").unlink()
 
@@ -495,13 +495,13 @@ class Chimera130Tests(unittest.TestCase):
             self.assertTrue((repo / "src/audio/engine.js").is_file())
             self.assertTrue((repo / "src/ui/panel.js").is_file())
             self.assertEqual((repo / "notes/keep.txt").read_text(encoding="utf-8"), "user local edit\n")
-            self.assertFalse(wt1.exists(), "clean merged wt1 should be auto-retired")
+            self.assertTrue(wt1.exists(), "caller-owned wt1 must be preserved")
             self.assertTrue(wt2.exists(), "dirty wt2 must be preserved")
+            self.assertFalse(Path(run_data["integration_path"]).exists(), "clean integration checkout should be retired")
             after_run = parallel_run.load_run(repo)
             self.assertIsNotNone(after_run)
             self.assertEqual(after_run["status"], "landed")
-            self.assertEqual(len(after_run.get("preserved", [])), 1)
-            self.assertEqual(after_run["preserved"][0]["task"], "TASK-002")
+            self.assertEqual([p["task"] for p in after_run["preserved"]], ["TASK-001", "TASK-002"])
 
     def test_nongit_integrate_atomic_rollback(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -826,7 +826,7 @@ class Chimera130Tests(unittest.TestCase):
             (wt1 / "src/a").mkdir(parents=True)
             (wt1 / "src/a/one.py").write_text("a = 1\n", encoding="utf-8")
             git_commit_all(wt1, "t1")
-            # Add __pycache__ inside wt1 -> must NOT prevent clean auto-retire
+            # Ignored files in a caller-owned worktree must not prevent integration or landing
             (wt1 / "src/a/__pycache__").mkdir()
             (wt1 / "src/a/__pycache__/one.cpython-314.pyc").write_bytes(b"pyc")
             (wt2 / "src/b").mkdir(parents=True)
@@ -868,8 +868,8 @@ class Chimera130Tests(unittest.TestCase):
             self.assertEqual(l_ok.returncode, 0, l_ok.stdout + l_ok.stderr)
             self.assertTrue((repo / "src/a/one.py").is_file())
             self.assertTrue((repo / "src/b/two.py").is_file())
-            self.assertFalse(wt1.exists(), "wt1 with ignored __pycache__ should auto-retire")
-            self.assertFalse(wt2.exists())
+            self.assertTrue((wt1 / "src/a/__pycache__/one.cpython-314.pyc").is_file(), "ignored files must survive")
+            self.assertTrue(wt2.is_dir())
 
             bv_post = run_cli("--root", str(repo), "brief", "TASK-001", "--role", "verifier")
             rev_m = re.search(r"Tested revision: ([0-9a-f]{12})", bv_post.stdout)

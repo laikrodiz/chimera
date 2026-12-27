@@ -183,6 +183,8 @@ def describe(entry):
     for label, field in (("Revise", "revised"), ("Add", "added"), ("Recheck", "recheck"), ("Keep", "kept")):
         if entry[field]:
             print(f"{label}: " + " ".join(entry[field]))
+    if entry["kept"]:
+        print("Kept work stays in place. Checks that can read changed records will run again.")
 
 
 def _publish(project, tasks, data, old, affected, starts, files):
@@ -307,7 +309,9 @@ def _apply(project, args, correction, edits):
         if path.exists():
             starts[tid] = work.load(path)
             saved = starts[tid]
-            frozen = saved.get("checker_files", {})
+            frozen = saved.get("checker_files")
+            if frozen is None:
+                frozen = work._checker_files(project, saved["files"])
             if frozen.get(install.MANIFEST) != checker.get(install.MANIFEST):
                 if (
                     task.status != "accepted"

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import datetime as dt
 import fnmatch
+from functools import lru_cache
 import hashlib
 import json
 import os
@@ -118,9 +119,23 @@ def digest(value):
     return hashlib.sha256(data).hexdigest()
 
 
+@lru_cache(maxsize=1024)
+def _recursive(pattern):
+    """Keep fnmatch semantics for * and let a **/ component span zero directories."""
+    parts = re.split(r"(?<![^/])\*\*/", pattern)
+    # fnmatch.translate wraps a complete expression in (?s:...) followed by \Z or \z.
+    body = "(?:.*/)?".join(fnmatch.translate(p)[4:-3] for p in parts)
+    return re.compile(body, re.DOTALL)
+
+
+def match(path, pattern):
+    if "**/" in pattern:
+        return bool(_recursive(pattern).fullmatch(path))
+    return fnmatch.fnmatchcase(path, pattern)
+
+
 def matches(path, patterns):
-    """fnmatch-style patterns; '*' also crosses '/', so 'src/**' covers everything under src/."""
-    return any(fnmatch.fnmatchcase(path, p) for p in patterns)
+    return any(match(path, p) for p in patterns)
 
 
 def normalize_own_pattern(pattern):
@@ -180,10 +195,10 @@ def _single_pattern_overlap(a, b):
     if not a_wild and not b_wild:
         return a == b
     if not a_wild:
-        return fnmatch.fnmatchcase(a, b)
+        return match(a, b)
     if not b_wild:
-        return fnmatch.fnmatchcase(b, a)
-    if fnmatch.fnmatchcase(a, b) or fnmatch.fnmatchcase(b, a):
+        return match(b, a)
+    if match(a, b) or match(b, a):
         return True
     first_a = min(a.index(ch) for ch in wild_chars if ch in a)
     first_b = min(b.index(ch) for ch in wild_chars if ch in b)
@@ -321,7 +336,13 @@ class WorkTree:
     def files(self, dirs):
         if self.git:
             out = git(self.root, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *dirs)
-            return sorted(n for n in set(out.split("\0")) if n and (self.root / n).is_file())
+            paths = set(out.split("\0")) - {""}
+            files = sorted(n for n in paths if (self.root / n).is_file())
+            if dirs == ["."]:
+                # Git lists a submodule as one directory, never its individual files.
+                self.nested = sorted(n.rstrip("/") for n in paths.difference(files)
+                                     if (self.root / n).is_dir() and not (self.root / n).is_symlink())
+            return files
         rules = _load_gitignore_rules(self.root)
         has_negation = any(neg for neg, *_ in rules)
         found = []

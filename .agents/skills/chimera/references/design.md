@@ -19,7 +19,7 @@ Name authority, dates, scope, units, rounding, precedence and exceptions. Separa
 Trace each handoff to an accountable person and signal. Specify capacity, deadlines, escalation, overrides, validation of uncertain choices, cancellation and recovery. For uncertain model outputs bound inputs, validate consequences and set a confidence threshold, fallback and accountable human. Pilot the complete workflow, including failed providers and human handoffs.
 
 ## contracts
-Start with a realistic consumer example. For substantial decisions sketch two distinct shapes. Give each fact one owner. Type identifiers, validate inputs, expose minimal contracts with explicit errors, effects and timing. Test transactions and failure propagation. Keep business logic independent of transport and storage. Preserve compatibility for real consumers. Avoid speculative adapters.
+Start with a realistic consumer example. For substantial decisions sketch two distinct shapes. Give each fact one owner. Derive types from authoritative schemas. Type identifiers, validate inputs, expose minimal contracts with explicit errors, effects and timing. Test transactions and failure propagation. Keep business logic independent of transport and storage. Preserve compatibility for real consumers. Avoid speculative adapters.
 
 ## state
 Name the rule, owner, legal transitions and invalid events. Prefer derived values, then flags, enums, functions or tables. Justify heavier tools. Separate writers before locking. Make shared effects atomic. Deduplicate retries by business effect, including external calls. Specify duplicate identifiers, scope, expiry and recovery owner. Detect abandoned work. Bound retries, cancel, compensate and reconcile after restart.

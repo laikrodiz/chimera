@@ -11,7 +11,7 @@ Lead owns investigation, design, records and integration. Keep reviewers indepen
 | [autonomous](#autonomous) | Work continues unattended, across sessions, or through many iterations. |
 
 ## delegate
-Honor user limits. Finish dependencies first. Work sequentially when parallelism is off, isolation unavailable or coordination and integration costs exceed savings. Settle interfaces, invariants and exclusive writes. After approval, use [wave --prepare](cli.md#rolling-work) for the selected unstarted tasks. Give each Engineer TASK-ID only its assignment. Lead owns records. Keep others out of owned paths. Isolate ports, builds, temporary files, stores, data and browser profiles for workers and Verifiers.
+Honor user limits. Finish dependencies first. Keep small work with Lead. Delegate only when enabled, isolated and likely faster after integration. Use one workspace per assignment at dispatch. Settle interfaces, invariants and exclusive writes. For shared steps, [choose one proven tool](build.md#automate) before dispatch. Keep it read-only and separate outputs. After approval, use [wave --prepare](cli.md#rolling-work) for the selected unstarted tasks. Give each Engineer TASK-ID only its assignment. Lead owns records. Keep others out of owned paths. Isolate ports, builds, temporary files, stores, data and browser profiles for workers and Verifiers.
 
 ### Child model profile
 
@@ -19,7 +19,7 @@ Respect overrides. Match Engineer model and effort to Lead. For routine plans or
 
 ### Scheduling and integration
 
-Use [rolling copies](cli.md#rolling-work) or [Git](cli.md#work-on-a-task). Collect each completed assignment separately. Start newly eligible work while unrelated Engineers finish. During checks, inspect other dependencies without changing inputs. Fresh Git worktrees omit uncommitted changes. Inspect the base before aborting. For staged work run land before verifying the final combined revision. Never guess conflict resolution. Report helper names, scopes and constraints together. Review records and check the whole request.
+Use [rolling copies](cli.md#rolling-work) or [Git](cli.md#work-on-a-task). Collect promptly. For independent workers already stopped use `collect ID ID ...` once. Start eligible tasks while others finish. During checks inspect dependencies without changing inputs. Fresh Git worktrees omit uncommitted changes. Inspect the base before aborting. Land staged work before final verification. Never guess conflict resolution. Report helper names, scopes and constraints together. Review records and check the whole request.
 
 ### Cancellation and recovery
 

@@ -238,6 +238,11 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
             errors.append(f"{task.id}: split distinct feature implementations into product tasks")
         checks[task.id] = {c["check"] for c in criteria if c["method"] == "automated"}
         for c in criteria:
+            control = c.get("sensitivity")
+            group = [x["id"] for x in criteria if x.get("sensitivity") == control]
+            if control and c["id"] == group[0] and "command" in project.policy.checks.get(control, {}):
+                contexts.append(f"{task.id} · {control}: only when all intended failures are detected, "
+                                f"exit 1 with final line CHIMERA_SENSITIVITY {' '.join(group)}\n")
             refs = c.get("lines", [])
             if not isinstance(refs, list) or any(type(i) is not int or i not in owners for i in refs):
                 errors.append(f"{task.id}/{c['id']}: lines must list valid request line numbers from 1")
@@ -245,11 +250,20 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
             for i in refs:
                 owners[i].add(task.id)
         kept = bool(continuing and task.id in amendments[-1]["kept"])
-        text, code = render(project, task.id, args.max_chars, shown={} if kept else shown)
+        text, code = render(project, task.id, args.max_chars, shown={} if kept else shown,
+                            submitted=bool(publish and not amendments))
         if code:
             errors.append(text)
         if not kept:
             contexts.append(text)
+    def software_task(task):
+        # A mixed request can include a documentation-only deliverable.
+        docs = (".md", ".rst", ".txt", ".adoc")
+        return not all(p.lower().endswith(docs) or p in {"docs/**", "documentation/**"}
+                       and all("builtin" in project.policy.checks.get(c.get("check"), {})
+                               or c.get("method") == "manual" for c in task.meta["acceptance"])
+                       for p in task.links("owns"))
+
     for i, ids in owners.items():
         if not ids:
             errors.append(f"request line {i} has no acceptance criterion")
@@ -259,7 +273,7 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
         # A short request may refer to a complete specification in the project.
         if {task.id} not in owners.values() and not (len(lines) == 1 and separate and task.id in owners[1]):
             errors.append(f"{task.id} needs a request outcome of its own. Split by useful behavior.")
-        if (others and "product" in routes and project.policy.code_requires_command_check
+        if (others and project.policy.code_requires_command_check
                 and args.integration in project.policy.checks):
             own = checks[task.id].difference({args.integration}, *(checks[k] for k in others))
 
@@ -271,7 +285,7 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
                 }
 
             other_commands = commands({args.integration}.union(*(checks[k] for k in others)))
-            if not commands(own) - other_commands:
+            if not own or (commands(own) or software_task(task)) and not commands(own) - other_commands:
                 errors.append(f"{task.id} needs an independent check for its behavior")
             if "command" not in project.policy.checks[args.integration]:
                 errors.append("use a command to test the combined software behavior")
@@ -304,11 +318,16 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
         from . import regression
         for task in tasks:
             checks = regression.criteria(project, task)
+            if not checks and software_task(task):
+                errors.append(f"{task.id}: provide regression evidence for this repair")
             for key, markers in checks.items():
                 contexts.append(f"\n{task.id} · {key}: on the specific failure only, exit 1 with final line "
                                 + " or ".join(sorted(markers)) + "\n")
+        if errors:
+            raise ChimeraError("\n".join(errors))
     files = work.working_files(project)
     data = dict(
+        policy=project.policy.guard(),
         documents=documents,
         routes=routes,
         review=needs_review,
@@ -468,6 +487,8 @@ def checked(project, tid, *, starting=None, together=(), inspecting=False, gover
     # Once started, compare against the start record. A reasoned restart can update it.
     if not saved and (gap := _environment_gap(project, data)):
         raise ChimeraError(gap)
+    if "policy" in data and data["policy"] != project.policy.guard():
+        raise ChimeraError("verification policy or checks changed since plan. Restore the original policy before retrying.")
     if check_signature(project, tasks, data["integration"]) != data["checks"]:
         raise ChimeraError("checks changed since plan")
     for keys in data.get("supersedes", {}).values():
@@ -518,10 +539,21 @@ def require_complete(project, data, files, statuses=None, *, probes=None):
         raise ChimeraError("complete the request: finish " + " ".join(data["tasks"]))
 
 
+def resume_collection(project, tasks):
+    """A pending copy requires collection recovery before ordinary acceptance."""
+    for task in tasks:
+        if task.status == "active":
+            intent = path(project, task.id).with_name("collecting.json")
+            if intent.is_symlink() or intent.exists():
+                return f"interrupted collection. Run collect {task.id}"
+
+
 def review_step(project, task, files, statuses, requests=None):
     """Resume hint only. Start and finish still validate the full revision."""
     if task.status not in {"proposed", "ready", "accepted", "active"}:
         return None
+    if step := resume_collection(project, [task]):
+        return step
     file = path(project, task.id)
     if not file.is_file():
         if task.status != "accepted" and project.policy.data.get("planning") == "required":
@@ -649,7 +681,9 @@ def handoff(project, tid):
     try:
         checked(project, tid, together=set(ids) - {tid})
         review.require(project, data, "plan")
-        if any(t.status in {"ready", "proposed"} for t in tasks):
+        if step := resume_collection(project, tasks):
+            action = step
+        elif any(t.status in {"ready", "proposed"} for t in tasks):
             action = _environment_gap(project, data) or "ready " + " ".join(ids)
         elif all(t.status in {"accepted", "delivered"} for t in tasks):
             require_complete(project, data, files)
@@ -657,6 +691,10 @@ def handoff(project, tid):
             live = any("live" in c.get("proves", []) for t in tasks for c in t.meta["acceptance"])
             heading = ("Last verified · tool versions not rechecked" if project.policy.environment.get("commands")
                        else "REQUEST VERIFIED")
+            if getattr(files, "nested", ()):
+                report = work.load(path(project, lead).with_name("finish.json"))
+                if report.get("external_inputs", {}).get("unavailable"):
+                    heading = "Last verified · unrelated nested work unavailable or dirty. Run finish before delivery"
             print(heading + " · " + basis + (" · live observations" if live else " · no live trial recorded"))
             return 0
     except ChimeraError as exc:

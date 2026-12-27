@@ -11,7 +11,7 @@ Require observed need and measurable benefit.
 | [skills](#skills) | Agents select the wrong guidance, repeat reading, or miss necessary context. |
 
 ## enforce
-Trace recurring failures. Prefer structural prevention, then deterministic checks, then guidance for judgment. Explain recovery and bypass authority. Try past defects and valid controls before retiring old safeguards.
+Trace recurring failures. For repeated corrections of stable rules, prefer structural prevention, then deterministic tests. Keep preferences and judgment in the owning record. Explain recovery and bypass authority. Try past defects and valid controls before retiring old safeguards.
 
 ## evaluate
 Set baseline, acceptance and cost limits. Vary one factor on isolated representative prompts. Score artifacts, inspect actions, blind subjective judges, repeat and report spread, misses, leakage and tradeoffs.

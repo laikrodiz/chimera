@@ -1,7 +1,7 @@
 # Build
 
 ## Principles
-Check current requirements. Keep edits reversible. Verify each increment. Use [scratch](cli.md#scratch) for disposable test output and builds.
+Check requirements. Keep edits reversible. Test each increment where it can fail.
 
 ## Route
 | Section | Situation |
@@ -10,10 +10,10 @@ Check current requirements. Keep edits reversible. Verify each increment. Use [s
 | [produce](#produce) | Create a document, course, procedure, report, data set, plan or other non-code deliverable. |
 | [refactor](#refactor) | Improve structure while preserving intended observable behavior. |
 | [migrate](#migrate) | Replace interfaces, schemas, dependencies, or responsibilities. |
-| [automate](#automate) | Repeat a predictable operation or verification procedure. |
+| [automate](#automate) | Repeat a predictable operation or verification procedure. Repetition or bulk automation. |
 
 ## implement
-Check files, stored data and governing rules. Confirm scope, outcome and checks. For larger repairs or order-sensitive effects plan first. Start with ownership, data and interfaces. Build the smallest working path through real boundaries, including exceptions, recovery and useful diagnostics. Add abstractions only for repeated structure or distinct responsibilities. Keep predictable rules deterministic and validate uncertain outputs. Update affected instructions. On failure use diagnose/root-cause. Never mask it by relaxing checks.
+Check scope, stored data, rules and coverage. Plan repairs spanning files or risking sequence errors. For spelling edits confirm mapped descriptions still apply. Define ownership, data and interfaces. Build the smallest path with recovery and diagnostics. Abstract repeated work or separate responsibilities only. Keep rules deterministic. Validate uncertain outputs. Update affected instructions. Use [scratch](cli.md#scratch) for disposable output. When ready, go straight to `finish`. On failure use diagnose/root-cause. Never relax checks to pass.
 
 ## produce
 Name audience, action and format. Keep reviewable files or a dated export. Link authoritative facts. Check each increment, automate structure, gather evidence for judgments. Write concrete, active prose free of AI filler. Remove drafts and placeholders. Match external copies to the reviewed revision. Changing checks requires owner approval.
@@ -25,7 +25,11 @@ Freeze observable behavior and effects. Separate structural edits from intention
 Inventory callers, data and commitments. Plan staged rollback or forward recovery. Use repeatable migration steps. Protect existing data and verify the actual state after each stage. Test retries, concurrency and interruption on representative isolated data. Check indirect consumers. Remove temporary adapters when safe. Record remaining obligations and retirement conditions.
 
 ## automate
-Prove one case manually. Script deterministic steps only. Bound inputs and effects, preview consequential writes, handle interruption, test errors and safe reruns. Keep useful evidence. Prefer one verified script over repeated manual work.
+Check existing commands and built-ins first. Verify trust, inputs, scope and effects. Reject stale tools. Keep tiny edits direct. For a batch or a second use, script predictable steps if this saves work. First verify one example independently. Keep judgment and approvals separate.
+
+Limit writes. Preview consequential changes. Stage and validate output before replacing existing files. Test errors, interruption and safe reruns. Reuse tools only with current inputs and evidence.
+
+Run trials in [scratch](cli.md#scratch) while active, before `finish`. Before cleanup, keep proven recurring tools within authorized scope. Record the command, inputs, owner and failure action once in the relevant guide or process. Respect ownership and locked checks.
 
 ## Completion
 Check the real artifact and reconcile affected contracts before claiming success.

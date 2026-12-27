@@ -8,7 +8,7 @@ from pathlib import Path
 
 from . import board_reads, builtin
 from .fingerprint import engine_hash, operands, request_checks
-from .records import Project, digest, matches
+from .records import ChimeraError, Project, digest, git, matches
 from .verify import Attempt, CheckResult
 
 
@@ -50,6 +50,88 @@ def specifications(project, plan):
     return [project.policy.checks.get(n, {}) for n in names]
 
 
+def _unlisted(root, files, pattern):
+    """Bound discovery of hidden matches. Never silently accept a partial scan."""
+    from .records import PRUNE_DIRS
+
+    prefix = pattern[:min(i for i, c in enumerate(pattern) if c in "*?[")].rpartition("/")[0]
+    base = root / prefix
+    if not base.is_dir():
+        return
+    if base.resolve() != base:
+        raise ChimeraError(f"cannot track linked check directory {prefix}")
+
+    def failed(error):
+        raise error
+
+    remaining = 10000
+    for folder, dirs, names in os.walk(base, onerror=failed):
+        dirs[:] = [n for n in dirs if n not in PRUNE_DIRS]
+        for name in names:
+            path = (Path(folder) / name).relative_to(root).as_posix()
+            if path not in files and matches(path, [pattern]):
+                remaining -= 1
+                if remaining < 0:
+                    raise ChimeraError(f"too many hidden inputs under {pattern}. Narrow covers or declare outputs.")
+                yield path
+
+
+def extra_inputs(project, plan, files):
+    """Keep shell dependencies separate from task ownership and cache eligibility."""
+    from .local_work import _hash_path
+    from .review import task_status_files
+    from .records import patterns_overlap
+
+    specs = [s for s in specifications(project, plan) if "command" in s]
+    if not specs:
+        return {}
+    root = project.root
+    outputs = {p for spec in specs for p in spec.get("outputs", [])}
+    names = {p for spec in specs for p in spec.get("covers", [])}
+    for spec in specs:
+        for arg in operands(spec["command"]):
+            if (not Path(arg).is_absolute() and ".." not in Path(arg).parts and len(arg) < 240
+                    and (root / arg).is_file()):
+                names.add(arg.removeprefix("./"))
+    fixed, discovered, uncertain = {}, {}, False
+    if not any(s.get("reusable") for s in specs):
+        # Reusable commands already bind the whole visible tree via inputs().
+        # Never infer the read set of an arbitrary program from its coverage.
+        visible = task_status_files(project, plan, files, executing=True)
+        fixed["workspace"] = digest({p: h for p, h in visible.items()
+                                     if not (p.startswith("evidence/") and matches(p, project.policy.artifacts_exclude)
+                                             and (plan.get("review") or not matches(p, names)))})
+    for folder in getattr(files, "nested", ()):
+        base = root / folder
+        if (not (base / ".git").exists() or base.resolve() != base
+                or git(base, "status", "--porcelain", "--ignore-submodules=none", "--untracked-files=normal").strip()):
+            if patterns_overlap([folder, folder + "/**"], names):
+                raise ChimeraError(f"unavailable or dirty submodule input {folder}. Verify a clean revision.")
+            uncertain = True
+        else:
+            fixed[folder] = git(base, "rev-parse", "HEAD").strip()
+    for pat in names:
+        if Path(pat).is_absolute() or ".." in Path(pat).parts:
+            raise ChimeraError("use project-relative check paths")
+        wildcard = any(c in pat for c in "*?[")
+        for name in _unlisted(root, files, pat) if wildcard else [pat]:
+            if name in files or name in outputs:
+                continue
+            path = root / name
+            if path.is_file():
+                if path.resolve() != path:
+                    raise ChimeraError(f"cannot track linked hidden input {name}")
+                (discovered if wildcard else fixed)[name] = _hash_path(root, name)
+    result = {}
+    if fixed:
+        result["inputs"] = digest(fixed)
+    if discovered:
+        result["hidden"] = digest(discovered)
+    if uncertain:
+        result["unavailable"] = True
+    return result
+
+
 def inputs(project, plan, files):
     from .review import task_status_files
 
@@ -83,6 +165,12 @@ def generated(root, paths):
 
 
 def current(project, plan, files, report):
+    if plan and "policy" in plan:
+        try:
+            if report.get("external_inputs", {}) != extra_inputs(project, plan, files):
+                return False
+        except (ChimeraError, OSError):
+            return False
     if not plan or not any(c.get("reusable") for c in project.policy.checks.values()):
         return "execution_inputs" not in report and "outputs" not in report
     specs = specifications(project, plan)
@@ -107,6 +195,7 @@ class Runs(dict):
         self.plan = plan
         self.reasons = {}
         self.used = {}
+        self.hidden_changed = False
         self.pending = {}
         self.before = {}
         self.evidence = {}
@@ -116,6 +205,7 @@ class Runs(dict):
         self.path = None
         self.commands = False
         self.outputs = {}
+        self.external = extra_inputs(project, plan, files) if plan and "policy" in plan else {}
         if not plan:
             return
         specs = specifications(project, plan)
@@ -153,7 +243,8 @@ class Runs(dict):
             links = {p: builtin.link_targets(root, p) for p in paths} if spec["builtin"] == "links" else {}
             return digest([selected, {p: self.files[p] for p in paths}, links])
         # Do not silently drop symlink targets, ignored scripts or explicit task-file inputs.
-        if any(h.startswith("link:") for h in self.files.values()):
+        if (self.external.get("unavailable") or self.external.get("hidden")
+                or any(h.startswith("link:") for h in self.files.values())):
             return None
         records = {self.project.task(tid).path for tid in self.plan["tasks"]}
         if any(matches(path, spec.get("covers", [])) for path in records):
@@ -169,7 +260,7 @@ class Runs(dict):
                         return None
             except OSError:
                 return None
-        return self.tree
+        return digest([self.tree, self.external]) if self.external else self.tree
 
     def can_advance(self, item):
         return item.spec.get("reusable") is True and self._binding(item) is not None
@@ -253,13 +344,33 @@ class Runs(dict):
         current = generated(self.project.root, self.outputs)
         return [name for name, old in self.outputs.items() if current[name] != old]
 
-    def directory_drift(self, project, files):
-        return self.commands and self.tree != inputs(project, self.plan, files)
+    def directory_drift(self, project, files, *, measured=False):
+        if self.commands and self.tree != inputs(project, self.plan, files):
+            return True
+        if not self.plan or "policy" not in self.plan:
+            return False
+        now = extra_inputs(project, self.plan, files)
+        # A fresh execution can create ignored build logs under a broad glob.
+        # Do not publish that measurement for reuse. Never forgive literal drift.
+        if measured and now.get("hidden") != self.external.get("hidden"):
+            self.used.clear()
+            self.hidden_changed = True
+            self.external = {k: v for k, v in self.external.items() if k != "hidden"}
+            if "hidden" in now:
+                self.external["hidden"] = now["hidden"]
+        return self.external != now
 
     def publish(self, stable, unstable=()):
         """Only first-pass raw results on unchanged inputs can be carried forward."""
         from . import local_work as work
 
+        if self.hidden_changed:
+            # Even a transient hidden file invalidates all older command passes.
+            self.used.clear()
+            if self.rows and self.path:
+                self.rows.clear()
+                self.path.unlink(missing_ok=True)
+            return
         if not self.used:
             return
         before = digest(self.rows)

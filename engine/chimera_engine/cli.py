@@ -577,6 +577,11 @@ def _render_run_board(project):
     from .local_work import finish_status, working_files
 
     run = parallel_run.load_run(project.root)
+    held = run["preserved"] if run else parallel_run.retained_worktrees(project.root)
+    inspections = [f"inspect preserved worktree ({item['task']}): {item['path']} ({item['reason']})"
+                   for item in held[:2]]
+    if len(held) > 2:
+        inspections.append(f"{len(held) - 2} more in .chimera/local/retained-worktrees.json")
     local = project.policy.workflow == "local"
     if run:
         tmap = run.get("tasks", {})
@@ -638,10 +643,10 @@ def _render_run_board(project):
              or t.id in stale_accepted_ids or t.id in reviews]
     if not shown:
         print("No active or open tasks.")
-        if run and run.get("preserved"):
+        if inspections:
             print("\nNeeds me:")
-            for item in run["preserved"]:
-                print(f"  - inspect preserved worktree ({item['task']}): {item['path']} ({item['reason']})")
+            for item in inspections:
+                print(f"  - {item}")
         return 0
 
     open_ids = {t.id for t in open_tasks}
@@ -737,8 +742,7 @@ def _render_run_board(project):
                 needs_me.append(f"land run {run['run_id']} when ready (`python3 .chimera/chimera.py land`)")
             else:
                 needs_me.append(f"integration checkout for run {run['run_id']} is invalid; inspect or run `python3 .chimera/chimera.py land --abort`")
-        for item in run.get("preserved", []):
-            needs_me.append(f"inspect preserved worktree ({item['task']}): {item['path']} ({item['reason']})")
+    needs_me.extend(inspections)
 
     print("\nNeeds you: " + (" · ".join(dict.fromkeys(needs_you)) if needs_you else "nothing"))
     print("Needs me:  " + (" · ".join(dict.fromkeys(needs_me)) if needs_me else "nothing"))
@@ -1659,8 +1663,9 @@ def _brief_text(project, task, role, ctx_text):
                 active_siblings.append(f"  - {other.id}: {scope}")
         if rolling:
             write_rules = (f"Only owned files in {worker}. No commits, workflow commands or policy edits."
-                           " Disposable output only in .chimera/local/scratch/.")
-            report = "Return changes, checks and results. Lead runs collect."
+                           " Put disposable output, even ignored logs, in .chimera/local/scratch/ only.")
+            report = ("Run focused checks as needed. Stop your test processes. "
+                      "Report edits, checks and results. Lead runs collect.")
         elif is_git(project.root):
             c = closure(project, task.id)
             rec_paths = [task.path] + [project.get(i).path for i in c.full if i in project.records]
@@ -1692,7 +1697,7 @@ def _brief_text(project, task, role, ctx_text):
                 "architectural, security, or complex design judgment. Check model tier before reusing any Verifier. "
                 "See references/coordinate.md."
             )
-        writable = "READ-ONLY on repository files (temporary test/QA outputs outside the repo or under .chimera/local/ only)."
+        writable = "READ-ONLY on repository files. Use a self-cleaning temporary directory outside the repo for disposable output."
         write_rules = "Never edit source code, tests, knowledge/**, or tasks/**. Test against frozen inputs using real behavior, not mocks of the target."
         if local_wf:
             run_data = parallel_run.load_run(project.root)
@@ -1748,6 +1753,11 @@ def _brief_text(project, task, role, ctx_text):
 
 def cmd_wave(project, args):
     from . import rolling
+    run = parallel_run.load_run(project.root)
+    if run and run["status"] != "landed":
+        overlap = set(run["tasks"]).intersection(args.ids)
+        if overlap:
+            raise ChimeraError(f"already in Git integration: {', '.join(sorted(overlap))}")
     if args.prepare:
         # Keep start notices visible without mixing them into the assignment JSON.
         with redirect_stdout(sys.stderr):
@@ -1787,6 +1797,8 @@ def cmd_check_scope(project, args):
 
 def cmd_integrate(project, args):
     task = project.task(args.task)
+    if not args.no_merge and os.path.lexists(project.root / ".chimera/local/work" / task.id / "collecting.json"):
+        raise ChimeraError(f"interrupted collection for {task.id}. Resolve it before Git integration.")
     if project.policy.workflow == "local" and not args.no_merge and planning.path(project, task.id).exists():
         plan = planning.checked(project, task.id)
         from . import review
@@ -1815,11 +1827,11 @@ def cmd_land(project, args):
 
 
 def build_parser(*, submitting=False):
-    p = argparse.ArgumentParser(prog="chimera", description=__doc__)
+    p = argparse.ArgumentParser(prog="chimera", description="Use chimera COMMAND --help for options.")
     p.add_argument("--root", type=Path, default=Path.cwd())
     p.add_argument("--as-of", help="evaluate effective dates on YYYY-MM-DD (read commands)")
     p.add_argument("--version", action="version", version=VERSION)
-    sub = p.add_subparsers(dest="command", required=True)
+    sub = p.add_subparsers(dest="command", required=True, metavar="COMMAND")
     for name in ("list", "search"):
         s = sub.add_parser(name, help="current records" if name == "list" else "full-text search")
         if name == "search":
@@ -1881,8 +1893,8 @@ def build_parser(*, submitting=False):
     s.add_argument("--prepare", action="store_true",
                    help="validate and start the exact unstarted set and include full Engineer briefs in JSON")
     s.add_argument("ids", nargs="+")
-    s = sub.add_parser("collect", help="check and integrate one finished Engineer")
-    s.add_argument("id")
+    s = sub.add_parser("collect", help="check and integrate stopped Engineers in order, stopping on failure")
+    s.add_argument("ids", nargs="+", metavar="TASK-ID")
     s = sub.add_parser("scratch", help="get a managed directory for disposable output")
     target = s.add_mutually_exclusive_group()
     target.add_argument("task", nargs="?", metavar="TASK-ID", help="active task (default: direct work)")
@@ -1922,9 +1934,9 @@ def build_parser(*, submitting=False):
     s.add_argument("--commit", action="store_true", help="create a Git merge commit instead of squashing (direct mode)")
     s.add_argument("--direct", action="store_true", help="merge directly into main checkout instead of a run integration worktree")
     s.add_argument("--staged", action="store_true", help="force using a run-owned integration worktree even for one task")
-    s = sub.add_parser("land", help="land a staged integration run into the main checkout and retire clean worktrees")
+    s = sub.add_parser("land", help="land staged work and retire only the safe Chimera integration checkout")
     s.add_argument("--commit", action="store_true", help="fast-forward commit instead of squashing into working tree")
-    s.add_argument("--keep-worktrees", action="store_true", help="preserve run worktrees instead of auto-retiring clean merged ones")
+    s.add_argument("--keep-worktrees", action="store_true", help="keep the integration checkout too. Worker checkouts always stay")
     s.add_argument("--abort", action="store_true", help="discard a staged integration run safely without touching main or worker worktrees")
     s = sub.add_parser("impact", help="affected records, path-matched rules, and suggested playbook sections")
     s.add_argument("id", nargs="?")
@@ -2040,7 +2052,7 @@ def main(argv=None):
                 return cmd_wave(project, args)
         if args.command == "collect":
             from . import rolling
-            return rolling.collect(project, args.id)
+            return rolling.collect_many(project, args.ids)
         if args.command == "amend":
             if args.submit:
                 from .amendment import submit

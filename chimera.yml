@@ -22,6 +22,9 @@ authority:
 acceptance_tests:
   - "tests/test_*.py"
   - "tests/adversarial/test_*.py"
+  - "tests/acceptance/test_*.py"
+coverage:
+  code_requires_command_check: true
 artifacts:
   exclude: [README.md, PROJECT.md, AGENTS.md, CLAUDE.md, ".claude/**", "docs/**", "tests/fixtures/**", "requirements.txt"]
 environment:
@@ -37,10 +40,13 @@ checks:
   skill-links:
     builtin: links
     files: [".agents/skills/chimera/*.md", ".agents/skills/chimera/references/*.md"]
+  release-links:
+    builtin: links
+    files: [README.md, docs/getting-started.md, docs/release.md, "docs/workflow/*.svg"]
   unit-tests:
     parallel_safe: true
     reusable: false
-    command: [python3, -m, unittest, discover, -s, tests, -t, tests]
+    command: [python3, evals/regress.py]
     covers: ["engine/**", "tools/**", "evals/**", "tests/test_*.py", "tests/helpers.py", ".agents/skills/chimera/**", "chimera.yml"]
     timeout: 600
   adversarial-tests:
@@ -49,6 +55,21 @@ checks:
     command: [python3, -m, unittest, discover, -s, tests/adversarial]
     covers: ["engine/**", "tools/**", "integrations/**", "tests/adversarial/**"]
     timeout: 180
+  prepare-release:
+    command: [python3, tests/acceptance/test_release.py]
+    reusable: false
+    covers: [evals/release.py, evals/regress.py, docs/release.md, PROJECT.md]
+    timeout: 120
+  procedural-work:
+    command: [python3, tests/acceptance/test_procedures.py]
+    reusable: false
+    covers: [".agents/skills/chimera/SKILL.md", ".agents/skills/chimera/references/*.md", evals/procedures.py, docs/validation214.md, docs/trials214.json]
+    timeout: 90
+  release-integration:
+    command: [python3, tests/acceptance/test_release_integration.py]
+    reusable: false
+    covers: [evals/release.py, engine/chimera_engine/__init__.py, ".agents/skills/chimera/SKILL.md"]
+    timeout: 150
 always: [doctor, skill-links, unit-tests, adversarial-tests]
 waivers: []
 context: {max_chars: 16000}

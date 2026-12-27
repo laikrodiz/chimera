@@ -133,6 +133,10 @@ def storage(project):
                 key = "managed scratch · " + (parts[1] if len(parts) > 1 else "other")
             elif parts[0] == "recovery":
                 key = "worker recovery archives"
+            elif parts[0] == "worktrees":
+                key = "Git integration checkouts"
+            elif parts[0] == "retire":
+                key = "pending storage cleanup"
             elif parts[0].startswith("upgrade."):
                 key = "upgrade recovery copies"
             elif parts[0] == "work":
@@ -143,4 +147,9 @@ def storage(project):
     print(f"Private storage · {sum(sizes.values()):,} bytes · read only")
     for group, size in sizes.most_common():
         print(f"  {size:,} bytes · {group}")
+    if (root / "retained-worktrees.json").is_file():
+        from .parallel_run import retained_worktrees
+        held = retained_worktrees(project.root)
+        if held:
+            print(f"  {len(held)} kept Git checkouts · .chimera/local/retained-worktrees.json · external paths excluded")
     print("Logical sizes. Keep evidence and originals. Use /chimera-clean to preview safe cleanup.")

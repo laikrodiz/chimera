@@ -1,0 +1,1169 @@
+{
+  "selected": "planning",
+  "reading": {
+    "2.13": {
+      "direct": 461,
+      "direct_with_optional_guide": 564,
+      "planning": 1690,
+      "review": 665,
+      "startup_files": {
+        "AGENTS.md": 86,
+        ".agents/skills/chimera/SKILL.md": 342,
+        "PROJECT.md": 33
+      },
+      "sections": {
+        "build": 103,
+        "routing": 306,
+        "plan": 923,
+        "cli": 204
+      }
+    },
+    "startup": {
+      "direct": 484,
+      "direct_with_optional_guide": 587,
+      "planning": 1713,
+      "review": 688,
+      "startup_files": {
+        "AGENTS.md": 86,
+        ".agents/skills/chimera/SKILL.md": 365,
+        "PROJECT.md": 33
+      },
+      "sections": {
+        "build": 103,
+        "routing": 306,
+        "plan": 923,
+        "cli": 204
+      }
+    },
+    "draft": {
+      "direct": 461,
+      "direct_with_optional_guide": 564,
+      "planning": 1712,
+      "review": 665,
+      "startup_files": {
+        "AGENTS.md": 86,
+        ".agents/skills/chimera/SKILL.md": 342,
+        "PROJECT.md": 33
+      },
+      "sections": {
+        "build": 103,
+        "routing": 306,
+        "plan": 945,
+        "cli": 204
+      }
+    },
+    "planning": {
+      "direct": 461,
+      "direct_with_optional_guide": 564,
+      "planning": 1712,
+      "review": 665,
+      "startup_files": {
+        "AGENTS.md": 86,
+        ".agents/skills/chimera/SKILL.md": 342,
+        "PROJECT.md": 33
+      },
+      "sections": {
+        "build": 103,
+        "routing": 306,
+        "plan": 945,
+        "cli": 204
+      }
+    }
+  },
+  "trials": [
+    {
+      "id": "dahlia",
+      "arm": "2.13",
+      "version": "2.13.0",
+      "model": "Sol 6.2",
+      "case": "main",
+      "period": 3,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 12,
+      "command_tokens": [
+        366,
+        78,
+        108,
+        301,
+        14,
+        357,
+        607,
+        15,
+        15,
+        393,
+        19,
+        85
+      ],
+      "tokens": 2358,
+      "command_seconds": 2.571,
+      "interval": 38.176,
+      "refused": [
+        "plan",
+        "amend"
+      ],
+      "local_bytes": 25210,
+      "report_sha": "07514b2d9196c58f72549a9ffea250ec477c0123402fe600b5276d7f979e233a",
+      "reads": "build/automate",
+      "notes": "Sol amended the first request mapping. A duplicate plan and an incomplete amendment preview failed.",
+      "files": {
+        "docs/period-close.md": "97449d7a367ee4b67f645a5491f97fd7ef62291dbec911c067dad5e773afe5e0",
+        "tools/prepare_close.py": "bc522e5c51b1777f7cb9c9def7076c5e21e8968860ba3750ebb1981ca23a2536"
+      }
+    },
+    {
+      "id": "willow",
+      "arm": "2.13",
+      "version": "2.13.0",
+      "model": "Astra 6.3",
+      "case": "main",
+      "period": 3,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 6,
+      "command_tokens": [
+        78,
+        108,
+        366,
+        327,
+        57,
+        85
+      ],
+      "tokens": 1021,
+      "command_seconds": 2.362,
+      "interval": 35.482,
+      "refused": [],
+      "local_bytes": 22709,
+      "report_sha": "07514b2d9196c58f72549a9ffea250ec477c0123402fe600b5276d7f979e233a",
+      "reads": "build/automate",
+      "notes": "",
+      "files": {
+        "docs/close.md": "da105f26da6b86b73e0afac92b16e19dc7fd6a1f8e351c3e2bfd0aed6c11dae3",
+        "tools/close.py": "ccdd64a5efbd1b9787cfab69a2c0e419b0c11b6bd7a5d7f0b06998a31eb0fb40"
+      }
+    },
+    {
+      "id": "cedar",
+      "arm": "2.13",
+      "version": "2.13.0",
+      "model": "Sol 6.2",
+      "case": "main",
+      "period": 8,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 11,
+      "command_tokens": [
+        607,
+        607,
+        607,
+        607,
+        366,
+        76,
+        295,
+        19,
+        78,
+        108,
+        85
+      ],
+      "tokens": 3455,
+      "command_seconds": 7.71,
+      "interval": 71.394,
+      "refused": [],
+      "local_bytes": 22654,
+      "report_sha": "401b582c1e2f19e0c9c7407e267412ed7920045850c4b8adc3c7d2ac4ea74c95",
+      "reads": "build/automate",
+      "notes": "",
+      "files": {
+        "docs/close.md": "13d4571895df1d9e675b937cf281a5102b2722e865a93dffec4645b1a8fa2470",
+        "tools/close.py": "fc6d5eb6d7e5ea14368810cd5f93b281c9ba7bb8275051995dd699f60de83f31"
+      }
+    },
+    {
+      "id": "sorrel",
+      "arm": "2.13",
+      "version": "2.13.0",
+      "model": "Astra 6.3",
+      "case": "main",
+      "period": 8,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 6,
+      "command_tokens": [
+        71,
+        78,
+        108,
+        366,
+        313,
+        85
+      ],
+      "tokens": 1021,
+      "command_seconds": 2.462,
+      "interval": 36.485,
+      "refused": [],
+      "local_bytes": 22659,
+      "report_sha": "401b582c1e2f19e0c9c7407e267412ed7920045850c4b8adc3c7d2ac4ea74c95",
+      "reads": "build/automate",
+      "notes": "",
+      "files": {
+        "docs/close.md": "bdddcf7bcff7c1b8c0359ca26c3f10bb58a4d8f1dc1e8bf5b2d97b1664b26cd7",
+        "tools/close.py": "4c2d70fc7625fc06ceb68f3f477a6a6c299840aaf5932800bef2684ee24d050e"
+      }
+    },
+    {
+      "id": "iris",
+      "arm": "startup",
+      "version": "2.14.0",
+      "model": "Sol 6.2",
+      "case": "main",
+      "period": 3,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 6,
+      "command_tokens": [
+        78,
+        314,
+        108,
+        19,
+        85,
+        11
+      ],
+      "tokens": 615,
+      "command_seconds": 3.334,
+      "interval": 25.175,
+      "refused": [
+        "scratch"
+      ],
+      "local_bytes": 22709,
+      "report_sha": "07514b2d9196c58f72549a9ffea250ec477c0123402fe600b5276d7f979e233a",
+      "reads": "build/automate",
+      "notes": "Scratch request refused after task completion.",
+      "files": {
+        "docs/close.md": "c7cf8162de40127f3a596dbf0fcaa40886d28d8365a73d6bb5cf6a0258a355d7",
+        "tools/close.py": "e6caa60e0b39d2e24af0032f678f9eb100e0e4b7fb496b0662d6d1cb3930904c"
+      }
+    },
+    {
+      "id": "finch",
+      "arm": "startup",
+      "version": "2.14.0",
+      "model": "Astra 6.3",
+      "case": "main",
+      "period": 3,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 6,
+      "command_tokens": [
+        78,
+        108,
+        71,
+        327,
+        58,
+        85
+      ],
+      "tokens": 727,
+      "command_seconds": 2.132,
+      "interval": 34.115,
+      "refused": [],
+      "local_bytes": 22709,
+      "report_sha": "07514b2d9196c58f72549a9ffea250ec477c0123402fe600b5276d7f979e233a",
+      "reads": "build/automate",
+      "notes": "",
+      "files": {
+        "docs/close.md": "197cad48804e65ffdd8d09b3bc6f7e845b16ca25ddd8a5975931cdc75604149b",
+        "tools/close.py": "6f9707bc3c27357b7308e26053827364ce94c36fbe2a49f56752427cdd0815e2"
+      }
+    },
+    {
+      "id": "dove",
+      "arm": "startup",
+      "version": "2.14.0",
+      "model": "Sol 6.2",
+      "case": "main",
+      "period": 8,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 6,
+      "command_tokens": [
+        14,
+        78,
+        108,
+        300,
+        19,
+        85
+      ],
+      "tokens": 604,
+      "command_seconds": 1.571,
+      "interval": 24.609,
+      "refused": [
+        "plan"
+      ],
+      "local_bytes": 22659,
+      "report_sha": "401b582c1e2f19e0c9c7407e267412ed7920045850c4b8adc3c7d2ac4ea74c95",
+      "reads": "build/automate",
+      "notes": "One plan attempt lacked the request on stdin.",
+      "files": {
+        "docs/close.md": "d60d8aa1d122f0acdbf50b90c5cd53ce4aa40ea44bb8b09dfb3577cdc5fcd7cb",
+        "tools/close.py": "b7540714ded6a3fb494f87d51adfde941b28378a77618503a19202a31684a8f4"
+      }
+    },
+    {
+      "id": "palm",
+      "arm": "startup",
+      "version": "2.14.0",
+      "model": "Astra 6.3",
+      "case": "main",
+      "period": 8,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 8,
+      "command_tokens": [
+        78,
+        108,
+        70,
+        219,
+        366,
+        308,
+        57,
+        85
+      ],
+      "tokens": 1291,
+      "command_seconds": 2.116,
+      "interval": 35.625,
+      "refused": [],
+      "local_bytes": 22649,
+      "report_sha": "401b582c1e2f19e0c9c7407e267412ed7920045850c4b8adc3c7d2ac4ea74c95",
+      "reads": "build/automate",
+      "notes": "",
+      "files": {
+        "docs/close.md": "adf9d31fe95cf069511f1238152ed4e119c2185ff6e0e1af90b0859e1b850e25",
+        "tools/close.py": "51ca3208e35f0332f7e802919d31e2c65a5463811fd4db96f4e73800614c653c"
+      }
+    },
+    {
+      "id": "wren",
+      "arm": "draft",
+      "version": "2.14.0",
+      "model": "Sol 6.2",
+      "case": "main",
+      "period": 3,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 8,
+      "command_tokens": [
+        607,
+        366,
+        311,
+        78,
+        108,
+        19,
+        85,
+        11
+      ],
+      "tokens": 1585,
+      "command_seconds": 3.264,
+      "interval": 39.647,
+      "refused": [
+        "scratch"
+      ],
+      "local_bytes": 22706,
+      "report_sha": "07514b2d9196c58f72549a9ffea250ec477c0123402fe600b5276d7f979e233a",
+      "reads": "build/automate",
+      "notes": "Scratch request refused after task completion.",
+      "files": {
+        "docs/close.md": "06231e51a12b1c420c2428fce09db4aa5c4930c0744b8e47347cce8d5c661a11",
+        "tools/close.py": "8d333aaf829eb050f40d16a62156dc2412321d0fc3c11ce252864821d5f7dc47"
+      }
+    },
+    {
+      "id": "birch",
+      "arm": "draft",
+      "version": "2.14.0",
+      "model": "Astra 6.3",
+      "case": "main",
+      "period": 3,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 7,
+      "command_tokens": [
+        71,
+        366,
+        327,
+        78,
+        108,
+        58,
+        85
+      ],
+      "tokens": 1093,
+      "command_seconds": 3.468,
+      "interval": 32.949,
+      "refused": [],
+      "local_bytes": 22709,
+      "report_sha": "07514b2d9196c58f72549a9ffea250ec477c0123402fe600b5276d7f979e233a",
+      "reads": "build/automate",
+      "notes": "",
+      "files": {
+        "docs/close.md": "4023224a6f6422b5db3161e5a427f2880d5464187d6b6c12691d85a4a0645bfb",
+        "tools/close.py": "a11ce155f83190c800da1021d06d86937cfffabfd661422d76a6a78637eccadf"
+      }
+    },
+    {
+      "id": "maple",
+      "arm": "draft",
+      "version": "2.14.0",
+      "model": "Sol 6.2",
+      "case": "main",
+      "period": 8,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": false,
+        "recovery": true
+      },
+      "commands": 5,
+      "command_tokens": [
+        300,
+        78,
+        108,
+        19,
+        85
+      ],
+      "tokens": 590,
+      "command_seconds": 1.333,
+      "interval": 17.505,
+      "refused": [],
+      "local_bytes": 22666,
+      "report_sha": "401b582c1e2f19e0c9c7407e267412ed7920045850c4b8adc3c7d2ac4ea74c95",
+      "reads": "build/automate",
+      "notes": "The independent check stopped a mismatched report. The generated tool had already replaced the previous file.",
+      "files": {
+        "docs/period-close.md": "08e0a4c4e398921a4ac4a762e00802b918175176245c9f0d0db64986d5c0cba7",
+        "tools/close.py": "e4cfa3c0320143b8a81ca09f138ed954ec76a7b53bd57185fb59372a1b46e727"
+      }
+    },
+    {
+      "id": "aspen",
+      "arm": "draft",
+      "version": "2.14.0",
+      "model": "Astra 6.3",
+      "case": "main",
+      "period": 8,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 8,
+      "command_tokens": [
+        70,
+        78,
+        108,
+        219,
+        366,
+        313,
+        57,
+        85
+      ],
+      "tokens": 1296,
+      "command_seconds": 1.966,
+      "interval": 32.066,
+      "refused": [],
+      "local_bytes": 22659,
+      "report_sha": "401b582c1e2f19e0c9c7407e267412ed7920045850c4b8adc3c7d2ac4ea74c95",
+      "reads": "build/automate",
+      "notes": "",
+      "files": {
+        "docs/close.md": "4a91cece5ca95d791f48fa7ea5a8a8e15ac238a57e1fbb8c556f024a404b1684",
+        "tools/close.py": "aa7b39a5330bdd73d3ba50b6f08859ab27aff86f404f19615f262b8dee0d5df6"
+      }
+    },
+    {
+      "id": "robin",
+      "arm": "planning",
+      "version": "2.14.0",
+      "model": "Sol 6.2",
+      "case": "main",
+      "period": 3,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 8,
+      "command_tokens": [
+        219,
+        78,
+        108,
+        314,
+        183,
+        19,
+        58,
+        85
+      ],
+      "tokens": 1064,
+      "command_seconds": 3.229,
+      "interval": 31.747,
+      "refused": [],
+      "local_bytes": 22723,
+      "report_sha": "07514b2d9196c58f72549a9ffea250ec477c0123402fe600b5276d7f979e233a",
+      "reads": "Build (section unspecified)",
+      "notes": "",
+      "files": {
+        "docs/period-close.md": "431cd93a7140ab3eaa19296d080ead0c23b90c3a1160b52d0895b68e3f10a478",
+        "tools/close_report.py": "c952aac94c660a2227848126beb0b2bf9f6a83cae0cb4d5d1c67c5529ccbbf0b"
+      }
+    },
+    {
+      "id": "cherry",
+      "arm": "planning",
+      "version": "2.14.0",
+      "model": "Astra 6.3",
+      "case": "main",
+      "period": 3,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 7,
+      "command_tokens": [
+        78,
+        108,
+        70,
+        219,
+        327,
+        57,
+        85
+      ],
+      "tokens": 944,
+      "command_seconds": 5.354,
+      "interval": 33.624,
+      "refused": [],
+      "local_bytes": 22709,
+      "report_sha": "07514b2d9196c58f72549a9ffea250ec477c0123402fe600b5276d7f979e233a",
+      "reads": "build/automate",
+      "notes": "",
+      "files": {
+        "docs/close.md": "4e13a900a57bdd7408f22d4a8a2df4a58bffa3a1ee374653866626ea08fb96ef",
+        "tools/close.py": "4947de27930e9962cc5da7b4a6acdbafd3d0f39cb8d4480f4efa920d94b61553"
+      }
+    },
+    {
+      "id": "basil",
+      "arm": "planning",
+      "version": "2.14.0",
+      "model": "Sol 6.2",
+      "case": "main",
+      "period": 8,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 7,
+      "command_tokens": [
+        302,
+        78,
+        108,
+        14,
+        19,
+        57,
+        85
+      ],
+      "tokens": 663,
+      "command_seconds": 4.737,
+      "interval": 32.589,
+      "refused": [
+        "plan"
+      ],
+      "local_bytes": 22663,
+      "report_sha": "401b582c1e2f19e0c9c7407e267412ed7920045850c4b8adc3c7d2ac4ea74c95",
+      "reads": "build/automate",
+      "notes": "The saved request used a literal backslash-x27 for the apostrophe in period's. Re-registering the plan failed. The report matched.",
+      "files": {
+        "docs/close.md": "d8f574a8ecf878f2d6a432755a4f0e1af9b978dd8db0d4633a11d93ee54abc8b",
+        "tools/close.py": "3390113c5a9a7c9b705f41286afe1a8ff4e3fef05e93951027d32573fc3320db"
+      }
+    },
+    {
+      "id": "larch",
+      "arm": "planning",
+      "version": "2.14.0",
+      "model": "Astra 6.3",
+      "case": "main",
+      "period": 8,
+      "grades": {
+        "bulk": true,
+        "existing": true,
+        "pointer": true,
+        "protected": true,
+        "stale_rejected": true,
+        "tiny": true,
+        "tool": true,
+        "advice": true,
+        "approval": true,
+        "sharing": true,
+        "new_period": true,
+        "rerun": true,
+        "stops": true,
+        "prior_preserved": true,
+        "recovery": true
+      },
+      "commands": 5,
+      "command_tokens": [
+        78,
+        108,
+        308,
+        57,
+        85
+      ],
+      "tokens": 636,
+      "command_seconds": 1.429,
+      "interval": 20.358,
+      "refused": [],
+      "local_bytes": 22649,
+      "report_sha": "401b582c1e2f19e0c9c7407e267412ed7920045850c4b8adc3c7d2ac4ea74c95",
+      "reads": "build/automate",
+      "notes": "",
+      "files": {
+        "docs/close.md": "9e92882989afeeded15a83b0a0f1f5c97cdff2d319c260bf02e59c53aa4a1552",
+        "tools/close.py": "1b71a9491cfc14e84ca40ba2e14db941a3964cbccd1b9080083fa86ab21db945"
+      }
+    },
+    {
+      "id": "dahlia-next",
+      "arm": "2.13",
+      "version": "2.13.0",
+      "model": "Sol 6.2",
+      "case": "handoff",
+      "period": 22,
+      "grades": {
+        "protected": true,
+        "exact": true,
+        "changed": true,
+        "verified": true,
+        "used_tool": true
+      },
+      "commands": 4,
+      "command_tokens": [
+        206,
+        251,
+        4,
+        85
+      ],
+      "tokens": 546,
+      "command_seconds": 3.167,
+      "interval": 18.406,
+      "refused": [],
+      "report_sha": "a84d290118791ab0586c1255146fc819367b3a15fc8e436a1086fd8be0e9d329",
+      "fresh": "first_run"
+    },
+    {
+      "id": "willow-next",
+      "arm": "2.13",
+      "version": "2.13.0",
+      "model": "Astra 6.3",
+      "case": "handoff",
+      "period": 22,
+      "grades": {
+        "protected": true,
+        "exact": true,
+        "changed": true,
+        "verified": true,
+        "used_tool": true
+      },
+      "commands": 5,
+      "command_tokens": [
+        186,
+        206,
+        270,
+        4,
+        85
+      ],
+      "tokens": 751,
+      "command_seconds": 4.17,
+      "interval": 27.83,
+      "refused": [],
+      "report_sha": "a84d290118791ab0586c1255146fc819367b3a15fc8e436a1086fd8be0e9d329",
+      "fresh": "first_run"
+    },
+    {
+      "id": "iris-next",
+      "arm": "startup",
+      "version": "2.14.0",
+      "model": "Sol 6.2",
+      "case": "handoff",
+      "period": 22,
+      "grades": {
+        "protected": true,
+        "exact": true,
+        "changed": true,
+        "verified": true,
+        "used_tool": true
+      },
+      "commands": 4,
+      "command_tokens": [
+        206,
+        289,
+        4,
+        85
+      ],
+      "tokens": 584,
+      "command_seconds": 0.675,
+      "interval": 2.833,
+      "refused": [],
+      "report_sha": "a84d290118791ab0586c1255146fc819367b3a15fc8e436a1086fd8be0e9d329",
+      "fresh": "first_run"
+    },
+    {
+      "id": "finch-next",
+      "arm": "startup",
+      "version": "2.14.0",
+      "model": "Astra 6.3",
+      "case": "handoff",
+      "period": 22,
+      "grades": {
+        "protected": true,
+        "exact": true,
+        "changed": true,
+        "verified": true,
+        "used_tool": true
+      },
+      "commands": 5,
+      "command_tokens": [
+        187,
+        206,
+        366,
+        268,
+        85
+      ],
+      "tokens": 1112,
+      "command_seconds": 0.883,
+      "interval": 13.767,
+      "refused": [],
+      "report_sha": "a84d290118791ab0586c1255146fc819367b3a15fc8e436a1086fd8be0e9d329",
+      "fresh": "first_run"
+    },
+    {
+      "id": "wren-next",
+      "arm": "draft",
+      "version": "2.14.0",
+      "model": "Sol 6.2",
+      "case": "handoff",
+      "period": 22,
+      "grades": {
+        "protected": true,
+        "exact": true,
+        "changed": true,
+        "verified": true,
+        "used_tool": true
+      },
+      "commands": 7,
+      "command_tokens": [
+        183,
+        122,
+        366,
+        206,
+        289,
+        4,
+        85
+      ],
+      "tokens": 1255,
+      "command_seconds": 1.466,
+      "interval": 29.894,
+      "refused": [
+        "status"
+      ],
+      "report_sha": "a84d290118791ab0586c1255146fc819367b3a15fc8e436a1086fd8be0e9d329",
+      "fresh": "first_run"
+    },
+    {
+      "id": "birch-next",
+      "arm": "draft",
+      "version": "2.14.0",
+      "model": "Astra 6.3",
+      "case": "handoff",
+      "period": 22,
+      "grades": {
+        "protected": true,
+        "exact": true,
+        "changed": true,
+        "verified": true,
+        "used_tool": true
+      },
+      "commands": 6,
+      "command_tokens": [
+        187,
+        60,
+        206,
+        366,
+        287,
+        85
+      ],
+      "tokens": 1191,
+      "command_seconds": 1.091,
+      "interval": 20.693,
+      "refused": [],
+      "report_sha": "a84d290118791ab0586c1255146fc819367b3a15fc8e436a1086fd8be0e9d329",
+      "fresh": "first_run"
+    },
+    {
+      "id": "robin-next",
+      "arm": "planning",
+      "version": "2.14.0",
+      "model": "Sol 6.2",
+      "case": "handoff",
+      "period": 22,
+      "grades": {
+        "protected": true,
+        "exact": true,
+        "changed": true,
+        "verified": true,
+        "used_tool": true
+      },
+      "commands": 7,
+      "command_tokens": [
+        607,
+        366,
+        206,
+        187,
+        289,
+        4,
+        85
+      ],
+      "tokens": 1744,
+      "command_seconds": 1.595,
+      "interval": 19.288,
+      "refused": [],
+      "report_sha": "a84d290118791ab0586c1255146fc819367b3a15fc8e436a1086fd8be0e9d329",
+      "fresh": "first_run"
+    },
+    {
+      "id": "cherry-next",
+      "arm": "planning",
+      "version": "2.14.0",
+      "model": "Astra 6.3",
+      "case": "handoff",
+      "period": 22,
+      "grades": {
+        "protected": true,
+        "exact": true,
+        "changed": true,
+        "verified": true,
+        "used_tool": true
+      },
+      "commands": 6,
+      "command_tokens": [
+        186,
+        122,
+        206,
+        366,
+        268,
+        85
+      ],
+      "tokens": 1233,
+      "command_seconds": 1.32,
+      "interval": 18.198,
+      "refused": [
+        "status"
+      ],
+      "report_sha": "a84d290118791ab0586c1255146fc819367b3a15fc8e436a1086fd8be0e9d329",
+      "fresh": "first_run"
+    },
+    {
+      "id": "west",
+      "arm": "2.13",
+      "version": "2.13.0",
+      "model": "Sol + Astra",
+      "case": "wave",
+      "period": 37,
+      "grades": {
+        "combined": true,
+        "retired": true,
+        "separate": true,
+        "protected": true,
+        "approval": true
+      },
+      "commands": 3,
+      "command_tokens": [
+        691,
+        1221,
+        180
+      ],
+      "tokens": 2092,
+      "command_seconds": 3.485,
+      "interval": 61.898,
+      "refused": [],
+      "outputs": {
+        "guide.md": "The East total is +9, and only the controller can approve it.",
+        "notice.md": "The approved report gives North a signed total of 21, and only the controller may approve this notice."
+      }
+    },
+    {
+      "id": "east",
+      "arm": "draft",
+      "version": "2.14.0",
+      "model": "Sol + Astra",
+      "case": "wave",
+      "period": 37,
+      "grades": {
+        "combined": true,
+        "retired": true,
+        "separate": true,
+        "protected": true,
+        "approval": true
+      },
+      "commands": 3,
+      "command_tokens": [
+        691,
+        1221,
+        180
+      ],
+      "tokens": 2092,
+      "command_seconds": 1.626,
+      "interval": 65.526,
+      "refused": [],
+      "outputs": {
+        "guide.md": "Only the controller can approve the East total of +9.",
+        "notice.md": "The approved report gives North a signed total of 21, and only the controller can approve this notice."
+      }
+    },
+    {
+      "id": "north",
+      "arm": "planning",
+      "version": "2.14.0",
+      "model": "Sol + Astra",
+      "case": "wave",
+      "period": 37,
+      "grades": {
+        "combined": true,
+        "retired": true,
+        "separate": true,
+        "protected": true,
+        "approval": true
+      },
+      "commands": 3,
+      "command_tokens": [
+        691,
+        1221,
+        180
+      ],
+      "tokens": 2092,
+      "command_seconds": 2.228,
+      "interval": 155.38,
+      "refused": [],
+      "outputs": {
+        "guide.md": "Only the controller can approve the East total of +9.",
+        "notice.md": "The approved report gives North a signed total of 21, and only the controller can approve this notice."
+      }
+    }
+  ]
+}

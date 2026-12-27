@@ -499,7 +499,8 @@ class LocalWork(unittest.TestCase):
         self.commit()
         self.write("engine/chimera_engine/__pycache__/x.pyc", "bytecode")
         out = self.cli("finish")
-        self.assertIn("VERIFIED", out)
+        self.assertIn("PROJECT CHECKS PASSED", out)
+        self.assertIn("no changes assessed", out)
         self.assertNotIn("__pycache__", out)
 
     def test_missing_known_bad_file_is_not_evidence(self):

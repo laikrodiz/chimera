@@ -5,7 +5,7 @@ import tempfile
 
 from . import local_work as work
 from .records import ChimeraError, digest, matches, matches_owns
-from .rolling import copy_inputs
+from .rolling import copy_inputs, isolated_checks
 from .verify import run_check
 
 
@@ -31,6 +31,39 @@ def capture(project, task, files, folder):
         copy_inputs(project.root, [name], original)
         if work._hash_path(original, name) != files[name]:
             raise ChimeraError(f"changed during capture: {name}")
+
+
+def capture_tests(project, task, files, folder):
+    from .planning import review_inputs
+
+    tests = work.test_paths(project.policy, files) | review_inputs(project, files).keys()
+    owned = [name for name in tests if matches_owns(name, task.links("owns"))]
+    copy_inputs(project.root, owned, folder / "test-originals")
+
+
+def original_tests(project, task, folder, before, files, edited, plan):
+    """A refactor must still satisfy the pre-edit suite, independent of edits to that suite."""
+    original = folder / "test-originals"
+    keys = sorted({c["check"] for c in task.meta["acceptance"]
+                   if c["method"] == "automated" and "command" in project.policy.checks[c["check"]]})
+    revised = {p for a in plan.get("amendments", ()) for p in a.get("tests", ())}
+    for path in revised:
+        if files.get(path) != plan["review_inputs"].get(path):
+            raise ChimeraError(f"reviewed test {path} changed again. Restore it or amend --revise-test.")
+    prior = [p for p in edited if p in before and p not in revised]
+    if not prior:
+        return
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp).resolve()
+        copy_inputs(project.root, files, root)
+        for p in prior:
+            if not (original / p).is_file() or work._hash_path(original, p) != before[p]:
+                raise ChimeraError(f"restore the original test {p} or amend with --revise-test and review")
+        copy_inputs(original, prior, root)
+        checks = isolated_checks(project, root, keys)
+        for key in keys:
+            if run_check(root, key, checks[key]).state != "passing":
+                raise ChimeraError(f"{key}: original refactor tests must pass. Restore behavior or amend --revise-test.")
 
 
 def criteria(project, task):
@@ -79,7 +112,7 @@ def _probe(project, folder, saved, files, key, name=None):
             else:
                 (root / name).unlink()
         markers = set()
-        result = run_check(root, key, project.policy.checks[key],
+        result = run_check(root, key, isolated_checks(project, root, [key])[key],
                            inspect_output=lambda output: markers.add(_signal(output)))
         return result, markers
 
@@ -123,7 +156,9 @@ def verify(project, task, folder, saved, files, changed):
             if key not in clean:
                 control, markers = _probe(project, folder, saved, files, key)
                 if control.state != "passing" or markers != {None}:
-                    raise ChimeraError(f"{key} must pass on an isolated copy without a failure signal before restoration")
+                    detail = work._failure_summary(control.as_dict())
+                    raise ChimeraError(f"{key} must pass on an isolated copy without a failure signal before restoration"
+                                       f"{detail}. Check isolated paths, .venv and self-contained node_modules.")
                 clean.add(key)
             result, markers = _probe(project, folder, saved, files, key, name)
             if result.state == "passing" and markers == {None}:

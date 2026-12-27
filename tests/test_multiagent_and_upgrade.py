@@ -151,7 +151,7 @@ class MultiAgentAndUpgrade(unittest.TestCase):
             self.assertEqual(subprocess.run(local + ["integrate", str(wt_bad), "--task", "TASK-001"], cwd=repo, capture_output=True).returncode, 1)
             self.assertFalse((repo / "src/ui/leak.js").exists())
 
-            # Dry run + staged multi-task integration -> land (auto-retires merged worktrees)
+            # Dry run + staged multi-task integration -> land (keeps the caller's worktrees)
             self.assertEqual(subprocess.run(local + ["integrate", str(wt1), "--task", "TASK-001", "--no-merge"], cwd=repo, capture_output=True).returncode, 0)
             self.assertFalse((repo / "src/audio/engine.js").exists())
             r_int1 = subprocess.run(local + ["integrate", str(wt1), "--task", "TASK-001"], cwd=repo, capture_output=True, text=True)
@@ -165,6 +165,7 @@ class MultiAgentAndUpgrade(unittest.TestCase):
             self.assertEqual(r_land.returncode, 0, r_land.stdout + r_land.stderr)
             self.assertTrue((repo / "src/audio/engine.js").is_file())
             self.assertTrue((repo / "src/ui/panel.js").is_file())
+            self.assertTrue(wt1.is_dir() and wt2.is_dir())
 
     def test_nongit_integrate_respects_owns(self):
         with tempfile.TemporaryDirectory() as tmp:

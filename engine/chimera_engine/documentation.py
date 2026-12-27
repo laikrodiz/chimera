@@ -18,7 +18,35 @@ def unmapped(project, names, patterns):
     return sorted(p for p in names if matches_owns(p, patterns) and not matches(p, mapped))
 
 
+def scope_changes(project):
+    """Report concrete new matches during manual and automatic upgrades."""
+    from fnmatch import fnmatchcase
+    from .records import match
+
+    def patterns(obj):
+        if isinstance(obj, dict):
+            for value in obj.values():
+                yield from patterns(value)
+        elif isinstance(obj, list):
+            for item in obj:
+                yield from patterns(item)
+        elif isinstance(obj, str) and "**/" in obj:
+            yield obj
+
+    groups = set(patterns(project.policy.data))
+    for record in project.records.values():
+        for key in ("paths", "owns", "risk_paths", "acceptance"):
+            groups.update(patterns(record.meta.get(key)))
+    if groups:
+        paths = project.source.files(["."])
+        for pattern in sorted(groups):
+            added = [p for p in paths if match(p, pattern) and not fnmatchcase(p, pattern)]
+            if added:
+                yield f"Review {pattern}: **/ now also matches " + ", ".join(added[:4])
+
+
 def diagnostics(project):
+    yield from scope_changes(project)
     for r in project.records.values():
         if r.type not in {"policy", "rule", "decision"} or len(r.links("risks")) < 2:
             continue

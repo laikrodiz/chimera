@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="809" viewBox="0 0 1120 809" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="reuse-title reuse-desc">
-<title id="reuse-title">Chimera · Which checks run again?</title><desc id="reuse-desc">Two passing checks lead to an independent review of the same build. The engine reuses the eligible local result when the inputs match. A live service can change, so the engine queries it again.</desc>
+<title id="reuse-title">Chimera · Can the old result still count?</title><desc id="reuse-desc">Two passing checks lead to an independent review of the same build. The engine reuses the eligible local result when the inputs match. A live service can change, so the engine queries it again.</desc>
 <rect width="1120" height="809" fill="white"/>
 <rect x="0" y="0" width="1120" height="118" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(53 34) scale(0.48)">
@@ -18,13 +18,13 @@
 </g>
 <text x="93" y="43" fill="white" font-weight="700" font-size="26" text-anchor="start" letter-spacing="-0.6">Chimera</text>
 <text x="1082" y="40" fill="#76E8CC" font-weight="700" font-size="18" text-anchor="end" font-family="Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="1.1">STEPS  08–10</text>
-<text x="38" y="91" fill="white" font-weight="700" font-size="37" text-anchor="start" letter-spacing="-0.7">Which checks run again?</text>
+<text x="38" y="91" fill="white" font-weight="700" font-size="37" text-anchor="start" letter-spacing="-0.7">Can the old result still count?</text>
 <rect x="38" y="152" width="50" height="35" rx="8" fill="#006653" stroke="none" stroke-width="1.5"/>
 <text x="63" y="176.4" fill="#fff" font-weight="700" font-size="20" text-anchor="middle">08</text>
 <text x="104" y="178" fill="#10263B" font-weight="700" font-size="26" text-anchor="start" letter-spacing="-0.3">Both checks pass</text>
 <rect x="38" y="209" width="506" height="96" rx="12" fill="#F1F6FA" stroke="#D6E3EC" stroke-width="1.8"/>
 <text x="291" y="248" fill="#10263B" font-weight="700" font-size="26" text-anchor="middle">Local test</text>
-<text x="291" y="282" fill="#4B6175" font-weight="400" font-size="22" text-anchor="middle">Stable inputs</text>
+<text x="291" y="282" fill="#4B6175" font-weight="400" font-size="22" text-anchor="middle">Tracked inputs</text>
 <path d="M291 309L291 334" fill="none" stroke="#697E91" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6.6 -4.16L0 0L-6.6 4.16" fill="none" stroke="#697E91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(291 334) rotate(90)"/>
 <rect x="576" y="209" width="506" height="96" rx="12" fill="#F1F6FA" stroke="#D6E3EC" stroke-width="1.8"/>
@@ -39,7 +39,7 @@
 <g transform="translate(1029 363) scale(1.2500)">
 <path d="M16.5 9.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6 M7 9.5l2 2 3.5-4" fill="none" stroke="#6940A9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="58" y="425" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">A fresh Verifier tests a separate risk and approves this build.</text>
+<text x="58" y="425" fill="#22394D" font-weight="400" font-size="22" text-anchor="start">A fresh Verifier tests a separate risk and approves this revision.</text>
 <path d="M560 453L560 482" fill="none" stroke="#697E91" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#697E91" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(560 482) rotate(90)"/>
 <rect x="38" y="495" width="50" height="35" rx="8" fill="#006653" stroke="none" stroke-width="1.5"/>
@@ -51,7 +51,7 @@
 </g>
 <text x="101" y="596" fill="#10263B" font-weight="700" font-size="22" text-anchor="start">Local test</text>
 <text x="62" y="640" fill="#006653" font-weight="700" font-size="29" text-anchor="start" letter-spacing="-0.4">Reuse the result</text>
-<text x="62" y="679" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">The test qualifies. Its inputs still match.</text>
+<text x="62" y="679" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">The check allows reuse. The inputs match.</text>
 <rect x="576" y="554" width="506" height="159" rx="12" fill="#EAF3FF" stroke="#9EBFDC" stroke-width="1.8"/>
 <g transform="translate(597.5 573.5) scale(1.2083)">
 <path d="M20 9a8 8 0 1 0 0 6 M20 4v5h-5 M9 12l2 2 4-4" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -60,5 +60,5 @@
 <text x="600" y="640" fill="#19558E" font-weight="700" font-size="29" text-anchor="start" letter-spacing="-0.4">Run it again</text>
 <text x="600" y="679" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">The service can change on its own.</text>
 <path d="M38 741H1082" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="38" y="778" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">The Lead marks commands for reuse. The engine checks whether the evidence still applies.</text>
+<text x="38" y="778" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Reusing a command is a separate choice. Chimera checks whether the inputs and evidence still match.</text>
 </svg>

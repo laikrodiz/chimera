@@ -2,19 +2,30 @@
 
 **AI agents build. Engineering principles guide. Evidence decides.**
 
-Chimera is a lightweight product development framework for AI agents. It keeps requirements, decisions, exceptions and proven procedures in your project. A new agent can pick up the work, use the same tools and check the result against the same rules.
+Chimera is a lightweight product development framework for AI agents. It keeps your requirements, decisions and exceptions in the project, where the next agent can find them. A local Python engine checks the work against those records before it marks a request complete.
 
-[Get started](#get-started) · [Workflow charts](#explore-the-workflow) · [Repeat work](#when-work-repeats) · [Check reuse](#when-checks-run-again) · [State machines](#state-machines-and-event-order) · [Release 2.14.0](https://github.com/laikrodiz/chimera/releases/tag/v2.14.0)
+[Get started](#get-started) · [Workflow charts](#explore-the-workflow) · [Repeat work](#when-work-repeats) · [Check reuse](#when-checks-run-again) · [State machines](#state-machines-and-event-order) · [Release 2.17.0](https://github.com/laikrodiz/chimera/releases/tag/v2.17.0)
 
-> **Would the test have caught the bug?** For a planned software repair, Chimera runs the same test on the fix and on a copy with the bug restored. If both pass, the repair stays unverified.
+## How much work does a request need?
+
+Describe the outcome and what must stay the same. Your main agent, the **Lead**, checks the project rules, existing tools and evidence. You can use the same instructions on a small project or a large one.
+
+- **A question** gets an answer without changing files.
+- **A check or a small reversible edit** can go straight to existing project checks when they cover the work. The Lead reports exactly what passed.
+- **New behavior or a change to a shared rule** needs a plan. The Lead checks who depends on that rule, including older versions and saved data.
+- **An approved delivery** can use the verified package when the files, destination, procedure and access rules still match. If delivery was interrupted, the Lead checks the receipt before trying again.
+
+If a prerequisite is missing, the Lead tells you what blocks the next step. A familiar request can require new work when an input, a contract or a risk changes.
 
 ## How a planned change works
 
-Your main agent, the **Lead**, finds the rules that apply and selects the relevant [engineering guidance](.agents/skills/chimera/references/principles.md). Each outcome you can verify separately gets its own task and check. For several tasks, a combined check tests how the parts work together.
+The Lead selects [engineering guidance](.agents/skills/chimera/references/principles.md) for each risk. Each outcome you can verify separately gets its own task and check. When a request has several tasks, a combined check also tests how the parts work together.
 
 The Lead chooses [what to automate](#when-work-repeats) before splitting work between agents. By default, higher-risk changes and multi-task plans require two independent reviews. One **Verifier** checks the plan. A different Verifier tests the result.
 
-A local Python engine runs the checks. It can [run independent checks together](#when-checks-run-again) and reuse results that still apply. It requires current evidence for every mapped requirement. The Lead and Verifiers check that the plan covers your full request. You decide when to release.
+The engine can [run independent checks together](#when-checks-run-again) and reuse results that still apply. It requires current evidence for every mapped requirement. The Lead and Verifiers judge whether the plan covers the full request. You decide when to release.
+
+> **Would the test have caught the bug?** For a planned software repair, Chimera runs the same test on the fix and on a copy with the bug restored. If both pass, the repair stays unverified.
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/overview-mobile.svg">
@@ -28,7 +39,7 @@ Open a pair of steps for its chart, decision rules and next actions.
 <details>
 <summary><strong>01–02 · When does a change need a plan?</strong></summary>
 
-A question leaves files untouched. A small, reversible edit can use existing checks if they cover it. For new behavior, the Lead reads `PROJECT.md` and follows links in `knowledge/` to find the rules, decisions and exceptions that apply.
+The Lead reads `PROJECT.md` and follows links in `knowledge/` to find the rules, decisions and exceptions that apply. When work changes direction, the Lead checks which tasks and evidence the change affects. An amendment preserves the original request and records what changed.
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/01-request-mobile.svg">
@@ -104,7 +115,9 @@ A task can pass while the combined check or a required review is still pending. 
 <details>
 <summary><strong>11–12 · Who decides when to release?</strong></summary>
 
-**`REQUEST VERIFIED`** means the whole local plan met its requirements on that revision. You decide whether to commit, publish or deploy. For an [already verified build](docs/upgrade211.md#deliver-already-verified-work), confirm the exact package, destination and access rules. After delivery, check the live result and compare it with your goal.
+**`REQUEST VERIFIED`** means the whole local plan met its requirements on that revision. You decide whether to commit, publish or deploy. The Lead records a known destination in the plan so reviewers can check it. Recording a destination grants no permission.
+
+For an [already verified build](.agents/skills/chimera/references/deliver.md#release), the Lead confirms the package, destination and access rules and runs the final checks. If an earlier attempt may have succeeded, the Lead checks the receipt first. After delivery, the Lead verifies the live result and records the handoff.
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/06-delivery-mobile.svg">
@@ -128,7 +141,7 @@ The Lead looks for a trusted tool before repeating a predictable step. If a batc
 
 The agent makes this choice during planning. Chimera does not monitor your activity in the background. **Reusing a tool and trusting a past result are separate decisions.** The same command can run every week with new inputs. Each new report still needs its own evidence.
 
-[Automation guidance](.agents/skills/chimera/references/build.md#automate) · [17 engineering principles](.agents/skills/chimera/references/principles.md) · [How repeated corrections become checks](.agents/skills/chimera/references/improve.md#enforce)
+[Automation guidance](.agents/skills/chimera/references/build.md#automate) · [18 engineering principles](.agents/skills/chimera/references/principles.md) · [How repeated corrections become checks](.agents/skills/chimera/references/improve.md#enforce)
 
 ## When checks run again
 
@@ -167,7 +180,9 @@ Both checks pass before review. The build stays the same, but the live service c
 
 Built-in file checks can qualify for reuse automatically. For each command in a new local plan, the Lead must record a reuse decision. If a command reads a live service, depends on the clock or has uncertain inputs, the Lead sets `reusable: false`. Changed inputs, tools or tracked environment settings can invalidate a result. An independent test still runs separately when required.
 
-[Configure reusable checks](docs/upgrade211.md#choose-a-command) · [Verification trials and limits](docs/validation211.md)
+By default, a reusable command depends on the whole visible project. If a local check can run entirely from a known set of files, the Lead can declare those files with `snapshot`. Chimera runs the check in a temporary copy. An edit outside that set can leave the test result valid. The changed document or code still needs its own checks and any required review.
+
+[Configure reusable checks](.agents/skills/chimera/references/records.md#checks-in-chimerayml) · [How snapshots work](docs/validation216.md#what-changed)
 
 </details>
 
@@ -197,7 +212,18 @@ The Lead shows task IDs, progress and blockers. On repeat verification, Chimera 
 
 The final reply explains what passed, what remains untested and how to try the result. For several tasks, it ends with a status table.
 
-A new agent in the same workspace can resume from the plans and evidence in `.chimera/local/`.
+A new agent in the same workspace can resume from the plans and evidence in `.chimera/local/`. If a step takes longer than expected, the Lead checks what is still running and whether the work has changed. You do not need to set a time budget.
+
+### How to read a long check
+
+After 30 seconds, a running local check can show the time of a previous pass alongside the elapsed time and the configured timeout. Chimera shows that comparison only when it has a suitable measurement from matching inputs and a matching recorded environment.
+
+<picture>
+  <source media="(max-width: 683px)" srcset="docs/workflow/timing-mobile.svg">
+  <img src="docs/workflow/timing.svg" alt="Example of a check still running after 30 seconds. A previous run passed in 72 seconds. Only the configured 120-second timeout limits this attempt. The earlier time cannot predict or approve the result.">
+</picture>
+
+The earlier time helps you judge progress. It cannot stop a check or make it pass. If the Lead cannot make a useful comparison, it explains what remains uncertain.
 
 ## Get started
 
@@ -213,7 +239,7 @@ After the full installation, enter `/chimera-migrate` to [preview the changes](d
 
 **Run only trusted code.** Local checks have your file and network permissions.
 
-[Project types](.agents/skills/chimera/references/kinds.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Validation report](docs/validation214.md) · [Release preparation](docs/release.md)
+[Project types](.agents/skills/chimera/references/kinds.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Validation report and limits](docs/validation217.md) · [Release preparation](docs/release.md)
 
 ---
 

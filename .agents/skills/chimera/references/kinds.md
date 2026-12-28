@@ -1,7 +1,7 @@
 # Project kinds
 
 ## Setting up a project
-[Initialize](cli.md#start-a-project) the main kind. Add checks for every other output.
+[Initialize](setup.md#start-a-project) the main kind. Add checks for every other output.
 
 ## Translation
 - software → build/implement. Test behavior, boundaries and recovery.

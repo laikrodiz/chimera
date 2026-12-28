@@ -127,11 +127,19 @@ def _communicate(proc, deadline, cancel):
                 raise
 
 
-def run_once(root, spec, *, inspect_output=None, cancel=None):
+def run_once(root, spec, *, inspect_output=None, cancel=None, files=None):
     if cancel is not None and cancel.is_set():
         raise Cancelled()
     if "builtin" in spec:
         return run_builtin(root, spec)
+    if "snapshot" in spec:
+        from .snapshot import private_copy
+        try:
+            with private_copy(root, spec, files) as isolated:
+                inner = {k: v for k, v in spec.items() if k != "snapshot"}
+                return run_once(isolated, inner, inspect_output=inspect_output, cancel=cancel)
+        except (ChimeraError, OSError) as exc:
+            return Attempt(2, 0, "invalid", f"cannot isolate check: {exc}")
     board_reads.invalidate()  # Includes environment probes on the coordinator thread.
     board_reads.recheck_inventories()
     start = time.monotonic()
@@ -162,9 +170,9 @@ def run_once(root, spec, *, inspect_output=None, cancel=None):
     return Attempt(code, seconds, "pass" if code == 0 else "fail", "", tail)
 
 
-def run_check(root, check_id, spec, *, inspect_output=None, cancel=None):
+def run_check(root, check_id, spec, *, inspect_output=None, cancel=None, files=None):
     result = CheckResult(check_id, "invalid")
-    first = run_once(root, spec, inspect_output=inspect_output, cancel=cancel)
+    first = run_once(root, spec, inspect_output=inspect_output, cancel=cancel, files=files)
     result.attempts.append(first)
     if first.kind == "invalid":
         return result
@@ -178,7 +186,7 @@ def run_check(root, check_id, spec, *, inspect_output=None, cancel=None):
         result.state = "passing"
         return result
     for _ in range(spec.get("retries", 0)):
-        result.attempts.append(run_once(root, spec, inspect_output=inspect_output, cancel=cancel))
+        result.attempts.append(run_once(root, spec, inspect_output=inspect_output, cancel=cancel, files=files))
     kinds = {a.kind for a in result.attempts}
     result.state = "flaky" if "pass" in kinds else ("invalid" if kinds == {"invalid"} else "failing")
     return result
@@ -205,6 +213,8 @@ class Item:
     check: str
     spec: dict
     sensitivity: bool = False
+    files: dict | None = field(default=None, compare=False, repr=False)
+    previous_pass: float | None = field(default=None, compare=False, repr=False)
 
     @property
     def label(self):
@@ -217,7 +227,11 @@ class Item:
                 and "command" in self.spec and self.spec.get("parallel_safe") is True)
 
     def run(self, root, cancel=None):
-        return (run_sensitivity if self.sensitivity else run_check)(root, self.check, self.spec, cancel=cancel)
+        if self.sensitivity:
+            return run_sensitivity(root, self.check, self.spec, cancel=cancel)
+        if self.files is not None:
+            return run_check(root, self.check, self.spec, cancel=cancel, files=self.files)
+        return run_check(root, self.check, self.spec, cancel=cancel)
 
 
 def cache_key(root, check_id, spec, sensitivity=False):
@@ -238,7 +252,9 @@ def _start_order(items, durations):
 
 
 def _report(started, now):
-    parts = [f"{item.label} {int(now - since)}s (timeout {item.spec.get('timeout', 60):g}s"
+    parts = [f"{item.label} {int(now - since)}s ("
+             + (f"previous pass {item.previous_pass:g}s, " if item.previous_pass else "")
+             + f"timeout {item.spec.get('timeout', 60):g}s"
              + (" per attempt)" if item.spec.get("retries") and not item.sensitivity else ")")
              for item, since in started if now - since >= HEARTBEAT_SECONDS]
     if parts and sys.stderr is not None:  # print(file=None) would write to stdout
@@ -340,6 +356,9 @@ def _run_items(root, items, cache, policy, durations=None):
             if lookup and (previous := lookup(key, item)):
                 cache[key] = previous
             else:
+                if "snapshot" in item.spec and getattr(cache, "files", None) is not None:
+                    # Check the copied bytes against the exact inventory used for this lookup.
+                    item = Item(item.check, item.spec, item.sensitivity, cache.files, item.previous_pass)
                 todo[key] = item
         if not todo:
             continue
@@ -368,7 +387,7 @@ def _consume(shared, key, name, previous):
     return result
 
 
-def run_required(root, policy, names, shared_cache, *, durations=None):
+def run_required(root, policy, names, shared_cache, *, durations=None, prior=None):
     """Run the named project checks once, into `shared_cache`; return {name: CheckResult} in order.
 
     Undefined names are skipped: the caller reports them. `durations` maps a check name to its
@@ -376,7 +395,8 @@ def run_required(root, policy, names, shared_cache, *, durations=None):
     """
     names = [n for n in names if n in policy.checks]
     previous = set(shared_cache)
-    _run_items(root, [Item(n, policy.checks[n]) for n in names], shared_cache, policy, durations)
+    _run_items(root, [Item(n, policy.checks[n], previous_pass=(prior or {}).get(n)) for n in names],
+               shared_cache, policy, durations)
     return {n: _consume(shared_cache, cache_key(root, n, policy.checks[n]), n, previous) for n in names}
 
 
@@ -398,7 +418,7 @@ def critical_sources(project, criterion):
     return [s for s in sources if project.get(s).meta.get("critical") is True]
 
 
-def verify_task(project, task_id, run_root=None, shared_cache=None, durations=None):
+def verify_task(project, task_id, run_root=None, shared_cache=None, durations=None, *, prior=None):
     """Run every automated criterion of a task under `project.policy` and judge the outcome."""
     policy, task = project.policy, project.task(task_id)
     root = run_root or project.root
@@ -411,7 +431,9 @@ def verify_task(project, task_id, run_root=None, shared_cache=None, durations=No
     # Run everything first, in criterion order, then judge the results one by one below.
     wanted = [pair for c in criteria for pair in
               [(c.get("check"), False)] + ([(c["sensitivity"], True)] if c.get("sensitivity") else [])]
-    _run_items(root, [Item(name, policy.checks[name], sensitivity) for name, sensitivity in wanted
+    _run_items(root, [Item(name, policy.checks[name], sensitivity,
+                           previous_pass=None if sensitivity else (prior or {}).get(name))
+                      for name, sensitivity in wanted
                       if policy.checks.get(name) is not None], shared, policy, durations)
 
     def run(check_id, sensitivity=False):

@@ -17,16 +17,14 @@ from . import VERSION
 from .adapters import get_platform
 from .context import closure, render
 from .fingerprint import compute, environment, environment_difference, explain
-from .gate import run_gate, transition_error
-from . import profiles, planning
-from . import parallel_run
+from . import profiles
+from .routes import ROUTES
 from .policy import Policy, _fence_transition
 from .records import (
     CHAIN, FINISHED, LINEAGE, LINKS, RECORD_FOLDERS, TYPES, Project, ChimeraError, record_folder,
     as_date, git, is_git, is_text, load_yaml, matches,
     ownership_conflict, path_matching_rules, patterns_overlap, reuse_git_mode, set_field, task_owns as _task_owns,
 )
-from .verify import verify_task
 
 PREFIX = {
     "task": "TASK", "feature": "FEAT", "rule": "RULE", "decision": "DEC",
@@ -515,6 +513,8 @@ def evidence_dir(project, task_id):
 
 
 def cmd_check(project, args):
+    from . import planning
+    from .verify import verify_task
     if project.policy.workflow == "local" and (project.policy.data.get("planning")
             or len(args.ids) > 1 or planning.path(project, args.ids[0]).exists()):
         from .local_work import preview
@@ -573,6 +573,7 @@ def _print_run_board(project):
 
 
 def _render_run_board(project):
+    from . import parallel_run, planning
     from .gate import readiness
     from .local_work import finish_status, working_files
 
@@ -750,6 +751,7 @@ def _render_run_board(project):
 
 
 def cmd_status(project, args):
+    from . import planning
     if args.handoff:
         if project.policy.workflow != "local":
             raise ChimeraError("handoff requires local workflow")
@@ -800,6 +802,8 @@ def cmd_status(project, args):
 
 
 def cmd_move(project, args, claim=False):
+    from . import planning
+    from .gate import transition_error
     task = project.task(args.id)
     if project.policy.workflow == "local":
         if claim or args.state == "active":
@@ -1061,21 +1065,23 @@ def _in_git_worktree(root):
     return False
 
 
-def _git_has_tracked(root, *specs):
+def _git_private_paths(root, probes):
+    """Ask Git once for ignore rules and once for tracked private files."""
     try:
-        proc = subprocess.run(
-            ["git", "ls-files", "--", *specs],
-            cwd=root,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            check=False,
-        )
-    except OSError:
+        ignored = subprocess.run(["git", "check-ignore", "--no-index", "--", *probes.values()],
+                                 cwd=root, capture_output=True, text=True)
+        if ignored.returncode not in (0, 1):
+            return None
+        specs = [label.rstrip("/") for label in probes]
+        tracked = git(root, "ls-files", "-z", "--", *specs, ":(glob)**/__pycache__/**").split("\0")
+    except (OSError, UnicodeError, ChimeraError):
         return None
-    if proc.returncode != 0:
-        return None
-    return bool(proc.stdout.strip())
+    def held(label, path):
+        if label == "__pycache__/":
+            return "__pycache__" in path.split("/")[:-1] or path == "__pycache__"
+        return path == label.rstrip("/") or path.startswith(label.rstrip("/") + "/")
+    missing = [label for label, probe in probes.items() if probe not in ignored.stdout.splitlines()]
+    return missing, [label for label in probes if any(held(label, p) for p in tracked)]
 
 
 def _git_ignores(root, rel_path):
@@ -1307,11 +1313,8 @@ def cmd_doctor(root, today=None, storage=False):
             warn(f"policy: protect {', '.join(unprotected)} under authority.architecture.paths in chimera.yml")
 
     ignore = root / ".gitignore"
-    probes = (
-        (".chimera/local/", ".chimera/local/probe", (".chimera/local",)),
-        ("__pycache__/", "__pycache__/probe.pyc", ("__pycache__", ":(glob)**/__pycache__/**")),
-        (".claude/settings.local.json", ".claude/settings.local.json", (".claude/settings.local.json",)),
-    )
+    probes = {".chimera/local/": ".chimera/local/probe", "__pycache__/": "__pycache__/probe.pyc",
+              ".claude/settings.local.json": ".claude/settings.local.json"}
     in_git = _in_git_worktree(root)
     used_git = False
     if in_git is True:
@@ -1320,12 +1323,10 @@ def cmd_doctor(root, today=None, storage=False):
                 ignore.read_text(encoding="utf-8-sig")
             except (OSError, UnicodeError) as exc:
                 warn(f"gitignore: unreadable .gitignore: {exc}")
-        git_checks = [(label, _git_ignores(root, probe), _git_has_tracked(root, *track_specs))
-                      for label, probe, track_specs in probes]
-        if all(res is not None for _, res, _ in git_checks):
+        git_checks = _git_private_paths(root, probes)
+        if git_checks is not None:
             used_git = True
-            missing_git = [label for label, res, _ in git_checks if not res]
-            tracked = [label for label, _, is_tr in git_checks if is_tr is True]
+            missing_git, tracked = git_checks
             if missing_git:
                 warn(f"gitignore: Git does not ignore {', '.join(missing_git)}; update .gitignore")
             if tracked:
@@ -1627,6 +1628,7 @@ def cmd_brief(project, args):
 
 
 def _brief_text(project, task, role, ctx_text):
+    from . import planning
     local_wf = project.policy.workflow == "local"
     rev_tag = None
     if local_wf and role == "verifier":
@@ -1700,6 +1702,7 @@ def _brief_text(project, task, role, ctx_text):
         writable = "READ-ONLY on repository files. Use a self-cleaning temporary directory outside the repo for disposable output."
         write_rules = "Never edit source code, tests, knowledge/**, or tasks/**. Test against frozen inputs using real behavior, not mocks of the target."
         if local_wf:
+            from . import parallel_run
             run_data = parallel_run.load_run(project.root)
             if run_data and run_data.get("status") != "landed" and task.id in (run_data.get("tasks") or {}):
                 worktree_note = (
@@ -1752,6 +1755,7 @@ def _brief_text(project, task, role, ctx_text):
 
 
 def cmd_wave(project, args):
+    from . import parallel_run
     from . import rolling
     run = parallel_run.load_run(project.root)
     if run and run["status"] != "landed":
@@ -1775,6 +1779,7 @@ def cmd_wave(project, args):
 
 
 def cmd_check_scope(project, args):
+    from . import parallel_run
     task = project.task(args.id)
     owns = _task_owns(task)
     if not owns:
@@ -1796,6 +1801,7 @@ def cmd_check_scope(project, args):
 
 
 def cmd_integrate(project, args):
+    from . import parallel_run, planning
     task = project.task(args.task)
     if not args.no_merge and os.path.lexists(project.root / ".chimera/local/work" / task.id / "collecting.json"):
         raise ChimeraError(f"interrupted collection for {task.id}. Resolve it before Git integration.")
@@ -1818,6 +1824,7 @@ def cmd_integrate(project, args):
 
 
 def cmd_land(project, args):
+    from . import parallel_run
     return parallel_run.land_run(
         project,
         commit_merge=args.commit,
@@ -1827,13 +1834,19 @@ def cmd_land(project, args):
 
 
 def build_parser(*, submitting=False):
-    p = argparse.ArgumentParser(prog="chimera", description="Use chimera COMMAND --help for options.")
+    p = argparse.ArgumentParser(prog="chimera", formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--root", type=Path, default=Path.cwd())
     p.add_argument("--as-of", help="evaluate effective dates on YYYY-MM-DD (read commands)")
     p.add_argument("--version", action="version", version=VERSION)
     sub = p.add_subparsers(dest="command", required=True, metavar="COMMAND")
+    groups = {}
+
+    def command(group, name, description, **options):
+        groups.setdefault(group, []).append(name)
+        return sub.add_parser(name, description=description, **options)
+
     for name in ("list", "search"):
-        s = sub.add_parser(name, help="current records" if name == "list" else "full-text search")
+        s = command("Records", name, "current records" if name == "list" else "full-text search")
         if name == "search":
             s.add_argument("query")
         s.add_argument("--type", choices=sorted(TYPES))
@@ -1841,27 +1854,33 @@ def build_parser(*, submitting=False):
         s.add_argument("--all", action="store_true", help="include finished, superseded and inactive records")
         s.add_argument("--limit", type=int, default=20)
         s.add_argument("--offset", type=int, default=0)
-    s = sub.add_parser("show", help="one record, or one section of it")
+    s = command("Records", "show", "one record, or one section of it")
     s.add_argument("id")
     s.add_argument("--section")
-    s = sub.add_parser("plan", help="plan new local tasks with --submit or bind existing IDs to the request",
-                       description="Keep the original request lines and order. Mask secrets. Map nonblank lines from 1 to acceptance criteria. Use product for multiple outcomes, even in one file. Use --integration CHECK for multiple tasks.")
-    s.add_argument("route", choices=planning.ROUTES)
+    s = command("Plan", "plan",
+                "Local. Pipe the full request in order. Mask secrets and private identifiers. "
+                "Number nonblank lines from 1. Use product for distinct outcomes, even in one file.",
+                usage="%(prog)s ROUTE TASK-ID [TASK-ID ...] [options]\n"
+                      "       %(prog)s ROUTE --submit [options]")
+    s.add_argument("route", choices=ROUTES, metavar="ROUTE", help=", ".join(ROUTES))
     # Older argparse versions lose trailing IDs after options with nargs="*".
-    s.add_argument("ids", nargs="*" if submitting else "+")
+    s.add_argument("ids", nargs="*" if submitting else "+", metavar="TASK-ID", help="existing tasks only")
     s.add_argument("--submit", action="store_true",
-                   help='read YAML or JSON for new tasks. Use request: | for multiple lines. No YAML comments. '
-                        '{request: "Find", tasks: [{outcome: "Find", owns: [src/find.py], source: [F-1], check: find}]}')
+                   help="new tasks, no IDs. Pipe JSON or YAML with request and tasks. "
+                        "Use request: | for multiline. No comments. Each task: outcome, owns, "
+                        "source IDs, lines and check or acceptance. Known target: delivery: {ref: target} "
+                        "grants no permission. Example in references/cli.md, Submit tasks.")
     s.add_argument("--start", action="store_true", help="start eligible tasks unless independent review is required")
-    s.add_argument("--also", action="append", default=[], choices=planning.ROUTES)
-    s.add_argument("--integration")
+    s.add_argument("--also", action="append", default=[], choices=ROUTES, metavar="ROUTE",
+                   help="repeat for each extra route. Do not put routes or risks in task fields")
+    s.add_argument("--integration", metavar="CHECK", help="combined check for multiple tasks")
     s.add_argument("--review", action="store_true", help="require independent plan and result reviews")
     s.add_argument("--max-chars", type=int)
-    s = sub.add_parser("amend", help="revise a local request. Use --submit to keep work in place",
-                       description="Use --submit with YAML or JSON for an incremental amendment. "
-                       "Map replacement lines in --supersede order, then append new lines. "
-                       "Example: {request: 'Sort by date.', tasks: [{id: TASK-001, outcome: 'Sort by date'}]}. "
-                       "For a full replacement, supply fresh task IDs and pipe the correction as plain text.")
+    s = command("Plan", "amend",
+                "Use --submit with YAML or JSON for an incremental amendment. "
+                "Map replacement lines in --supersede order, then append new lines. "
+                "Example: {request: 'Sort by date.', tasks: [{id: TASK-001, outcome: 'Sort by date'}]}. "
+                "For a full replacement, supply fresh task IDs and pipe the correction as plain text.")
     s.add_argument("previous", help="one task ID from the current plan")
     s.add_argument("ids", nargs="*" if submitting else "+", help="fresh IDs for full replacement only")
     s.add_argument("--submit", action="store_true", help="send only changed tasks by id and new tasks without id")
@@ -1870,18 +1889,18 @@ def build_parser(*, submitting=False):
                    help="name each deliberately edited test. Requires independent review and rechecks every task")
     s.add_argument("--reason", required=True)
     s.add_argument("--supersede", action="append", type=int, default=[], help="replace this current request line")
-    s.add_argument("--also", action="append", default=[], choices=planning.ROUTES)
+    s.add_argument("--also", action="append", default=[], choices=ROUTES, metavar="ROUTE", help=", ".join(ROUTES))
     s.add_argument("--integration")
     s.add_argument("--review", action="store_true")
     s.add_argument("--max-chars", type=int)
-    s = sub.add_parser("reconcile", help="pipe a JSON map of unchanged record IDs to reasons")
+    s = command("Work", "reconcile", "Only for named unchanged records. Pipe a JSON map of IDs to reasons.")
     s.add_argument("id")
-    s = sub.add_parser("witness", help="pipe independent Python assertions for a software result")
+    s = command("Verify", "witness", "pipe independent Python assertions for a software result")
     s.add_argument("id")
     s.add_argument("--by", required=True)
     s.add_argument("--revision", required=True)
     s.set_defaults(stage="result", approve=False, reject=False)
-    s = sub.add_parser("review", help="inspect a request or record a Verifier decision")
+    s = command("Verify", "review", "inspect a request or record a Verifier decision")
     s.add_argument("stage", choices=("plan", "result"))
     s.add_argument("id")
     s.add_argument("--by")
@@ -1889,103 +1908,107 @@ def build_parser(*, submitting=False):
     verdict = s.add_mutually_exclusive_group()
     verdict.add_argument("--approve", action="store_true")
     verdict.add_argument("--reject", action="store_true")
-    s = sub.add_parser("wave", help="prepare isolated Engineer copies for the selected local tasks")
+    s = command("Team", "wave", "prepare isolated Engineer copies for the selected local tasks")
     s.add_argument("--prepare", action="store_true",
                    help="validate and start the exact unstarted set and include full Engineer briefs in JSON")
     s.add_argument("ids", nargs="+")
-    s = sub.add_parser("collect", help="check and integrate stopped Engineers in order, stopping on failure")
+    s = command("Team", "collect", "check and integrate stopped Engineers in order, stopping on failure")
     s.add_argument("ids", nargs="+", metavar="TASK-ID")
-    s = sub.add_parser("scratch", help="get a managed directory for disposable output")
+    s = command("Storage", "scratch", "get a managed directory for disposable output")
     target = s.add_mutually_exclusive_group()
     target.add_argument("task", nargs="?", metavar="TASK-ID", help="active task (default: direct work)")
     target.add_argument("--release", metavar="NAME", help="prepare a local release build")
     target.add_argument("--released", metavar="NAME", help="seal a successful build and retain the latest two")
-    s = sub.add_parser("clean", help="preview cleanup of managed project copies and disposable output",
+    s = command("Storage", "clean", "preview cleanup of managed project copies and disposable output",
                        allow_abbrev=False)
     s.add_argument("--reply", nargs=2, metavar=("PREVIEW_ID", "ANSWER"), help="relay the next Yes or No in chat")
-    s = sub.add_parser("context", help="everything a task needs, by relationship type")
+    s = command("Plan", "context", "everything a task needs, by relationship type")
     s.add_argument("id")
     s.add_argument("--max-chars", type=int)
     for name, text in (("history", "decision, rule, policy, feature or task lineage"),
                        ("claim", "claim a ready task under your identity and start it")):
-        s = sub.add_parser(name, help=text)
+        s = command("Records" if name == "history" else "Work", name, text)
         s.add_argument("id")
-    s = sub.add_parser("check", help="provisional task checks. Include all planned IDs to test integration")
+    s = command("Verify", "check", "provisional task checks. Include all planned IDs to test integration")
     s.add_argument("ids", nargs="+", metavar="TASK-ID")
-    s = sub.add_parser("status", help="run board (omit ID) or one task's freshness and revision")
+    s = command("Work", "status", "run board (omit ID) or one task's freshness and revision")
     s.add_argument("id", nargs="?")
     s.add_argument("--handoff", action="store_true", help="show the shared local plan and next gate")
-    s = sub.add_parser("ready", help="check readiness for one task, a request wave, or all open tasks")
+    s = command("Plan", "ready", "check readiness for one task, a request wave, or all open tasks")
     s.add_argument("ids", nargs="*")
     s.add_argument("--all", action="store_true", help="list all active, parallel-ready, waiting, and blocked tasks")
     s.add_argument("--slots", type=int, help="cap number of parallel tasks selected in this wave")
-    s = sub.add_parser("brief", help="generate a self-contained task brief")
+    s = command("Team", "brief", "generate a self-contained task brief")
     s.add_argument("id", metavar="TASK-ID")
     s.add_argument("--role", choices=("engineer", "verifier"), required=True)
     s.add_argument("--max-chars", type=int)
-    s = sub.add_parser("check-scope", help="verify changed files stay within a task's owns: patterns")
+    s = command("Team", "check-scope", "verify changed files stay within a task's owns: patterns")
     s.add_argument("id")
     s.add_argument("--files", nargs="+", help="explicit file paths to check against owns:")
     s.add_argument("--base", help="Git ref to diff against (default: HEAD)")
-    s = sub.add_parser("integrate", help="verify scope and integrate a worktree, branch, or staging folder")
+    s = command("Team", "integrate", "verify scope and integrate a worktree, branch, or staging folder")
     s.add_argument("source", help="Git worktree path, branch/commit ref, or non-Git staging directory")
     s.add_argument("--task", required=True, help="task ID whose owns: patterns govern this integration")
     s.add_argument("--no-merge", action="store_true", help="check scope only without merging or copying")
     s.add_argument("--commit", action="store_true", help="create a Git merge commit instead of squashing (direct mode)")
     s.add_argument("--direct", action="store_true", help="merge directly into main checkout instead of a run integration worktree")
     s.add_argument("--staged", action="store_true", help="force using a run-owned integration worktree even for one task")
-    s = sub.add_parser("land", help="land staged work and retire only the safe Chimera integration checkout")
+    s = command("Team", "land", "land staged work and retire only the safe Chimera integration checkout")
     s.add_argument("--commit", action="store_true", help="fast-forward commit instead of squashing into working tree")
     s.add_argument("--keep-worktrees", action="store_true", help="keep the integration checkout too. Worker checkouts always stay")
     s.add_argument("--abort", action="store_true", help="discard a staged integration run safely without touching main or worker worktrees")
-    s = sub.add_parser("impact", help="affected records, path-matched rules, and suggested playbook sections")
+    s = command("Plan", "impact", "affected records, path-matched rules, and suggested playbook sections")
     s.add_argument("id", nargs="?")
     s.add_argument("--action", action="append", default=[], help="match rules for this operation")
     s.add_argument("--resource", action="append", default=[], help="match rules for this resource")
     s.add_argument("--path", nargs="+", help="one or more project-relative file paths")
     s.add_argument("--changed", action="store_true", help="inspect all currently changed/untracked files")
     s.add_argument("--situation", help="describe a mid-task shift to find matching playbook sections")
-    sub.add_parser("validate", help="structure of all records (drafts only warn)")
-    s = sub.add_parser("doctor", help="check project setup, policy, skill bridges, and record health")
+    command("Records", "validate", "structure of all records (drafts only warn)")
+    s = command("Project", "doctor", "check project setup, policy, skill bridges, and record health")
     s.add_argument("--storage", action="store_true", help="also inventory private work sizes without deleting files")
-    s = sub.add_parser("new", help="create a record with the next sequential ID (PREFIX-NNN)")
+    s = command("Records", "new", "create a record with the next sequential ID (PREFIX-NNN)")
     s.add_argument("type", choices=sorted(TYPES))
     s.add_argument("title")
     s.add_argument("--owns", nargs="+", help="task only: path/glob patterns owned by this task")
     s.add_argument("--depends-on", nargs="+", dest="depends_on", help="task only: prerequisite task IDs")
-    s = sub.add_parser("move", help="change a task's status locally")
-    s.add_argument("id")
-    s.add_argument("state")
-    s = sub.add_parser("start", help="save local requirements before work (accepts 1+ task IDs)")
+    s = command("Work", "move",
+                "Local: active starts work. Only finish can verify and accept. After authorized handover "
+                "and receipt checks, move TASK-ID delivered records an accepted task with delivery.ref "
+                "and fresh whole-request evidence. It never deploys or authorizes. "
+                "GitHub changes require the protected gate.")
+    s.add_argument("id", metavar="TASK-ID")
+    s.add_argument("state", metavar="STATE", help=", ".join([*CHAIN, "cancelled"]) + ". Transition rules apply.")
+    s = command("Work", "start", "save local requirements before work (accepts 1+ task IDs)")
     s.add_argument("ids", nargs="+")
     s.add_argument("--restart", action="store_true", help="archive the saved baseline and save a fresh one")
     s.add_argument("--reason", help="required with --restart: explain why the baseline changed")
-    s = sub.add_parser("finish", help="verify working files (omit IDs for direct project checks; pass 1+ IDs for a wave)")
+    s = command("Verify", "finish", "verify working files (omit IDs for direct project checks; pass 1+ IDs for a wave)")
     s.add_argument("ids", nargs="*")
-    s = sub.add_parser("observe", help="record an actual observation for a manual criterion")
+    s = command("Verify", "observe", "record an actual observation for a manual criterion")
     s.add_argument("id")
     s.add_argument("criterion")
     s.add_argument("result", choices=("pass", "fail"))
     s.add_argument("note", help="what was observed on this revision")
     s.add_argument("--by", help="who performed the trial or supplied the result")
     s.add_argument("--revision", help="tested 12-char or full revision hash from brief/status; rejects if files changed")
-    s = sub.add_parser("gate", help="the acceptance gate (authoritative only in protected CI)")
+    s = command("Project", "gate", "the acceptance gate (authoritative only in protected CI)")
     s.add_argument("--platform", choices=("local", "github"), default="local")
     s.add_argument("--base")
     s.add_argument("--report")
     s.add_argument("--no-checks", action="store_true", help="authority and lifecycle only; skip running checks")
     s.add_argument("--checks-only", action="store_true", help="run trusted policy and task checks only (no token/approval check)")
-    s = sub.add_parser("due", help="reviews, outcome measurements and waivers coming due")
+    s = command("Records", "due", "reviews, outcome measurements and waivers coming due")
     s.add_argument("--days", type=int, default=14)
-    sub.add_parser("codeowners", help="print a CODEOWNERS file derived from authority classes")
-    s = sub.add_parser("update", help="inspect and maintain project and workstation versions")
+    command("Project", "codeowners", "print a CODEOWNERS file derived from authority classes")
+    s = command("Project", "update", "inspect and maintain project and workstation versions")
     updates = s.add_mutually_exclusive_group()
     updates.add_argument("--mode", choices=("notify", "auto", "pinned"), help="set workstation policy")
     updates.add_argument("--check", action="store_true", help="check for stable releases without installing")
     updates.add_argument("--apply", action="store_true", help="apply an eligible update")
     updates.add_argument("--install", action="store_true", help="install the shared skill from this release")
     updates.add_argument("--recover", action="store_true", help="undo an interrupted shared update")
-    s = sub.add_parser("init", help="write a starter chimera.yml and PROJECT.md for a kind of project")
+    s = command("Project", "init", "write a starter chimera.yml and PROJECT.md for a kind of project")
     s.add_argument("--kind", choices=sorted(profiles.KINDS))
     s.add_argument("--bridges", action="store_true", help="add missing agent bridge files without modifying chimera.yml")
     s.add_argument("--recover", action="store_true", help="restore an interrupted upgrade")
@@ -1998,6 +2021,10 @@ def build_parser(*, submitting=False):
     s.add_argument("--bootstrap", action="store_true", help="copy .chimera/chimera.py, .chimera/chimera_engine/, and skills into the project")
     s.add_argument("--no-bootstrap", action="store_true", help="do not copy runtime files when initializing from an external install")
     s.add_argument("--force", action="store_true")
+    p.description = "Use chimera COMMAND --help for details.\n\n" + "\n".join(
+        f"{label:9} {' '.join(names)}" for label, names in groups.items()
+    ) + ("\n\ncheck is provisional. move TASK-ID delivered records a handoff, never deploys.\n"
+         "clean previews user-requested cleanup. Only protected CI makes gate authoritative.")
     return p
 
 
@@ -2029,6 +2056,7 @@ def main(argv=None):
         if args.command == "doctor":
             return cmd_doctor(root, today=today, storage=args.storage)
         if args.command == "gate":
+            from .gate import run_gate
             if args.no_checks and args.checks_only:
                 raise ChimeraError("use at most one of --no-checks and --checks-only")
             platform = get_platform(args.platform, root, args.base)
@@ -2046,7 +2074,8 @@ def main(argv=None):
             return documentation.reconcile(project, args.id)
         if args.command in {"review", "witness"}:
             from . import review
-            return review.run(project, args)
+            with reuse_git_mode(project.source):
+                return review.run(project, args)
         if args.command == "wave":
             with reuse_git_mode(project.source):
                 return cmd_wave(project, args)
@@ -2054,6 +2083,7 @@ def main(argv=None):
             from . import rolling
             return rolling.collect_many(project, args.ids)
         if args.command == "amend":
+            from . import planning
             if args.submit:
                 from .amendment import submit
                 submit(project, args, sys.stdin.read())
@@ -2063,6 +2093,7 @@ def main(argv=None):
                 planning.amend(project, args, sys.stdin.read())
             return 0
         if args.command == "plan":
+            from . import planning
             if args.submit:
                 from .submission import submit
                 submit(project, args, sys.stdin.read())

@@ -11,6 +11,11 @@ for _base in (_here, _here.parent / "engine"):
         sys.path.insert(0, str(_base))
         break
 
+if __name__ == "__main__" and sys.argv[1:] == ["--version"]:
+    from chimera_engine import VERSION
+    print(VERSION)
+    raise SystemExit(0)
+
 try:
     from chimera_engine.cli import main  # noqa: E402
 except ModuleNotFoundError as exc:

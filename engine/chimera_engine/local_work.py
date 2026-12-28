@@ -10,6 +10,7 @@ import json
 import os
 import re
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -186,7 +187,10 @@ def working_files(project):
     board_reads.invalidate()
     files = WorkingFiles()
     names = project.source.files(["."])
+    if reads := board_reads.active(project.root):
+        reads.snapshot(names)
     files.nested = getattr(project.source, "nested", ())
+    files.untracked = getattr(project.source, "untracked", None)
     for name in names:
         if _is_pruned(name):
             continue
@@ -1127,9 +1131,12 @@ def direct_changes(project, files):
         return set(files), False
     if head.returncode:
         return set(files), False
-    tracked = git(project.root, "diff", "--relative", "--no-renames", "--name-only", "-z", "HEAD", "--", ".")
-    new = git(project.root, "ls-files", "--others", "--exclude-standard", "-z", "--", ".")
-    return {p for p in (tracked + new).split("\0") if p and not _is_pruned(p)}, True
+    revision = head.stdout.decode("ascii").strip()
+    tracked = git(project.root, "diff", "--relative", "--no-renames", "--name-only", "-z", revision, "--", ".")
+    new = getattr(files, "untracked", None)
+    if new is None:
+        new = git(project.root, "ls-files", "--others", "--exclude-standard", "-z", "--", ".").split("\0")
+    return {p for p in set(tracked.split("\0")).union(new) if p and not _is_pruned(p)}, revision
 
 
 def manual_result(project, task, c, version, files):
@@ -1376,10 +1383,11 @@ def _prepare(project, task, files, *, issues=None, pending=()):
                 "(run finish TASK-ID to finish a task)"
             )
         verifying = project
-        changed, has_diff = direct_changes(project, files)
+        changed, head = direct_changes(project, files)
+        has_diff = bool(head)
         policy, problems = direct_policy(project, changed)
         if has_diff:
-            notes.append("Compared working tree with HEAD " + git(project.root, "rev-parse", "--short", "HEAD").strip())
+            notes.append("Compared working tree with HEAD " + head[:12])
 
     missing_paths = documentation.unmapped(project, set(changed).intersection(files), policy.component_paths)
     if missing_paths:
@@ -1390,11 +1398,12 @@ def _prepare(project, task, files, *, issues=None, pending=()):
         plan = assessment.plan
         if "documents" in plan:
             members = [project.task(i) for i in plan["tasks"]]
-            affected = set()
-            for member in members:
-                affected.update(_changed_paths(plan["before"][member.id], planning.scope(project, member, files)))
-            documentation.boundaries(members, plan["routes"], plan["documents"],
-                                     documentation.snapshot(project, members), affected)
+            descriptions = documentation.snapshot(project, members)
+            if plan["documents"] or descriptions:
+                affected = set()
+                for member in members:
+                    affected.update(_changed_paths(plan["before"][member.id], planning.scope(project, member, files)))
+                documentation.boundaries(members, plan["routes"], plan["documents"], descriptions, affected)
             document_proof, missing = assessment.documents
             edits = document_proof.get("changes", [])
             if edits:
@@ -1645,7 +1654,10 @@ def preview(project, task_ids):
 def _durations(previous):
     """Prior timing can guide scheduling independently of evidence reuse."""
     result = {}
-    for name, check in (previous or {}).get("checks", {}).items():
+    checks = (previous or {}).get("checks", {})
+    if not isinstance(checks, dict) or any(not isinstance(c, dict) for c in checks.values()):
+        raise ChimeraError("invalid check history in finish.json")
+    for name, check in checks.items():
         attempts = check.get("attempts") if isinstance(check, dict) else None
         if isinstance(attempts, list) and attempts:
             seconds = [a.get("seconds") for a in attempts if isinstance(a, dict)]
@@ -1654,10 +1666,42 @@ def _durations(previous):
     return result
 
 
+def _same_run(previous, assessment, runtime, observations, integration):
+    return (previous and previous.get("finish_fingerprint") == assessment.fingerprint
+            and previous.get("environment") == runtime and previous.get("observations") == observations
+            and previous.get("integration") == integration)
+
+
+def _previous_passes(previous, runs, policy):
+    """Display actual measurements only. Scheduling and acceptance use their own rules."""
+    if (not previous or previous.get("result") != "verified" or previous.get("unstable")
+            or previous.get("execution_inputs") != (runs.tree if runs is not None and runs.commands else None)
+            or previous.get("external_inputs", {}) != (runs.external if runs is not None else {})
+            or previous.get("outputs")):
+        return {}
+    times = {}
+    for key, check in previous.get("checks", {}).items():
+        name = key.removeprefix("always/")
+        if not isinstance(check, dict) or check.get("check") != name or check.get("state") != "passing":
+            continue
+        # Declared variables on nonreusable commands are not fingerprinted.
+        if policy.checks.get(name, {}).get("env") and "variables:" + name not in previous["environment"]:
+            continue
+        execution, attempts = check.get("execution"), check.get("attempts")
+        if (not isinstance(execution, dict)
+                or execution.get("reason") not in ("reuse_disabled", "not_declared", "first_run")
+                or not isinstance(attempts, list) or len(attempts) != 1 or not isinstance(attempts[0], dict)):
+            continue
+        attempt = attempts[0]
+        seconds = attempt.get("seconds")
+        if (attempt.get("kind") == "pass" and attempt.get("code") == 0
+                and type(seconds) in (float, int) and 0 < seconds <= sys.float_info.max):
+            times[name] = seconds
+    return times
+
+
 def _unstable(previous, results, assessment, runtime, observations, integration):
-    if (not previous or previous.get("finish_fingerprint") != assessment.fingerprint
-            or previous.get("environment") != runtime or previous.get("observations") != observations
-            or previous.get("integration") != integration):
+    if not _same_run(previous, assessment, runtime, observations, integration):
         return []
     old = previous.get("checks", {})
     return sorted({key for key, result in results.items()
@@ -1696,13 +1740,15 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     failed_covered_files, failed_covered_patterns = set(), []
     any_evidence = False
     durations = _durations(prev_report)
+    prior = (_previous_passes(prev_report, runs, policy)
+             if _same_run(prev_report, assessment, runtime, observations, integration) else None)
     shared_cache = {} if shared_cache is None else shared_cache
     if runs is not None:
         runs.runtime = runtime if runs.commands else {}
         started = runs.executed
 
     if not errors and task:
-        verification = verify_task(verifying, task.id, shared_cache=shared_cache, durations=durations)
+        verification = verify_task(verifying, task.id, shared_cache=shared_cache, durations=durations, prior=prior)
         task_check_results = verification.results
         results.update(verification.results)
         errors.extend(verification.problems)
@@ -1759,7 +1805,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     from .verify import cache_key
     repeated = {name for name in required if name in policy.checks
                 and cache_key(project.root, name, policy.checks[name]) in shared_cache}
-    checks = run_required(project.root, policy, required, shared_cache, durations=durations)
+    checks = run_required(project.root, policy, required, shared_cache, durations=durations, prior=prior)
     for name in dict.fromkeys(required):
         spec = policy.checks.get(name)
         if spec is None:
@@ -2011,6 +2057,14 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
         print(f"{task_id} passed" if integration else f"TASK VERIFIED · {task_id}")
     else:
         print(f"{verdict.upper()} · {task_id or 'project checks'}")
+    if not task and verdict == "verified" and results and all(
+            r["state"] == "passing" and not r.get("detail") for r in results.values()):
+        # Show the evidence once, including every check, even for long lists.
+        tell_user(", ".join(f"{name}: passing" for name in results) + " · gaps: none reported by Chimera.")
+        for message in notes + warnings + hints:
+            print("  " + message)
+        print(f"  Evidence: {evidence}")
+        return 0
     printed = set()
     for name, r in results.items():
         if name.startswith("always/") and name[7:] in repeated and r.get("state") == "passing":
@@ -2148,6 +2202,12 @@ def finish_many(project, task_ids, *, stage="finish", grouped=False):
         rc = max(rc, finish(current, tid, files=snap, shared_cache=shared_cache, integration=integration,
                             probes=probes, prepared=first, unchanged=unchanged, interim=grouped and not complete))
         first = None  # The previous task may have written a new status or evidence.
+        # A pure replay on an already accepted task writes private evidence only.
+        # Keep the original snapshot through that read phase. Always re-read the
+        # last member and independently validate the final files and receipts.
+        if (not rc and tid != unique_ids[-1] and not shared_cache.rescanned
+                and current.task(tid).status == "accepted"):
+            continue
         board_reads.invalidate()
         tpath = current.task(tid).path
         snap[tpath] = _hash_path(current.root, tpath)

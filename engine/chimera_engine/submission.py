@@ -21,7 +21,10 @@ def fields(value, allowed, where):
 
 
 def expand(item, tid, ids, one_line):
-    task = fields(item, TASK_FIELDS | CRITERION_FIELDS, tid)
+    # Only new tasks can declare a target here. The planner validates all
+    # destinations, including those in existing task records.
+    allowed = TASK_FIELDS | {"delivery"}
+    task = fields(item, allowed | CRITERION_FIELDS, tid)
     outcome = task.get("outcome")
     if not is_text(outcome):
         raise ChimeraError(f"{tid}: provide an observable outcome")
@@ -42,7 +45,7 @@ def expand(item, tid, ids, one_line):
         raise ChimeraError(f"{tid}: out_of_scope must be a list of exclusions")
     source = task.pop("source", [])
     if "acceptance" in task:
-        fields(task, TASK_FIELDS, tid)
+        fields(task, allowed, tid)
         criteria = task.pop("acceptance")
         if not isinstance(criteria, list) or not criteria:
             raise ChimeraError(f"{tid}: acceptance needs at least one criterion")

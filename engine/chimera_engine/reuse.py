@@ -176,10 +176,24 @@ def current(project, plan, files, report):
     specs = specifications(project, plan)
     if not any(s.get("reusable") for s in specs):
         return "execution_inputs" not in report and "outputs" not in report
+    if any("snapshot" in s and _snapshot_binding(project.root, s, files) is None for s in specs):
+        return False
     paths = {p for s in specs for p in s.get("outputs", [])}
     return report.get("execution_inputs") == inputs(project, plan, files) and report.get(
         "outputs", {}
     ) == generated(project.root, paths)
+
+
+def _snapshot_binding(root, spec, files):
+    """Treat a partial snapshot as stale, even if an unlisted input is outside covers."""
+    from .snapshot import select
+    try:
+        selected = select(root, spec, files)
+        directories = {d for n in selected for d in Path(n).parents}
+        modes = {str(d): (root / d).lstat().st_mode for d in directories}
+        return selected, modes
+    except (ChimeraError, OSError):
+        return None  # The execution path reports the invalid check.
 
 
 class Runs(dict):
@@ -260,6 +274,11 @@ class Runs(dict):
                         return None
             except OSError:
                 return None
+        if "snapshot" in spec:
+            binding = _snapshot_binding(root, spec, self.files)
+            if binding is None or records.intersection(binding[0]):
+                return None  # Missing inputs or live task records.
+            return digest(["snapshot-v1", binding, self.external])
         return digest([self.tree, self.external]) if self.external else self.tree
 
     def can_advance(self, item):
@@ -333,7 +352,11 @@ class Runs(dict):
                 value.execution["reason"] = self.reasons[key]
             if self.stage == "collect":
                 value.execution["scope"] = "installed_copy"
-            produced = self.project.policy.checks.get(value.check, {}).get("outputs")
+            spec = self.project.policy.checks.get(value.check, {})
+            if "snapshot" in spec and value.state != "passing" and key[-1] in self.rows:
+                # A selection error has no binding. Retire its earlier success too.
+                self.used.setdefault(key, {})
+            produced = spec.get("outputs")
             if produced and value.state == "passing":
                 self.outputs = {**self.outputs, **generated(self.project.root, produced)}
                 if key in self.used:
@@ -349,6 +372,10 @@ class Runs(dict):
             return True
         if not self.plan or "policy" not in self.plan:
             return False
+        for name in {result.check for result in self.values() if result.state == "passing"}:
+            spec = project.policy.checks.get(name, {})
+            if "snapshot" in spec and _snapshot_binding(project.root, spec, files) is None:
+                return True
         now = extra_inputs(project, self.plan, files)
         # A fresh execution can create ignored build logs under a broad glob.
         # Do not publish that measurement for reuse. Never forgive literal drift.

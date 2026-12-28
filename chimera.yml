@@ -29,7 +29,9 @@ artifacts:
   exclude: [README.md, PROJECT.md, AGENTS.md, CLAUDE.md, ".claude/**", "docs/**", "tests/fixtures/**", "requirements.txt"]
 environment:
   files: [requirements.txt]
-  commands: {}
+  commands:
+    git: [git, --version]
+    node: [node, --version]
 
 checks:
   doctor:
@@ -45,25 +47,57 @@ checks:
     files: [README.md, docs/getting-started.md, docs/release.md, "docs/workflow/*.svg"]
   unit-tests:
     parallel_safe: true
-    reusable: false
-    command: [python3, evals/regress.py]
-    covers: ["engine/**", "tools/**", "evals/**", "tests/test_*.py", "tests/helpers.py", ".agents/skills/chimera/**", "chimera.yml"]
+    reusable: true
+    command: [python3, -B, evals/regress.py, --unit]
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
+    covers: ["engine/**", "tools/**", "tests/test_*.py", "tests/helpers.py", ".agents/skills/chimera/**", "chimera.yml"]
     timeout: 600
   adversarial-tests:
     parallel_safe: true
-    reusable: false
-    command: [python3, -m, unittest, discover, -s, tests/adversarial]
+    reusable: true
+    command: [python3, -B, evals/regress.py, --adversarial]
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
     covers: ["engine/**", "tools/**", "integrations/**", "tests/adversarial/**"]
-    timeout: 180
+    timeout: 240
+  delivery-contract:
+    command: [python3, tests/acceptance/test_delivery.py]
+    reusable: false
+    covers: [engine/chimera_engine/submission.py, engine/chimera_engine/planning.py, engine/chimera_engine/context.py, engine/chimera_engine/review.py, .agents/skills/chimera/references/cli.md, .agents/skills/chimera/references/deliver.md]
+    timeout: 90
+  effort-contract:
+    command: [python3, tests/acceptance/test_effort.py]
+    reusable: false
+    covers: [engine/chimera_engine/verify.py, engine/chimera_engine/local_work.py, chimera.yml]
+    timeout: 60
+  workflow-efficiency:
+    command: [python3, tests/acceptance/test_efficiency.py]
+    reusable: false
+    covers: [".chimera/chimera.py", tools/chimera.py, engine/chimera_engine/cli.py, engine/chimera_engine/install.py, engine/chimera_engine/records.py]
+    timeout: 90
+  snapshot-contract:
+    command: [python3, tests/acceptance/test_snapshot.py]
+    reusable: false
+    covers: [engine/chimera_engine/snapshot.py, engine/chimera_engine/reuse.py, engine/chimera_engine/policy.py, engine/chimera_engine/verify.py, chimera.yml, .agents/skills/chimera/references/records.md]
+    timeout: 90
+  guide-examples:
+    command: [python3, tests/acceptance/test_guides.py]
+    reusable: false
+    covers: [.agents/skills/chimera/SKILL.md, .agents/skills/chimera/references/cli.md, .agents/skills/chimera/references/deliver.md, .agents/skills/chimera/references/routing.md, .agents/skills/chimera/references/plan.md, .agents/skills/chimera/references/amend.md, .agents/skills/chimera/references/setup.md]
+    timeout: 60
+  command-discovery:
+    command: [python3, tests/acceptance/test_discovery.py]
+    reusable: false
+    covers: [engine/chimera_engine/cli.py, engine/chimera_engine/documentation.py]
+    timeout: 60
   prepare-release:
     command: [python3, tests/acceptance/test_release.py]
     reusable: false
-    covers: [evals/release.py, evals/regress.py, docs/release.md, PROJECT.md]
+    covers: [evals/release.py, evals/regress.py, docs/release.md, PROJECT.md, docs/validation2151.md, docs/validation216.md, docs/validation217.md, engine/chimera_engine/__init__.py]
     timeout: 120
   procedural-work:
     command: [python3, tests/acceptance/test_procedures.py]
     reusable: false
-    covers: [".agents/skills/chimera/SKILL.md", ".agents/skills/chimera/references/*.md", evals/procedures.py, docs/validation214.md, docs/trials214.json]
+    covers: [".agents/skills/chimera/SKILL.md", ".agents/skills/chimera/references/*.md", evals/procedures.py, docs/validation214.md, docs/trials214.json, docs/validation215.md]
     timeout: 90
   release-integration:
     command: [python3, tests/acceptance/test_release_integration.py]

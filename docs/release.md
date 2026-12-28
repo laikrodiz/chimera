@@ -5,26 +5,44 @@ Only the maintainer can authorize publication or a workstation update.
 Use trusted source and previous release files. The temporary homes isolate
 settings and test data. They do not sandbox code.
 
+The Lead and both Verifiers need the same checkout and command environment.
+For different terminals, agree on one trusted tool path. On a Mac with
+Homebrew in `/opt/homebrew`, each participant can define this helper at the
+source root before planning. Adjust the tool path for your system.
+
+```sh
+chimera_source_python() {
+  env -i HOME="$HOME" PATH="$PWD/.venv/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" \
+    CHIMERA_OFFLINE=1 PYTHONDONTWRITEBYTECODE=1 python3 -B "$@"
+}
+```
+
+In that case use `chimera_source_python` in place of `python3` for all
+Chimera and preparation commands. Check the tool paths before starting.
+If the environment changes at review, restore it. If the change is
+intentional, verify again. Do not copy a previous approval.
+
 ## Before development
 
 Use a virtual environment with the packages in `requirements.txt`. Put its
-Python first on PATH. The test homes cannot see user site packages.
+Python first on PATH. The source suites also need Git and Node.js. One test
+checks a JavaScript regression. A missing tool stops verification. These
+contributor requirements do not apply to projects that install Chimera.
 
-The upgrade regression uses a fixed 2.13.0 development snapshot. To run it,
-download [the test inputs](https://github.com/laikrodiz/chimera/releases/download/v2.14.0/chimera-2.14.0-test-inputs.zip)
+Put the published [2.14.0 source archive](https://github.com/laikrodiz/chimera/releases/download/v2.14.0/chimera-2.14.0.zip)
 and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.14.0/SHA256SUMS)
-from the 2.14.0 release. In the download directory, run
+in `.chimera/local/release-inputs/2.14.0/`. The 2.17 acceptance tests use
+this published version as their upgrade baseline. In that directory, run
 `shasum -a 256 --ignore-missing -c SHA256SUMS`. Confirm that
-`chimera-2.14.0-test-inputs.zip` passes. Extract it into
-`.chimera/local/release-inputs/` in the source checkout. The folder should now
-contain `chimera-2.13.0.zip` and its own `SHA256SUMS`. The test pins the
-snapshot digest. Users who only install Chimera can skip these test inputs.
+`chimera-2.14.0.zip` passes. Leave it zipped. The upgrade test also checks
+the published digest independently.
 
 Use Chimera for changes to this project. Record the request, use the relevant
 feature and process records, plan the checks and obtain independent review.
-Run the source checks through the existing completion command. The unit runner
-splits the same discovery across isolated processes. The adversarial suite
-runs separately. Do not start a second suite during a review.
+If the owner specified a destination, include `delivery: {ref: "target"}` in
+each relevant task at submission. Use a nonsecret identifier for the actual
+destination. A new target needs a new plan. The reference does not authorize
+publication. Leave it out for local preparation alone.
 
 ## Prepare
 
@@ -33,17 +51,32 @@ earlier source ZIP with a matching checksum list and a new folder name outside
 the checkout. The parent must exist.
 
 ```sh
-python3 evals/release.py TASK-001 --baseline .chimera/local/release-inputs/chimera-2.13.0.zip --out ../prepared
+python3 evals/release.py TASK-001 --baseline .chimera/local/release-inputs/2.14.0/chimera-2.14.0.zip --out ../prepared
 ```
 
-The command can run the normal combined finish for active work. A pending
-review stops preparation. Follow the printed instruction with a fresh
-Verifier. After approval, repeat the command. The source project runs its
-checks fresh at final acceptance because they exercise local tools, Git and
-temporary environments. If the request already has
-current completion evidence, the command checks that evidence without
-launching the suite again. Resolve stale or failed results through Chimera.
-Do not delete or edit the review records.
+Use this command for the combined finish. If it requests result review,
+give the full request to a fresh Verifier. After approval, repeat the command
+once. Do not launch the suites separately.
+
+The two source suites use the explicit `snapshot` lists in chimera.yml.
+Chimera copies the selected project files into private temporary directories.
+Discovery and test workers use separate copies and homes. They cannot see
+reports, task history or local evidence in those copies. A new suite input
+outside the listed paths needs an explicit entry. Keep each suite self-contained.
+The runner compares discovered and
+executed tests. Only the documented interpreter-specific syntax check can
+skip on Python below 3.12. All adversarial tests must run.
+
+On the same plan, final acceptance can reuse a clean suite result if the
+source, tests, environment and evidence still match. Changes or unknown
+inputs to the suites require fresh checks. Git and Node versions are part of the evidence.
+An edit under docs/ still changes the reviewed version. It requires the
+applicable documentation checks and fresh result review. It can reuse
+the source suites because their copies exclude that directory.
+Doctor and package tests still run at acceptance. A current whole-request
+receipt allows another local package without another finish. The packager
+still checks inputs, archive contents, fresh installation and upgrade.
+Resolve stale or failed results through Chimera. Keep review records intact.
 
 The source archive includes public project files. Private state, project tasks
 and business records stay local. Keep private data outside source folders.
@@ -65,3 +98,20 @@ A failure before publication of the local folder leaves the selected output
 unused. If a folder already exists, inspect it and choose a new destination.
 After an abrupt process stop, inspect any private staging directory left next
 to the output. The tool never replaces a prior release.
+
+## Publish an approved release
+
+Confirm the repository, branch and version with the owner. Compare the exact Git
+tree to the source ZIP, including paths, file contents and executable bits.
+Exclude private task records and evidence. Stop if the target branch changed or
+the version already exists.
+
+After authorization, push the matching commit and annotated tag together.
+Upload the full ZIP, skill ZIP, `validation.json` and `SHA256SUMS` to a draft.
+Check the uploaded files against the local hashes before publishing. The updater
+uses the full ZIP and the digest from GitHub.
+
+Confirm the live branch, tag and release. Download the assets again and verify
+their checksums. Record the receipt before marking the task delivered. If a
+transfer was interrupted, inspect the remote result before retrying. Keep the
+prior release available and correct published errors in a new version.

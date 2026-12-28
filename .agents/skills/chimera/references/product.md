@@ -27,7 +27,11 @@ Keep capability IDs stable. Define actor, trigger, visible outcome, boundaries, 
 Trace the user journey across human handoffs, feedback, delays, accessibility, empty states, transitions, errors and recovery. Respect design choices. For uncertainty test a small working prototype early in context with realistic content and devices. Use a rubric and authorized judge for subjective results.
 
 ## prioritize
-Owner ranks outcomes by value, confidence, dependencies, risk and opportunity cost. Keep now, next and later priorities. Detail only current work. Give effort ranges with confidence and major unknowns. Keep estimates outside acceptance. Revisit after measurement.
+Owner ranks outcomes by value, confidence, dependencies, risk and opportunity cost. Keep now, next and later priorities. Detail only current work.
+
+Estimate the remaining steps from current evidence. Distinguish a repeat from new work. Use times already available for comparable steps with similar inputs, environment and required checks. Give a range only with enough observations. Otherwise name the slow step or uncertainty. Do not search for timings.
+
+Reassess unexpected delays at normal checkpoints. Explain material changes early. Ask only for a missing decision or permission. Time never changes required checks, review or approval.
 
 ## estimate
 See [prioritize](#prioritize).

@@ -564,8 +564,7 @@ for p in ('src/build/file','evidence/result.txt'):
 
     def test_plain_node_probe_ignores_unneeded_linked_modules(self):
         import shutil
-        if not shutil.which("node"):
-            return
+        self.assertIsNotNone(shutil.which("node"), "the source regression suite requires Node.js")
         self.software()
         self.put("node_modules/one/index.js","module.exports = 2")
         (self.root / "node_modules/two").symlink_to("one", target_is_directory=True)

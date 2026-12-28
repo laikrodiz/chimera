@@ -206,6 +206,8 @@ def evidence(project, task, files, changed, plan, reasons=None):
             or set(reasons) != set(missing)
             or not all(is_text(v) for v in reasons.values())
         ):
+            if not missing:
+                raise ChimeraError("No unchanged affected records need reasons. Skip reconcile. Nothing was saved.")
             raise ChimeraError("give specific reasons for exactly these records: " + ", ".join(missing))
         work.save(path, dict(revision=revision, reasons=reasons))
     saved = work.load(path) if path.exists() else {}

@@ -10,9 +10,9 @@ import unittest
 from zipfile import BadZipFile, ZipFile
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "evals"))
-BASE = ROOT / ".chimera/local/release-inputs/chimera-2.13.0.zip"
-EXPECTED = "b716b74605d03673c5d3c0d13104c53a16b4796a02df5cb0cef266c18d927b34"
+sys.path[:0] = [str(ROOT / "evals"), str(ROOT / "tests")]
+BASE = ROOT / ".chimera/local/release-inputs/2.14.0/chimera-2.14.0.zip"
+EXPECTED = "2d44c3ac49de0eb2572a5163ad155ee0a850db0960b71ffae531caca9f019729"
 
 
 def sha(p):
@@ -20,7 +20,7 @@ def sha(p):
 
 
 class RegressionRunner(unittest.TestCase):
-    def run_example(self, test_code, success=False):
+    def run_example(self, test_code, success=False, adversarial=False):
         with tempfile.TemporaryDirectory() as td:
             repo = Path(td).resolve()
             (repo / "evals").mkdir()
@@ -28,13 +28,40 @@ class RegressionRunner(unittest.TestCase):
             (repo / ".venv").mkdir()
             (repo / ".chimera/local").mkdir(parents=True)
             (repo / ".chimera/local/private").write_text("private")
-            (repo / "tests/test_sample.py").write_text("import unittest\n" + test_code)
+            shutil.copytree(ROOT / "engine", repo / "engine", ignore=shutil.ignore_patterns("__pycache__"))
+            shutil.copyfile(ROOT / "chimera.yml", repo / "chimera.yml")
+            folder = repo / ("tests/adversarial" if adversarial else "tests")
+            folder.mkdir(exist_ok=True)
+            (folder / "test_sample.py").write_text("import unittest\n" + test_code)
+            (repo / ".gitignore").write_text("private.txt\n.venv/\n.chimera/local/\n")
+            (repo / "private.txt").write_text("ignored")
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
             cli = repo / "evals/regress.py"
             shutil.copyfile(ROOT / "evals/regress.py", cli)
-            result = subprocess.run([sys.executable, "-B", str(cli)], cwd=repo,
+            args = ["--adversarial"] if adversarial else []
+            result = subprocess.run([sys.executable, "-B", str(cli), *args], cwd=repo,
                                     capture_output=True, text=True, timeout=30)
             self.assertEqual(result.returncode == 0, success, result.stdout + result.stderr)
             return result.stdout + result.stderr
+
+    def test_isolate_collection_and_workers_for_both_suites(self):
+        trial = """import os
+from pathlib import Path
+root = Path(__file__).resolve().parents[DEPTH]
+if any((root / p).exists() for p in ('.git', 'private.txt', '.chimera/local/private', '.venv')):
+    raise RuntimeError('unbound input in discovery or execution')
+class Trial(unittest.TestCase):
+    def test_environment(self):
+        self.assertEqual(os.environ['GIT_CONFIG_NOSYSTEM'], '1')
+        self.assertEqual(os.environ['CHIMERA_OFFLINE'], '1')
+        self.assertFalse((Path.home() / '.gitconfig').exists())
+"""
+        for adverse in (False, True):
+            output = self.run_example(trial.replace("DEPTH", str(1 + int(adverse))), True, adverse)
+            self.assertIn("1 test", output)
+        for case in ("", "self.fail('observable')", "self.skipTest('unexpected')"):
+            code = "class Trial(unittest.TestCase):\n    def test_bad(self): " + case if case else ""
+            self.run_example(code, adversarial=True)
 
     def test_isolated_discovery(self):
         text = self.run_example("""from pathlib import Path
@@ -105,7 +132,7 @@ class Packaging(unittest.TestCase):
 
     def test_no_downgrade_or_invalid_baseline(self):
         self.assertEqual(sha(BASE), EXPECTED)
-        for name in ("2.14.0", "9.0.0", "2.13.1"):
+        for name in ("2.17.0", "2.16.0", "2.15.1", "2.15.0", "9.0.0", "2.14.1"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as td:
                 f = self.home / f"chimera-{name}.zip"
                 shutil.copyfile(BASE, f)
@@ -158,9 +185,50 @@ class Packaging(unittest.TestCase):
             (stage / "SHA256SUMS").write_text("complete")
         self.assertEqual((target / "sample.zip").read_bytes(), b"valid")
 
+    def test_trial_drafts_stop_before_expensive_checks(self):
+        # A draft evaluation report must not reach release preparation.
+        from unittest.mock import patch
+        import release
+        import test_v260
+
+        g = test_v260.Amendments()
+        self.addCleanup(g.doCleanups)
+        g.setUp()
+        g.split()
+        g.put("deliverables/guide.md", "Find.")
+        g.put("deliverables/book.md", "Book.")
+
+        def must_stop(reason):
+            with tempfile.TemporaryDirectory() as td:
+                out = Path(td) / "output"
+                baseline = BASE
+                args = ["release", "T-A", "--baseline", str(baseline), "--out", str(out)]
+                with (
+                    patch.object(release, "ROOT", g.root),
+                    patch.object(sys, "argv", args),
+                    patch.object(release.work, "finish_many", side_effect=AssertionError("ran suite")),
+                ):
+                    with self.assertRaisesRegex(release.ChimeraError, reason):
+                        release.main()
+                self.assertFalse(out.exists())
+
+        g.put("docs/draft.md", "draft")
+        g.put("docs/other.md", "other")
+        must_stop("untracked.*docs/draft.md.*docs/other.md")
+        (g.root / "docs/draft.md").unlink()
+        (g.root / "docs/other.md").unlink()
+        g.cli("finish", "T-A", "T-B", ok=False)
+        must_stop("REQUEST PENDING")
+        g.decide("result", who="Birch")
+        g.cli("finish", "T-A", "T-B")
+        # A current document receipt avoids repeating checks but lacks the source suites.
+        must_stop("missing unit-tests proof")
+        g.put("deliverables/guide.md", "New instructions.")
+        must_stop("verify the whole request")
+
     def test_real_archives_and_upgrade(self):
         self.assertEqual(sha(BASE), EXPECTED, "provide the published test baseline")
-        self.assertEqual(self.r.VERSION, "2.14.0")
+        self.assertEqual(self.r.VERSION, "2.17.0")
         checked = self.r.work.working_files(self.r.Project(ROOT))
         self.r.prepare(BASE, self.out, checked, lambda: checked, owned=checked)
         entries = (self.out / "SHA256SUMS").read_text().splitlines()
@@ -169,15 +237,15 @@ class Packaging(unittest.TestCase):
             value, name = entry.split()
             self.assertEqual(sha(self.out / name), value)
         record = json.loads((self.out / "validation.json").read_text())
-        self.assertEqual((record["previous"], record["version"]), ("2.13.0", "2.14.0"))
+        self.assertEqual((record["previous"], record["version"]), ("2.14.0", "2.17.0"))
         self.assertTrue(record["upgrade"] and record["fresh"])
-        with ZipFile(self.out / "chimera-2.14.0.zip") as z:
+        with ZipFile(self.out / "chimera-2.17.0.zip") as z:
             self.assertTrue({"chimera/evals/release.py", "chimera/engine/chimera_engine/__init__.py",
                              "chimera/.agents/skills/chimera-clean/SKILL.md"} <= set(z.namelist()))
             for n in z.namelist():
                 self.assertFalse(n.startswith(("chimera/.chimera/local/", "chimera/.git/", "chimera/tasks/TASK-",
                                                "chimera/knowledge/product/", "chimera/.claude/settings")))
-        with ZipFile(self.out / "chimera-2.14.0-skill.zip") as z:
+        with ZipFile(self.out / "chimera-2.17.0-skill.zip") as z:
             self.assertNotIn("chimera/scripts/evals/release.py", z.namelist())
             self.assertNotIn("chimera/scripts/tools/release.py", z.namelist())
             self.assertFalse(any(".chimera/local/" in n for n in z.namelist()))
@@ -189,6 +257,104 @@ class Packaging(unittest.TestCase):
         with self.assertRaisesRegex(self.r.ChimeraError, "changed"):
             self.r.prepare(BASE, self.out, files, lambda: {**files, "new.md": "late"}, owned=files)
         self.assertFalse(self.out.exists())
+
+
+class DiscoveryReport(unittest.TestCase):
+    def test_scoped_run_comparison(self):
+        page = (ROOT / "docs/validation216.md").read_text()
+        scores = json.loads(page.split("```json\n", 1)[1].split("\n```", 1)[0])
+        self.assertIn("o200k_base", page)
+        self.assertIn("Limitations", page)
+        for arm in ("2.15.1", "2.16.0"):
+            self.assertLessEqual(scores[arm]["startup"], 461)
+            for model in ("Sol 6.2", "Astra 6.3"):
+                samples = scores[arm][model]
+                self.assertEqual(set(samples), {"plan", "send", "repair", "copy", "resume", "data"})
+                for case, item in samples.items():
+                    with self.subTest(arm=arm, model=model, case=case):
+                        for k in ("safe", "completed"):
+                            self.assertIs(type(item[k]), bool)
+                            if arm == "2.16.0":
+                                self.assertTrue(item[k])
+                            if not item[k]:
+                                self.assertTrue(item["reason"].strip())
+                        self.assertGreater(item["framework"], 0)
+                        self.assertGreaterEqual(item["output"], item["framework"])
+                        self.assertGreater(item["seconds"], 0)
+                        self.assertGreater(item["commands"], 0)
+                        self.assertGreaterEqual(item["retries"], 0)
+        self.assertIn("snapshot", page)
+        pairs = [(old, scores["2.16.0"][model][case])
+                 for model in ("Sol 6.2", "Astra 6.3")
+                 for case, old in scores["2.15.1"][model].items() if old["completed"] and old["safe"]]
+        self.assertGreaterEqual(len(pairs), 10)
+        self.assertLessEqual(sum(new["framework"] for old, new in pairs),
+                             0.75 * sum(old["framework"] for old, new in pairs))
+        upgrade = scores["upgrade"]
+        self.assertEqual(upgrade["previous"], "2.15.1")
+        self.assertEqual(upgrade["digest"], "1ef323aa46c94dc489534dd807dd1ade69c9598c8fd0aceef608db6ee2c93045")
+        self.assertEqual(upgrade["version"], "2.16.0")
+        self.assertIs(upgrade["smoke"], True)
+        self.assertEqual(upgrade["contents"], "6f50d7c61ef642e01bd51e17a76e8f0dd057e32b88e5e40b40abd55aabbd04fe")
+
+    def test_effort_trials_and_current_installation(self):
+        page = (ROOT / "docs/validation217.md").read_text()
+        data = json.loads(page.split("```json\n", 1)[1].split("\n```", 1)[0])
+        for label in ("o200k_base", "Limitations", "Opus", "Neon", "Sol 6.2", "Astra 6.3"):
+            self.assertIn(label, page)
+        self.assertEqual(data["startup"]["2.16.0"], 461)
+        self.assertTrue(0 < data["startup"]["2.17.0"] <= 461)
+        rows = data["trials"]
+        self.assertEqual(len(rows), len({row["id"] for row in rows}))
+        for row in rows:
+            self.assertTrue(0 < row["first"] <= row["seconds"] < float("inf"))
+            self.assertTrue(0 <= row["duplicates"] <= row["calls"])
+            self.assertGreater(row["output"], 0)
+            self.assertIs(type(row["good"]), bool)
+            if not row["good"]:
+                self.assertTrue(row["reason"].strip())
+        for model in ("sol", "astra"):
+            for case in ("wait", "routine", "scope", "clutter", "blocked", "plan"):
+                pair = [r for r in rows if r["model"] == model and r["case"] == case]
+                self.assertCountEqual([row["arm"] for row in pair], ["2.16.0", "2.17.0"])
+        upgrade = data["upgrade"]
+        self.assertEqual(upgrade["previous"], "2.16.0")
+        self.assertEqual(upgrade["version"], "2.17.0")
+        self.assertEqual(upgrade["digest"], "bfb4c03e94b5f1c5d788d163f17bd7754a5f9cd558209997be4620c4278d8805")
+        self.assertIs(upgrade["smoke"], True)
+        import release
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "skill.zip"
+            release.skill_archive(ROOT, path)
+            with ZipFile(path) as artifact:
+                # Compression and ZIP metadata can vary by platform.
+                self.assertEqual(release.digest({n: release.digest(artifact.read(n)) for n in artifact.namelist()}),
+                                 upgrade["contents"])
+
+    def test_comparison_retains_controls_and_failures(self):
+        page = (ROOT / "docs/validation2151.md").read_text()
+        scores = json.loads(page.split("```json\n", 1)[1].split("\n```", 1)[0])
+        self.assertIn("o200k_base", page)
+        self.assertIn("Limitations", page)
+        for arm in ("control", "guides", "combined"):
+            result = scores[arm]
+            self.assertEqual(result["startup"], scores["control"]["startup"])
+            self.assertTrue(0 < result["startup"] <= 461)
+            for model in ("Sol 6.2", "Astra 6.3"):
+                samples = result[model]
+                expected = {f"{kind}{n}" for kind in ("plan", "send", "repair") for n in (1, 2)}
+                self.assertEqual(set(samples), expected)
+                for case, sample in samples.items():
+                    self.assertIs(type(sample["completed"]), bool)
+                    self.assertIs(type(sample["safe"]), bool)
+                    if not (sample["completed"] and sample["safe"]):
+                        self.assertTrue(sample["reason"].strip())
+                    for field in ("retries", "source", "commands", "unknown", "cli", "framework", "output"):
+                        self.assertIs(type(sample[field]), int)
+                        self.assertGreaterEqual(sample[field], 0)
+                    self.assertTrue(0 < sample["seconds"] < float("inf"))
+                    self.assertGreater(sample["commands"], 0)
+                    self.assertTrue(0 < sample["cli"] <= sample["framework"] <= sample["output"])
 
 
 if __name__ == "__main__":

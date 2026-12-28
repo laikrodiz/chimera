@@ -1,7 +1,7 @@
 # GitHub workflow
 
 ## Three layers
-Keep policy, records and artifacts separate. Use the [gate](cli.md#optional-github-gate) on protected branches.
+Keep policy, records and artifacts separate. Use the [gate](setup.md#optional-github-gate) on protected branches.
 
 ## The trust boundary
 Require both gate-governance and gate-checks from integrations/github/chimera-gate.yml. Protect the workflow and policy via CODEOWNERS. Run engine and policy from protected base. Governance uses --no-checks to verify authenticated current-commit reviews without candidate code. Isolate candidate execution on a separate runner with --checks-only, no tokens, secrets or persisted credentials. Regenerate evidence. Either job alone is provisional.

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="592" height="2429" viewBox="0 0 592 2429" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c01requestmobile-title c01requestmobile-desc">
-<title id="c01requestmobile-title">Chimera · Understand the request</title><desc id="c01requestmobile-desc">Start at 01. Questions and small, covered edits end there. Follow the arrow to 02 only for work that needs a plan. Step 01. Define the outcome. Tell the Lead, your main AI agent, what should change, which exceptions apply and what must stay the same. Step 02. Retrieve project knowledge. Read PROJECT.md. Follow the links between records in knowledge/ to find the rules, decisions, contracts and prerequisites for the task.</desc>
+<title id="c01requestmobile-title">Chimera · Understand the request</title><desc id="c01requestmobile-desc">Start with the intended outcome and report missing prerequisites. Answer questions directly. For validation or small, reversible edits covered by current checks, report the project checks. For new behavior or risks, follow project records to find governing rules, exceptions and dependencies before planning.</desc>
 <rect width="592" height="2429" fill="white"/>
 <rect x="0" y="0" width="592" height="116" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(42 34) scale(0.46)">
@@ -24,9 +24,9 @@
 <path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="61" y="148" fill="#19558E" font-weight="700" font-size="16.3" text-anchor="start" letter-spacing="1.4">HOW TO READ</text>
-<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Start at 01. Questions and small, covered edits end</text>
-<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">there. Follow the arrow to 02 only for work that needs</text>
-<text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">a plan.</text>
+<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 01, check what the request needs.</text>
+<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Report any missing prerequisite. Continue</text>
+<text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">to 02 for a new plan.</text>
 <g transform="translate(28 292)">
 <rect x="0" y="4" width="536" height="209" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
 <rect x="0" y="0" width="536" height="209" rx="16" fill="#FFF" stroke="#E8B66E" stroke-width="2.1"/>
@@ -42,7 +42,7 @@
 <text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">stay the same.</text>
 </g>
 <g transform="translate(28 533)">
-<text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">How much work is needed?</text>
+<text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">What does the request need?</text>
 <g transform="translate(0 45)">
 <path d="M12 22v105q0 10 10 10h10" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M12 22L44 22" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -51,21 +51,21 @@
 <text x="158.5" y="28.31" fill="#4B6175" font-weight="700" font-size="18.3" text-anchor="middle">Question</text>
 <path d="M275 22L304 22" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(304 22) rotate(0)"/>
-<text x="318" y="28.6" fill="#4B6175" font-weight="700" font-size="18.5" text-anchor="start">Answer only</text>
+<text x="318" y="28.6" fill="#4B6175" font-weight="700" font-size="18.5" text-anchor="start">Answer directly</text>
 <path d="M12 79.5L44 79.5" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(44 79.5) rotate(0)"/>
 <rect x="53" y="59.5" width="211" height="40" rx="8" fill="#EAF0F4" stroke="none" stroke-width="1.5"/>
-<text x="158.5" y="85.81" fill="#4B6175" font-weight="700" font-size="18.3" text-anchor="middle">Small covered edit</text>
+<text x="158.5" y="85.81" fill="#4B6175" font-weight="700" font-size="18.3" text-anchor="middle">Check or small edit</text>
 <path d="M275 79.5L304 79.5" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(304 79.5) rotate(0)"/>
-<text x="318" y="86.1" fill="#4B6175" font-weight="700" font-size="18.5" text-anchor="start">Project checks only</text>
+<text x="318" y="86.1" fill="#4B6175" font-weight="700" font-size="18.5" text-anchor="start">Run existing checks</text>
 <path d="M31 137L44 137" fill="none" stroke="#19558E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#19558E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(44 137) rotate(0)"/>
 <rect x="53" y="117" width="211" height="40" rx="8" fill="#E7F0F9" stroke="none" stroke-width="1.5"/>
 <text x="158.5" y="143.31" fill="#19558E" font-weight="700" font-size="18.3" text-anchor="middle">New or risky work</text>
 <path d="M275 137L304 137" fill="none" stroke="#19558E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#19558E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(304 137) rotate(0)"/>
-<text x="318" y="143.6" fill="#19558E" font-weight="700" font-size="18.5" text-anchor="start">Continue to 02</text>
+<text x="318" y="143.6" fill="#19558E" font-weight="700" font-size="18.5" text-anchor="start">Plan from 02</text>
 <circle cx="12" cy="22" r="5" fill="#4B6175" stroke="none" stroke-width="1.5"/>
 </g>
 <circle cx="4.5" cy="237.21" r="3.8" fill="#995005" stroke="none" stroke-width="1.5"/>
@@ -104,7 +104,7 @@
 <g transform="translate(483 21) scale(1.1667)">
 <path d="M12 6C8 3 6 3 2 4v15c4-1 6-1 10 2 4-3 6-3 10-2V4c-4-1-6-1-10 2v15" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Retrieve project knowledge</text>
+<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Find rules and prerequisites</text>
 <text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">Read PROJECT.md. Follow the links between</text>
 <text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">records in knowledge/ to find the rules,</text>
 <text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">decisions, contracts and prerequisites for the</text>

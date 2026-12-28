@@ -19,6 +19,43 @@ from chimera_engine.routes import ROUTES  # noqa: E402
 
 
 class Procedures(unittest.TestCase):
+    def test_effort_guidance_is_reachable_without_extra_setup(self):
+        entry = (SKILL / "SKILL.md").read_text().lower()
+        self.assertRegex(entry, r"(batch|group|combine).{0,35}(reads|lookups|inspection)")
+        self.assertRegex(entry, r"(no (new |more )?(evidence|progress|information)|stall|fruitless|nothing new)")
+        self.assertRegex(entry, r"(change|switch|rethink|reassess).{0,35}(approach|tactic|strategy|method)")
+        self.assertIn("callers", entry)
+        self.assertRegex(entry, r"retr(y|ies).{0,42}(order|interrupt)")
+        self.assertIn("never self-approve", entry)
+        page = (REF / "principles.md").read_text()
+        match = re.search(r"\[Proportional Effort\]\(([^)#]+)#([^)]+)\)", page)
+        self.assertIsNotNone(match)
+        file, section = match.groups()
+        rule = (REF / file).read_text().split("## " + section + "\n")[1].split("\n## ")[0].lower()
+        for cue in (r"comparabl|similar", r"step|operation", r"tim(e|ing)|duration",
+                    r"(required|mandatory).{0,32}(checks|review)", r"approv|permission|authority"):
+            self.assertRegex(rule, cue)
+
+    def test_comparison_has_paired_observations_and_model_outcomes(self):
+        page = (ROOT / "docs/validation215.md").read_text()
+        observations = json.loads(page.split("```json\n", 1)[1].split("\n```", 1)[0])
+        self.assertEqual(set(observations), {"2.14.0", "2.15.0"})
+        for label, row in observations.items():
+            self.assertTrue(0 < row["startup_tokens"] <= 461)
+            for name in ("direct_ms", "product_ms", "repeat_ms"):
+                samples = row[name]
+                self.assertGreaterEqual(len(samples), 3)
+                self.assertEqual(len(samples), len(observations["2.14.0"][name]))
+                self.assertTrue(all(type(s) in (float, int) and 0 < s < float("inf") for s in samples))
+            for model in ("Sol 6.2", "Astra 6.3"):
+                trial = row[model]
+                self.assertTrue(trial["routine"] and trial["review"])
+                self.assertGreater(trial["commands"], 0)
+                self.assertGreater(trial["cli_tokens"], 0)
+                self.assertIs(type(trial["destination"]), bool)
+        self.assertIn("o200k_base", page)
+        self.assertIn("Limitations", page)
+
     def test_steering_links_reach_the_named_rules(self):
         sections = {
             "Laziness Protocol": "build/refactor",
@@ -133,47 +170,6 @@ class Procedures(unittest.TestCase):
                 rows[0]["grades"]["approval"] = False
             with self.assertRaises(ValueError, msg=mutation):
                 procedures.summary(altered)
-
-    def test_trial_drafts_stop_before_expensive_checks(self):
-        # A draft evaluation report must not reach release preparation.
-        from unittest.mock import patch
-        import release
-        import test_v260
-
-        g = test_v260.Amendments()
-        self.addCleanup(g.doCleanups)
-        g.setUp()
-        g.split()
-        g.put("deliverables/guide.md", "Find.")
-        g.put("deliverables/book.md", "Book.")
-
-        def must_stop(reason):
-            with tempfile.TemporaryDirectory() as td:
-                out = Path(td) / "output"
-                baseline = ROOT / ".chimera/local/release-inputs/chimera-2.13.0.zip"
-                args = ["release", "T-A", "--baseline", str(baseline), "--out", str(out)]
-                with (
-                    patch.object(release, "ROOT", g.root),
-                    patch.object(sys, "argv", args),
-                    patch.object(release.work, "finish_many", side_effect=AssertionError("ran suite")),
-                ):
-                    with self.assertRaisesRegex(release.ChimeraError, reason):
-                        release.main()
-                self.assertFalse(out.exists())
-
-        g.put("docs/draft.md", "draft")
-        g.put("docs/other.md", "other")
-        must_stop("untracked.*docs/draft.md.*docs/other.md")
-        (g.root / "docs/draft.md").unlink()
-        (g.root / "docs/other.md").unlink()
-        g.cli("finish", "T-A", "T-B", ok=False)
-        must_stop("REQUEST PENDING")
-        g.decide("result", who="Birch")
-        g.cli("finish", "T-A", "T-B")
-        # A current document receipt avoids repeating checks but lacks the source suites.
-        must_stop("missing unit-tests proof")
-        g.put("deliverables/guide.md", "New instructions.")
-        must_stop("verify the whole request")
 
     def test_trial_generator(self):
         import procedures

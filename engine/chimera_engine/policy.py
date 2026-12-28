@@ -239,6 +239,14 @@ class Policy:
                 covers = check["covers"]
                 if not isinstance(covers, list) or not covers or not all(is_text(p) for p in covers):
                     raise ChimeraError(f"chimera.yml: check {name} covers must be a nonempty list of path patterns")
+            if "snapshot" in check:
+                from . import snapshot
+                if self.workflow != "local":
+                    raise ChimeraError(f"chimera.yml: check {name} snapshot requires local workflow")
+                try:
+                    snapshot.validate(check)
+                except ChimeraError as exc:
+                    raise ChimeraError(f"chimera.yml: check {name}: {exc}") from exc
         for name in self.always:
             if name not in self.checks:
                 raise ChimeraError(f"chimera.yml: always check {name!r} is not defined under checks")

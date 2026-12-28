@@ -161,9 +161,17 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
     if len(set(args.ids)) != len(tasks):
         raise ChimeraError("use distinct task IDs")
     errors, _ = project.issues()
+    destinations = {}
     if "product" in routes and len(tasks) < 2:
         errors.append("a product needs at least two independently acceptable tasks")
     for task in tasks:
+        if "delivery" in task.meta:
+            target = task.meta["delivery"]
+            ref = target.get("ref") if isinstance(target, dict) else None
+            if not is_text(ref) or set(target) != {"ref"} or ref != ref.strip() or not ref.isprintable():
+                errors.append(f"{task.id}: delivery must contain only ref, a nonempty single line without surrounding spaces")
+            else:
+                destinations[task.id] = ref
         if task.is_draft:
             errors.extend(project.record_issues(task))
         if task.id not in continuing and (task.status not in {"proposed", "ready"}
@@ -245,7 +253,7 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
                                 f"exit 1 with final line CHIMERA_SENSITIVITY {' '.join(group)}\n")
             refs = c.get("lines", [])
             if not isinstance(refs, list) or any(type(i) is not int or i not in owners for i in refs):
-                errors.append(f"{task.id}/{c['id']}: lines must list valid request line numbers from 1")
+                errors.append(f"{task.id}/{c['id']}: lines must list valid request line numbers from 1 to {len(lines)}. Skip blank lines.")
                 continue
             for i in refs:
                 owners[i].add(task.id)
@@ -343,6 +351,10 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
     data["review_inputs"] = review_inputs(project, files)
     data["task_risks"] = task_risks
     data["explicit_routes"] = sorted(explicit)
+    # Bind predeclared targets to the reviewed plan. Older plans and tasks
+    # whose delivery reference is only known at handoff retain their workflow.
+    if destinations:
+        data["destinations"] = destinations
     replacements = {t.id: sorted(t.links("supersedes")) for t in tasks if t.links("supersedes")}
     if replacements:
         data["supersedes"] = replacements
@@ -496,6 +508,9 @@ def checked(project, tid, *, starting=None, together=(), inspecting=False, gover
             raise ChimeraError("a replaced roadmap task is still open")
     for key, expected in data["tasks"].items():
         task = project.task(key)
+        target = data.get("destinations", {}).get(key)
+        if target and task.meta.get("delivery") != {"ref": target}:
+            raise ChimeraError(f"{key}: delivery destination changed. Restore it or plan the new destination.")
         changed = signature(project, task) != expected
         if changed and governing is not None and data.get("contracts", {}).get(key) == contract_key(task):
             governing.add(key)

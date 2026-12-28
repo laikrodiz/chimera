@@ -335,10 +335,12 @@ class WorkTree:
 
     def files(self, dirs):
         if self.git:
-            out = git(self.root, "ls-files", "--cached", "--others", "--exclude-standard", "-z", "--", *dirs)
-            paths = set(out.split("\0")) - {""}
+            out = git(self.root, "ls-files", "-t", "--cached", "--others", "--exclude-standard", "-z", "--", *dirs)
+            entries = out.split("\0")
+            paths = {entry[2:] for entry in entries if entry}
             files = sorted(n for n in paths if (self.root / n).is_file())
             if dirs == ["."]:
+                self.untracked = {entry[2:] for entry in entries if entry.startswith("? ")}
                 # Git lists a submodule as one directory, never its individual files.
                 self.nested = sorted(n.rstrip("/") for n in paths.difference(files)
                                      if (self.root / n).is_dir() and not (self.root / n).is_symlink())

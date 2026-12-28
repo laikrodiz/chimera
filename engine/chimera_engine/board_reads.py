@@ -60,6 +60,17 @@ class BoardReads:
                 self._selected[p] = sorted(f for f in self._files if matches(f, [p]))
         return {p: list(self._selected[p]) for p in patterns}
 
+    def snapshot(self, names):
+        """A working-tree scan already listed the same paths used by built-ins."""
+        if self._json is None:
+            self._files = [p for p in names if not p.startswith(".chimera/")]
+            self._selected.clear()
+
+    def valid_for_review(self):
+        # A read-only board buffers the entire rendering and rechecks once
+        # before showing it. A writer must recheck here, before its decision.
+        return self._json is not None or self.unchanged()
+
     def unchanged(self):
         """False when the reused listing no longer describes the project."""
         try:

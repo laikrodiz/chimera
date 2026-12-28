@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="592" height="934" viewBox="0 0 592 934" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="reuse-mobile-title reuse-mobile-desc">
-<title id="reuse-mobile-title">Chimera · Can the old result still count?</title><desc id="reuse-mobile-desc">Two passing checks lead to an independent review of the same build. The engine reuses the eligible local result when the inputs match. A live service can change, so the engine queries it again.</desc>
+<title id="reuse-mobile-title">Chimera · Can the old result still count?</title><desc id="reuse-mobile-desc">At 08 a reusable local test runs in a private copy of its selected files. A separate service check reads live data. At 09 a Verifier approves the revision. At 10 Chimera can reuse the local test when all inputs match. It must query the live service again.</desc>
 <rect width="592" height="934" fill="white"/>
 <rect x="0" y="0" width="592" height="118" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(41 34) scale(0.48)">
@@ -23,8 +23,8 @@
 <text x="51" y="171.4" fill="#fff" font-weight="700" font-size="20" text-anchor="middle">08</text>
 <text x="92" y="173" fill="#10263B" font-weight="700" font-size="24" text-anchor="start" letter-spacing="-0.3">Both checks pass</text>
 <rect x="26" y="204" width="260" height="107" rx="12" fill="#F1F6FA" stroke="#D6E3EC" stroke-width="1.8"/>
-<text x="156" y="243" fill="#10263B" font-weight="700" font-size="23" text-anchor="middle">Local test</text>
-<text x="156" y="277" fill="#4B6175" font-weight="400" font-size="21" text-anchor="middle">Tracked inputs</text>
+<text x="156" y="243" fill="#10263B" font-weight="700" font-size="23" text-anchor="middle">Snapshot test</text>
+<text x="156" y="277" fill="#4B6175" font-weight="400" font-size="21" text-anchor="middle">Selected files only</text>
 <path d="M156 315L156 340" fill="none" stroke="#697E91" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6.6 -4.16L0 0L-6.6 4.16" fill="none" stroke="#697E91" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(156 340) rotate(90)"/>
 <rect x="306" y="204" width="260" height="107" rx="12" fill="#F1F6FA" stroke="#D6E3EC" stroke-width="1.8"/>
@@ -50,10 +50,10 @@
 <g transform="translate(142.5 621.5) scale(1.1250)">
 <path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7 12l3.5 3.5L17 9" fill="none" stroke="#006653" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<text x="156" y="675" fill="#10263B" font-weight="700" font-size="21" text-anchor="middle">Local test</text>
+<text x="156" y="675" fill="#10263B" font-weight="700" font-size="21" text-anchor="middle">Snapshot test</text>
 <text x="156" y="714" fill="#006653" font-weight="700" font-size="24" text-anchor="middle">Reuse the result</text>
-<text x="156" y="750" fill="#22394D" font-weight="400" font-size="20" text-anchor="middle">The check allows reuse.</text>
-<text x="156" y="777" fill="#22394D" font-weight="400" font-size="20" text-anchor="middle">The inputs match.</text>
+<text x="156" y="750" fill="#22394D" font-weight="400" font-size="20" text-anchor="middle">All inputs and the test</text>
+<text x="156" y="777" fill="#22394D" font-weight="400" font-size="20" text-anchor="middle">environment match.</text>
 <rect x="306" y="604" width="260" height="206" rx="12" fill="#EAF3FF" stroke="#9EBFDC" stroke-width="1.8"/>
 <g transform="translate(422.5 621.5) scale(1.1250)">
 <path d="M20 9a8 8 0 1 0 0 6 M20 4v5h-5 M9 12l2 2 4-4" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
@@ -63,6 +63,6 @@
 <text x="436" y="750" fill="#22394D" font-weight="400" font-size="20" text-anchor="middle">The service can change on</text>
 <text x="436" y="777" fill="#22394D" font-weight="400" font-size="20" text-anchor="middle">its own.</text>
 <path d="M26 838H566" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="26" y="875" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Reusing a command is a separate choice. Chimera</text>
-<text x="26" y="903" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">checks whether the inputs and evidence still match.</text>
+<text x="26" y="875" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">The snapshot holds all files the test needs.</text>
+<text x="26" y="903" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Changes outside it need their own checks.</text>
 </svg>

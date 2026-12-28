@@ -2,6 +2,7 @@
 Use these names to redirect work. Explain decisions plainly.
 
 ## Scope and design
+- [Proportional Effort](product.md#prioritize) — use the shortest safe path for the work that remains.
 - [Laziness Protocol](build.md#refactor) — choose the smallest sufficient change.
 - [Subtract Before You Add](build.md#refactor) — remove obsolete paths first.
 - [Foundational Thinking](design.md#contracts) — establish data ownership first.

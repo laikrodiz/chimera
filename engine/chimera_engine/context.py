@@ -190,6 +190,8 @@ def render(project, task_id, max_chars=None, *, shown=None, submitted=False):
         # Only the submitter already has the exact task body. Preserve the mapping
         # and all normalized decisions. The independent brief always has the body.
         summary = [f"{task_id} · {task.meta['owner']} · " + ", ".join(task.links("owns"))]
+        if isinstance(delivery := task.meta.get("delivery"), dict) and is_text(delivery.get("ref")):
+            summary.append(f"Delivery reference: {delivery['ref']} (no permission granted)")
         if task.links("depends_on"):
             summary.append("after " + ", ".join(task.links("depends_on")))
         for c in task.meta["acceptance"]:

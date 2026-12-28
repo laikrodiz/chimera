@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 from .verify import critical_sources, redact, run_check
 from .fingerprint import task_checks
 
-from . import local_work as work
+from . import board_reads, local_work as work
 from .context import closure
 from .records import LINKS, ChimeraError, digest, is_text, matches_owns, path_matching_rules, patterns_overlap
 
@@ -232,7 +232,13 @@ def revision(project, data, stage, *, files=None, reports=None, statuses=None, p
     if stage == "plan":
         return digest(data)
     files = work.working_files(project) if files is None else files
-    current = current_reports(project, data, files, statuses, probes=probes)
+    # Share selectors across tasks, then confirm the listing even if finish
+    # supplied it. Do not retain review decisions or accept a stale file list.
+    reads = board_reads.active(project.root) or board_reads.BoardReads(project.root, names_only=True)
+    with board_reads.reuse_reads(reads):
+        current = current_reports(project, data, files, statuses, probes=probes)
+    if not reads.valid_for_review():
+        raise ChimeraError("files changed during review. Repeat on stable inputs.")
     if probes and files != work.working_files(project):
         raise ChimeraError("files changed during environment checks. Verify again before review.")
     if reports is not None:
@@ -481,6 +487,7 @@ def run(project, args):
                     stage=stage,
                     revision=rev,
                     routes=data["routes"],
+                    **({"destinations": data["destinations"]} if data.get("destinations") else {}),
                     **({"task_risks": data["task_risks"]} if data.get("task_risks") else {}),
                     request=data["request"],
                     amendments=data.get("amendments", []),

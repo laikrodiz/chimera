@@ -1,15 +1,13 @@
 # Routing
-Load matching sections only. Choose [kind](kinds.md). See [principles](principles.md), [records](records.md), [maintenance](cli.md#maintenance).
+Start with the plan. It includes submission syntax. Open other sections only for a specific need. Read each complete section with its Principles, subheadings and required links. Use [kinds](kinds.md) for setup, [steering principles](principles.md) for redirection, [records](records.md) for schemas and [maintenance](setup.md#maintenance) for upgrades.
 
 ## Start, route, and reorient
-[Knowledge](knowledge.md) · [Product](product.md) · [Design](design.md) · [Security](security.md) · [Plan](plan.md) · [Build](build.md) · [Verify](verify.md) · [Diagnose](diagnose.md) · [Coordinate](coordinate.md) · [Deliver](deliver.md) · [Operate](operate.md) · [Improve](improve.md)
-
 ### Common routes
-For verified builds see [delivery](deliver.md#release). Covered small edits alone are lightweight. For [plan/decompose](plan.md#decompose) choose product for multiple outcomes, feature for new behavior, bug for every recorded repair, rule for decisions, document, process or research by output.
+Only covered small edits are lightweight. Resume with `status TASK-ID --handoff` and the full request. For [plan/decompose](plan.md#decompose) choose product for multiple outcomes, feature for new behavior, bug for every recorded repair, rule for decisions, document, process or research by output.
 
-Combine all risks. Consider permissions, private data, secrets, dependencies, migrations, critical rules, incidents, performance and release even in ordinary files. Match paths, links, chimera_actions and chimera_resources per task. Default standard. Security, migration and incident require rigorous. Check [threats](security.md#threat-model) on new boundaries or rigorous work. Test exclusions with synthetic markers across every output channel including logs.
+Combine all applicable routes with `--also ROUTE`, even in ordinary files. Include permissions, private data, secrets, dependencies, migrations, critical rules, incidents, performance and release. Match paths, links, chimera_actions and chimera_resources per task. Default standard. Security, migration and incident require rigorous. Check [threats](security.md#threat-model) on new boundaries or rigorous work. Test exclusions with synthetic markers across every output channel including logs.
 
-Could event order, delay, repetition, concurrency or interruption break a rule? Read [design/state](design.md#state). Require automated `proves: [sequence]` per affected task. Test actual effects. Pure calculations need no state machinery. Map evidence to criteria.
+If order, delays, retries, concurrency or interruption threaten a rule, read [design/state](design.md#state). Require automated `proves: [sequence]` per affected task. Test actual effects. Pure calculations need no state machinery. Use proves on the matching acceptance criterion. Request-wide proof can span tasks. Each task carries its own risks.
 
 | Route | Required evidence |
 | --- | --- |
@@ -27,7 +25,7 @@ Could event order, delay, repetition, concurrency or interruption break a rule? 
 | refactor | equivalence |
 
 ### When the work shifts mid-task
-Stop. Run `impact --changed --situation "…"`. [Amend](cli.md#amend-a-request) before changing contracts. Keep required proof.
+Stop. Run `impact --changed --situation "…"`. [Amend](amend.md#amend-a-request) before changing contracts. Keep required proof.
 
 - Ambiguity → product/intent. Repeated failure or repair beyond one module → diagnose/root-cause and a recorded task. Event order → design/state.
 - Data → security/privacy. Credentials → security/secrets. Supplier, API or dependency → security/supply-chain. Compliance → security/risk.

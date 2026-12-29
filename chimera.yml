@@ -76,7 +76,9 @@ checks:
     timeout: 90
   snapshot-contract:
     command: [python3, tests/acceptance/test_snapshot.py]
-    reusable: false
+    reusable: true
+    parallel_safe: true
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
     covers: [engine/chimera_engine/snapshot.py, engine/chimera_engine/reuse.py, engine/chimera_engine/policy.py, engine/chimera_engine/verify.py, chimera.yml, .agents/skills/chimera/references/records.md]
     timeout: 90
   guide-examples:
@@ -102,8 +104,168 @@ checks:
   release-integration:
     command: [python3, tests/acceptance/test_release_integration.py]
     reusable: false
-    covers: [evals/release.py, engine/chimera_engine/__init__.py, ".agents/skills/chimera/SKILL.md"]
+    covers: [evals/release.py, engine/chimera_engine/__init__.py, ".agents/skills/chimera/SKILL.md", .agents/skills/chimera/references/plan.md, .agents/skills/chimera/references/records.md, engine/chimera_engine/activity.py, engine/chimera_engine/review.py, engine/chimera_engine/reuse.py, tests/acceptance/test_release_integration.py, docs/validation220.md, docs/upgrade220.md, tests/acceptance/test_validation220.py]
     timeout: 150
+  review-convergence:
+    command: [python3, tests/acceptance/test_review218.py]
+    reusable: true
+    parallel_safe: true
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
+    covers: [engine/chimera_engine/planning.py, engine/chimera_engine/review.py, .agents/skills/chimera/references/*.md]
+    timeout: 100
+  stopping:
+    command: [python3, tests/acceptance/test_stopping.py]
+    reusable: true
+    parallel_safe: true
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
+    covers: [engine/chimera_engine/local_work.py, engine/chimera_engine/reuse.py, engine/chimera_engine/cli.py, engine/chimera_engine/verify.py]
+    timeout: 100
+  accounting:
+    command: [python3, tests/acceptance/test_accounting.py]
+    reusable: true
+    parallel_safe: true
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
+    covers: [engine/chimera_engine/activity.py, engine/chimera_engine/cli.py, engine/chimera_engine/review.py, engine/chimera_engine/local_work.py, engine/chimera_engine/verify.py, engine/chimera_engine/reuse.py]
+    timeout: 100
+  validation-218:
+    command: [python3, tests/acceptance/test_validation218.py]
+    reusable: false
+    covers: [docs/validation218.md, docs/upgrade218.md]
+    timeout: 100
+  verification-design:
+    command: [python3, tests/acceptance/test_design219.py]
+    reusable: true
+    parallel_safe: true
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
+    covers: [.agents/skills/chimera/references/plan.md, .agents/skills/chimera/references/records.md, .agents/skills/chimera/references/cli.md, .agents/skills/chimera/references/build.md, tests/acceptance/test_design219.py]
+    timeout: 90
+  review-cost:
+    command: [python3, tests/acceptance/test_cost.py]
+    reusable: true
+    parallel_safe: true
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
+    covers: [engine/chimera_engine/review.py, engine/chimera_engine/activity.py, engine/chimera_engine/policy.py, engine/chimera_engine/profiles.py, tests/acceptance/test_cost.py]
+    timeout: 90
+  freshness-contract:
+    command: [python3, tests/acceptance/test_freshness219.py]
+    reusable: false
+    covers: [engine/chimera_engine/review.py, engine/chimera_engine/reuse.py, engine/chimera_engine/verify.py, engine/chimera_engine/fingerprint.py, engine/chimera_engine/local_work.py, engine/chimera_engine/policy.py, engine/chimera_engine/activity.py, tests/acceptance/test_freshness219.py, chimera.yml]
+    timeout: 100
+  validation-219:
+    command: [python3, tests/acceptance/test_validation219.py]
+    reusable: false
+    covers: [docs/validation219.md, docs/upgrade219.md, evals/verification_cost.py, tests/acceptance/test_validation219.py]
+    timeout: 100
+  refresh-regression:
+    command: [python3, -B, tests/acceptance/test_refresh220.py, --regression]
+    reusable: false
+    covers: [engine/chimera_engine/local_work.py]
+    timeout: 125
+  refresh-integrity:
+    command: [python3, -B, tests/acceptance/test_decisions220.py, --integrity]
+    reusable: true
+    parallel_safe: true
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
+    covers: [engine/chimera_engine/reuse.py, engine/chimera_engine/verify.py, engine/chimera_engine/review.py, engine/chimera_engine/cli.py]
+    timeout: 125
+  refresh-contract:
+    command: [python3, -B, tests/acceptance/test_refresh220.py]
+    reusable: false
+    covers: [engine/chimera_engine/local_work.py, engine/chimera_engine/reuse.py, engine/chimera_engine/verify.py, engine/chimera_engine/review.py, engine/chimera_engine/cli.py, tests/acceptance/test_refresh220.py]
+    timeout: 125
+  decision-contract:
+    command: [python3, -B, tests/acceptance/test_decisions220.py]
+    reusable: false
+    covers: [engine/chimera_engine/local_work.py, engine/chimera_engine/reuse.py, engine/chimera_engine/verify.py, engine/chimera_engine/review.py, engine/chimera_engine/cli.py, tests/acceptance/test_decisions220.py]
+    timeout: 125
+  validation-220:
+    command: [python3, -B, tests/acceptance/test_validation220.py]
+    reusable: false
+    covers: [docs/validation220.md, tests/acceptance/test_validation220.py]
+    timeout: 125
+  layout-regression:
+    command: [python3, -B, tests/acceptance/test_planning220.py, --regression]
+    reusable: true
+    parallel_safe: true
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
+    covers: [engine/chimera_engine/planning.py]
+    timeout: 125
+  planning-integrity:
+    command: [python3, -B, tests/acceptance/test_economy220.py, --integrity]
+    reusable: true
+    parallel_safe: true
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
+    covers: [engine/chimera_engine/__init__.py, .agents/skills/chimera/references/plan.md, .agents/skills/chimera/references/cli.md]
+    timeout: 125
+  planning-contract:
+    command: [python3, -B, tests/acceptance/test_planning220.py]
+    reusable: true
+    parallel_safe: true
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
+    covers: [engine/chimera_engine/planning.py, tests/acceptance/test_planning220.py]
+    timeout: 125
+  economy-contract:
+    command: [python3, -B, tests/acceptance/test_economy220.py]
+    reusable: true
+    parallel_safe: true
+    snapshot: [engine, tools, evals, tests, integrations, .agents, .claude, .chimera/chimera.py, AGENTS.md, CLAUDE.md, PROJECT.md, README.md, .gitignore, chimera.yml, requirements.txt]
+    covers: [engine/chimera_engine/planning.py, engine/chimera_engine/__init__.py, .agents/skills/chimera/references/plan.md, .agents/skills/chimera/references/cli.md, chimera.yml, tests/acceptance/test_economy220.py, tests/acceptance/test_release.py, tests/acceptance/test_release_integration.py]
+    timeout: 125
+  handoff-guidance:
+    command: [python3, -B, tests/acceptance/test_guidance221.py]
+    reusable: false
+    covers: [engine/chimera_engine/planning.py, engine/chimera_engine/cli.py, engine/chimera_engine/local_work.py, .agents/skills/chimera/SKILL.md, .agents/skills/chimera/references/plan.md, .agents/skills/chimera/references/cli.md, .agents/skills/chimera/references/routing.md, tests/acceptance/test_guidance221.py]
+    timeout: 125
+  batch-diagnostics:
+    command: [python3, -B, tests/acceptance/test_batches221.py]
+    reusable: false
+    covers: [evals/regress.py, evals/guide_checks.py, tests/acceptance/test_batches221.py]
+    timeout: 125
+  operator-cost:
+    command: [python3, -B, tests/acceptance/test_trials221.py]
+    reusable: false
+    covers: [engine/chimera_engine/__init__.py, evals/session_cost.py, chimera.yml, docs/upgrade221.md, docs/validation221.md, tests/acceptance/test_trials221.py, tests/acceptance/test_release.py, tests/acceptance/test_release_integration.py, tests/acceptance/test_economy220.py]
+    timeout: 125
+  product-skills:
+    command: [python3, -B, tests/acceptance/test_skills222.py]
+    reusable: false
+    covers: [.agents/skills/chimera/SKILL.md, .agents/skills/chimera/references/advise.md, .agents/skills/chimera/references/preview.md, .agents/skills/chimera/references/make.md, .agents/skills/chimera/references/check.md, .agents/skills/chimera/references/measure.md, .agents/skills/chimera/references/plan.md, .agents/skills/chimera/references/routing.md, .agents/skills/chimera/references/build.md, .agents/skills/chimera/references/design.md, .agents/skills/chimera/references/diagnose.md, .agents/skills/chimera/references/product.md, .agents/skills/chimera/references/verify.md, .agents/skills/chimera/references/operate.md, .agents/skills/chimera/references/knowledge.md, .agents/skills/chimera/references/deliver.md, tests/acceptance/test_skills222.py]
+    timeout: 125
+  skill-entries:
+    command: [python3, -B, tests/acceptance/test_entries222.py]
+    reusable: false
+    covers: [engine/chimera_engine/updates.py, tests/acceptance/test_entries222.py, .agents/skills/chimera-advise/SKILL.md, .agents/skills/chimera-advise/agents/openai.yaml, .claude/skills/chimera-advise/SKILL.md, .agents/skills/chimera-preview/SKILL.md, .agents/skills/chimera-preview/agents/openai.yaml, .claude/skills/chimera-preview/SKILL.md, .agents/skills/chimera-make/SKILL.md, .agents/skills/chimera-make/agents/openai.yaml, .claude/skills/chimera-make/SKILL.md, .agents/skills/chimera-check/SKILL.md, .agents/skills/chimera-check/agents/openai.yaml, .claude/skills/chimera-check/SKILL.md, .agents/skills/chimera-measure/SKILL.md, .agents/skills/chimera-measure/agents/openai.yaml, .claude/skills/chimera-measure/SKILL.md]
+    timeout: 125
+  product-trials:
+    command: [python3, -B, tests/acceptance/test_trials222.py]
+    reusable: false
+    covers: [engine/chimera_engine/__init__.py, chimera.yml, docs/upgrade222.md, docs/validation222.md, docs/getting-started.md, docs/product-skills.md, evals/product_skills.py, evals/guide_checks.py, tests/acceptance/test_trials222.py, tests/acceptance/test_release.py, tests/acceptance/test_release_integration.py, tests/acceptance/test_economy220.py]
+    timeout: 125
+  journey-guidance:
+    command: [python3, -B, tests/acceptance/test_journeys223.py]
+    reusable: false
+    covers: [.agents/skills/chimera/references/make.md, .agents/skills/chimera/references/check.md, .agents/skills/chimera/references/verify.md, tests/acceptance/test_journeys223.py]
+    timeout: 125
+  preview-choice:
+    command: [python3, -B, tests/acceptance/test_preview223.py]
+    reusable: false
+    covers: [.agents/skills/chimera/references/preview.md, tests/acceptance/test_preview223.py]
+    timeout: 125
+  field-comparison:
+    command: [python3, -B, tests/acceptance/test_trials223.py]
+    reusable: false
+    covers: [engine/chimera_engine/__init__.py, docs/upgrade223.md, docs/validation223.md, docs/trials223.json, docs/getting-started.md, docs/product-skills.md, chimera.yml, evals/guide_checks.py, evals/field_trials.py, evals/compare223.py, tests/acceptance/test_trials223.py, tests/acceptance/test_release.py, tests/acceptance/test_release_integration.py, tests/acceptance/test_economy220.py]
+    timeout: 125
+  selective-reading:
+    command: [python3, -B, tests/acceptance/test_reading2231.py]
+    reusable: false
+    covers: [.agents/skills/chimera/SKILL.md, .agents/skills/chimera/references/make.md, .agents/skills/chimera/references/check.md, .agents/skills/chimera/references/preview.md, .agents/skills/chimera/references/advise.md, .agents/skills/chimera/references/measure.md, tests/acceptance/test_reading2231.py]
+    timeout: 125
+  reading-trials:
+    command: [python3, -B, tests/acceptance/test_trials2231.py]
+    reusable: false
+    covers: [engine/chimera_engine/__init__.py, docs/trials2231.json, docs/validation2231.md, docs/getting-started.md, docs/upgrade2231.md, evals/field_trials.py, evals/guide_checks.py, chimera.yml, tests/acceptance/test_trials2231.py, tests/acceptance/test_release.py, tests/acceptance/test_release_integration.py, tests/acceptance/test_economy220.py]
+    timeout: 125
 always: [doctor, skill-links, unit-tests, adversarial-tests]
 waivers: []
 context: {max_chars: 16000}

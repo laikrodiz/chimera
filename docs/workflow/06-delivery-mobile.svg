@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="592" height="2507" viewBox="0 0 592 2507" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c06deliverymobile-title c06deliverymobile-desc">
-<title id="c06deliverymobile-title">Chimera · Decide whether to release</title><desc id="c06deliverymobile-desc">At 11 the engine confirms the request. At 12 the owner decides whether to release the verified package to the agreed destination. Check prior delivery receipts before retrying. Verify the live result and record what happened.</desc>
+<title id="c06deliverymobile-title">Chimera · Decide whether to release</title><desc id="c06deliverymobile-desc">A verified request still needs permission to ship. An interrupted attempt suspends the completion record. Confirm the destination, check the receipt before retrying and verify the live result. Measure product outcomes separately.</desc>
 <rect width="592" height="2507" fill="white"/>
 <rect x="0" y="0" width="592" height="116" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(42 34) scale(0.46)">
@@ -24,9 +24,9 @@
 <path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="61" y="148" fill="#19558E" font-weight="700" font-size="16.3" text-anchor="start" letter-spacing="1.4">HOW TO READ</text>
-<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Pause at 11. The green verdict confirms the whole</text>
-<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">request. Follow the gold arrow to 12 for a separate</text>
-<text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">decision from the owner.</text>
+<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">The engine confirms the requirements at 11.</text>
+<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">The owner decides whether to release at 12.</text>
+<text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Check the live result after delivery.</text>
 <g transform="translate(28 292)">
 <rect x="0" y="4" width="536" height="209" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
 <rect x="0" y="0" width="536" height="209" rx="16" fill="#0E6354" stroke="#1B7668" stroke-width="2.1"/>
@@ -68,9 +68,9 @@
 <text x="21" y="513.2" fill="#22394D" font-weight="400" font-size="22.2" text-anchor="start">must pass.</text>
 <rect x="0" y="536" width="536" height="106" rx="9" fill="#EDF3F7" stroke="none" stroke-width="1.5"/>
 <rect x="0" y="537" width="4" height="104" rx="2" fill="#0E6354" stroke="none" stroke-width="1.5"/>
-<text x="17" y="566" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">On repeat checks, Chimera groups unchanged</text>
-<text x="17" y="593" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">results and lists the report paths. New failures and</text>
-<text x="17" y="620" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">warnings stay visible.</text>
+<text x="17" y="566" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Interrupted verification puts delivery on hold.</text>
+<text x="17" y="593" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Resolve the unfinished checks before relying on</text>
+<text x="17" y="620" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">a completion record.</text>
 </g>
 <path d="M28 1207H564" fill="none" stroke="#CDD9E1" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
 <rect x="115" y="1183" width="362" height="49" rx="0" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>

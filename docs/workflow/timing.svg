@@ -1,47 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="525" viewBox="0 0 1120 525" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="timing-title timing-desc">
-<title id="timing-title">Chimera · How long has the check been running?</title><desc id="timing-desc">Example. A local check has run for 30 seconds. A previous run passed in 72 seconds under matching conditions. The current attempt has a 120-second timeout. The earlier time cannot predict or approve this run.</desc>
-<rect width="1120" height="525" fill="white"/>
-<rect x="0" y="0" width="1120" height="118" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
-<g transform="translate(53 34) scale(0.48)">
-<g transform="translate(0 0)">
-<g transform="rotate(0)">
-<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#66E2BD" stroke="#66E2BD" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="rotate(-120)">
-<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#84BFFE" stroke="#84BFFE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<g transform="rotate(-240)">
-<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#CCB6FF" stroke="#CCB6FF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<circle cx="0" cy="0" r="5.7" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
-</g>
-</g>
-<text x="93" y="43" fill="white" font-weight="700" font-size="26" text-anchor="start" letter-spacing="-0.6">Chimera</text>
-<text x="1082" y="40" fill="#76E8CC" font-weight="700" font-size="18" text-anchor="end" font-family="Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="1.1">EXAMPLE  /  STEP 08</text>
-<text x="38" y="91" fill="white" font-weight="700" font-size="37" text-anchor="start" letter-spacing="-0.7">How long has the check been running?</text>
-<path d="M57 215L1063 215" stroke="#DAE4ED" stroke-width="12" fill="none" stroke-linecap="round"/>
-<path d="M57 215L308 215" stroke="#19558E" stroke-width="12" fill="none" stroke-linecap="round"/>
-<circle cx="308" cy="215" r="16" fill="#D8E9FC" stroke="none" stroke-width="1"/>
-<circle cx="308" cy="215" r="10" fill="#19558E" stroke="white" stroke-width="2"/>
-<path d="M661 200L661 230" stroke="#006653" stroke-width="4" fill="none" stroke-linecap="round"/>
-<circle cx="661" cy="215" r="7" fill="#fff" stroke="#006653" stroke-width="4"/>
-<path d="M1063 200L1063 230" stroke="#995005" stroke-width="5" fill="none" stroke-linecap="round"/>
-<text x="57" y="180" text-anchor="start" font-size="25" font-weight="400" fill="#4B6175">0 s</text>
-<text x="308" y="180" text-anchor="middle" font-size="27" font-weight="700" fill="#19558E">30 s</text>
-<text x="661" y="180" text-anchor="middle" font-size="27" font-weight="700" fill="#006653">72 s</text>
-<text x="1063" y="180" text-anchor="end" font-size="27" font-weight="700" fill="#995005">120 s</text>
-<rect x="38" y="267" width="336" height="148" rx="14" fill="#EAF3FF"/>
-<text x="60" y="310" text-anchor="start" font-size="25" font-weight="700" fill="#19558E">Elapsed</text>
-<text x="60" y="353" text-anchor="start" font-size="22" font-weight="400" fill="#22394D">The current check has run</text>
-<text x="60" y="382" text-anchor="start" font-size="22" font-weight="400" fill="#22394D">for 30 seconds.</text>
-<rect x="392" y="267" width="336" height="148" rx="14" fill="#E4F6F1"/>
-<text x="414" y="310" text-anchor="start" font-size="25" font-weight="700" fill="#006653">Previous pass</text>
-<text x="414" y="353" text-anchor="start" font-size="22" font-weight="400" fill="#22394D">A matching run passed</text>
-<text x="414" y="382" text-anchor="start" font-size="22" font-weight="400" fill="#22394D">in 72 seconds.</text>
-<rect x="746" y="267" width="336" height="148" rx="14" fill="#FFF1DC"/>
-<text x="768" y="310" text-anchor="start" font-size="25" font-weight="700" fill="#995005">Timeout</text>
-<text x="768" y="353" text-anchor="start" font-size="22" font-weight="400" fill="#22394D">This attempt stops if it</text>
-<text x="768" y="382" text-anchor="start" font-size="22" font-weight="400" fill="#22394D">reaches the time limit.</text>
-<path d="M38 448L1082 448" stroke="#CCD9E4" stroke-width="1.5" fill="none" stroke-linecap="round"/>
-<text x="38" y="491" text-anchor="start" font-size="23" font-weight="700" fill="#10263B">The earlier time is for comparison only. The current check must still pass.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="480" viewBox="0 0 1100 480" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="timing-title timing-desc">
+<title id="timing-title">Chimera · Reading a running check</title><desc id="timing-desc">Illustration of the current attempt, a comparable earlier pass and the configured limit. A past duration cannot grant a pass or determine completion time.</desc>
+<rect x="1" y="1" width="1098" height="478" rx="20" fill="#FBFCFE" stroke="#C9D6E4" stroke-width="2"/>
+<text x="42" y="47" font-size="18" fill="#135BA4" font-weight="700" text-anchor="start" letter-spacing="1.6">EXAMPLE    /    CHECK HISTORY</text>
+<text x="42" y="102" font-size="40" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="-0.5">How to read check times</text>
+<path d="M64 206H1034" stroke="#D5E0EC" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<path d="M64 206H307" stroke="#135BA4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<circle cx="307" cy="206" r="11" fill="#FBFCFE" stroke="#135BA4" stroke-width="4"/>
+<circle cx="307" cy="206" r="5" fill="#135BA4" stroke="none" stroke-width="2"/>
+<text x="307" y="173" font-size="30" fill="#135BA4" font-weight="700" text-anchor="middle" letter-spacing="0">30 s</text>
+<text x="60" y="278" font-size="27" fill="#135BA4" font-weight="700" text-anchor="start" letter-spacing="0">Elapsed now</text>
+<text x="60" y="315" font-size="21" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">This attempt is still running.</text>
+<circle cx="646" cy="206" r="11" fill="#FBFCFE" stroke="#6541A5" stroke-width="4"/>
+<circle cx="646" cy="206" r="5" fill="#6541A5" stroke="none" stroke-width="2"/>
+<text x="646" y="173" font-size="30" fill="#6541A5" font-weight="700" text-anchor="middle" letter-spacing="0">72 s</text>
+<text x="402" y="278" font-size="27" fill="#6541A5" font-weight="700" text-anchor="start" letter-spacing="0">Earlier pass</text>
+<text x="402" y="315" font-size="21" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">A comparable run took 72 s.</text>
+<circle cx="1034" cy="206" r="11" fill="#FBFCFE" stroke="#8B4F04" stroke-width="4"/>
+<circle cx="1034" cy="206" r="5" fill="#8B4F04" stroke="none" stroke-width="2"/>
+<text x="1034" y="173" font-size="30" fill="#8B4F04" font-weight="700" text-anchor="end" letter-spacing="0">120 s</text>
+<text x="760" y="278" font-size="27" fill="#8B4F04" font-weight="700" text-anchor="start" letter-spacing="0">Time limit</text>
+<text x="760" y="315" font-size="21" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">The configured timeout.</text>
+<text x="62" y="177" font-size="19" fill="#415B70" font-weight="400" text-anchor="start" letter-spacing="0">Start</text>
+<rect x="42" y="359" width="1016" height="87" rx="12" fill="#E9F0F6" stroke="none" stroke-width="1.5"/>
+<text x="65" y="394" font-size="23" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">The earlier pass is a reference. Only this run can establish its result.</text>
+<text x="65" y="425" font-size="21" fill="#415B70" font-weight="400" text-anchor="start" letter-spacing="0">Check history separates new attempts from results the engine reused.</text>
 </svg>

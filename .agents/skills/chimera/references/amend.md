@@ -1,6 +1,8 @@
 # Amend
 
 ## Amend a request
+Before any start, repair method-only findings in the task and repeat `plan` with the same request, IDs and routes. Keep all obligations. Never turn a reviewer's suggestion into a user instruction.
+
 Read the full current request and affected criteria. If an authorized local correction changes a locked check’s expected result, the Lead registers a new named check in chimera.yml before the preview. Keep the old definition for history. In the changed criterion supply its existing id, revised expect and new check name. Preserve all unaffected checks and approvals required by policy.
 
 Pipe only the correction and changed tasks to `amend TASK-ID --submit --supersede N --reason "…" --dry-run`. Stop affected workers before applying without --dry-run. Replace numbered lines in argument order. Extra lines append. Preserve other obligations and deliverables. Check all resulting line numbers.

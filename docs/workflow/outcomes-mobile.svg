@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="710" viewBox="0 0 520 710" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="outcomes-mobile-title outcomes-mobile-desc">
+<title id="outcomes-mobile-title">Chimera · Five skills, one request</title><desc id="outcomes-mobile-desc">Start with $chimera. Ask for the outcomes you want. Advice, a preview, a working change, a check of existing work and measurement can be requested separately or together.</desc>
+<defs><linearGradient id="sky" x2="1" y2="0.5"><stop stop-color="#0A1D31"/><stop offset="1" stop-color="#142F49"/></linearGradient><pattern id="dots" width="21" height="21" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1" fill="#AECFEF" opacity=".14"/></pattern></defs>
+<rect x="0" y="0" width="520" height="710" rx="24" fill="url(#sky)" stroke="none" stroke-width="1.5"/>
+<rect x="0" y="0" width="520" height="710" rx="24" fill="url(#dots)" stroke="none" stroke-width="1.5"/>
+<g transform="translate(54 58) scale(0.81)">
+<g transform="rotate(0)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#66E2BD" stroke="#66E2BD" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(-120)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#84BFFE" stroke="#84BFFE" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<g transform="rotate(-240)">
+<path d="M-34 -11Q-26 -34 0-34Q13-34 25-24L11-11Q4-17-2-16Q-11-16-16-6Z" fill="#CCB6FF" stroke="#CCB6FF" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+<circle cx="0" cy="0" r="5.7" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
+</g>
+
+<text x="107" y="58" font-size="36" fill="#FFFFFF" font-weight="700" text-anchor="start" letter-spacing="0" font-family="Menlo, Consolas, monospace">$chimera</text>
+<text x="108" y="91" font-size="22" fill="#C4D8EC" font-weight="400" text-anchor="start" letter-spacing="0">Ask in your own words.</text>
+<path d="M54 102V636" stroke="#58708A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<path d="M54 170h26" stroke="#89C9FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<circle cx="54" cy="170" r="5" fill="#89C9FF" stroke="none" stroke-width="2"/>
+<rect x="78" y="136" width="68" height="68" rx="20" fill="#142E47" stroke="#89C9FF" stroke-width="1.8"/>
+<g transform="translate(112 170) scale(1.02)">
+<circle cx="0" cy="0" r="17" fill="none" stroke="#89C9FF" stroke-width="2.4"/>
+<path d="M-3 -3 L10 -10 L3 3 L-10 10 Z M-3 -3 L3 3" stroke="#89C9FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+<text x="166" y="148" font-size="28" fill="#89C9FF" font-weight="700" text-anchor="start" letter-spacing="0">Advise</text>
+<text x="166" y="182" font-size="22" fill="#F2F7FC" font-weight="400" text-anchor="start" letter-spacing="0">Compare options and get a</text>
+<text x="166" y="209" font-size="22" fill="#F2F7FC" font-weight="400" text-anchor="start" letter-spacing="0">recommendation.</text>
+<path d="M54 286h26" stroke="#CBB6FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<circle cx="54" cy="286" r="5" fill="#CBB6FF" stroke="none" stroke-width="2"/>
+<rect x="78" y="252" width="68" height="68" rx="20" fill="#142E47" stroke="#CBB6FF" stroke-width="1.8"/>
+<g transform="translate(112 286) scale(1.02)">
+<rect x="-18" y="-14" width="36" height="28" rx="5" fill="none" stroke="#CBB6FF" stroke-width="2.4"/>
+<path d="M-3 -14V14 M3 7l4 -6 3 3 3 -5" stroke="#CBB6FF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<circle cx="-11" cy="-5" r="2" fill="#CBB6FF" stroke="none" stroke-width="2"/>
+</g>
+<text x="166" y="264" font-size="28" fill="#CBB6FF" font-weight="700" text-anchor="start" letter-spacing="0">Preview</text>
+<text x="166" y="298" font-size="22" fill="#F2F7FC" font-weight="400" text-anchor="start" letter-spacing="0">See the experience before</text>
+<text x="166" y="325" font-size="22" fill="#F2F7FC" font-weight="400" text-anchor="start" letter-spacing="0">you choose.</text>
+<path d="M54 402h26" stroke="#FFD18B" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<circle cx="54" cy="402" r="5" fill="#FFD18B" stroke="none" stroke-width="2"/>
+<rect x="78" y="368" width="68" height="68" rx="20" fill="#142E47" stroke="#FFD18B" stroke-width="1.8"/>
+<g transform="translate(112 402) scale(1.02)">
+<path d="M-14 3L-2 -9 6 -1 -6 11 -16 13Z M-2 -9L5 -16Q7 -18 9 -16L13 -12Q15 -10 13 -8L6 -1 M3 15H17" stroke="#FFD18B" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+<text x="166" y="380" font-size="28" fill="#FFD18B" font-weight="700" text-anchor="start" letter-spacing="0">Make</text>
+<text x="166" y="414" font-size="22" fill="#F2F7FC" font-weight="400" text-anchor="start" letter-spacing="0">Get a change and see how</text>
+<text x="166" y="441" font-size="22" fill="#F2F7FC" font-weight="400" text-anchor="start" letter-spacing="0">it was tested.</text>
+<path d="M54 518h26" stroke="#67E1BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<circle cx="54" cy="518" r="5" fill="#67E1BF" stroke="none" stroke-width="2"/>
+<rect x="78" y="484" width="68" height="68" rx="20" fill="#142E47" stroke="#67E1BF" stroke-width="1.8"/>
+<g transform="translate(112 518) scale(1.02)">
+<circle cx="-3" cy="-3" r="13" fill="none" stroke="#67E1BF" stroke-width="2.6"/>
+<path d="M7 7L17 17 M-10 -3l5 5 8 -9" stroke="#67E1BF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+<text x="166" y="496" font-size="28" fill="#67E1BF" font-weight="700" text-anchor="start" letter-spacing="0">Check</text>
+<text x="166" y="530" font-size="22" fill="#F2F7FC" font-weight="400" text-anchor="start" letter-spacing="0">Find problems without</text>
+<text x="166" y="557" font-size="22" fill="#F2F7FC" font-weight="400" text-anchor="start" letter-spacing="0">changing the product.</text>
+<path d="M54 634h26" stroke="#FFAFA8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+<circle cx="54" cy="634" r="5" fill="#FFAFA8" stroke="none" stroke-width="2"/>
+<rect x="78" y="600" width="68" height="68" rx="20" fill="#142E47" stroke="#FFAFA8" stroke-width="1.8"/>
+<g transform="translate(112 634) scale(1.02)">
+<path d="M-15 13V6 M-4 13V1 M7 13V-5 M-15 -4L-5 -9 1 -7 15 -17 M7 -17H15V-9" stroke="#FFAFA8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+</g>
+<text x="166" y="612" font-size="28" fill="#FFAFA8" font-weight="700" text-anchor="start" letter-spacing="0">Measure</text>
+<text x="166" y="646" font-size="22" fill="#F2F7FC" font-weight="400" text-anchor="start" letter-spacing="0">Find out whether the change</text>
+<text x="166" y="673" font-size="22" fill="#F2F7FC" font-weight="400" text-anchor="start" letter-spacing="0">helped people.</text>
+</svg>

@@ -1,5 +1,7 @@
 # Get started with Chimera
 
+Use [the five skills](product-skills.md) in a conversation or connect Chimera to an ongoing project. The [2.23.1 release](https://github.com/laikrodiz/chimera/releases/tag/v2.23.1) includes both options.
+
 You need Python 3.10 or later and an agent that can read project files and run commands. Independent reviews require separate agent sessions.
 
 - **New project** · [Install Chimera](#install-chimera), then [set up the project](#add-chimera-to-a-project) and connect its tests.
@@ -12,24 +14,24 @@ These commands work on macOS and Linux. Run them in the same terminal so the pac
 
 ### Prepare the package
 
-Download the [full package](https://github.com/laikrodiz/chimera/releases/download/v2.17.0/chimera-2.17.0.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.17.0/SHA256SUMS) into the same folder. The package includes the checker, the main skill and two manual commands, `/chimera-migrate` and `/chimera-clean`. Open that folder in your terminal and check the download.
+Download the [full package](https://github.com/laikrodiz/chimera/releases/download/v2.23.1/chimera-2.23.1.zip) and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.23.1/SHA256SUMS) into the same folder. The package includes the checker, the main skill, five optional shortcuts and two commands that you start yourself, `/chimera-migrate` and `/chimera-clean`. Open that folder in your terminal and check the download.
 
 ```sh
 shasum -a 256 --ignore-missing -c SHA256SUMS
 ```
 
-The checksum list covers the release files. The command skips files you did not download. Continue only if it reports `chimera-2.17.0.zip: OK`. Extract the package and install its Python dependency.
+The checksum list covers the release files. The command skips files you did not download. Continue only if it reports `chimera-2.23.1.zip: OK`. Extract the package and install its Python dependency.
 
 ```sh
-python3 -m zipfile -e chimera-2.17.0.zip chimera-2.17.0
-PACKAGE="$PWD/chimera-2.17.0/chimera"
-python3 -m venv chimera-2.17.0/.venv
-. chimera-2.17.0/.venv/bin/activate
+python3 -m zipfile -e chimera-2.23.1.zip chimera-2.23.1
+PACKAGE="$PWD/chimera-2.23.1/chimera"
+python3 -m venv chimera-2.23.1/.venv
+. chimera-2.23.1/.venv/bin/activate
 python3 -m pip install -r "$PACKAGE/requirements.txt"
 python3 "$PACKAGE/tools/chimera.py" --version
 ```
 
-Check that the version is `2.17.0`. Keep this Python environment active when you run your agent.
+Check that the version is `2.23.1`. Keep this Python environment active when you run your agent.
 
 Install the shared skills under `~/.agents/skills/`.
 
@@ -42,11 +44,17 @@ Start a new agent session so it can discover the skills. A fresh shared installa
 <details>
 <summary>Using an agent that imports a skill ZIP directly</summary>
 
-If your agent can import a skill folder from a ZIP, use [chimera-2.17.0-skill.zip](https://github.com/laikrodiz/chimera/releases/download/v2.17.0/chimera-2.17.0-skill.zip). Verify the download with the same checksum command. Look for `chimera-2.17.0-skill.zip: OK`. This archive contains the `chimera/` skill folder and its checker. Your agent still needs Python and the dependency listed in `scripts/requirements.txt`.
+If your agent can import a skill folder from a ZIP, use [chimera-2.23.1-skill.zip](https://github.com/laikrodiz/chimera/releases/download/v2.23.1/chimera-2.23.1-skill.zip). Verify the download with the same checksum command. Look for `chimera-2.23.1-skill.zip: OK`. This archive contains the `chimera/` skill folder and its checker. Your agent still needs Python and the dependency listed in `scripts/requirements.txt`.
 
-The skill ZIP omits the migration and cleanup helpers. Use the full package for both commands and for the terminal installation in this guide.
+You can request all five outcomes from the main skill. The single skill ZIP omits the separate shortcuts, migration and cleanup helpers. Use the full package for those commands and for terminal installation.
 
 </details>
+
+### Try a skill
+
+After installation, open a fresh session. Ask for `$chimera Preview` and describe a choice you need to make. A preview should leave the shared product untouched. You can try it before creating a project.
+
+If your agent supports individual shortcuts, try `$chimera-advise`, `$chimera-preview`, `$chimera-make`, `$chimera-check` or `$chimera-measure`. Some hosts use `/` instead of `$`. If the shortcuts are unavailable, start with `$chimera` and tell the agent what you need.
 
 ### Migrate an existing project
 
@@ -87,11 +95,13 @@ Describe the result you want and any rules the agent must preserve. For a reques
 
 If the project already uses Chimera, check its version with `python3 .chimera/chimera.py --version`. Installing the shared skills leaves this project copy in place. If automatic updates are enabled, Chimera can upgrade it before new recorded work. Use the steps below to upgrade now.
 
-Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. You can upgrade from the previous public release, 2.14.0, directly to 2.17.0. For a 1.x installation, read the [migration notes](upgrade20.md) first.
+Finish pending work. Back up your project, including the private evidence in `.chimera/local/`. You can upgrade from the previous public release, 2.17.0, directly to 2.23.1. For a 1.x installation, read the [migration notes](upgrade20.md) first.
 
 If you are upgrading from 2.12.0, [review your file patterns and test signals](validation2121.md#before-upgrading). A pattern such as `src/**/*.py` also matches files directly under `src/`. A new sensitivity check must identify the expected defect so a setup error cannot count as proof.
 
-The update keeps existing check settings. Long local checks can show a previous pass time automatically. For a test with a complete, self-contained set of inputs, you can optionally [limit the files it reads](../.agents/skills/chimera/references/records.md#checks-in-chimerayml). Leave the default in place if any input is uncertain.
+The update keeps existing check settings. **Before upgrading from 2.17**, [check the input lists for isolated tests](upgrade219.md#before-upgrading-a-project-with-snapshot-checks). A snapshot must include all inputs a test uses. If a command reads files outside its declared copy, remove its snapshot and set `reusable: false` until the inputs are known.
+
+Long local checks can show a previous pass time automatically. For a test with a complete, self-contained set of inputs, you can optionally [limit the files it reads](../.agents/skills/chimera/references/records.md#checks-in-chimerayml). Leave the default in place if any input is uncertain.
 
 If you marked tests `parallel_safe: true`, confirm that they can run together in a temporary project copy. Chimera can run eligible local checks together [across independent tasks](upgrade212.md#which-checks-can-run-together). Chimera also uses this setting [before it brings back an Engineer’s work](upgrade28.md#collect-completed-work).
 
@@ -109,7 +119,7 @@ python3 .chimera/chimera.py --version
 python3 .chimera/chimera.py doctor
 ```
 
-Start a new agent session to load the updated instructions. Keep the project runtime and `.chimera/install.json` in Git. Keep `.chimera/local/` private. A new clone needs fresh local evidence.
+Confirm version `2.23.1` and resolve any warnings. Start a new agent session to load the updated instructions. Keep the project runtime and `.chimera/install.json` in Git. Keep `.chimera/local/` private. A new clone needs fresh local evidence.
 
 ## Manage temporary files
 
@@ -119,7 +129,7 @@ After the whole request passes verification, Chimera can remove eligible Enginee
 
 ## Further reading
 
-- [How to read a long check](../README.md#how-to-read-a-long-check) · [2.17 validation and limits](validation217.md)
+- [How to read a long check](../README.md#how-to-read-a-long-check) · [2.23.1 validation and limits](validation2231.md)
 - [Command discovery](validation2151.md) · [Using a smaller set of test inputs](validation216.md#what-changed)
 - [Reusing a procedure](../README.md#when-work-repeats) · [Automation and handoff trials](validation214.md)
 - [Local scheduling and storage](upgrade212.md) · [Verification trials and limits](validation212.md)

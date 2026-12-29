@@ -15,7 +15,7 @@ Honor user limits. Finish dependencies first. Keep small work with Lead. Delegat
 
 ### Child model profile
 
-Respect overrides. Match Engineer model and effort to Lead. For routine plans or scripted trials use a fresh Verifier one tier lower at medium effort. For sensitive, rigorous or difficult work use Lead tier at high effort. Escalate doubts. If unavailable use Lead model at medium or current effort. Check actual model. No unauthorized provider switch. Report limits.
+Respect overrides. Match Engineer model and effort to Lead. For routine plans or scripted trials use a Verifier one tier lower at medium effort. For sensitive, rigorous or difficult work use Lead tier at high effort. Escalate doubts. If unavailable use Lead model at medium or current effort. Check actual model. No unauthorized provider switch. Report limits. Group compatible observations. Use existing evidence for result review unless a distinct trial, new risk or specific doubt requires more.
 
 ### Scheduling and integration
 

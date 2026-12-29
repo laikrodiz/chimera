@@ -35,7 +35,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from . import board_reads, builtin
+from . import activity, board_reads, builtin
 from .records import ChimeraError, digest
 
 SAFE_ENV = ("PATH", "HOME", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "USER", "LOGNAME",
@@ -170,7 +170,14 @@ def run_once(root, spec, *, inspect_output=None, cancel=None, files=None):
     return Attempt(code, seconds, "pass" if code == 0 else "fail", "", tail)
 
 
-def run_check(root, check_id, spec, *, inspect_output=None, cancel=None, files=None):
+def run_check(root, check_id, spec, *, inspect_output=None, cancel=None, files=None, scheduled=False):
+    result = _check(root, check_id, spec, inspect_output, cancel, files)
+    if not scheduled:  # Independent witness, defect restoration and original tests.
+        activity.measured(result)
+    return result
+
+
+def _check(root, check_id, spec, inspect_output, cancel, files):
     result = CheckResult(check_id, "invalid")
     first = run_once(root, spec, inspect_output=inspect_output, cancel=cancel, files=files)
     result.attempts.append(first)
@@ -230,8 +237,8 @@ class Item:
         if self.sensitivity:
             return run_sensitivity(root, self.check, self.spec, cancel=cancel)
         if self.files is not None:
-            return run_check(root, self.check, self.spec, cancel=cancel, files=self.files)
-        return run_check(root, self.check, self.spec, cancel=cancel)
+            return run_check(root, self.check, self.spec, scheduled=True, cancel=cancel, files=self.files)
+        return run_check(root, self.check, self.spec, scheduled=True, cancel=cancel)
 
 
 def cache_key(root, check_id, spec, sensitivity=False):
@@ -282,7 +289,7 @@ def _terminate_checks():
         signal.signal(signal.SIGTERM, previous)
 
 
-def _run_group(root, items, workers, durations):
+def _run_group(root, items, workers, durations, observed=None):
     """Run checks that may overlap. Return results in the order of `items`, or raise and return none."""
     # Also invalidate for serial subprocesses launched in a worker thread.
     board_reads.invalidate()
@@ -296,7 +303,10 @@ def _run_group(root, items, workers, durations):
                     running[pool.submit(item.run, root, cancel)] = (item, time.monotonic())
                 finished, _ = wait(running, max(0, beat - time.monotonic()), FIRST_COMPLETED)
                 for future in finished:
-                    done[id(running.pop(future)[0])] = future.result()
+                    result = future.result()
+                    if observed:
+                        observed(result)
+                    done[id(running.pop(future)[0])] = result
                 now = time.monotonic()
                 if now >= beat:
                     _report(running.values(), now)
@@ -315,9 +325,9 @@ def _groups(items, policy):
         yield key is True, group
 
 
-def _execute(root, items, policy, parallel, durations=None):
+def _execute(root, items, policy, parallel, durations=None, observed=None):
     if parallel:
-        return _run_group(root, items, policy.check_workers, durations)
+        return _run_group(root, items, policy.check_workers, durations, observed)
     # Serial results are lazy so a failed staging check stops the next command.
     # Built-ins use context-local state and stay on this thread.
     return (_run_group(root, [item], 1, None)[0]
@@ -339,7 +349,13 @@ def check_staged(root, policy, task_cache):
             continue
         # Preserve explicitly repeated staging checks, without racing a command against itself.
         distinct = len({i.check for i in todo}) == len(todo)
-        for result in _execute(root, todo, policy, parallel and distinct):
+        results = _execute(root, todo, policy, parallel and distinct)
+        if parallel and distinct:
+            for result in results:
+                activity.measured(result)
+        for result in results:
+            if not (parallel and distinct):
+                activity.measured(result)
             if result.state != "passing":
                 raise ChimeraError(f"combined inputs failed {result.check} ({result.state})")
 
@@ -353,8 +369,11 @@ def _run_items(root, items, cache, policy, durations=None):
             key = cache_key(root, item.check, item.spec, item.sensitivity)
             if key in cache or key in todo:
                 continue
+            scheduled = key in getattr(cache, "pending", {})
             if lookup and (previous := lookup(key, item)):
                 cache[key] = previous
+                if not scheduled:
+                    activity.measured(previous, cache.used.get(key))
             else:
                 if "snapshot" in item.spec and getattr(cache, "files", None) is not None:
                     # Check the copied bytes against the exact inventory used for this lookup.
@@ -362,8 +381,11 @@ def _run_items(root, items, cache, policy, durations=None):
                 todo[key] = item
         if not todo:
             continue
-        results = _execute(root, list(todo.values()), policy, parallel, durations)
+        observed = getattr(cache, "observed", None)
+        results = _execute(root, list(todo.values()), policy, parallel, durations, observed)
         for key, result in zip(todo, results):
+            if not parallel and observed:
+                observed(result)
             item = todo[key]
             if item.sensitivity:
                 reason = "negative_control"
@@ -377,6 +399,7 @@ def _run_items(root, items, cache, policy, durations=None):
             if len(result.attempts) > 1:
                 result.execution["retries"] = "initial_failure"
             cache[key] = result
+            activity.measured(result, getattr(cache, "used", {}).get(key))
 
 
 def _consume(shared, key, name, previous):

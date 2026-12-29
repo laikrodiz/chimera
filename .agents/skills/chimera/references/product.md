@@ -13,7 +13,7 @@ Separate user goals, constraints, preferences and hypotheses. Preserve settled c
 | [prioritize](#prioritize) | Decide what to build next, maintain a roadmap, or estimate effort/timing when a decision depends on it. |
 
 ## intent
-Inspect first. Read PROJECT.md, records, stored data and affected files. Skip questions the project can already answer. State scope, outcome and checks once. For minor gaps state assumptions and proceed.
+Inspect first. Read PROJECT.md, records, stored data and affected files. Skip questions the project can already answer. If the owner has chosen or delegated a decision, apply it within the stated limits. State scope, outcome and checks once. For minor gaps state assumptions and proceed.
 
 Before tasks or edits, pause once for material ambiguity, an open product decision or rigorous work missing a spec. Separate the underlying goal from the proposed implementation. Give an Intent Brief with purpose, behavior, edge cases, exclusions and up to three decisive questions with recommended defaults. Wait unless delegated, settled or unattended (coordinate/autonomous). Put agreed behavior and exclusions in the relevant [records](records.md#types). Never expand scope silently.
 

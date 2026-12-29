@@ -12,7 +12,7 @@ from pathlib import Path, PurePosixPath
 from .verify import critical_sources, redact, run_check
 from .fingerprint import task_checks
 
-from . import board_reads, local_work as work
+from . import activity, board_reads, local_work as work
 from .context import closure
 from .records import LINKS, ChimeraError, digest, is_text, matches_owns, path_matching_rules, patterns_overlap
 
@@ -248,6 +248,8 @@ def revision(project, data, stage, *, files=None, reports=None, statuses=None, p
         observations[tid] = report.get("observations")
         if report.get("unstable"):
             observations[tid] = [observations[tid], report["unstable"]]
+        if report.get("failed_refreshes"):
+            observations[tid] = [observations[tid], report["failed_refreshes"]]
         if report.get("documentation"):
             observations[tid] = [observations[tid], report["documentation"]]
         # Hidden wildcard matches can be generated logs. They force fresh
@@ -267,22 +269,113 @@ def revision(project, data, stage, *, files=None, reports=None, statuses=None, p
     return digest(inputs)
 
 
-def require(project, data, stage, *, files=None, statuses=None, probes=None):
-    if not data or not data.get("review"):
-        return
+def plan_decision(project, data):
+    """A later revision cannot clear an earlier denial, including after a revert."""
+    file = location(project, data, "plan")
+    rev = digest(data)
+    denied = file.parent / "rejected" / f"plan-{rev}.json"
+    if denied.is_file():
+        return dict(work.load(denied), approved=False, revision=rev)
+    decision = work.load(file) if file.is_file() else {}
+    return decision if decision.get("revision") == rev else {}
+
+
+def rejections(folder, stage):
+    return sorted((folder / "rejected").glob(stage + "-*.json"),
+                  key=lambda p: (p.stat().st_mtime_ns, p.name))
+
+
+def subject_path(project, data, stage, rev, files):
     file = location(project, data, stage)
+    # Incidental edits must never clear a rejection.
+    from . import planning
+    tasks = [project.task(i) for i in data["tasks"]]
+    subject = rev
+    scoped = []
+    tests = data.get("review_inputs", {})
+    if stage == "result":
+        scoped = [planning.scope(project, t, files) for t in tasks]
+        records = {
+            k: digest([project.get(k).summary, project.get(k).body])
+            for k in data.get("documents", {})
+            if k in project.records
+        }
+        tests = planning.review_inputs(project, files)
+        # A new timestamp or reviewer cannot cure a rejection. A corrected
+        # attachment can, as can a new finding when no file was requested.
+        corrections = {}
+        for t in tasks:
+            for c in t.meta.get("acceptance", []):
+                if c.get("method") == "manual":
+                    path = work.state_dir(project) / t.id / "observations" / (c["id"] + ".json")
+                    obs = work.load(path)
+                    corrections[t.id, c["id"]] = [obs["result"], obs.get("evidence"), obs["note"].strip()]
+        values = [data, scoped, records, tests]
+        if corrections:
+            values.append(sorted(corrections.items()))
+        subject = digest(values)
+    rejected = file.parent / "rejected" / (stage + "-" + subject + ".json")
+    return rejected, scoped, tests
+
+
+def result_decision(project, data, rev, files):
+    file = location(project, data, "result")
+    if (file.parent / "rejected").is_dir():
+        rejected, _, _ = subject_path(project, data, "result", rev, files)
+        if rejected.exists():
+            return dict(work.load(rejected), revision=rev, approved=False)
     decision = work.load(file) if file.exists() else {}
+    return decision if decision.get("revision") == rev else {}
+
+
+def plan_reviewers(project, data):
+    """Include displaced approvals and denials, even across amendments."""
+    folders = work.state_dir(project)
+    leads = {min(data["tasks"]), *(min(entry["tasks"]) for entry in data.get("amendments", ()))}
+    for lead in leads:
+        folder = folders / lead
+        paths = [folder / "review-plan.json", *rejections(folder, "plan")]
+        archive = folders.parent / "amendments" / lead
+        paths.extend(archive.glob("*/.chimera/local/work/*/review-plan.json"))
+        for path in paths:
+            if path.is_file():
+                record = work.load(path)
+                yield record["by"]
+                yield from record.get("earlier_reviewers", ())
+
+
+def pending(project, data, stage, *, files=None, statuses=None, probes=None, reports=None):
+    """One review decision for status, provisional checks, acceptance and delivery."""
+    if not data:
+        return
+    if not data.get("review"):
+        if stage == "result" and files is not None:
+            current_reports(project, data, files, statuses, probes=probes)
+        return
+    if stage == "plan":
+        decision = plan_decision(project, data)
+    else:
+        path = location(project, data, stage)
+        decision = {}
+        if files is not None or path.exists() or (path.parent / "rejected").is_dir():
+            if files is None:
+                files = work.working_files(project)
+            rev = revision(project, data, stage, files=files, statuses=statuses, probes=probes, reports=reports)
+            decision = result_decision(project, data, rev, files)
     action = f"review {stage} {min(data['tasks'])}"
-    if decision or files is not None:
-        rev = revision(project, data, stage, files=files, statuses=statuses, probes=probes)
-        if decision.get("revision") == rev:
-            if decision.get("approved") is True:
-                return
-            raise ChimeraError(f"REQUEST PENDING: {action} rejected — resolve findings {decision.get('findings', '')}")
+    if decision.get("approved") is True:
+        return
+    if decision:
+        return "rejected_pending", f"REQUEST PENDING: {action} rejected — resolve findings {decision.get('findings', '')}"
     if stage == "plan" and "continuation" not in data and any(
             (work.state_dir(project) / tid / "start.json").exists() for tid in data["tasks"]):
-        raise ChimeraError("REQUEST PENDING: restore the original review plan decision or amend the request")
-    raise ChimeraError(f"REQUEST PENDING: fresh Verifier required. Run {action}")
+        return "pending", "REQUEST PENDING: restore the original review plan decision or amend the request"
+    return "pending", f"REQUEST PENDING: fresh Verifier required. Run {action}"
+
+
+def require(project, data, stage, **options):
+    if gap := pending(project, data, stage, **options):
+        raise ChimeraError(gap[1])
 
 
 def witness(project, tree, source, outputs=None):
@@ -449,38 +542,18 @@ def run(project, args):
     software = stage == "result" and project.policy.code_requires_command_check
     file = location(project, data, stage)
     previous = work.load(file) if file.exists() else {}
-    # Incidental edits must never clear a rejection.
-    subject = rev
-    scoped = []
-    tests = data.get("review_inputs", {})
-    if stage == "result":
-        scoped = [planning.scope(project, t, files) for t in tasks]
-        records = {
-            k: digest([project.get(k).summary, project.get(k).body])
-            for k in data.get("documents", {})
-            if k in project.records
-        }
-        tests = planning.review_inputs(project, files)
-        # A new timestamp or reviewer cannot cure a rejection. A corrected
-        # attachment can, as can a new finding when no file was requested.
-        corrections = {}
-        for t in tasks:
-            for c in t.meta.get("acceptance", []):
-                if c.get("method") == "manual":
-                    path = work.state_dir(project) / t.id / "observations" / (c["id"] + ".json")
-                    obs = work.load(path)
-                    corrections[t.id, c["id"]] = [obs["result"], obs.get("evidence"), obs["note"].strip()]
-        values = [data, scoped, records, tests]
-        if corrections:
-            values.append(sorted(corrections.items()))
-        subject = digest(values)
-    rejected = file.parent / "rejected" / (stage + "-" + subject + ".json")
+    rejected, scoped, tests = subject_path(project, data, stage, rev, files)
     denial = (
         work.load(rejected)
         if rejected.exists()
         else (previous if previous.get("revision") == rev and not previous.get("approved") else {})
     )
     if args.command == "review" and not (args.approve or args.reject):
+        # Keep older findings visible across in-place corrections. Never load the
+        # entire history into a new review. The references remain available.
+        history = rejections(file.parent, stage)
+        older = [work.load(p)["findings"] for p in history[-3:]]
+        earlier = [notes for notes in older if notes not in (previous.get("findings"), denial.get("findings"))]
         print(
             json.dumps(
                 dict(
@@ -490,21 +563,27 @@ def run(project, args):
                     **({"destinations": data["destinations"]} if data.get("destinations") else {}),
                     **({"task_risks": data["task_risks"]} if data.get("task_risks") else {}),
                     request=data["request"],
+                    **({"original_request": data["original_request"]} if "original_request" in data else {}),
                     amendments=data.get("amendments", []),
                     rejection=denial.get("findings"),
                     previous_rejection=previous.get("findings")
                     if not denial and previous.get("approved") is False
                     else None,
                     witness_required=software,
+                    **activity.review_cost(project, data, tasks, reports),
                     tasks={t.id: t.path for t in tasks},
                     integration=data["integration"],
                     evidence={t.id: f".chimera/local/work/{t.id}/finish.json" for t in tasks}
                     if stage == "result"
                     else {},
                     required=keys,
+                    **({"earlier_rejections": earlier} if earlier else {}),
+                    **({"older_findings": str((file.parent / "rejected").relative_to(project.root))}
+                       if len(history) > 3 else {}),
                     inspection=inspection(project, tasks, data, reports, tests, scoped),
                     instructions=(
                         "Find a wrong result that would pass. Check each task with only its prerequisites. "
+                        "Check when each proof can exist. "
                         if stage == "plan" else
                         "Before opening code, derive adverse cases and expected results from the request and contracts. "
                         "Read changed files, tests and affected callers in one batch if possible. "
@@ -529,7 +608,8 @@ def run(project, args):
                     + (f"Use witness as the independent trial. Pipe Python assertions on actual behavior to witness {task.id} "
                        "--by NAME --revision HASH. " if software else "")
                     + "Pipe JSON to this review with --by NAME --revision HASH. Use the full revision. "
-                    "--reject gaps or failed trials with a failing key and evidence. "
+                    "Report all material gaps together. --reject with evidence for each. "
+                    "Cover every key. If blocked use 'Unassessed: reason'. "
                     "--approve needs one distinct, concise observation per required key.",
                 ),
                 separators=(",", ":"),
@@ -545,7 +625,7 @@ def run(project, args):
     who = identity(args.by or "")
     forbidden = {identity(t.meta.get(field, "")) for t in tasks for field in ("owner", "claimed_by")}
     if stage == "result":
-        forbidden.add(work.load(location(project, data, "plan"))["by"])
+        forbidden.update(plan_reviewers(project, data))
     if (
         not who
         or who in {"reviewer", "verifier"}
@@ -587,9 +667,22 @@ def run(project, args):
         or (args.approve and (set(notes) != set(keys) or len(set(notes.values())) != len(keys)))
     ):
         raise ChimeraError("supply specific findings for each required item to approve: " + ", ".join(keys))
+    unassessed = [v.partition(":")[2].strip() for v in notes.values()
+                  if re.match(r"(?i)\s*unassessed\b", v)]
+    if unassessed and (args.approve or not all(unassessed) or len(unassessed) == len(notes)):
+        raise ChimeraError("unassessed items need reasons and a separate blocking finding. Assess all before approval")
+    if stage == "plan" and previous:
+        earlier = set(previous.get("earlier_reviewers", ())) | {previous["by"]}
+        if earlier - {who}:
+            decision["earlier_reviewers"] = sorted(earlier - {who})
     decision["findings"] = notes
     if args.reject:
         work.save(rejected, decision, first=True)
     work.save(file, decision)
     print(stage + (" approved" if args.approve else " rejected"))
+    if args.reject:
+        if missing := [key for key in keys if key not in notes]:
+            print("No assessment recorded for: " + ", ".join(missing) + ". Include these in the next review.")
+        if len(rejections(file.parent, stage)) >= 2:
+            print(f"Repeated rejection. Diagnose the root cause and recheck the whole {stage} before retrying.")
     return 0

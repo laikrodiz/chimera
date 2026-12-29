@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1326" viewBox="0 0 1200 1326" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c01requestsvg-title c01requestsvg-desc">
-<title id="c01requestsvg-title">Chimera · Understand the request</title><desc id="c01requestsvg-desc">Start with the intended outcome and report missing prerequisites. Answer questions directly. For validation or small, reversible edits covered by current checks, report the project checks. For new behavior or risks, follow project records to find governing rules, exceptions and dependencies before planning.</desc>
+<title id="c01requestsvg-title">Chimera · Understand the request</title><desc id="c01requestsvg-desc">Select the requested outcome. Advice, a preview, an assessment or measurement can end without an edit. Existing checks may cover a small correction. For planned work the Lead reads the rules, exceptions, prerequisites and decisions in full. An existing project can be assessed without migration. Migration needs a separate preview and approval.</desc>
 <rect width="1200" height="1326" fill="white"/>
 <rect x="0" y="0" width="1200" height="126" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(53 37) scale(0.55)">
@@ -34,8 +34,8 @@
 </g>
 <text x="80" y="178.6" fill="#19558E" font-weight="700" font-size="17.2" text-anchor="start" letter-spacing="1.2">HOW TO READ</text>
 <path d="M235 144v56" fill="none" stroke="#BBCEDB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="259" y="162" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 01, check what the request needs. Report any missing prerequisite.</text>
-<text x="259" y="190" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Continue to 02 for a new plan.</text>
+<text x="259" y="162" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 01, choose what you need from the agent. Stop after a read-only request.</text>
+<text x="259" y="190" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">For a planned change, continue to 02.</text>
 <rect x="0" y="218" width="1200" height="273" rx="0" fill="#F5F8FB" stroke="none" stroke-width="1.5"/>
 <g transform="translate(38 253)">
 <rect x="0" y="4" width="536" height="203" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
@@ -61,9 +61,9 @@
 <path d="M12 6C8 3 6 3 2 4v15c4-1 6-1 10 2 4-3 6-3 10-2V4c-4-1-6-1-10 2v15" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Find rules and prerequisites</text>
-<text x="22" y="126" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Read PROJECT.md. Follow the links between</text>
-<text x="22" y="153" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">records in knowledge/ to find the rules, decisions,</text>
-<text x="22" y="180" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">contracts and prerequisites for the task.</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Read PROJECT.md and the linked records.</text>
+<text x="22" y="153" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Identify the rules, exceptions and earlier</text>
+<text x="22" y="180" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">decisions that govern this change.</text>
 </g>
 <path d="M579 354.5L619 354.5" fill="none" stroke="#335D7E" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-10 -6.3L0 0L-10 6.3" fill="none" stroke="#335D7E" stroke-width="3.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(619 354.5) rotate(0)"/>
@@ -78,14 +78,14 @@
 <path d="M12 22L44 22" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(44 22) rotate(0)"/>
 <rect x="53" y="2" width="211" height="40" rx="8" fill="#EAF0F4" stroke="none" stroke-width="1.5"/>
-<text x="158.5" y="28.31" fill="#4B6175" font-weight="700" font-size="18.3" text-anchor="middle">Question</text>
+<text x="158.5" y="28.31" fill="#4B6175" font-weight="700" font-size="18.3" text-anchor="middle">Read-only request</text>
 <path d="M275 22L304 22" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(304 22) rotate(0)"/>
-<text x="318" y="28.6" fill="#4B6175" font-weight="700" font-size="18.5" text-anchor="start">Answer directly</text>
+<text x="318" y="28.6" fill="#4B6175" font-weight="700" font-size="18.5" text-anchor="start">Reply without edits</text>
 <path d="M12 79.5L44 79.5" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(44 79.5) rotate(0)"/>
 <rect x="53" y="59.5" width="211" height="40" rx="8" fill="#EAF0F4" stroke="none" stroke-width="1.5"/>
-<text x="158.5" y="85.81" fill="#4B6175" font-weight="700" font-size="18.3" text-anchor="middle">Check or small edit</text>
+<text x="158.5" y="85.81" fill="#4B6175" font-weight="700" font-size="18.3" text-anchor="middle">Covered correction</text>
 <path d="M275 79.5L304 79.5" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#4B6175" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(304 79.5) rotate(0)"/>
 <text x="318" y="86.1" fill="#4B6175" font-weight="700" font-size="18.5" text-anchor="start">Run existing checks</text>

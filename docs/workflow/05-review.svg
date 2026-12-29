@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1390" viewBox="0 0 1200 1390" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c05reviewsvg-title c05reviewsvg-desc">
-<title id="c05reviewsvg-title">Chimera · Verify the complete result</title><desc id="c05reviewsvg-desc">At 09, a fresh Verifier tests a risk independently when review is required. At 10, the engine decides which results still apply. Step 09. Challenge the result. A different Verifier reads the request, predicts what could go wrong and tests the actual result. Approval applies only to this revision. Step 10. Confirm the evidence. Chimera checks every task against the plan, its starting state and the saved report. It also checks the combined result and required reviews.</desc>
+<title id="c05reviewsvg-title">Chimera · Verify the complete result</title><desc id="c05reviewsvg-desc">When required, a new Verifier challenges the result and approves only the reviewed revision. The engine checks tasks, combined results, evidence freshness and reports. An interrupted finish must recover before delivery.</desc>
 <rect width="1200" height="1390" fill="white"/>
 <rect x="0" y="0" width="1200" height="126" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(53 37) scale(0.55)">
@@ -34,8 +34,8 @@
 </g>
 <text x="80" y="178.6" fill="#19558E" font-weight="700" font-size="17.2" text-anchor="start" letter-spacing="1.2">HOW TO READ</text>
 <path d="M235 144v56" fill="none" stroke="#BBCEDB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="259" y="162" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 09, a fresh Verifier tests a risk independently when review is required. At 10, the engine</text>
-<text x="259" y="190" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">decides which results still apply.</text>
+<text x="259" y="162" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 09, a new Verifier tests the result if review is required. At 10, check which</text>
+<text x="259" y="190" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">evidence still applies. An interruption leaves the request open.</text>
 <rect x="0" y="218" width="1200" height="273" rx="0" fill="#F5F8FB" stroke="none" stroke-width="1.5"/>
 <g transform="translate(38 253)">
 <rect x="0" y="4" width="536" height="203" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
@@ -47,9 +47,9 @@
 <path d="M16.5 9.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6 M7 9.5l2 2 3.5-4" fill="none" stroke="#6940A9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Challenge the result</text>
-<text x="22" y="126" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">A different Verifier reads the request, predicts</text>
-<text x="22" y="153" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">what could go wrong and tests the actual result.</text>
-<text x="22" y="180" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Approval applies only to this revision.</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">An independent Verifier predicts a failure</text>
+<text x="22" y="153" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">and tests the actual result. Approval applies</text>
+<text x="22" y="180" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">only to the reviewed revision.</text>
 </g>
 <g transform="translate(626 253)">
 <rect x="0" y="4" width="536" height="203" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>

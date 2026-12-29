@@ -84,6 +84,7 @@ def history(project, old, args, request):
             reason=args.reason,
             rejected=rejected,
             previous=old["request"],
+            **({"original_request": old["original_request"]} if "original_request" in old else {}),
             tasks=list(old["tasks"]),
             superseded=list(args.supersede),
             correction=request.splitlines(),
@@ -275,25 +276,34 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
     for i, ids in owners.items():
         if not ids:
             errors.append(f"request line {i} has no acceptance criterion")
+    def commands(keys):
+        return {tuple(project.policy.checks[k]["command"]) for k in keys
+                if "command" in project.policy.checks[k]}
+
+    split_sources = {}
     for task in tasks:
         others = set(args.ids) - {task.id}
-        separate = features[task.id].difference(*(features[k] for k in others))
-        # A short request may refer to a complete specification in the project.
-        if {task.id} not in owners.values() and not (len(lines) == 1 and separate and task.id in owners[1]):
-            errors.append(f"{task.id} needs a request outcome of its own. Split by useful behavior.")
+        shared = {args.integration}.union(*(checks[k] for k in others))
+        own = checks[task.id] - shared
+        # A shared instruction can refer to several independently testable outcomes.
+        if {task.id} not in owners.values():
+            separate = features[task.id].difference(*(features[k] for k in others))
+            if len(lines) > 1:
+                # The wider exception must attach distinct evidence to the same source and line.
+                cited = {project.resolve(k) for c in task.meta["acceptance"]
+                         if c.get("check") in own and c.get("lines") for k in c["source"]}
+                separate &= cited
+                for key in separate:
+                    source = project.get(key)
+                    if not project.effective(source):
+                        errors.append(f"{key} is not in effect for {task.id}")
+                    split_sources[key] = digest(source.raw)
+            if not separate or not any(task.id in ids for ids in owners.values()):
+                errors.append(f"{task.id} needs a request outcome of its own. Split by useful behavior.")
         if (others and project.policy.code_requires_command_check
                 and args.integration in project.policy.checks):
-            own = checks[task.id].difference({args.integration}, *(checks[k] for k in others))
-
-            def commands(keys):
-                return {
-                    tuple(project.policy.checks[k]["command"])
-                    for k in keys
-                    if "command" in project.policy.checks[k]
-                }
-
-            other_commands = commands({args.integration}.union(*(checks[k] for k in others)))
-            if not own or (commands(own) or software_task(task)) and not commands(own) - other_commands:
+            actual = commands(own)
+            if not own or (actual or software_task(task)) and not actual - commands(shared):
                 errors.append(f"{task.id} needs an independent check for its behavior")
             if "command" not in project.policy.checks[args.integration]:
                 errors.append("use a command to test the combined software behavior")
@@ -338,7 +348,7 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
         policy=project.policy.guard(),
         documents=documents,
         routes=routes,
-        review=needs_review,
+        review=needs_review or bool(split_sources),
         request=lines,
         tasks={t.id: signature(project, t) for t in tasks},
         contracts={t.id: contract_key(t) for t in tasks},
@@ -346,6 +356,10 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
         checks=check_signature(project, tasks, args.integration),
         before={t.id: scope(project, t, files) for t in tasks},
     )
+    if split_sources:
+        data["split_sources"] = split_sources
+    if request != "\n".join(lines):
+        data["original_request"] = request
     if required := requirements(project.policy):
         data["environment"] = required
     data["review_inputs"] = review_inputs(project, files)
@@ -368,6 +382,10 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
             previous = work.load(old)
             if set(previous["tasks"]) != set(args.ids) or previous["request"] != lines:
                 raise ChimeraError("use new task IDs for a different request or task set")
+            if "original_request" in previous:
+                data["original_request"] = previous["original_request"]
+            else:
+                data.pop("original_request", None)
             if any(not set(keys) <= set(replacements.get(tid, []))
                    for tid, keys in previous.get("supersedes", {}).items()):
                 raise ChimeraError("replanning cannot remove supersedes links to roadmap tasks")
@@ -429,7 +447,18 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
             print(f"{i} [{', '.join(sorted(ids))}] {lines[i - 1]}")
     print("".join(contexts), end="")
     if data["review"]:
-        print("Before start, dispatch a fresh Verifier to run review plan " + min(args.ids))
+        decision = review.plan_decision(project, data)
+        if decision.get("approved") is True:
+            print("Plan approved. Run " + ("ready" if len(tasks) > 1 else "start " + tasks[0].id))
+        elif decision:
+            print("Plan rejected. Resolve findings before review: " + str(decision["findings"]))
+            print("Before start, correct the task and replan with the same request if requirements are unchanged.")
+        else:
+            if review.rejections(path(project, min(args.ids)).parent, "plan"):
+                print("Run review plan " + min(args.ids) +
+                      ". Same independent Verifier for focused repairs, fresh Verifier for material changes.")
+            else:
+                print("Before start, dispatch a fresh Verifier to run review plan " + min(args.ids))
     elif getattr(args, "start", False):
         from .records import Project
         eligible = [t.id for t in tasks if not set(t.links("depends_on")).intersection(data["tasks"])]
@@ -503,6 +532,13 @@ def checked(project, tid, *, starting=None, together=(), inspecting=False, gover
         raise ChimeraError("verification policy or checks changed since plan. Restore the original policy before retrying.")
     if check_signature(project, tasks, data["integration"]) != data["checks"]:
         raise ChimeraError("checks changed since plan")
+    for key, expected in data.get("split_sources", {}).items():
+        source = project.get(key)
+        if not project.effective(source) or (governing is None and digest(source.raw) != expected):
+            raise ChimeraError(f"{key}: stale plan. Restore the source used to split this request.")
+        if governing is not None and digest(source.raw) != expected:
+            governing.update(t.id for t in tasks if any(project.resolve(k) == key
+                             for c in t.meta["acceptance"] for k in c["source"]))
     for keys in data.get("supersedes", {}).values():
         if any(project.task(key).status != "cancelled" for key in keys):
             raise ChimeraError("a replaced roadmap task is still open")
@@ -546,12 +582,19 @@ def has_receipt(project, data):
 def require_complete(project, data, files, statuses=None, *, probes=None):
     if not data:
         return
-    if data.get("review"):
-        review.require(project, data, "result", files=files, statuses=statuses, probes=probes)
-    else:
-        review.current_reports(project, data, files, statuses, probes=probes)
+    review.require(project, data, "result", files=files, statuses=statuses, probes=probes)
     if not has_receipt(project, data):
-        raise ChimeraError("complete the request: finish " + " ".join(data["tasks"]))
+        raise ChimeraError("complete the request: finish " + " ".join(data["tasks"])
+                           + "\nRun once if authorized. Use the reported checks and reviews. "
+                             "Open saved evidence only for missing facts.")
+
+
+def recovery_step(project, data):
+    """Do not tell a returning engineer to finish a consumer that cannot start yet."""
+    from .reuse import incomplete
+    if incomplete(project, data).exists():
+        started = [t for t in data["tasks"] if path(project, t).with_name("start.json").is_file()]
+        return "Interrupted verification. Recover with finish " + " ".join(started)
 
 
 def resume_collection(project, tasks):
@@ -659,9 +702,16 @@ def handoff(project, tid):
     data = saved_plan(path(project, tid))
     ids = list(data["tasks"])
     lead = min(ids)
-    print("Request · " + " ".join(data["routes"]) + " · " + " ".join(data["request"])[:320])
+    request = data.get("original_request", "\n".join(data["request"]))
+    clipped = len(request) > 320
+    print("Request · " + " ".join(data["routes"]) + " · " + repr(request[:320])
+          + (" [TRUNCATED · read the full request before acting]" if clipped else ""))
     print(f"Full request: .chimera/local/work/{lead}/plan.json · evidence: <task>/finish.json")
     tasks = [project.task(i) for i in ids]
+    names = sorted(str(k) for k in request_checks(project.policy, tasks, data.get("integration")) if k)
+    checks = ", ".join(names[:8]) + (f" +{len(names) - 8} more" if len(names) > 8 else "")
+    probes = " · tool versions not rechecked" if project.policy.environment.get("commands") else ""
+    print(f"Configured checks: {checks or 'none'}{probes} · Confirm effects. Handoff grants no permission.")
     for task in tasks:
         refs = {key for c in task.meta.get("acceptance", []) for key in c.get("source", [])}
         refs.update(task.links("supersedes") + task.links("related_to") + task.links("depends_on"))
@@ -696,7 +746,7 @@ def handoff(project, tid):
     try:
         checked(project, tid, together=set(ids) - {tid})
         review.require(project, data, "plan")
-        if step := resume_collection(project, tasks):
+        if step := resume_collection(project, tasks) or recovery_step(project, data):
             action = step
         elif any(t.status in {"ready", "proposed"} for t in tasks):
             action = _environment_gap(project, data) or "ready " + " ".join(ids)

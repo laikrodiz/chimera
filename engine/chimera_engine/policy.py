@@ -268,7 +268,7 @@ class Policy:
         if len(missing) > 6:
             shown += f" (+{len(missing) - 6} more)"
         noun = "command" if len(missing) == 1 else "commands"
-        return (f"Classify {len(missing)} {noun} ({shown}). Inspect the code and inputs. "
+        return (f"Classify {len(missing)} {noun} ({shown}). Inspect wrappers and inputs. Separate stable work from live tests. "
                 "Set reusable: true for deterministic checks with fully tracked inputs. "
                 "Set reusable: false for changing, external or uncertain inputs and side effects.")
 

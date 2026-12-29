@@ -13,9 +13,9 @@ Check requirements. Keep edits reversible. Test each increment where it can fail
 | [automate](#automate) | Repeat a predictable operation or verification procedure. Repetition or bulk automation. |
 
 ## implement
-Investigate the next required step. If two probes add no evidence, change approach or report the blocker. Let slow checks finish. Never skip required checks, rereads on recovery or independent review.
+Investigate the next required step. If two probes add no evidence, change approach or report the blocker. After two failed repairs reassess the root cause before another attempt. Let slow checks finish. Never skip required checks, rereads on recovery or independent review.
 
-Check scope, stored data, rules and coverage. Plan repairs spanning files or risking sequence errors. For spelling edits confirm mapped descriptions still apply. Define ownership, data and interfaces. Build the smallest path with recovery and diagnostics. Abstract repeated work or separate responsibilities only. Keep rules deterministic. Validate uncertain outputs. Update affected instructions. Use [scratch](cli.md#scratch) for disposable output. When ready, go straight to `finish`. On failure use diagnose/root-cause. Never relax checks to pass.
+Check scope, stored data, rules and coverage. Plan repairs spanning files or risking sequence errors. For spelling edits confirm mapped descriptions still apply. Define ownership, data and interfaces. Subtract before adding. Build the smallest path with recovery and diagnostics. Abstract repeated work or separate responsibilities only. Keep rules deterministic. Validate uncertain outputs. Update affected instructions. Use [scratch](cli.md#scratch) for disposable output. When ready, go straight to `finish`. On failure use diagnose/root-cause. Never relax checks to pass.
 
 ## produce
 Name audience, action and format. Keep reviewable files or a dated export. Link authoritative facts. Check each increment, automate structure, gather evidence for judgments. Write concrete, active prose free of AI filler. Remove drafts and placeholders. Match external copies to the reviewed revision. Changing checks requires owner approval.

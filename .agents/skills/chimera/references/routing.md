@@ -1,9 +1,9 @@
 # Routing
-Start with the plan. It includes submission syntax. Open other sections only for a specific need. Read each complete section with its Principles, subheadings and required links. Use [kinds](kinds.md) for setup, [steering principles](principles.md) for redirection, [records](records.md) for schemas and [maintenance](setup.md#maintenance) for upgrades.
+Select engineering methods by the problem or by name. For planned changes start with the plan. It includes submission syntax. Open other sections only for a specific need. Read each complete section with its Principles, subheadings and required links. Use [kinds](kinds.md) for setup, [steering principles](principles.md) for redirection, [records](records.md) for schemas and [maintenance](setup.md#maintenance) for upgrades.
 
 ## Start, route, and reorient
 ### Common routes
-Only covered small edits are lightweight. Resume with `status TASK-ID --handoff` and the full request. For [plan/decompose](plan.md#decompose) choose product for multiple outcomes, feature for new behavior, bug for every recorded repair, rule for decisions, document, process or research by output.
+Only covered small edits are lightweight. Resume with `status TASK-ID --handoff` and the full request. For [plan/decompose](plan.md#decompose) choose product for multiple outcomes, feature for new behavior, [bug](cli.md#software-regression-checks) for every recorded repair, rule for decisions, document, process or research by output.
 
 Combine all applicable routes with `--also ROUTE`, even in ordinary files. Include permissions, private data, secrets, dependencies, migrations, critical rules, incidents, performance and release. Match paths, links, chimera_actions and chimera_resources per task. Default standard. Security, migration and incident require rigorous. Check [threats](security.md#threat-model) on new boundaries or rigorous work. Test exclusions with synthetic markers across every output channel including logs.
 

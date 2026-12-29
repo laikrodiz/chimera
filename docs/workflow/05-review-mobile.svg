@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="592" height="2670" viewBox="0 0 592 2670" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c05reviewmobile-title c05reviewmobile-desc">
-<title id="c05reviewmobile-title">Chimera · Verify the complete result</title><desc id="c05reviewmobile-desc">At 09, a fresh Verifier tests a risk independently when review is required. At 10, the engine decides which results still apply. Step 09. Challenge the result. A different Verifier reads the request, predicts what could go wrong and tests the actual result. Approval applies only to this revision. Step 10. Confirm the evidence. Chimera checks every task against the plan, its starting state and the saved report. It also checks the combined result and required reviews.</desc>
+<title id="c05reviewmobile-title">Chimera · Verify the complete result</title><desc id="c05reviewmobile-desc">When required, a new Verifier challenges the result and approves only the reviewed revision. The engine checks tasks, combined results, evidence freshness and reports. An interrupted finish must recover before delivery.</desc>
 <rect width="592" height="2670" fill="white"/>
 <rect x="0" y="0" width="592" height="116" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(42 34) scale(0.46)">
@@ -24,9 +24,9 @@
 <path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="61" y="148" fill="#19558E" font-weight="700" font-size="16.3" text-anchor="start" letter-spacing="1.4">HOW TO READ</text>
-<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 09, a fresh Verifier tests a risk independently when</text>
-<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">review is required. At 10, the engine decides which</text>
-<text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">results still apply.</text>
+<text x="28" y="178" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 09, a new Verifier tests the result if required.</text>
+<text x="28" y="206" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 10, check which evidence still applies. An</text>
+<text x="28" y="234" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">interruption leaves the request open.</text>
 <g transform="translate(28 292)">
 <rect x="0" y="4" width="536" height="209" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
 <rect x="0" y="0" width="536" height="209" rx="16" fill="#FFF" stroke="#BEA7E7" stroke-width="2.1"/>
@@ -37,9 +37,9 @@
 <path d="M16.5 9.5a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15 15l6 6 M7 9.5l2 2 3.5-4" fill="none" stroke="#6940A9" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
 <text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Challenge the result</text>
-<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">A different Verifier reads the request, predicts</text>
-<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">what could go wrong and tests the actual result.</text>
-<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">Approval applies only to this revision.</text>
+<text x="22" y="126" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">An independent Verifier predicts a failure</text>
+<text x="22" y="155" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">and tests the actual result. Approval applies</text>
+<text x="22" y="184" fill="#22394D" font-weight="400" font-size="22.5" text-anchor="start">only to the reviewed revision.</text>
 </g>
 <g transform="translate(28 533)">
 <text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">What counts as evidence</text>

@@ -18,7 +18,8 @@ from .install import version
 REPO = "laikrodiz/chimera"
 MODES = ("pinned", "notify", "auto")
 SHARED = ".agents/skills/chimera"
-MANUAL = ("chimera-migrate", "chimera-clean")
+MANUAL = ("chimera-migrate", "chimera-clean")  # Only a person may start these.
+SHORTCUTS = ("chimera-advise", "chimera-preview", "chimera-make", "chimera-check", "chimera-measure")
 NOTE = 'If the current project does not have `.chimera/chimera.py` yet see references/cli.md#start-a-project. For upgrades see #maintenance.'
 
 
@@ -104,8 +105,20 @@ def shared():
     return Path.home().resolve() / SHARED
 
 
+def _kept(dest):
+    """A shortcut is optional. Leave a link or anything Chimera did not install."""
+    if dest.is_symlink():
+        return True
+    if not dest.exists() or (dest / install.MANIFEST).is_file() or (dest / install.PENDING).is_file():
+        return False
+    # A killed or recovered installation can leave its private folder behind.
+    return not dest.is_dir() or any(
+        (p.is_symlink() or not p.is_dir()) and p.relative_to(dest).parts[:2] != (".chimera", "local")
+        for p in dest.rglob("*"))
+
+
 def install_shared():
-    """Preflight every shared skill. Manual helpers stay outside project bundles."""
+    """Preflight every shared skill. Helpers and shortcuts stay outside project bundles."""
     package = Path(__file__).resolve().parents[2]
     root = shared()
     if (not (package / SHARED / "SKILL.md").is_file() or root.is_symlink()
@@ -119,29 +132,42 @@ def install_shared():
     files["scripts/requirements.txt"] = (package / "requirements.txt").read_bytes()
     fresh = not (root / install.MANIFEST).exists() and not (root / "SKILL.md").exists()
     packages = [(root, files)]
-    for name in MANUAL:
+    kept = []
+
+    def add(dest, bodies):
+        if dest.name in SHORTCUTS and _kept(dest):
+            kept.append(dest)
+        else:
+            packages.append((dest, bodies))
+
+    # The main skill goes first, so its tool can recover an interrupted companion.
+    for name in (*MANUAL, *SHORTCUTS):
         companion = (package / SHARED).with_name(name)
         if not companion.is_dir():
             continue
-        packages.append((root.with_name(name), {
-            k.lstrip("/"): v for k, v in install.tree(companion, "").items()}))
+        add(root.with_name(name), {k.lstrip("/"): v for k, v in install.tree(companion, "").items()})
         # Claude needs a provider-native manual-only entry. Never change provider settings.
         bridge = package / ".claude/skills" / name / "SKILL.md"
         claude = Path.home().resolve() / ".claude/skills"
         if bridge.is_file() and claude.is_dir() and claude.resolve() != root.parent:
-            packages.append((claude / name, {"SKILL.md": bridge.read_bytes()}))
-    changes = [(dest, _shared_delta(dest, bodies)) for dest, bodies in packages]
-    if any((dest / install.PENDING).exists() for dest, _ in changes):
+            add(claude / name, {"SKILL.md": bridge.read_bytes()})
+    # A partial replacement can disagree with both manifests until recovered.
+    if any((dest / install.PENDING).exists() for dest, _ in packages):
         raise ChimeraError("interrupted shared installation. Run update --recover")
+    changes = [(dest, _shared_delta(dest, bodies)) for dest, bodies in packages]
     for dest, delta in changes:
         if delta:
             def verify(dest=dest, delta=delta):
                 if any(install.contents(dest / k) != v for k, v in delta.items()):
                     raise ChimeraError("shared installation did not verify")
             install.replace(dest, delta, verify)
-    if fresh and not settings().exists():
-        configure("auto")
+            # Only the main skill establishes a new installation. A retry
+            # after an interrupted companion already sees the main manifest.
+            if dest == root and fresh and not settings().exists():
+                configure("auto")
     print(f"Shared Chimera {VERSION} · {sum(len(delta) for _, delta in changes)} files changed")
+    for dest in kept:
+        print(f"Kept existing {dest}. Rename it to install the Chimera shortcut there.")
 
 
 def _shared_delta(root, files):
@@ -257,14 +283,15 @@ def run(root, args):
         install_shared()
     elif args.recover:
         roots = [shared()]
-        for name in MANUAL:
+        for name in (*MANUAL, *SHORTCUTS):
             roots.extend([shared().with_name(name), Path.home().resolve()/".claude/skills"/name])
-        pending = [dest for dest in roots if (dest / install.PENDING).is_file()]
+        # A linked folder is the same installation. Recover it once, at its real path.
+        pending = [dest for dest in roots if dest.resolve() == dest and (dest / install.PENDING).is_file()]
         if not pending:
             raise ChimeraError("no interrupted upgrade to recover")
         for dest in pending:
             install.recover(dest)
-        print("Shared installation restored")
+        print("Shared installation restored. Run update --install from the release to finish.")
     elif args.check or args.apply:
         try:
             print(check(root, apply=args.apply))

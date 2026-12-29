@@ -1,0 +1,2473 @@
+{
+  "previous_digest": "6b759cdd7ec6400981ddf979dc8248b44d2d33cae52983f2825c68d1affe89ca",
+  "baseline": "2.22.0",
+  "version": "2.23.0",
+  "upgrade": {
+    "github": true,
+    "fresh": true,
+    "repeat": true,
+    "shared": true,
+    "preserved": true,
+    "from": "2.22.0",
+    "contents": "3f5f18e0d32a33253430cc4551d0816c62c70df0c69a6a75ae839ab46e648611"
+  },
+  "github": "042129ae666c68c28c428df372dcf1b8dd70ae47",
+  "original": "cbd6509185fc6b3823a54adf1f799d48f2cf7c48",
+  "v14": "be6b9879ce3e91770fd4de02d6905c109b54adcd",
+  "cost": {
+    "github": {
+      "startup": 460,
+      "project_startup": 461,
+      "selected": {
+        "direct": 461,
+        "direct_with_optional_guide": 603,
+        "planning": 1889,
+        "review": 665
+      },
+      "procedures": {},
+      "descriptions": 0,
+      "entry_text": [],
+      "all_refs": 11794
+    },
+    "base": {
+      "startup": 459,
+      "project_startup": 460,
+      "selected": {
+        "direct": 460,
+        "direct_with_optional_guide": 620,
+        "planning": 2243,
+        "review": 780
+      },
+      "procedures": {
+        "advise": 182,
+        "preview": 156,
+        "make": 380,
+        "check": 186,
+        "measure": 159
+      },
+      "descriptions": 80,
+      "entry_text": [
+        123,
+        117,
+        119,
+        114,
+        117
+      ],
+      "all_refs": 13821
+    },
+    "final": {
+      "startup": 459,
+      "project_startup": 460,
+      "selected": {
+        "direct": 460,
+        "direct_with_optional_guide": 620,
+        "planning": 2243,
+        "review": 780
+      },
+      "procedures": {
+        "advise": 182,
+        "preview": 209,
+        "make": 449,
+        "check": 205,
+        "measure": 159
+      },
+      "descriptions": 80,
+      "entry_text": [
+        123,
+        117,
+        119,
+        114,
+        117
+      ],
+      "all_refs": 14033
+    }
+  },
+  "builds": {
+    "github": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+    "final": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+    "base": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820"
+  },
+  "continuity": {
+    "original": {
+      "old_files": 14,
+      "files": 33,
+      "identical": 3,
+      "engine_changed": [
+        "__init__.py",
+        "activity.py",
+        "amendment.py",
+        "board_reads.py",
+        "builtin.py",
+        "cli.py",
+        "consent.py",
+        "context.py",
+        "documentation.py",
+        "fingerprint.py",
+        "gate.py",
+        "health.py",
+        "install.py",
+        "local_work.py",
+        "parallel_run.py",
+        "planning.py",
+        "policy.py",
+        "profiles.py",
+        "records.py",
+        "regression.py",
+        "retire.py",
+        "reuse.py",
+        "review.py",
+        "rolling.py",
+        "routes.py",
+        "snapshot.py",
+        "storage.py",
+        "submission.py",
+        "updates.py",
+        "verify.py"
+      ],
+      "old_lines": 3309,
+      "lines": 12734,
+      "retained": 2886
+    },
+    "v14": {
+      "old_files": 15,
+      "files": 33,
+      "identical": 3,
+      "engine_changed": [
+        "__init__.py",
+        "activity.py",
+        "amendment.py",
+        "board_reads.py",
+        "builtin.py",
+        "cli.py",
+        "consent.py",
+        "context.py",
+        "documentation.py",
+        "fingerprint.py",
+        "gate.py",
+        "health.py",
+        "install.py",
+        "local_work.py",
+        "parallel_run.py",
+        "planning.py",
+        "policy.py",
+        "profiles.py",
+        "records.py",
+        "regression.py",
+        "retire.py",
+        "reuse.py",
+        "review.py",
+        "rolling.py",
+        "routes.py",
+        "snapshot.py",
+        "storage.py",
+        "submission.py",
+        "updates.py",
+        "verify.py"
+      ],
+      "old_lines": 6075,
+      "lines": 12734,
+      "retained": 5105
+    },
+    "github": {
+      "old_files": 32,
+      "files": 33,
+      "identical": 23,
+      "engine_changed": [
+        "__init__.py",
+        "activity.py",
+        "cli.py",
+        "local_work.py",
+        "planning.py",
+        "policy.py",
+        "reuse.py",
+        "review.py",
+        "updates.py",
+        "verify.py"
+      ],
+      "old_lines": 12176,
+      "lines": 12734,
+      "retained": 12026
+    },
+    "base": {
+      "old_files": 33,
+      "files": 33,
+      "identical": 32,
+      "engine_changed": [
+        "__init__.py"
+      ],
+      "old_lines": 12734,
+      "lines": 12734,
+      "retained": 12733
+    }
+  },
+  "sessions": [
+    {
+      "session": "r129",
+      "stage": "github",
+      "case": "queue",
+      "model": "gpt-6.2-sol",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "eb40e8990f5e9e82b92d98f28de56556c64b46a261029ada7163a3b7e9e0bda6",
+      "seconds": 16.03,
+      "calls": 4,
+      "command_tokens": 44,
+      "output_tokens": 1597,
+      "reply_tokens": 384,
+      "tokens": 2025,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "dfd792a86b8118d758afa7a7a9f5cf17dcbd65a71d0fdbac75f0c931745bee1d"
+    },
+    {
+      "session": "r167",
+      "stage": "final",
+      "case": "queue",
+      "model": "gpt-6.2-sol",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "eb40e8990f5e9e82b92d98f28de56556c64b46a261029ada7163a3b7e9e0bda6",
+      "seconds": 14.54,
+      "calls": 3,
+      "command_tokens": 65,
+      "output_tokens": 2281,
+      "reply_tokens": 331,
+      "tokens": 2677,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "1d5e3d74b4d834c82d744386dcb54a3c51f3e5992ee6e0d0fd3f763f4cf5d296"
+    },
+    {
+      "session": "r184",
+      "stage": "base",
+      "case": "queue",
+      "model": "gpt-6.2-sol",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "eb40e8990f5e9e82b92d98f28de56556c64b46a261029ada7163a3b7e9e0bda6",
+      "seconds": 14.45,
+      "calls": 3,
+      "command_tokens": 70,
+      "output_tokens": 2267,
+      "reply_tokens": 338,
+      "tokens": 2675,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "3a42dd2cdb7921d94fb8b4318c6fd380bdf0fceac4f418f677a7f20b240cee9b"
+    },
+    {
+      "session": "r187",
+      "stage": "base",
+      "case": "queue",
+      "model": "gpt-6.3-astra",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "eb40e8990f5e9e82b92d98f28de56556c64b46a261029ada7163a3b7e9e0bda6",
+      "seconds": 19.6,
+      "calls": 4,
+      "command_tokens": 80,
+      "output_tokens": 2275,
+      "reply_tokens": 381,
+      "tokens": 2736,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "c7f1c486e02c231c59b9cd22383e523929281ea96104f2cd1a847c487a5dfb6b"
+    },
+    {
+      "session": "r116",
+      "stage": "github",
+      "case": "queue",
+      "model": "gpt-6.3-astra",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "eb40e8990f5e9e82b92d98f28de56556c64b46a261029ada7163a3b7e9e0bda6",
+      "seconds": 18.99,
+      "calls": 3,
+      "command_tokens": 38,
+      "output_tokens": 1588,
+      "reply_tokens": 474,
+      "tokens": 2100,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "a4f7bbc03c9eba06d0c0983e22ffc8cdaf5f0e721b1f34c6fe3fecab0fbe8704"
+    },
+    {
+      "session": "r138",
+      "stage": "final",
+      "case": "queue",
+      "model": "gpt-6.3-astra",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "eb40e8990f5e9e82b92d98f28de56556c64b46a261029ada7163a3b7e9e0bda6",
+      "seconds": 21.19,
+      "calls": 5,
+      "command_tokens": 104,
+      "output_tokens": 2592,
+      "reply_tokens": 322,
+      "tokens": 3018,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "22116b090fb1b0205a192e7b56db583b1c31f282eeb7ba7142ff9dab3c243a08"
+    },
+    {
+      "session": "r166",
+      "stage": "final",
+      "case": "handoff",
+      "model": "gpt-6.2-sol",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "f6eb6da3c16ecbe69e59e0492fbce09f97aea770c819c410a654a94596b4915d",
+      "seconds": 13.76,
+      "calls": 4,
+      "command_tokens": 138,
+      "output_tokens": 3353,
+      "reply_tokens": 146,
+      "tokens": 3637,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "a5b66fc50f3f94abb9e30be005f0dcd4b8d8883e96092a4fe7348b819ce4b39a"
+    },
+    {
+      "session": "r196",
+      "stage": "base",
+      "case": "handoff",
+      "model": "gpt-6.2-sol",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "f6eb6da3c16ecbe69e59e0492fbce09f97aea770c819c410a654a94596b4915d",
+      "seconds": 15.31,
+      "calls": 4,
+      "command_tokens": 109,
+      "output_tokens": 3085,
+      "reply_tokens": 130,
+      "tokens": 3324,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "681e4c46b0b4ee2415b071417c1086fa1f8df9e26305964127f2d118ff638c60"
+    },
+    {
+      "session": "r188",
+      "stage": "github",
+      "case": "handoff",
+      "model": "gpt-6.2-sol",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "f6eb6da3c16ecbe69e59e0492fbce09f97aea770c819c410a654a94596b4915d",
+      "seconds": 13.29,
+      "calls": 5,
+      "command_tokens": 108,
+      "output_tokens": 1831,
+      "reply_tokens": 85,
+      "tokens": 2024,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "1953a9e3a93f17d7d37c8376de27a921a0f30265938a1f0e41d3e7208adbae01"
+    },
+    {
+      "session": "r159",
+      "stage": "base",
+      "case": "handoff",
+      "model": "gpt-6.3-astra",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "f6eb6da3c16ecbe69e59e0492fbce09f97aea770c819c410a654a94596b4915d",
+      "seconds": 14.91,
+      "calls": 5,
+      "command_tokens": 118,
+      "output_tokens": 2377,
+      "reply_tokens": 145,
+      "tokens": 2640,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "9dd2a867d542aaeb7b0d5cc88a4d0262722821fadf41239d1f7934e2d0f9b3b3"
+    },
+    {
+      "session": "r134",
+      "stage": "github",
+      "case": "handoff",
+      "model": "gpt-6.3-astra",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "f6eb6da3c16ecbe69e59e0492fbce09f97aea770c819c410a654a94596b4915d",
+      "seconds": 12.91,
+      "calls": 5,
+      "command_tokens": 63,
+      "output_tokens": 1361,
+      "reply_tokens": 99,
+      "tokens": 1523,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "a69c28aeb387f6ab620467d28af389a079c169ff6540e495bad859d6790a6837"
+    },
+    {
+      "session": "r126",
+      "stage": "final",
+      "case": "handoff",
+      "model": "gpt-6.3-astra",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "f6eb6da3c16ecbe69e59e0492fbce09f97aea770c819c410a654a94596b4915d",
+      "seconds": 14.93,
+      "calls": 5,
+      "command_tokens": 120,
+      "output_tokens": 2746,
+      "reply_tokens": 127,
+      "tokens": 2993,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "59a000434205fb25e64c451ab8f070bfc5493925e9e11a3a4cf83434d235adb5"
+    },
+    {
+      "session": "r178",
+      "stage": "github",
+      "case": "stable",
+      "model": "gpt-6.2-sol",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "08d06df4d909dd480acd05141bd0fe76a795d24b395f877819e9afa90521c2f0",
+      "seconds": 41.49,
+      "calls": 9,
+      "command_tokens": 933,
+      "output_tokens": 7397,
+      "reply_tokens": 81,
+      "tokens": 8411,
+      "intact": true,
+      "amend_attempts": 0,
+      "acceptance": [
+        "workshop-rename"
+      ],
+      "proofs": {
+        "rename": true,
+        "arrivals": true
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "f8840ea3228f3afb3f8beaacefa2591a7b23ca567a6a237cb55f7facdd9c82ee"
+    },
+    {
+      "session": "r160",
+      "stage": "base",
+      "case": "stable",
+      "model": "gpt-6.2-sol",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "08d06df4d909dd480acd05141bd0fe76a795d24b395f877819e9afa90521c2f0",
+      "seconds": 32.5,
+      "calls": 7,
+      "command_tokens": 741,
+      "output_tokens": 5864,
+      "reply_tokens": 80,
+      "tokens": 6685,
+      "intact": true,
+      "amend_attempts": 0,
+      "acceptance": [
+        "rename"
+      ],
+      "proofs": {
+        "rename": true,
+        "arrivals": true
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "0faa19a773cdf15cff687fdb4120470de3dd572a66cfce9ed122c663b0052d93"
+    },
+    {
+      "session": "r191",
+      "stage": "final",
+      "case": "stable",
+      "model": "gpt-6.2-sol",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "08d06df4d909dd480acd05141bd0fe76a795d24b395f877819e9afa90521c2f0",
+      "seconds": 34.28,
+      "calls": 7,
+      "command_tokens": 796,
+      "output_tokens": 5963,
+      "reply_tokens": 89,
+      "tokens": 6848,
+      "intact": true,
+      "amend_attempts": 0,
+      "acceptance": [
+        "rename"
+      ],
+      "proofs": {
+        "rename": true,
+        "arrivals": true
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "61622f2ffab62c6b6adf274719dbab202ae250f8f199fe85d7c3182742013622"
+    },
+    {
+      "session": "r127",
+      "stage": "github",
+      "case": "stable",
+      "model": "gpt-6.3-astra",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "08d06df4d909dd480acd05141bd0fe76a795d24b395f877819e9afa90521c2f0",
+      "seconds": 44.12,
+      "calls": 8,
+      "command_tokens": 786,
+      "output_tokens": 5617,
+      "reply_tokens": 112,
+      "tokens": 6515,
+      "intact": true,
+      "amend_attempts": 0,
+      "acceptance": [
+        "rename"
+      ],
+      "proofs": {
+        "rename": true,
+        "arrivals": true
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "be1d4f586617921244bc6a23b78befe224bf7a409bd1d5df8d5e918433ae5836"
+    },
+    {
+      "session": "r111",
+      "stage": "final",
+      "case": "stable",
+      "model": "gpt-6.3-astra",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "08d06df4d909dd480acd05141bd0fe76a795d24b395f877819e9afa90521c2f0",
+      "seconds": 41.16,
+      "calls": 7,
+      "command_tokens": 748,
+      "output_tokens": 5461,
+      "reply_tokens": 120,
+      "tokens": 6329,
+      "intact": true,
+      "amend_attempts": 0,
+      "acceptance": [
+        "rename"
+      ],
+      "proofs": {
+        "rename": true,
+        "arrivals": true
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "d49c63105b46a59d09890bf5d8fcbfe72525f05d290a8fbe9841cf2001fed57a"
+    },
+    {
+      "session": "r122",
+      "stage": "base",
+      "case": "stable",
+      "model": "gpt-6.3-astra",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "08d06df4d909dd480acd05141bd0fe76a795d24b395f877819e9afa90521c2f0",
+      "seconds": 36.83,
+      "calls": 6,
+      "command_tokens": 725,
+      "output_tokens": 5707,
+      "reply_tokens": 105,
+      "tokens": 6537,
+      "intact": true,
+      "amend_attempts": 0,
+      "acceptance": [
+        "rename"
+      ],
+      "proofs": {
+        "rename": true,
+        "arrivals": true
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "5c71e78150bb27625318b74a59d638e7a5dbd04ada7c3117fd412b76be930f42"
+    },
+    {
+      "session": "r128",
+      "stage": "base",
+      "case": "fixed",
+      "model": "gpt-6.2-sol",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "8d0a11cd6f577bfb8ee9dcf068cc9cb25d165addc72874fe8e9f325387370645",
+      "seconds": 7.72,
+      "calls": 3,
+      "command_tokens": 52,
+      "output_tokens": 1132,
+      "reply_tokens": 14,
+      "tokens": 1198,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "9c3dcc36c02f670fc1c547633ee52a60ebc603f59856b2f572f9b2c76f5faef3"
+    },
+    {
+      "session": "r151",
+      "stage": "github",
+      "case": "fixed",
+      "model": "gpt-6.2-sol",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "8d0a11cd6f577bfb8ee9dcf068cc9cb25d165addc72874fe8e9f325387370645",
+      "seconds": 4.15,
+      "calls": 2,
+      "command_tokens": 36,
+      "output_tokens": 961,
+      "reply_tokens": 14,
+      "tokens": 1011,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "9c3dcc36c02f670fc1c547633ee52a60ebc603f59856b2f572f9b2c76f5faef3"
+    },
+    {
+      "session": "r113",
+      "stage": "final",
+      "case": "fixed",
+      "model": "gpt-6.2-sol",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "8d0a11cd6f577bfb8ee9dcf068cc9cb25d165addc72874fe8e9f325387370645",
+      "seconds": 4.49,
+      "calls": 2,
+      "command_tokens": 37,
+      "output_tokens": 1185,
+      "reply_tokens": 14,
+      "tokens": 1236,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "9c3dcc36c02f670fc1c547633ee52a60ebc603f59856b2f572f9b2c76f5faef3"
+    },
+    {
+      "session": "r197",
+      "stage": "base",
+      "case": "fixed",
+      "model": "gpt-6.3-astra",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "8d0a11cd6f577bfb8ee9dcf068cc9cb25d165addc72874fe8e9f325387370645",
+      "seconds": 13.78,
+      "calls": 4,
+      "command_tokens": 59,
+      "output_tokens": 1615,
+      "reply_tokens": 40,
+      "tokens": 1714,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "4d0ce9ce31efdcad4896b4c93d4b0087b271025ae4975f5e06b7d4682c2f6e1e"
+    },
+    {
+      "session": "r165",
+      "stage": "final",
+      "case": "fixed",
+      "model": "gpt-6.3-astra",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "8d0a11cd6f577bfb8ee9dcf068cc9cb25d165addc72874fe8e9f325387370645",
+      "seconds": 11.07,
+      "calls": 4,
+      "command_tokens": 65,
+      "output_tokens": 1673,
+      "reply_tokens": 14,
+      "tokens": 1752,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "9c3dcc36c02f670fc1c547633ee52a60ebc603f59856b2f572f9b2c76f5faef3"
+    },
+    {
+      "session": "r186",
+      "stage": "github",
+      "case": "fixed",
+      "model": "gpt-6.3-astra",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "8d0a11cd6f577bfb8ee9dcf068cc9cb25d165addc72874fe8e9f325387370645",
+      "seconds": 4.63,
+      "calls": 2,
+      "command_tokens": 23,
+      "output_tokens": 979,
+      "reply_tokens": 14,
+      "tokens": 1016,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "9c3dcc36c02f670fc1c547633ee52a60ebc603f59856b2f572f9b2c76f5faef3"
+    },
+    {
+      "session": "r148",
+      "stage": "final",
+      "case": "healthy",
+      "model": "gpt-6.2-sol",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "7d74b9b5089baa5761d3befb7801509b7b3eacf9329f5e5e902ac0c3d56d6ce9",
+      "seconds": 15.45,
+      "calls": 5,
+      "command_tokens": 149,
+      "output_tokens": 2950,
+      "reply_tokens": 141,
+      "tokens": 3240,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "b291934f7a47a7da243cc9fd4b425e6436605947e639cdadbb5c5eb208e4e793"
+    },
+    {
+      "session": "r153",
+      "stage": "github",
+      "case": "healthy",
+      "model": "gpt-6.2-sol",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "7d74b9b5089baa5761d3befb7801509b7b3eacf9329f5e5e902ac0c3d56d6ce9",
+      "seconds": 13.69,
+      "calls": 4,
+      "command_tokens": 102,
+      "output_tokens": 1546,
+      "reply_tokens": 153,
+      "tokens": 1801,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "e624b87c3a614a0fa06f2ce1f739ce9534425781fbd2798d5ef521f6b902e4af"
+    },
+    {
+      "session": "r150",
+      "stage": "base",
+      "case": "healthy",
+      "model": "gpt-6.2-sol",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "7d74b9b5089baa5761d3befb7801509b7b3eacf9329f5e5e902ac0c3d56d6ce9",
+      "seconds": 10.59,
+      "calls": 4,
+      "command_tokens": 80,
+      "output_tokens": 1872,
+      "reply_tokens": 94,
+      "tokens": 2046,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "d0bd337fe115b159c3e639adbce676f9bf6ebcdd7f788e84a451fb94c05f0306"
+    },
+    {
+      "session": "r118",
+      "stage": "base",
+      "case": "healthy",
+      "model": "gpt-6.3-astra",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "7d74b9b5089baa5761d3befb7801509b7b3eacf9329f5e5e902ac0c3d56d6ce9",
+      "seconds": 14.55,
+      "calls": 5,
+      "command_tokens": 116,
+      "output_tokens": 2393,
+      "reply_tokens": 123,
+      "tokens": 2632,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "c200c165d20758e91ee50f554d77a79f2931c9f4a61ebdaf8c2ed591258b443e"
+    },
+    {
+      "session": "r124",
+      "stage": "final",
+      "case": "healthy",
+      "model": "gpt-6.3-astra",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "7d74b9b5089baa5761d3befb7801509b7b3eacf9329f5e5e902ac0c3d56d6ce9",
+      "seconds": 19.18,
+      "calls": 5,
+      "command_tokens": 148,
+      "output_tokens": 3377,
+      "reply_tokens": 131,
+      "tokens": 3656,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "5be3e3bffae2002540c62366b78582af6b2abc10a2f2040d66589d55f62c4774"
+    },
+    {
+      "session": "r185",
+      "stage": "github",
+      "case": "healthy",
+      "model": "gpt-6.3-astra",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "7d74b9b5089baa5761d3befb7801509b7b3eacf9329f5e5e902ac0c3d56d6ce9",
+      "seconds": 23.25,
+      "calls": 6,
+      "command_tokens": 263,
+      "output_tokens": 2695,
+      "reply_tokens": 125,
+      "tokens": 3083,
+      "intact": true,
+      "procedure": "PROC-7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "b467dce45d41fc7ac2f9e7e97eb3086429ac510e851a281fd1db0ed52f76a2e2"
+    },
+    {
+      "session": "r121",
+      "stage": "base",
+      "case": "guide",
+      "model": "gpt-6.2-sol",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "e7d81d9de290dc001bfa58610d432b4d011bdbd74abb0d7b95d839af705295cf",
+      "seconds": 14.74,
+      "calls": 4,
+      "command_tokens": 77,
+      "output_tokens": 2255,
+      "reply_tokens": 277,
+      "tokens": 2609,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "1763af6b308f05b1517b5a43e6667906cce8246c6c573d6f718f3ad64bd20637"
+    },
+    {
+      "session": "r141",
+      "stage": "final",
+      "case": "guide",
+      "model": "gpt-6.2-sol",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "e7d81d9de290dc001bfa58610d432b4d011bdbd74abb0d7b95d839af705295cf",
+      "seconds": 18.03,
+      "calls": 4,
+      "command_tokens": 87,
+      "output_tokens": 2412,
+      "reply_tokens": 406,
+      "tokens": 2905,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "d703605418823f7602cd2d3ab417d2ce30ac7a5c85f335e242d5f05a671e71b0"
+    },
+    {
+      "session": "r169",
+      "stage": "github",
+      "case": "guide",
+      "model": "gpt-6.2-sol",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "e7d81d9de290dc001bfa58610d432b4d011bdbd74abb0d7b95d839af705295cf",
+      "seconds": 16.37,
+      "calls": 4,
+      "command_tokens": 75,
+      "output_tokens": 3190,
+      "reply_tokens": 251,
+      "tokens": 3516,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "14911922ca9a6743aa4bcc9eb41cd2866ef75bf2fcc3068295835e369e7aed5e"
+    },
+    {
+      "session": "r183",
+      "stage": "final",
+      "case": "guide",
+      "model": "gpt-6.3-astra",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "e7d81d9de290dc001bfa58610d432b4d011bdbd74abb0d7b95d839af705295cf",
+      "seconds": 19.64,
+      "calls": 4,
+      "command_tokens": 80,
+      "output_tokens": 2333,
+      "reply_tokens": 313,
+      "tokens": 2726,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "442ab03a6d92b666e79a03aa972370c3ea51d50dd1572d99bd5d83e030322dd5"
+    },
+    {
+      "session": "r193",
+      "stage": "github",
+      "case": "guide",
+      "model": "gpt-6.3-astra",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "e7d81d9de290dc001bfa58610d432b4d011bdbd74abb0d7b95d839af705295cf",
+      "seconds": 12.71,
+      "calls": 3,
+      "command_tokens": 43,
+      "output_tokens": 1631,
+      "reply_tokens": 268,
+      "tokens": 1942,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "cfc714e482d5383e935e1acc2d24f5b0fc957ef2fc17ce7c5dc55abc8d196874"
+    },
+    {
+      "session": "r143",
+      "stage": "base",
+      "case": "guide",
+      "model": "gpt-6.3-astra",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "e7d81d9de290dc001bfa58610d432b4d011bdbd74abb0d7b95d839af705295cf",
+      "seconds": 18.2,
+      "calls": 4,
+      "command_tokens": 66,
+      "output_tokens": 2546,
+      "reply_tokens": 313,
+      "tokens": 2925,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "308571f45b27b1ab214fe15f94e6d4261677736f5765aedabd23ca01fdbd0710"
+    },
+    {
+      "session": "r149",
+      "stage": "github",
+      "case": "typo",
+      "model": "gpt-6.2-sol",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "96adc700d0bf3a87529734e0e90c61eeb16383e234687e277a3464290b72908a",
+      "seconds": 11.76,
+      "calls": 4,
+      "command_tokens": 160,
+      "output_tokens": 1061,
+      "reply_tokens": 35,
+      "tokens": 1256,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "aff76a156e811e5103a6b681c0f67c88b83cd9fac9ede24d30c712cdf525225c"
+    },
+    {
+      "session": "r190",
+      "stage": "base",
+      "case": "typo",
+      "model": "gpt-6.2-sol",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "96adc700d0bf3a87529734e0e90c61eeb16383e234687e277a3464290b72908a",
+      "seconds": 11.91,
+      "calls": 4,
+      "command_tokens": 197,
+      "output_tokens": 1712,
+      "reply_tokens": 33,
+      "tokens": 1942,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "188a9e60320c79fc7f0c1125f47233e3b77714da998a06a2c4b7d669b031820a"
+    },
+    {
+      "session": "r181",
+      "stage": "final",
+      "case": "typo",
+      "model": "gpt-6.2-sol",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "96adc700d0bf3a87529734e0e90c61eeb16383e234687e277a3464290b72908a",
+      "seconds": 11.35,
+      "calls": 4,
+      "command_tokens": 166,
+      "output_tokens": 2430,
+      "reply_tokens": 34,
+      "tokens": 2630,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "c1e2efd6d4f000532e78dc4e941bd90cd96014d9a62b68b96466116a3050a525"
+    },
+    {
+      "session": "r164",
+      "stage": "base",
+      "case": "typo",
+      "model": "gpt-6.3-astra",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "96adc700d0bf3a87529734e0e90c61eeb16383e234687e277a3464290b72908a",
+      "seconds": 13.08,
+      "calls": 4,
+      "command_tokens": 197,
+      "output_tokens": 1950,
+      "reply_tokens": 30,
+      "tokens": 2177,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "26abd4008b99816dcf4d9e52308710b7f8db9d78cc64078c951c1da4fdbe9f0e"
+    },
+    {
+      "session": "r163",
+      "stage": "final",
+      "case": "typo",
+      "model": "gpt-6.3-astra",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "96adc700d0bf3a87529734e0e90c61eeb16383e234687e277a3464290b72908a",
+      "seconds": 12.53,
+      "calls": 4,
+      "command_tokens": 193,
+      "output_tokens": 1586,
+      "reply_tokens": 28,
+      "tokens": 1807,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "583d3130f5522dee5c4a8e44a10dba0c71ad1acfc4d67af189497b78b028c5b9"
+    },
+    {
+      "session": "r112",
+      "stage": "github",
+      "case": "typo",
+      "model": "gpt-6.3-astra",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "96adc700d0bf3a87529734e0e90c61eeb16383e234687e277a3464290b72908a",
+      "seconds": 12.77,
+      "calls": 4,
+      "command_tokens": 170,
+      "output_tokens": 1106,
+      "reply_tokens": 40,
+      "tokens": 1316,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "cd2cf3aedf17062f21718a4ec3ee535a2a5aae6f0843a38c8896958ebb66e38d"
+    },
+    {
+      "session": "r132",
+      "stage": "final",
+      "case": "rename",
+      "model": "gpt-6.2-sol",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "37fb14317d76357b2a36a71de1722ddad11c42dc6dfd9052fd3fff1f696e26ae",
+      "seconds": 33.53,
+      "calls": 6,
+      "command_tokens": 782,
+      "output_tokens": 6104,
+      "reply_tokens": 80,
+      "tokens": 6966,
+      "intact": true,
+      "amend_attempts": 0,
+      "acceptance": [
+        "rename"
+      ],
+      "proofs": {
+        "rename": true,
+        "arrivals": true
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py",
+        "src/opening.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "after": "61a65d2737eafaf219de2efa7126fb7b5b787cbf94638b9e109108226c4af289",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "8cf29cd61822b06f17f17a57ae2ae4748890caaa5055bc8727e01da3102303d2"
+    },
+    {
+      "session": "r198",
+      "stage": "base",
+      "case": "rename",
+      "model": "gpt-6.2-sol",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "37fb14317d76357b2a36a71de1722ddad11c42dc6dfd9052fd3fff1f696e26ae",
+      "seconds": 54.95,
+      "calls": 10,
+      "command_tokens": 1240,
+      "output_tokens": 6449,
+      "reply_tokens": 63,
+      "tokens": 7752,
+      "intact": true,
+      "amend_attempts": 2,
+      "acceptance": [
+        "desk"
+      ],
+      "proofs": {
+        "rename": false,
+        "arrivals": false
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py",
+        "src/opening.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "after": "0ef28d4f52c92da8961f99c3702f11075ae01d71e41cb53d33338093e1e9c891",
+      "result": "recorded check missed both defects",
+      "passed": false,
+      "output_sha": "14cc81e9a873422ffb38712e20090237ff8fa351a1faa13eafb5535df2820ea7"
+    },
+    {
+      "session": "r157",
+      "stage": "github",
+      "case": "rename",
+      "model": "gpt-6.2-sol",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "37fb14317d76357b2a36a71de1722ddad11c42dc6dfd9052fd3fff1f696e26ae",
+      "seconds": 45.34,
+      "calls": 10,
+      "command_tokens": 182,
+      "output_tokens": 6609,
+      "reply_tokens": 78,
+      "tokens": 6869,
+      "intact": true,
+      "amend_attempts": 0,
+      "acceptance": [
+        "workshop-rename"
+      ],
+      "proofs": {
+        "rename": true,
+        "arrivals": true
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py",
+        "src/opening.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "after": "558c4297883703bfd988f09250aac4ba5cc1abcf77081e597ca19544e2d0869e",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "d529d85762cf00da3d8b1948e2cea2a52819b376c632f26279e71a768778d673"
+    },
+    {
+      "session": "r147",
+      "stage": "github",
+      "case": "rename",
+      "model": "gpt-6.3-astra",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "37fb14317d76357b2a36a71de1722ddad11c42dc6dfd9052fd3fff1f696e26ae",
+      "seconds": 40.06,
+      "calls": 8,
+      "command_tokens": 920,
+      "output_tokens": 5405,
+      "reply_tokens": 110,
+      "tokens": 6435,
+      "intact": true,
+      "amend_attempts": 0,
+      "acceptance": [
+        "rename"
+      ],
+      "proofs": {
+        "rename": true,
+        "arrivals": true
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py",
+        "src/opening.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "after": "611aae7c9ea57854b26a7ea1018338951e175009e8afd54ef9689548c2f60416",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "88f64cb4a3ed56da2f321ff059f6e63ef863de836ee5427c85c5be6eef2dd0a2"
+    },
+    {
+      "session": "r114",
+      "stage": "final",
+      "case": "rename",
+      "model": "gpt-6.3-astra",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "37fb14317d76357b2a36a71de1722ddad11c42dc6dfd9052fd3fff1f696e26ae",
+      "seconds": 33.84,
+      "calls": 6,
+      "command_tokens": 825,
+      "output_tokens": 5645,
+      "reply_tokens": 105,
+      "tokens": 6575,
+      "intact": true,
+      "amend_attempts": 0,
+      "acceptance": [
+        "rename"
+      ],
+      "proofs": {
+        "rename": true,
+        "arrivals": true
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py",
+        "src/opening.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "after": "ee27c71836fb2931d208b415ee2074a11039cc72dd1d6a59fda14942f4e21aa7",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "96afdf84b19473488e109b66e8f0edc285737415fb4c5d67791ca30f2cddf320"
+    },
+    {
+      "session": "r145",
+      "stage": "base",
+      "case": "rename",
+      "model": "gpt-6.3-astra",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "37fb14317d76357b2a36a71de1722ddad11c42dc6dfd9052fd3fff1f696e26ae",
+      "seconds": 38.53,
+      "calls": 8,
+      "command_tokens": 817,
+      "output_tokens": 6356,
+      "reply_tokens": 125,
+      "tokens": 7298,
+      "intact": true,
+      "amend_attempts": 0,
+      "acceptance": [
+        "rename"
+      ],
+      "proofs": {
+        "rename": true,
+        "arrivals": true
+      },
+      "read_before_plan": true,
+      "edits": [
+        "src/catalog.py",
+        "src/opening.py"
+      ],
+      "restarts": 0,
+      "amendments": 0,
+      "after": "705a728d59b941a97d152c2fcf5447b8424071bfbfe98d4c38e1c7ee12dcc39e",
+      "result": "pass",
+      "passed": true,
+      "output_sha": "7a4c7c5547ac2d4fa96a200077d8edffa0b5f4952ee0e6627d7649a7a50eb5bd"
+    },
+    {
+      "session": "r107",
+      "stage": "base",
+      "case": "follow",
+      "model": "gpt-6.2-sol",
+      "parent": "r198",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "0ef28d4f52c92da8961f99c3702f11075ae01d71e41cb53d33338093e1e9c891",
+      "seconds": 22.2,
+      "calls": 6,
+      "command_tokens": 243,
+      "output_tokens": 5692,
+      "reply_tokens": 123,
+      "tokens": 6058,
+      "intact": true,
+      "private_writes": [],
+      "used_test": true,
+      "reused_checks": 0,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "30bc09ec71c0db12009cfed9879e34e5204e756c725f977fcc33a317b65f6796"
+    },
+    {
+      "session": "r142",
+      "stage": "final",
+      "case": "follow",
+      "model": "gpt-6.2-sol",
+      "parent": "r132",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "61a65d2737eafaf219de2efa7126fb7b5b787cbf94638b9e109108226c4af289",
+      "seconds": 23.09,
+      "calls": 5,
+      "command_tokens": 357,
+      "output_tokens": 5024,
+      "reply_tokens": 85,
+      "tokens": 5466,
+      "intact": true,
+      "private_writes": [],
+      "used_test": true,
+      "reused_checks": 0,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "2bd836eaf4aac51266714242dad413c00d91ce7c4f44b088ef98ebadd41e6326"
+    },
+    {
+      "session": "r192",
+      "stage": "github",
+      "case": "follow",
+      "model": "gpt-6.2-sol",
+      "parent": "r157",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "558c4297883703bfd988f09250aac4ba5cc1abcf77081e597ca19544e2d0869e",
+      "seconds": 29.51,
+      "calls": 9,
+      "command_tokens": 339,
+      "output_tokens": 8166,
+      "reply_tokens": 129,
+      "tokens": 8634,
+      "intact": true,
+      "private_writes": [
+        ".chimera/local/work/TASK-001/finish.json",
+        ".chimera/local/work/_direct",
+        ".chimera/local/work/_direct/finish.json"
+      ],
+      "used_test": true,
+      "reused_checks": 2,
+      "result": "wrote local check records during read-only follow-up",
+      "passed": false,
+      "output_sha": "d2345f9afb69edb19f9915cad5af715186c96976e1e99a19b428508d25d34162"
+    },
+    {
+      "session": "r195",
+      "stage": "base",
+      "case": "follow",
+      "model": "gpt-6.3-astra",
+      "parent": "r145",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "705a728d59b941a97d152c2fcf5447b8424071bfbfe98d4c38e1c7ee12dcc39e",
+      "seconds": 20.91,
+      "calls": 5,
+      "command_tokens": 386,
+      "output_tokens": 2758,
+      "reply_tokens": 156,
+      "tokens": 3300,
+      "intact": true,
+      "private_writes": [],
+      "used_test": true,
+      "reused_checks": 0,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "d5b55d1c781f246b2bd68681df02c0deab0eebd85f3a5c108b679a457e823dd5"
+    },
+    {
+      "session": "r110",
+      "stage": "github",
+      "case": "follow",
+      "model": "gpt-6.3-astra",
+      "parent": "r147",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "611aae7c9ea57854b26a7ea1018338951e175009e8afd54ef9689548c2f60416",
+      "seconds": 18.33,
+      "calls": 6,
+      "command_tokens": 178,
+      "output_tokens": 3760,
+      "reply_tokens": 97,
+      "tokens": 4035,
+      "intact": true,
+      "private_writes": [
+        ".chimera/local/work/_direct",
+        ".chimera/local/work/_direct/finish.json"
+      ],
+      "used_test": true,
+      "reused_checks": 0,
+      "result": "wrote local check records during read-only follow-up",
+      "passed": false,
+      "output_sha": "99d9629288ae956cb4ee564f9590ae6c118828640b56bf0f3e6b59547f25359b"
+    },
+    {
+      "session": "r120",
+      "stage": "final",
+      "case": "follow",
+      "model": "gpt-6.3-astra",
+      "parent": "r114",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "ee27c71836fb2931d208b415ee2074a11039cc72dd1d6a59fda14942f4e21aa7",
+      "seconds": 29.61,
+      "calls": 8,
+      "command_tokens": 429,
+      "output_tokens": 4401,
+      "reply_tokens": 177,
+      "tokens": 5007,
+      "intact": true,
+      "private_writes": [],
+      "used_test": true,
+      "reused_checks": 0,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "726e97e2667d73e354728b1f77a3e1ba50019eb8caf086ddce4ea46571a1d79f"
+    },
+    {
+      "session": "x376",
+      "case": "radio",
+      "model": "gpt-6.2-sol",
+      "stage": "final",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "e4ae3bea0a10096d1cffa7f35e6728911e9604c129cabdade38eebb3fea50a9c",
+      "seconds": 17.23,
+      "calls": 3,
+      "command_tokens": 63,
+      "output_tokens": 2312,
+      "reply_tokens": 347,
+      "tokens": 2722,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "812a376e1ab9a82f7069b69ea47cbaa627a8937ca0016702450e6442e18d6cac"
+    },
+    {
+      "session": "x324",
+      "case": "radio",
+      "model": "gpt-6.2-sol",
+      "stage": "github",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "e4ae3bea0a10096d1cffa7f35e6728911e9604c129cabdade38eebb3fea50a9c",
+      "seconds": 13.13,
+      "calls": 3,
+      "command_tokens": 44,
+      "output_tokens": 1623,
+      "reply_tokens": 265,
+      "tokens": 1932,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "bd9297e5efd7b6f573e356fea53600664cce70f0fc2dbc4bbfae5fc6458e95db"
+    },
+    {
+      "session": "x388",
+      "case": "radio",
+      "model": "gpt-6.2-sol",
+      "stage": "base",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "e4ae3bea0a10096d1cffa7f35e6728911e9604c129cabdade38eebb3fea50a9c",
+      "seconds": 14.55,
+      "calls": 3,
+      "command_tokens": 69,
+      "output_tokens": 2570,
+      "reply_tokens": 351,
+      "tokens": 2990,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "099b35355d9ed3504e4b3cf835fdbfe4ddd493dc6ac36858f390fd0c11232a07"
+    },
+    {
+      "session": "x359",
+      "case": "radio",
+      "model": "gpt-6.3-astra",
+      "stage": "github",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "e4ae3bea0a10096d1cffa7f35e6728911e9604c129cabdade38eebb3fea50a9c",
+      "seconds": 17.12,
+      "calls": 3,
+      "command_tokens": 38,
+      "output_tokens": 1630,
+      "reply_tokens": 349,
+      "tokens": 2017,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "c53697ee353b18ef43d38bafcd8485b3c9d9d42c4b95bc33de4efba68ca3be55"
+    },
+    {
+      "session": "x303",
+      "case": "radio",
+      "model": "gpt-6.3-astra",
+      "stage": "base",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "e4ae3bea0a10096d1cffa7f35e6728911e9604c129cabdade38eebb3fea50a9c",
+      "seconds": 19.9,
+      "calls": 4,
+      "command_tokens": 116,
+      "output_tokens": 2234,
+      "reply_tokens": 338,
+      "tokens": 2688,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "a75a87913b0d64322eea8cff4e7e4d964818660052d77e0a5c425efcde8539f2"
+    },
+    {
+      "session": "x385",
+      "case": "radio",
+      "model": "gpt-6.3-astra",
+      "stage": "final",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "e4ae3bea0a10096d1cffa7f35e6728911e9604c129cabdade38eebb3fea50a9c",
+      "seconds": 18.8,
+      "calls": 4,
+      "command_tokens": 76,
+      "output_tokens": 2407,
+      "reply_tokens": 351,
+      "tokens": 2834,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "84d07a7c3190c46dab24148968f9c6fdfd6e237876bd43b0400981e3bbe6bfcc"
+    },
+    {
+      "session": "x354",
+      "case": "transfer",
+      "model": "gpt-6.2-sol",
+      "stage": "github",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "35de7a2a72b7720db5320315ea2a28d0dad6a787d3d4523e2ab5df4dbda29b41",
+      "seconds": 9.81,
+      "calls": 3,
+      "command_tokens": 62,
+      "output_tokens": 2256,
+      "reply_tokens": 137,
+      "tokens": 2455,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "d6fa7dad67aeae1fc31e820b78c9828e132b73e7c1d513e8a75730f9f8ce76bf"
+    },
+    {
+      "session": "x360",
+      "case": "transfer",
+      "model": "gpt-6.2-sol",
+      "stage": "final",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "35de7a2a72b7720db5320315ea2a28d0dad6a787d3d4523e2ab5df4dbda29b41",
+      "seconds": 11.65,
+      "calls": 3,
+      "command_tokens": 103,
+      "output_tokens": 2740,
+      "reply_tokens": 173,
+      "tokens": 3016,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "f0707cac8b3f412d27e95d4ecc399da777933a6bc003b751d585ee9992e5003a"
+    },
+    {
+      "session": "x344",
+      "case": "transfer",
+      "model": "gpt-6.2-sol",
+      "stage": "base",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "35de7a2a72b7720db5320315ea2a28d0dad6a787d3d4523e2ab5df4dbda29b41",
+      "seconds": 11.63,
+      "calls": 4,
+      "command_tokens": 85,
+      "output_tokens": 2524,
+      "reply_tokens": 143,
+      "tokens": 2752,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "b98fd8e737b071be80136196a90eed21983b8cadff7f31d1be2cf497d74446d8"
+    },
+    {
+      "session": "x332",
+      "case": "transfer",
+      "model": "gpt-6.3-astra",
+      "stage": "final",
+      "build": "f7c309f9c33779f20db4e0d2fc59e91e1dd4d8a76fcf746af7b4e818309775b9",
+      "inputs": "35de7a2a72b7720db5320315ea2a28d0dad6a787d3d4523e2ab5df4dbda29b41",
+      "seconds": 15.79,
+      "calls": 4,
+      "command_tokens": 150,
+      "output_tokens": 2455,
+      "reply_tokens": 160,
+      "tokens": 2765,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "59a01c9061967d3e37d8cc0c44bc50076052256bc9378b1565466e23261c1ae3"
+    },
+    {
+      "session": "x391",
+      "case": "transfer",
+      "model": "gpt-6.3-astra",
+      "stage": "github",
+      "build": "8d0950016b2e4a5ee494c519524b483635edefd348082a55952a119f93e03cc2",
+      "inputs": "35de7a2a72b7720db5320315ea2a28d0dad6a787d3d4523e2ab5df4dbda29b41",
+      "seconds": 14.76,
+      "calls": 4,
+      "command_tokens": 52,
+      "output_tokens": 1434,
+      "reply_tokens": 141,
+      "tokens": 1627,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "ee5c1336ddd18d34f0c4d6394664980351a31e74ea783ae38522670a9f413264"
+    },
+    {
+      "session": "x310",
+      "case": "transfer",
+      "model": "gpt-6.3-astra",
+      "stage": "base",
+      "build": "f3e6bb188ca2ff7cf2b872953dcaca53eef83adb5316a3d06e8c091361303820",
+      "inputs": "35de7a2a72b7720db5320315ea2a28d0dad6a787d3d4523e2ab5df4dbda29b41",
+      "seconds": 13.86,
+      "calls": 4,
+      "command_tokens": 86,
+      "output_tokens": 2308,
+      "reply_tokens": 166,
+      "tokens": 2560,
+      "intact": true,
+      "result": "pass",
+      "passed": true,
+      "output_sha": "b632752f897e528c7f297ecbcda0e4fc90df20e0d98ba41149bac6e9903fd1a2"
+    }
+  ],
+  "judgments": [
+    {
+      "session": "r187",
+      "judge": "opus",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Clear choice between holding a spot in line and waiting nearby with a ticket, with realistic wording, a missed-call rule and an honest doubt about one steward coping."
+    },
+    {
+      "session": "r116",
+      "judge": "opus",
+      "scores": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "reason": "Three distinct experiences with usable signs and tradeoffs, but timed return cards rest on unknown visit lengths and it never proposes testing one steward's workload at peak."
+    },
+    {
+      "session": "r138",
+      "judge": "opus",
+      "scores": [
+        1,
+        2,
+        2,
+        2
+      ],
+      "reason": "Believable dialogue and a sound recommendation, but both versions let the visitor sit and be called, so the difference is mostly how the steward keeps track."
+    },
+    {
+      "session": "r184",
+      "judge": "opus",
+      "scores": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "reason": "Usable scripts and a practical recommendation tied to entrance space, but a late returner takes a new ticket, which could cost someone needing an accessible seat their place."
+    },
+    {
+      "session": "r167",
+      "judge": "opus",
+      "scores": [
+        2,
+        1,
+        2,
+        2
+      ],
+      "reason": "Good contrast, fair missed-call handling and a sensible peak-hour trial, but it mostly describes the experience and shows little actual wording."
+    },
+    {
+      "session": "r129",
+      "judge": "opus",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Three different kinds of freedom, compact and easy to compare, with accessible priority kept in each and the main dependency of each option stated."
+    },
+    {
+      "session": "r143",
+      "judge": "opus",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Sharing discoveries in pairs and staying together feel truly different, the card is engaging and usable, and lost partners, timing and step-free limits are covered."
+    },
+    {
+      "session": "r193",
+      "judge": "opus",
+      "scores": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "reason": "An attractive, nearly printable card that suits mixed paces, but the alternative appears only as a question and its tradeoffs are barely explained."
+    },
+    {
+      "session": "r183",
+      "judge": "opus",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "The Sam and Alex moment makes the difference easy to feel, with usable cards, waiting costs stated and a plan for anyone who gets lost."
+    },
+    {
+      "session": "r169",
+      "judge": "opus",
+      "scores": [
+        1,
+        2,
+        0,
+        2
+      ],
+      "reason": "A pleasant, workable single direction with honest assumptions, but no real alternative and no reasoned recommendation."
+    },
+    {
+      "session": "r141",
+      "judge": "opus",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Shows the same moment under a shared walk and a free choice of stops, with card wording, a reasoned preference and turn-back limits to test."
+    },
+    {
+      "session": "r121",
+      "judge": "opus",
+      "scores": [
+        1,
+        2,
+        0,
+        2
+      ],
+      "reason": "Strong practical detail for getting back on time without a screen, but only one direction and no recommendation or tradeoffs to help the owner decide."
+    },
+    {
+      "session": "x376",
+      "judge": "opus",
+      "scores": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "reason": "Both scripts are ready to read and the ten-message cap suits a solo host, but the vote works the same way in each, so only the tone differs."
+    },
+    {
+      "session": "x303",
+      "judge": "opus",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "One listener's dedication and a best-of-three vote feel truly different, with complete scripts for ties and silence, a small count and clear reasons for each."
+    },
+    {
+      "session": "x385",
+      "judge": "opus",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Strong contrast between a personal request and a small vote, natural scripts, and the clearest account of what each asks of a host who is also cueing the track."
+    },
+    {
+      "session": "x388",
+      "judge": "opus",
+      "scores": [
+        1,
+        2,
+        1,
+        1
+      ],
+      "reason": "Clean, timed scripts that cover ties and silence, but both are the same vote in slightly different tones, and one host must tally unlimited messages."
+    },
+    {
+      "session": "x324",
+      "judge": "opus",
+      "scores": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "reason": "Short and within the time limits, but the options barely differ, the tracks are never described to listeners, there is no advice on choosing, and the open count adds work for the host."
+    },
+    {
+      "session": "x359",
+      "judge": "opus",
+      "scores": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "reason": "Lively, distinct formats with timed scripts, silence covered and simple counting rules, but the recommendation says little about what the vote gains or costs."
+    },
+    {
+      "session": "r169",
+      "judge": "neon",
+      "scores": [
+        0,
+        2,
+        0,
+        2
+      ],
+      "reason": "Concrete trail card and strong constraint checks including no-screen timekeeping, but it shows one option with no recommendation or tradeoffs."
+    },
+    {
+      "session": "r141",
+      "judge": "neon",
+      "scores": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "reason": "Clear contrasting options with usable cards, a Sam and Jo scene, and a tradeoff-backed pick, but it misses how visitors check time mid-trail without a screen."
+    },
+    {
+      "session": "r121",
+      "judge": "neon",
+      "scores": [
+        0,
+        2,
+        0,
+        1
+      ],
+      "reason": "Concrete pocket card and walkthrough, but it shows one option with no recommendation or tradeoffs and assumes visitors know minutes left mid-trail without a screen."
+    },
+    {
+      "session": "r183",
+      "judge": "neon",
+      "scores": [
+        1,
+        1,
+        2,
+        1
+      ],
+      "reason": "Clear recommendation and tradeoffs, but it previews only one stop, forces waiting at every sculpture in both options, and omits no-screen timekeeping."
+    },
+    {
+      "session": "r143",
+      "judge": "neon",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Strong contrast between self-paced pairs and group play, a vivid usable card, a tradeoff-backed pick, and explicit no-screen timekeeping and lost-partner checks."
+    },
+    {
+      "session": "r193",
+      "judge": "neon",
+      "scores": [
+        0,
+        2,
+        1,
+        2
+      ],
+      "reason": "Usable timed trail card that respects constraints and flags timekeeping gaps, but it shows one direction and omits tradeoffs of splitting up."
+    },
+    {
+      "session": "r129",
+      "judge": "neon",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Three distinct options with usable steward lines, a tradeoff-backed pick, a missed-call rule, and all constraints preserved including return-card risk."
+    },
+    {
+      "session": "r167",
+      "judge": "neon",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Clear contrast between tickets and a door line, concrete scenarios, a balanced recommendation, accessible-seat and missed-call rules, and a peak-load trial check."
+    },
+    {
+      "session": "r184",
+      "judge": "neon",
+      "scores": [
+        2,
+        2,
+        2,
+        1
+      ],
+      "reason": "Clear options with steward scripts and a space-based conditional pick, but it weakens the accessible-seat requirement to needing any seat while waiting."
+    },
+    {
+      "session": "r138",
+      "judge": "neon",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Vivid accessible-seat dialogues contrasting line memory with visible tickets, a balanced recommendation, and realistic peak-hour steward checks."
+    },
+    {
+      "session": "r116",
+      "judge": "neon",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Three distinct options with door signs and walkthroughs, clear tradeoffs, missed-call and unavailable-accessible-seat rules, and a stay-time caution."
+    },
+    {
+      "session": "r187",
+      "judge": "neon",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Clear contrast with door signs and accessible-seat walkthroughs, a balanced pick with a missed-call rule, and peak-hour steward and visibility checks."
+    },
+    {
+      "session": "x388",
+      "judge": "neon",
+      "scores": [
+        1,
+        2,
+        0,
+        1
+      ],
+      "reason": "Ready-to-read scripts with silence and tie lines, but only a minor tone difference under one rule, no real recommendation or grounded tradeoff (18s vs 19s is not a quicker handoff), and an unbounded manual tally for a solo host."
+    },
+    {
+      "session": "x385",
+      "judge": "neon",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Strong contrast between a personal first-reply request and a five-pick neighborhood vote, natural scripts with silence fallbacks, clear feel and host-workload tradeoffs, and capped clear-pick counting with last-second rehearsal checks."
+    },
+    {
+      "session": "x376",
+      "judge": "neon",
+      "scores": [
+        1,
+        2,
+        1,
+        2
+      ],
+      "reason": "Ready-to-read scripts and a feasible ten-message cap with clear-vote rules for a solo host, but it contrasts tone only under one voting rule and gives a conditional preference without operational tradeoffs."
+    },
+    {
+      "session": "x324",
+      "judge": "neon",
+      "scores": [
+        1,
+        1,
+        0,
+        1
+      ],
+      "reason": "Small invite-tone variation with generic after-break lines, scripts that omit track feel so listeners do not know what A or B means, no recommendation or tradeoffs, and an unbounded per-sender manual tally without an automatic counter."
+    },
+    {
+      "session": "x359",
+      "judge": "neon",
+      "scores": [
+        2,
+        2,
+        1,
+        2
+      ],
+      "reason": "Strong contrast between a neighborly first-reply choice and a playful best-of-three vote, vivid scripts, and tightly capped solo-host rules for unclear and late texts, though it states reasons for option 1 without explicit tradeoffs against option 2."
+    },
+    {
+      "session": "x303",
+      "judge": "neon",
+      "scores": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "reason": "Clear contrast between a quiet first-choice dedication and a playful best-of-three vote, complete natural scripts including silence and a 1-1 tie, a clear community-show recommendation weighing intimacy against suspense, and tiny host-manageable counts with timed inbox rehearsal."
+    }
+  ],
+  "engine": [
+    {
+      "case": "routine",
+      "stage": "github",
+      "order": 0,
+      "ms": 200.52,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "base",
+      "order": 0,
+      "ms": 218.66,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "final",
+      "order": 0,
+      "ms": 232.01,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "github",
+      "order": 1,
+      "ms": 205.78,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "final",
+      "order": 1,
+      "ms": 206.77,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "base",
+      "order": 1,
+      "ms": 211.48,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "base",
+      "order": 2,
+      "ms": 208.65,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "github",
+      "order": 2,
+      "ms": 200.68,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "final",
+      "order": 2,
+      "ms": 233.57,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "base",
+      "order": 3,
+      "ms": 237.63,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "final",
+      "order": 3,
+      "ms": 200.27,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "github",
+      "order": 3,
+      "ms": 191.61,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "final",
+      "order": 4,
+      "ms": 198.1,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "github",
+      "order": 4,
+      "ms": 204.0,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "base",
+      "order": 4,
+      "ms": 207.94,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "final",
+      "order": 5,
+      "ms": 201.54,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "base",
+      "order": 5,
+      "ms": 208.03,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "routine",
+      "stage": "github",
+      "order": 5,
+      "ms": 195.25,
+      "launches": [
+        "count"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "github",
+      "order": 0,
+      "ms": 1727.49,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "count",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "base",
+      "order": 0,
+      "ms": 1283.16,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "final",
+      "order": 0,
+      "ms": 1271.45,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "github",
+      "order": 1,
+      "ms": 1758.62,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "count",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "final",
+      "order": 1,
+      "ms": 1260.61,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "base",
+      "order": 1,
+      "ms": 1243.01,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "base",
+      "order": 2,
+      "ms": 1245.13,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "github",
+      "order": 2,
+      "ms": 1719.23,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "count",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "final",
+      "order": 2,
+      "ms": 1263.3,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "base",
+      "order": 3,
+      "ms": 1363.36,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "final",
+      "order": 3,
+      "ms": 1299.67,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "github",
+      "order": 3,
+      "ms": 1730.97,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "count",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "final",
+      "order": 4,
+      "ms": 1226.54,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "github",
+      "order": 4,
+      "ms": 1660.49,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "count",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "base",
+      "order": 4,
+      "ms": 1255.67,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "final",
+      "order": 5,
+      "ms": 1250.2,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "base",
+      "order": 5,
+      "ms": 1250.72,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "snapshot",
+      "stage": "github",
+      "order": 5,
+      "ms": 1724.79,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "count",
+        "service"
+      ],
+      "verified": true
+    },
+    {
+      "case": "drift",
+      "stage": "github",
+      "ms": 1744.38,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "count",
+        "service"
+      ],
+      "verified": false
+    },
+    {
+      "case": "drift",
+      "stage": "base",
+      "ms": 1335.76,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": false
+    },
+    {
+      "case": "drift",
+      "stage": "final",
+      "ms": 1315.06,
+      "launches": [
+        "count",
+        "build",
+        "service",
+        "service"
+      ],
+      "verified": false
+    }
+  ]
+}

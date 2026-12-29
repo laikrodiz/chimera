@@ -132,7 +132,7 @@ class Packaging(unittest.TestCase):
 
     def test_no_downgrade_or_invalid_baseline(self):
         self.assertEqual(sha(BASE), EXPECTED)
-        for name in ("2.17.0", "2.16.0", "2.15.1", "2.15.0", "9.0.0", "2.14.1"):
+        for name in ("2.23.1", "2.23.0", "2.22.0", "2.21.0", "2.20.0", "2.19.0", "2.18.0", "2.17.0", "2.16.0", "2.15.1", "2.15.0", "9.0.0", "2.14.1"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as td:
                 f = self.home / f"chimera-{name}.zip"
                 shutil.copyfile(BASE, f)
@@ -228,7 +228,7 @@ class Packaging(unittest.TestCase):
 
     def test_real_archives_and_upgrade(self):
         self.assertEqual(sha(BASE), EXPECTED, "provide the published test baseline")
-        self.assertEqual(self.r.VERSION, "2.17.0")
+        self.assertEqual(self.r.VERSION, "2.23.1")
         checked = self.r.work.working_files(self.r.Project(ROOT))
         self.r.prepare(BASE, self.out, checked, lambda: checked, owned=checked)
         entries = (self.out / "SHA256SUMS").read_text().splitlines()
@@ -237,15 +237,21 @@ class Packaging(unittest.TestCase):
             value, name = entry.split()
             self.assertEqual(sha(self.out / name), value)
         record = json.loads((self.out / "validation.json").read_text())
-        self.assertEqual((record["previous"], record["version"]), ("2.14.0", "2.17.0"))
+        self.assertEqual((record["previous"], record["version"]), ("2.14.0", "2.23.1"))
         self.assertTrue(record["upgrade"] and record["fresh"])
-        with ZipFile(self.out / "chimera-2.17.0.zip") as z:
+        with ZipFile(self.out / "chimera-2.23.1.zip") as z:
             self.assertTrue({"chimera/evals/release.py", "chimera/engine/chimera_engine/__init__.py",
                              "chimera/.agents/skills/chimera-clean/SKILL.md"} <= set(z.namelist()))
+            for job in ("advise", "preview", "make", "check", "measure"):
+                for entry in (f".agents/skills/chimera-{job}/SKILL.md",
+                              f".agents/skills/chimera-{job}/agents/openai.yaml",
+                              f".claude/skills/chimera-{job}/SKILL.md",
+                              f".agents/skills/chimera/references/{job}.md"):
+                    self.assertEqual(z.read("chimera/" + entry), (ROOT / entry).read_bytes())
             for n in z.namelist():
                 self.assertFalse(n.startswith(("chimera/.chimera/local/", "chimera/.git/", "chimera/tasks/TASK-",
                                                "chimera/knowledge/product/", "chimera/.claude/settings")))
-        with ZipFile(self.out / "chimera-2.17.0-skill.zip") as z:
+        with ZipFile(self.out / "chimera-2.23.1-skill.zip") as z:
             self.assertNotIn("chimera/scripts/evals/release.py", z.namelist())
             self.assertNotIn("chimera/scripts/tools/release.py", z.namelist())
             self.assertFalse(any(".chimera/local/" in n for n in z.namelist()))
@@ -322,14 +328,28 @@ class DiscoveryReport(unittest.TestCase):
         self.assertEqual(upgrade["version"], "2.17.0")
         self.assertEqual(upgrade["digest"], "bfb4c03e94b5f1c5d788d163f17bd7754a5f9cd558209997be4620c4278d8805")
         self.assertIs(upgrade["smoke"], True)
-        import release
-        with tempfile.TemporaryDirectory() as td:
-            path = Path(td) / "skill.zip"
-            release.skill_archive(ROOT, path)
-            with ZipFile(path) as artifact:
-                # Compression and ZIP metadata can vary by platform.
-                self.assertEqual(release.digest({n: release.digest(artifact.read(n)) for n in artifact.namelist()}),
-                                 upgrade["contents"])
+        self.assertEqual(upgrade["contents"], "2fc22864ecf14c7b2cd5ff3c6d9592ed178874d669ae9f2c64f8046b45af2809")
+
+    def test_accounting_trials_bind_the_installed_package(self):
+        page = (ROOT / "docs/validation218.md").read_text()
+        data = json.loads(page.split("```json\n", 1)[1].split("\n```", 1)[0])
+        self.assertEqual(data["previous_digest"], "92dea96b7544114ff197681b9a1a9d0adc22a3122abb184924e919916c0fa6ec")
+        upgrade = data["upgrade"]
+        self.assertEqual(upgrade["from"], "2.17.0")
+        self.assertIs(upgrade["repeat"], True)
+        self.assertIs(upgrade["fresh"], True)
+        self.assertEqual(upgrade["contents"], "bd324ce5b4ca0f2287e387d02df1d8d2915dbf01a96ba3400eb16293c0e9e1bf")
+
+    def test_previous_package_keeps_its_validation(self):
+        page = (ROOT / "docs/validation219.md").read_text()
+        data = json.loads(page.split("```json\n", 1)[1].split("\n```", 1)[0])
+        self.assertEqual(data["version"], "2.19.0")
+        self.assertEqual(data["baseline"], "2.18.0")
+        upgrade = data["upgrade"]
+        self.assertEqual(upgrade["from"], "2.18.0")
+        self.assertIs(upgrade["repeat"], True)
+        self.assertIs(upgrade["fresh"], True)
+        self.assertEqual(upgrade["contents"], "a2e83dcfb44c0843694c1e522da053b38997e690c4d982d550f2def46a42a460")
 
     def test_comparison_retains_controls_and_failures(self):
         page = (ROOT / "docs/validation2151.md").read_text()

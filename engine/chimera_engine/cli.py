@@ -225,9 +225,9 @@ def _unignore_runtime(root):
 
 
 @contextmanager
-def _id_lock(root, timeout=10.0, stale_after=60.0):
+def _id_lock(root, timeout=10.0, stale_after=60.0, *, name=".new-id.lock"):
     """Cross-platform exclusive lockfile for atomic sequential ID allocation."""
-    lock_path = Path(root) / ".chimera" / "local" / ".new-id.lock"
+    lock_path = Path(root) / ".chimera" / "local" / name
     lock_path.parent.mkdir(parents=True, exist_ok=True)
     deadline = time.monotonic() + timeout
     fd = None
@@ -519,7 +519,9 @@ def cmd_check(project, args):
             or len(args.ids) > 1 or planning.path(project, args.ids[0]).exists()):
         from .local_work import preview
         with reuse_git_mode(project.source):
-            return preview(project, args.ids)
+            return preview(project, args.ids, reassess=args.reassess)
+    if args.reassess:
+        raise ChimeraError("--reassess applies to planned local checks only")
     if len(args.ids) != 1:
         raise ChimeraError("Git-based check takes one task ID")
     task = project.task(args.ids[0])
@@ -752,6 +754,11 @@ def _render_run_board(project):
 
 def cmd_status(project, args):
     from . import planning
+    if args.stats:
+        from . import activity
+        if project.policy.workflow != "local" or args.handoff:
+            raise ChimeraError("use --stats alone with a local project")
+        return activity.report(project, args.id)
     if args.handoff:
         if project.policy.workflow != "local":
             raise ChimeraError("handoff requires local workflow")
@@ -780,7 +787,9 @@ def cmd_status(project, args):
                 state = "files current · tool versions not rechecked"
             print(f"Last finish: {last['result'].upper()} ({state}) · rev {rev_tag}.")
         else:
-            action = "status" if task.status in {"proposed", "ready"} else f"finish {task.id}"
+            action = f"finish {task.id}"
+            if task.status in {"proposed", "ready"}:
+                action = f"ready {task.id}" if task.links("depends_on") else f"start {task.id}"
             print(f"No local finish run yet (rev {rev_tag}). Run: {action}")
         return 0
     runs = sorted(evidence_dir(project, task.id).glob("*.json"))
@@ -802,6 +811,14 @@ def cmd_status(project, args):
 
 
 def cmd_move(project, args, claim=False):
+    if not claim and project.policy.workflow == "local" and args.state == "delivered":
+        from .reuse import claim_lock
+        with claim_lock(project, [args.id]) as current:
+            return _move(current, args, claim)
+    return _move(project, args, claim)
+
+
+def _move(project, args, claim):
     from . import planning
     from .gate import transition_error
     task = project.task(args.id)
@@ -1869,8 +1886,10 @@ def build_parser(*, submitting=False):
                    help="new tasks, no IDs. Pipe JSON or YAML with request and tasks. "
                         "Use request: | for multiline. No comments. Each task: outcome, owns, "
                         "source IDs, lines and check or acceptance. Known target: delivery: {ref: target} "
-                        "grants no permission. Example in references/cli.md, Submit tasks.")
-    s.add_argument("--start", action="store_true", help="start eligible tasks unless independent review is required")
+                        "grants no permission. Example in references/cli.md, Submit tasks. "
+                        "Software bug: proves: [reproduction, cause, regression]. Signal only the confirmed defect "
+                        "with CHIMERA_REGRESSION AC-ID and exit 1. See Software regression checks.")
+    s.add_argument("--start", action="store_true", help="with permission use --submit --start. Required review still blocks start")
     s.add_argument("--also", action="append", default=[], choices=ROUTES, metavar="ROUTE",
                    help="repeat for each extra route. Do not put routes or risks in task fields")
     s.add_argument("--integration", metavar="CHECK", help="combined check for multiple tasks")
@@ -1931,9 +1950,11 @@ def build_parser(*, submitting=False):
         s.add_argument("id")
     s = command("Verify", "check", "provisional task checks. Include all planned IDs to test integration")
     s.add_argument("ids", nargs="+", metavar="TASK-ID")
+    s.add_argument("--reassess", metavar="REASON", help="explain a diagnostic retry after repeated failures")
     s = command("Work", "status", "run board (omit ID) or one task's freshness and revision")
     s.add_argument("id", nargs="?")
     s.add_argument("--handoff", action="store_true", help="show the shared local plan and next gate")
+    s.add_argument("--stats", action="store_true", help="local execution history as JSON (omit ID for direct work)")
     s = command("Plan", "ready", "check readiness for one task, a request wave, or all open tasks")
     s.add_argument("ids", nargs="*")
     s.add_argument("--all", action="store_true", help="list all active, parallel-ready, waiting, and blocked tasks")
@@ -1985,6 +2006,7 @@ def build_parser(*, submitting=False):
     s.add_argument("--reason", help="required with --restart: explain why the baseline changed")
     s = command("Verify", "finish", "verify working files (omit IDs for direct project checks; pass 1+ IDs for a wave)")
     s.add_argument("ids", nargs="*")
+    s.add_argument("--reassess", metavar="REASON", help="explain a diagnostic retry after repeated failures")
     s = command("Verify", "observe", "record an actual observation for a manual criterion")
     s.add_argument("id")
     s.add_argument("criterion")
@@ -2073,15 +2095,27 @@ def main(argv=None):
             from . import documentation
             return documentation.reconcile(project, args.id)
         if args.command in {"review", "witness"}:
-            from . import review
+            from . import activity, review
             with reuse_git_mode(project.source):
-                return review.run(project, args)
+                if args.command == "review" and not (args.approve or args.reject):
+                    return review.run(project, args)
+                action = "witness" if args.command == "witness" else "review-" + args.stage
+                with activity.operation(project, action, [args.id], args.revision) as event:
+                    if action == "witness":
+                        event["outcome"] = "incomplete"
+                    rc = review.run(project, args)
+                    event["outcome"] = ("passed" if action == "witness" else
+                                        "approved" if args.approve else "rejected")
+                    return rc
         if args.command == "wave":
             with reuse_git_mode(project.source):
                 return cmd_wave(project, args)
         if args.command == "collect":
-            from . import rolling
-            return rolling.collect_many(project, args.ids)
+            from . import activity, rolling
+            with activity.operation(project, "collect-stage", args.ids) as event:
+                rc = rolling.collect_many(project, args.ids)
+                event["outcome"] = "stopped" if rc else "collected"
+                return rc
         if args.command == "amend":
             from . import planning
             if args.submit:
@@ -2109,12 +2143,16 @@ def main(argv=None):
             if args.command == "start":
                 return local_work.start_many(project, args.ids, restart=args.restart, reason=args.reason)
             if args.command == "observe":
-                return local_work.observe(
-                    project, args.id, args.criterion, args.result, args.note,
-                    by=args.by, tested_revision=args.revision,
-                )
+                from . import activity
+                with activity.operation(project, "observe", [args.id], args.revision) as event:
+                    rc = local_work.observe(
+                        project, args.id, args.criterion, args.result, args.note,
+                        by=args.by, tested_revision=args.revision,
+                    )
+                    event["outcome"] = args.result
+                    return rc
             with reuse_git_mode(project.source):
-                return local_work.finish_many(project, args.ids)
+                return local_work.finish_many(project, args.ids, reassess=args.reassess)
         if args.command in {"list", "search"}:
             if not 1 <= args.limit <= 200 or args.offset < 0:
                 raise ChimeraError("--limit must be 1..200 and --offset nonnegative")

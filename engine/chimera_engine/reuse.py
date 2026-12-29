@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import functools
 import os
+from contextlib import contextmanager
 from pathlib import Path
 
-from . import board_reads, builtin
+from . import activity, board_reads, builtin
 from .fingerprint import engine_hash, operands, request_checks
 from .records import ChimeraError, Project, digest, git, matches
 from .verify import Attempt, CheckResult
@@ -17,32 +18,44 @@ def serialized(action):
 
     @functools.wraps(action)
     def run(project, task_ids, **options):
-        with board_reads.reuse_reads(board_reads.BoardReads(project.root, names_only=True)):
-            return locked(project, task_ids, **options)
-
-    def locked(project, task_ids, **options):
-        from . import planning
-
-        if os.name != "posix" or not task_ids or not any(c.get("reusable") for c in project.policy.checks.values()):
-            return action(project, task_ids, **options)
-        import fcntl
-
-        file = planning.path(project, project.task(task_ids[0]).id)
-        if not file.is_file():
-            return action(project, task_ids, **options)
-        plan = planning.saved_plan(file)
-        anchor = planning.path(project, min(plan["tasks"]))
-        if not anchor.is_file():
-            return action(project, task_ids, **options)  # Normal plan validation will report the missing member.
-        with anchor.open("rb") as handle:
-            try:
-                fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            except BlockingIOError:
-                fcntl.flock(handle, fcntl.LOCK_EX)
-                project = Project(project.root, today=project.today)
-            return action(project, task_ids, **options)
+        name = "check" if action.__name__ == "preview" else options.get("stage", "finish")
+        with activity.operation(project, name, task_ids) as event:
+            with board_reads.reuse_reads(board_reads.BoardReads(project.root, names_only=True)):
+                with claim_lock(project, task_ids) as current:
+                    code = action(current, task_ids, **options)
+                if event["outcome"] == "blocked":
+                    event["outcome"] = "failed" if code else "passed"
+                return code
 
     return run
+
+
+@contextmanager
+def claim_lock(project, ids):
+    """A fresh-only plan can also race another finish or delivery."""
+    from . import planning
+
+    file = planning.path(project, project.task(ids[0]).id) if ids else None
+    if not file or not file.is_file() or os.name != "posix":
+        yield project
+        return
+    import fcntl
+    anchor = planning.path(project, min(planning.saved_plan(file)["tasks"]))
+    if not anchor.is_file():
+        yield project  # Normal plan validation reports the missing member.
+        return
+    with anchor.open("rb") as handle:
+        try:
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            fcntl.flock(handle, fcntl.LOCK_EX)
+            project = Project(project.root, today=project.today)
+        yield project
+
+
+def incomplete(project, plan):
+    from .planning import path
+    return path(project, min(plan["tasks"])).with_name("incomplete.json")
 
 
 def specifications(project, plan):
@@ -196,18 +209,45 @@ def _snapshot_binding(root, spec, files):
         return None  # The execution path reports the invalid check.
 
 
+def _bound_outputs(root, spec, outputs):
+    """Only independent snapshot checks may ignore unrelated generated products."""
+    if not outputs or "snapshot" not in spec or spec.get("env"):
+        return outputs
+    from .fingerprint import _executable
+    from .snapshot import _inside
+
+    # A configured tool, import path or project virtualenv can reach the original
+    # build from inside a copy. Keep the full dependency whenever that is possible.
+    command = spec["command"]
+    try:
+        exe = _executable(root, command)
+        # Resolve the parent separately: a virtualenv interpreter may link outside
+        # the project even though its package directory belongs to this project.
+        paths = [exe, exe.parent, *map(Path, os.get_exec_path())]
+        if any(not p.is_absolute() or p.is_relative_to(root) or p.resolve().is_relative_to(root) for p in paths):
+            return outputs
+    except (OSError, RuntimeError, ValueError):
+        return outputs
+    args = {arg.removeprefix("./") for arg in operands(command)}
+    return {p: value for p, value in outputs.items() if p in args or _inside(p, spec["snapshot"])}
+
+
 class Runs(dict):
     """In-memory sharing within one invocation, plus one sealed success per eligible check."""
 
-    def __init__(self, project, plan, files, stage):
+    def __init__(self, project, plan, files, stage, *, reassess=None):
         from . import local_work as work
 
         super().__init__()
         self.stage = stage
         self.project = project
+        self.interrupted = set()
+        self.marker = None
         self.files = files.copy()
         self.plan = plan
         self.reasons = {}
+        self.failures = {}
+        self.reassess = reassess
         self.used = {}
         self.hidden_changed = False
         self.pending = {}
@@ -222,6 +262,8 @@ class Runs(dict):
         self.external = extra_inputs(project, plan, files) if plan and "policy" in plan else {}
         if not plan:
             return
+        from .review import task_status_files
+        self.review_snapshot = digest(task_status_files(project, plan, files, executing=True))
         specs = specifications(project, plan)
         self.commands = any(s.get("reusable") is True for s in specs)
         self.outputs = generated(project.root, {p for s in specs for p in s.get("outputs", [])})
@@ -245,6 +287,52 @@ class Runs(dict):
                     self.rows = previous["rows"]
         except (OSError, ValueError):
             pass  # A missing or unreadable cache cannot attest to a pass.
+
+    def begin(self, ids):
+        """Suspend the whole claim before dispatch, including on a subset refresh."""
+        from . import local_work as work
+
+        self.marker = incomplete(self.project, self.plan)
+        self.recovering = self.marker.exists()
+        self.unsettled = set(ids)
+        if self.recovering:
+            try:
+                previous = work.load(self.marker)
+                failed = previous.get("failed") if isinstance(previous, dict) else None
+                scope = previous.get("tasks") if isinstance(previous, dict) else None
+                if (not isinstance(failed, list) or not all(isinstance(n, str) for n in failed)
+                        or not isinstance(scope, list) or not scope
+                        or not all(isinstance(t, str) and t in self.plan["tasks"] for t in scope)):
+                    raise ValueError
+                self.interrupted.update(failed)
+                self.unsettled.update(scope)
+            except (OSError, ValueError):
+                # The missing history cannot attest that a refresh was clean.
+                self.interrupted.update(self.project.policy.checks)
+                self.unsettled.update(t for t in self.plan["tasks"]
+                                      if (work.state_dir(self.project) / t / "start.json").is_file())
+                print("Unreadable interruption record. Remeasuring all required checks.")
+            # Never revive an older success. Keep the existing retry limits.
+            self.rows = {k: v for k, v in self.rows.items() if isinstance(v, dict) and v.get("unstable")}
+        self.failed = self.interrupted.copy()
+        self._checkpoint()
+        self.marker.with_name("request.json").unlink(missing_ok=True)
+
+    def _checkpoint(self):
+        from . import local_work as work
+        work.save(self.marker, {"tasks": sorted(self.unsettled), "failed": sorted(self.failed)})
+
+    def observed(self, result):
+        """Persist negative observations even if another member of the group hangs."""
+        if self.marker and result.state not in {"passing", "sensitive"} and result.check not in self.failed:
+            self.failed.add(result.check)
+            self._checkpoint()
+
+    def end(self, ids, passed):
+        # A recovered prerequisite can unlock local development. Only a complete
+        # finish can reissue the request receipt. A sibling cannot clear this marker.
+        if not self.recovering or (passed and self.unsettled.issubset(ids)):
+            self.marker.unlink()
 
     def _binding(self, item):
         spec = item.spec
@@ -310,7 +398,8 @@ class Runs(dict):
         if not binding or (item.spec.get("command") and not self.runtime.get("tool:" + item.check)):
             self.reasons[key] = "unknown_inputs"
             return
-        entry = dict(scope=self.scope, inputs=binding, environment=self._environment(item), outputs=self.outputs)
+        outputs = _bound_outputs(self.project.root, item.spec, self.outputs)
+        entry = dict(scope=self.scope, inputs=binding, environment=self._environment(item), outputs=outputs)
         self.used[key] = entry
         old = self.rows.get(token)
         if not isinstance(old, dict):
@@ -319,9 +408,15 @@ class Runs(dict):
             self.reasons[key] = "inputs_changed"
         elif old.get("environment") != entry["environment"]:
             self.reasons[key] = "environment_changed"
-        elif old.get("outputs") != self.outputs:
+        elif old.get("outputs") != entry["outputs"]:
             self.reasons[key] = "outputs_changed"
         elif old.get("unstable"):
+            count = old.get("failures", 0)
+            if type(count) is int and count > 0:
+                self.failures[key] = count
+                if count >= 2 and not self.reassess:
+                    raise ChimeraError(f"{item.check} failed twice on the same inputs. Diagnose the root cause. "
+                                       "Correct the inputs or supply --reassess with a new diagnostic reason.")
             self.reasons[key] = "prior_failure"
         else:
             try:
@@ -413,7 +508,13 @@ class Runs(dict):
                 or result.check in unstable
                 or "always/" + result.check in unstable
             ):
-                self.rows[token] = dict(entry, unstable=True)
+                row = self.rows[token] = dict(entry, unstable=True)
+                # Count stable, reproducible failures per binding, never retries
+                # inside a check. A reassessment cannot convert a failure to a pass.
+                if result.state == "failing" and all(a.kind == "fail" for a in result.attempts):
+                    row["failures"] = 1 + self.failures.get(key, 0)
+                    if row["failures"] == 2:
+                        print(f"{result.check}: repeated failure. Diagnose the root cause before another run.")
             elif result.execution.get("reason") != "unchanged":
                 self.rows[token] = dict(entry, source=self.stage, attempt=vars(result.attempts[0]))
         self.used.clear()

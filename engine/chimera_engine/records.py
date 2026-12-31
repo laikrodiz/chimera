@@ -249,6 +249,11 @@ def git(root, *args):
 
 
 def is_git(root):
+    # A release copy is a closed inventory inside an ignored folder of a possible Git parent.
+    if Path(root).parent.parent.name == "releases":
+        from .candidate import registered
+        if registered(Path(root)):
+            return False
     try:
         return subprocess.run(["git", "rev-parse", "--is-inside-work-tree"], cwd=root,
                               capture_output=True).returncode == 0

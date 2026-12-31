@@ -31,24 +31,26 @@ contributor requirements do not apply to projects that install Chimera.
 
 Put the published [2.14.0 source archive](https://github.com/laikrodiz/chimera/releases/download/v2.14.0/chimera-2.14.0.zip)
 and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.14.0/SHA256SUMS)
-in `.chimera/local/release-inputs/2.14.0/`. The 2.23.1 acceptance tests use
+in `.chimera/local/release-inputs/2.14.0/`. The 2.24.0 acceptance tests use
 this published version as their upgrade baseline. In that directory, run
 `shasum -a 256 --ignore-missing -c SHA256SUMS`. Confirm that
 `chimera-2.14.0.zip` passes. Leave it zipped. The upgrade test also checks
 the published digest independently.
 
-For a 2.23.1 release, also check the direct upgrade from the previous public
-[2.17.0 package](https://github.com/laikrodiz/chimera/releases/tag/v2.17.0).
+For a 2.24.0 release, also check the direct upgrade from the previous public
+[2.23.1 package](https://github.com/laikrodiz/chimera/releases/tag/v2.23.1).
 Keep that source ZIP and its checksum list in a separate directory.
 Supply that ZIP as the packaging baseline. The older 2.14.0 fixture above
 stays in place for the regression suite.
 
 Use Chimera for changes to this project. Record the request, use the relevant
 feature and process records, plan the checks and obtain independent review.
-If the owner specified a destination, include `delivery: {ref: "target"}` in
-each relevant task at submission. Use a nonsecret identifier for the actual
-destination. A new target needs a new plan. The reference does not authorize
-publication. Leave it out for local preparation alone.
+For a GitHub release with several assets, put the release URL in
+`delivery.ref` at submission. The reference identifies the destination.
+It does not authorize publication. A different target needs a new plan.
+For a release of one visible, owned file, you can also
+[bind the reviewed file to the destination](upgrade224.md#record-the-intended-file).
+Keep local preparation separate from publication.
 
 ## Prepare
 
@@ -58,7 +60,7 @@ the checkout. The parent must exist. In the example, `../previous/` contains
 the verified ZIP and its checksum list.
 
 ```sh
-python3 evals/release.py TASK-001 --baseline ../previous/chimera-2.17.0.zip --out ../prepared
+python3 evals/release.py TASK-001 --baseline ../previous/chimera-2.23.1.zip --out ../prepared
 ```
 
 Use this command for the combined finish. If it requests result review,
@@ -110,8 +112,14 @@ to the output. The tool never replaces a prior release.
 
 Confirm the repository, branch and version with the owner. Compare the exact Git
 tree to the source ZIP, including paths, file contents and executable bits.
-Exclude private task records and evidence. Stop if the target branch changed or
-the version already exists.
+Exclude private task records and evidence. If the branch changed, check the
+new revision before proceeding. Never replace an existing release or tag.
+
+Before sending, run `python3 .chimera/chimera.py status TASK-ID --delivery`
+and inspect GitHub. If the expected version is already live, check the
+published files and access instead of publishing again. If the release
+is incomplete, compare the remote state with the approved version before
+continuing. A new build needs its own verification.
 
 After authorization, push the matching commit and annotated tag together.
 Upload the full ZIP, skill ZIP, `validation.json` and `SHA256SUMS` to a draft.

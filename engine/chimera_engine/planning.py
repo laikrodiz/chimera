@@ -162,17 +162,24 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
     if len(set(args.ids)) != len(tasks):
         raise ChimeraError("use distinct task IDs")
     errors, _ = project.issues()
-    destinations = {}
+    destinations, artifacts = {}, {}
     if "product" in routes and len(tasks) < 2:
         errors.append("a product needs at least two independently acceptable tasks")
     for task in tasks:
         if "delivery" in task.meta:
             target = task.meta["delivery"]
             ref = target.get("ref") if isinstance(target, dict) else None
-            if not is_text(ref) or set(target) != {"ref"} or ref != ref.strip() or not ref.isprintable():
-                errors.append(f"{task.id}: delivery must contain only ref, a nonempty single line without surrounding spaces")
+            if (not is_text(ref) or set(target) - {"ref", "artifact"}
+                    or ref != ref.strip() or not ref.isprintable()):
+                errors.append(f"{task.id}: delivery needs a nonempty single-line ref and optionally artifact")
             else:
                 destinations[task.id] = ref
+                if "artifact" in target:
+                    from .delivery import valid_path
+                    if not valid_path(task, target["artifact"]):
+                        errors.append(f"{task.id}: delivery artifact must be a single owned project-relative file")
+                    else:
+                        artifacts[task.id] = target["artifact"]
         if task.is_draft:
             errors.extend(project.record_issues(task))
         if task.id not in continuing and (task.status not in {"proposed", "ready"}
@@ -369,6 +376,8 @@ def plan(project, args, request, *, amendments=None, retain=None, publish=None, 
     # whose delivery reference is only known at handoff retain their workflow.
     if destinations:
         data["destinations"] = destinations
+    if artifacts:
+        data["artifacts"] = artifacts
     replacements = {t.id: sorted(t.links("supersedes")) for t in tasks if t.links("supersedes")}
     if replacements:
         data["supersedes"] = replacements
@@ -545,7 +554,10 @@ def checked(project, tid, *, starting=None, together=(), inspecting=False, gover
     for key, expected in data["tasks"].items():
         task = project.task(key)
         target = data.get("destinations", {}).get(key)
-        if target and task.meta.get("delivery") != {"ref": target}:
+        delivery = {"ref": target}
+        if key in data.get("artifacts", {}):
+            delivery["artifact"] = data["artifacts"][key]
+        if target and task.meta.get("delivery") != delivery:
             raise ChimeraError(f"{key}: delivery destination changed. Restore it or plan the new destination.")
         changed = signature(project, task) != expected
         if changed and governing is not None and data.get("contracts", {}).get(key) == contract_key(task):
@@ -625,6 +637,9 @@ def review_step(project, task, files, statuses, requests=None):
             return gap
         if not data.get("review"):
             return None
+    if (task.status == "accepted" and task.id in data.get("artifacts", {}) and has_receipt(project, data)
+            and not statuses.get(task.id, (None, False))[1]):
+        return f"for the approved file use status {task.id} --delivery before refreshing the workspace"
     stage = "result" if task.status == "accepted" else "plan"
     if "continuation" in data and data["review"]:
         decision = review.location(project, data, "plan")
@@ -751,6 +766,11 @@ def handoff(project, tid):
         elif any(t.status in {"ready", "proposed"} for t in tasks):
             action = _environment_gap(project, data) or "ready " + " ".join(ids)
         elif all(t.status in {"accepted", "delivered"} for t in tasks):
+            if data.get("artifacts") and has_receipt(project, data):
+                from .delivery import hint
+                print("Prior version on record. Confirm the exact file and destination before any new work.")
+                hint(project, data, files)
+                return 0
             require_complete(project, data, files)
             basis = "independent reviews" if data.get("review") else "task evidence only"
             live = any("live" in c.get("proves", []) for t in tasks for c in t.meta["acceptance"])
@@ -761,6 +781,9 @@ def handoff(project, tid):
                 if report.get("external_inputs", {}).get("unavailable"):
                     heading = "Last verified · unrelated nested work unavailable or dirty. Run finish before delivery"
             print(heading + " · " + basis + (" · live observations" if live else " · no live trial recorded"))
+            if data.get("destinations"):
+                from .delivery import hint
+                hint(project, data, files)
             return 0
     except ChimeraError as exc:
         if all(t.status == "delivered" for t in tasks) and has_receipt(project, data):

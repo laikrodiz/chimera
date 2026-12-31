@@ -305,14 +305,70 @@ class Integration(unittest.TestCase):
         with self.assertRaises(release.ChimeraError):
             release.completed(g.root, "T-B")
 
+    def test_isolated_approved_handoff_and_revocation_during_upload(self):
+        """Install both sides of the CLI. Keep the provider outside the checkout."""
+        import hashlib
+        import test_candidate224 as fixture
+
+        g = fixture.Isolated()
+        self.addCleanup(g.doCleanups)
+        g.setUp()
+        src = g.root / fixture.GUIDE
+        original = src.read_bytes()
+        with tempfile.TemporaryDirectory() as provider:
+            receipt = Path(provider) / "provider.json"
+            version = hashlib.sha256(original).hexdigest()
+            for n in (1, 2):
+                label = f"copy{n}"
+                copy = g.prepare(label)
+                g.at = copy
+                prior = set(fixture.Project(copy).records)
+                spec = dict(outcome="Deliver reviewed version", source=["F-A"], owns=[fixture.GUIDE],
+                            delivery={"ref": "desk", "artifact": fixture.GUIDE}, check="no-placeholders",
+                            proves=["readiness", "authorization"])
+                g.call("plan", "release", "--submit",
+                       stdin=json.dumps(dict(request="Deliver the approved version.", tasks=[spec])))
+                tid, = set(fixture.Project(copy).records) - prior
+                g.decide("plan", tid)
+                g.put("tests/parallel.py", f"phase={n}1")
+                g.call("start", tid)
+                self.assertIn("review result", g.call("finish", tid, ok=False))
+                g.decide("result", tid)
+                g.put("tests/parallel.py", f"phase={n}2")
+                self.assertIn("REQUEST VERIFIED", g.call("finish", tid))
+                info = json.loads(g.call("status", tid, "--delivery"))
+                self.assertEqual(info["sha256"], version)
+                # Exactly one effect for this version. No remote call is made.
+                sent = (copy / fixture.GUIDE).read_bytes()
+                self.assertEqual(sent, original)
+                receipt.write_text(json.dumps(dict(fixture.RECEIPT, sha256=hashlib.sha256(sent).hexdigest())))
+                g.put("tests/parallel.py", f"phase={n}3")
+                if n == 1:
+                    g.call("move", tid, "delivered", "--receipt", str(receipt))
+                    kept = g.root / ".chimera/local/deliveries" / label
+                    self.assertEqual(json.loads((kept / "delivery.json").read_text())["receipt"]["sha256"], version)
+                    g.at = None
+                    if copy.exists():
+                        g.cli("scratch", "--released", label)
+                    self.assertFalse(copy.exists())
+                else:
+                    g.change("chimera.yml", independent_review="off")
+                    g.call("status", tid, "--delivery", ok=False)
+                    msg = g.call("move", tid, "delivered", "--receipt", str(receipt), ok=False)
+                    self.assertIn("reconciliation", msg)
+                    seen = copy / ".chimera/local/work" / tid / "delivery-observed.json"
+                    self.assertEqual(json.loads(seen.read_text())["sha256"], version)
+                    self.assertEqual(fixture.Project(copy).task(tid).status, "accepted")
+                    self.assertFalse((g.root / ".chimera/local/deliveries" / label).exists())
+
     def test_current_package_matches_its_validation(self):
         import product_skills
         import release
-        data = json.loads((ROOT / "docs/trials2231.json").read_text())
+        data = json.loads((ROOT / "docs/trials224.json").read_text())
         self.assertEqual(data["version"], release.VERSION)
-        self.assertEqual(data["baseline"], "2.23.0")
+        self.assertEqual(data["baseline"], "2.23.1")
         upgrade = data["upgrade"]
-        self.assertEqual(upgrade["from"], "2.23.0")
+        self.assertEqual(upgrade["from"], "2.23.1")
         self.assertIs(upgrade["repeat"], True)
         self.assertIs(upgrade["fresh"], True)
         with tempfile.TemporaryDirectory() as td:
@@ -342,7 +398,7 @@ class Integration(unittest.TestCase):
                 return subprocess.check_output([sys.executable, "-B", *args], env=env, cwd=project, text=True)
             cmd(tool, "--root", ".", "init", "--kind", "document")
             checker = project / ".chimera/chimera.py"
-            self.assertEqual(cmd(checker, "--version").strip(), "2.23.1")
+            self.assertEqual(cmd(checker, "--version").strip(), "2.24.0")
             self.assertIn("plan ROUTE --submit", cmd(checker, "plan", "--help"))
             self.assertIn("delivery.ref", cmd(checker, "move", "--help"))
             self.assertIn("Doctor: OK", cmd(checker, "doctor"))

@@ -224,6 +224,10 @@ def current_reports(project, data, files, statuses=None, *, probes=None):
             issue = (report or {}).get("environment_issue")
             reason = f"{tid}: {issue}. " if issue else ""
             raise ChimeraError(reason + "verify the whole request: finish " + " ".join(data["tasks"]))
+        if tid in data.get("artifacts", {}):
+            from .delivery import identity
+            if identity(project, data, tid, files) != report.get("artifact_sha256"):
+                raise ChimeraError("delivery artifact changed. Verify the whole request.")
         reports[tid] = report
     return reports
 
@@ -264,6 +268,8 @@ def revision(project, data, stage, *, files=None, reports=None, statuses=None, p
             from .regression import proof
             observations[tid] = [observations[tid], proof(report["restored"])]
     inputs = [data, review_files(project, data, files), observations, work.load(location(project, data, "plan"))]
+    if data.get("artifacts"):
+        inputs.append({k: current[k]["artifact_sha256"] for k in data["artifacts"]})
     if project.policy.code_requires_command_check:
         inputs.append({tid: r["environment"] for tid, r in current.items()})
     return digest(inputs)
@@ -528,7 +534,21 @@ def run(project, args):
         raise ChimeraError("plan review closed when work started")
     files = work.working_files(project) if stage == "result" else None
     reports = {}
-    rev = revision(project, data, stage, files=files, reports=reports, probes={})
+    file = location(project, data, stage)
+    previous = work.load(file) if file.exists() else {}
+    withdrawing = (stage == "result" and args.reject and previous.get("approved") is True
+                   and args.revision == previous.get("revision") and data.get("destinations"))
+    if withdrawing:
+        # A new blocking finding can revoke the exact approval even while unrelated
+        # work is in flight. Never use this path to approve, verify or deliver.
+        rev = previous["revision"]
+        if data.get("artifacts"):
+            from . import candidate
+            reports = {key: work.load(planning.path(project, key).with_name("finish.json"))
+                       for key in data["tasks"]}
+            files = candidate._inventory(project, data, reports, None)
+    else:
+        rev = revision(project, data, stage, files=files, reports=reports, probes={})
     tasks = [project.task(i) for i in data["tasks"]]
     keys = ["scope", *data["tasks"], *controls(data["routes"])]
     if sequence_tasks(data.get("task_risks", {})):
@@ -540,8 +560,6 @@ def run(project, args):
     if stage == "result":
         keys.append("trial")
     software = stage == "result" and project.policy.code_requires_command_check
-    file = location(project, data, stage)
-    previous = work.load(file) if file.exists() else {}
     rejected, scoped, tests = subject_path(project, data, stage, rev, files)
     denial = (
         work.load(rejected)
@@ -561,6 +579,9 @@ def run(project, args):
                     revision=rev,
                     routes=data["routes"],
                     **({"destinations": data["destinations"]} if data.get("destinations") else {}),
+                    **({"artifacts": data["artifacts"]} if data.get("artifacts") else {}),
+                    **({"sha256": {k: reports[k]["artifact_sha256"] for k in data["artifacts"]}}
+                       if data.get("artifacts") and stage == "result" else {}),
                     **({"task_risks": data["task_risks"]} if data.get("task_risks") else {}),
                     request=data["request"],
                     **({"original_request": data["original_request"]} if "original_request" in data else {}),
@@ -620,7 +641,7 @@ def run(project, args):
         raise ChimeraError("review revision changed. Inspect again")
     if denial:
         raise ChimeraError("rejected revision: correct the plan or result before another decision")
-    if previous.get("revision") == rev:
+    if previous.get("revision") == rev and not withdrawing:
         raise ChimeraError("this revision already has a decision")
     who = identity(args.by or "")
     forbidden = {identity(t.meta.get(field, "")) for t in tasks for field in ("owner", "claimed_by")}
@@ -676,6 +697,8 @@ def run(project, args):
         if earlier - {who}:
             decision["earlier_reviewers"] = sorted(earlier - {who})
     decision["findings"] = notes
+    if withdrawing:
+        decision["withdraws"] = {"by": previous["by"], "decision": digest(previous)}
     if args.reject:
         work.save(rejected, decision, first=True)
     work.save(file, decision)

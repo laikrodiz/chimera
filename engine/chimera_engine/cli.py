@@ -753,6 +753,11 @@ def _render_run_board(project):
 
 
 def cmd_status(project, args):
+    if getattr(args, "delivery", False) or getattr(args, "receipt", None):
+        if not args.delivery or not args.id or args.stats or args.handoff or project.policy.workflow != "local":
+            raise ChimeraError("use status TASK-ID --delivery [--receipt FILE] for a local project")
+        from .delivery import status
+        return status(project, args.id, args.receipt)
     from . import planning
     if args.stats:
         from . import activity
@@ -819,42 +824,18 @@ def cmd_move(project, args, claim=False):
 
 
 def _move(project, args, claim):
-    from . import planning
     from .gate import transition_error
     task = project.task(args.id)
+    observation = None
+    if getattr(args, "receipt", None) and (project.policy.workflow != "local" or args.state != "delivered"):
+        raise ChimeraError("--receipt requires a local move to delivered")
     if project.policy.workflow == "local":
         if claim or args.state == "active":
             from .local_work import start
             return start(project, args.id)
         if args.state == "delivered":
-            from .local_work import finish_status, unverified_sibling_exemptions, working_files
-            delivery = task.meta.get("delivery")
-            if task.status != "accepted" or not isinstance(delivery, dict) or not is_text(delivery.get("ref")):
-                raise ChimeraError("delivery needs a verified, accepted task and a delivery.ref")
-            snap = working_files(project)
-            probes = {}
-            last, fresh = finish_status(project, task, files=snap, probes=probes)
-            data = planning.checked(project, task.id)
-            ids = " ".join(data["tasks"]) if data else task.id
-            if last and last.get("environment_issue"):
-                message = f"{last['environment_issue']}. Run finish {ids} before delivery."
-                if "environment" not in last:
-                    message += (f" If it flags changed Chimera files after an intentional upgrade, check the upgrade, "
-                                f'run start --restart {task.id} --reason "upgraded Chimera" for each flagged task, '
-                                f"then finish {ids} and repeat any required result review.")
-                raise ChimeraError(message)
-            if last is None or last.get("result") != "verified" or not fresh:
-                raise ChimeraError(f"delivery needs a fresh verified finish for {task.id}; run finish {ids}")
-            planning.require_complete(project, data, snap, {task.id: (last, fresh)}, probes=probes)
-            if probes and snap != working_files(project):
-                raise ChimeraError("files changed during environment checks. Verify again before delivery.")
-            pending_sib = unverified_sibling_exemptions(project, task, files=snap)
-            if pending_sib:
-                shown = ", ".join(pending_sib[:5]) + (f" (+{len(pending_sib) - 5} more)" if len(pending_sib) > 5 else "")
-                raise ChimeraError(
-                    f"cannot deliver {task.id} while sibling-exempt path(s) remain unverified by a finished sibling: "
-                    f"{shown}; finish the sibling task(s) first (or rerun finish {task.id} if those changes were reverted)"
-                )
+            from . import delivery
+            observation = delivery.record(project, task, getattr(args, "receipt", None))
         if args.state in {"verified", "accepted"}:
             raise ChimeraError(f"use finish {args.id} to verify local completion")
     target = "active" if claim else args.state
@@ -870,6 +851,11 @@ def _move(project, args, claim):
         print(f"Claimed {task.id} as {who}.")
     set_field(path, "status", target)
     print(f"{task.id}: {current} → {target} (local edit).")
+    if (observation or target == "cancelled") and project.root.parent.parent.name == "releases":
+        from . import candidate
+        if candidate.registered(project.root):
+            from .delivery import archive
+            archive(project, observation)
     return 0
 
 
@@ -1937,6 +1923,8 @@ def build_parser(*, submitting=False):
     target = s.add_mutually_exclusive_group()
     target.add_argument("task", nargs="?", metavar="TASK-ID", help="active task (default: direct work)")
     target.add_argument("--release", metavar="NAME", help="prepare a local release build")
+    s.add_argument("--from", dest="from_task", metavar="TASK-ID", help="use an approved source in --release NAME")
+    s.add_argument("--source", type=Path, help="directory with the saved approved inputs for --from")
     target.add_argument("--released", metavar="NAME", help="seal a successful build and retain the latest two")
     s = command("Storage", "clean", "preview cleanup of managed project copies and disposable output",
                        allow_abbrev=False)
@@ -1953,6 +1941,8 @@ def build_parser(*, submitting=False):
     s.add_argument("--reassess", metavar="REASON", help="explain a diagnostic retry after repeated failures")
     s = command("Work", "status", "run board (omit ID) or one task's freshness and revision")
     s.add_argument("id", nargs="?")
+    s.add_argument("--delivery", action="store_true", help="check local delivery eligibility without running the suite")
+    s.add_argument("--receipt", type=Path, help="compare a current provider observation with --delivery")
     s.add_argument("--handoff", action="store_true", help="show the shared local plan and next gate")
     s.add_argument("--stats", action="store_true", help="local execution history as JSON (omit ID for direct work)")
     s = command("Plan", "ready", "check readiness for one task, a request wave, or all open tasks")
@@ -1999,6 +1989,7 @@ def build_parser(*, submitting=False):
                 "and fresh whole-request evidence. It never deploys or authorizes. "
                 "GitHub changes require the protected gate.")
     s.add_argument("id", metavar="TASK-ID")
+    s.add_argument("--receipt", type=Path, help="live JSON observation for a delivered artifact")
     s.add_argument("state", metavar="STATE", help=", ".join([*CHAIN, "cancelled"]) + ". Transition rules apply.")
     s = command("Work", "start", "save local requirements before work (accepts 1+ task IDs)")
     s.add_argument("ids", nargs="+")
@@ -2087,7 +2078,19 @@ def main(argv=None):
             if args.report:
                 Path(args.report).write_text(json.dumps(result.as_dict(), indent=2, default=str), encoding="utf-8")
             return 0 if result.passed else 1
-        project = Project(root, today=today)
+        project = None
+        if root.parent.parent.name == "releases":
+            from . import candidate
+            project = candidate.open_root(root, today)
+            if project and args.command in {"plan", "amend", "start", "claim", "review", "witness", "check", "finish", "observe", "wave", "collect"}:
+                candidate.guard(project, "verify")
+        project = project or Project(root, today=today)
+        if args.command == "scratch" and (args.from_task or args.source):
+            if not args.release or not args.from_task:
+                raise ChimeraError("use scratch --release NAME --from TASK-ID [--source DIR]")
+            from . import candidate
+            print(candidate.prepare(project, args.release, args.from_task, args.source))
+            return 0
         if args.command in {"clean", "scratch"}:
             from . import storage
             return storage.run(project, args)

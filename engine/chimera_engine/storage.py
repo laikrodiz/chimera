@@ -194,6 +194,13 @@ def scratch(project, args):
             "cleanup pending. Stop live use and inspect the retained files before reuse")
     if args.released is not None:
         data = scratch_owner(slot)
+        if "candidate" in data:
+            from . import candidate
+            if "retiring" not in data and not candidate._kept(project, label).exists():
+                candidate.preserve(candidate.open_root(root), None)
+            candidate.retire(project, label)
+            print(f"Retired {label}")
+            return
         if "sequence" not in data:
             tree = Snapshot.read(root)
             require(tree.files, "cannot seal an empty release")
@@ -215,6 +222,7 @@ def scratch(project, args):
         work.save(marker, dict(slot=slot.as_posix(), owner=identity(root), start=start), first=True)
     owner = scratch_owner(slot)
     require("sequence" not in owner, "release already sealed")
+    require("candidate" not in owner, "resume this release with --from TASK-ID")
     require(owner.get("start") == start, "older task scratch remains. Inspect it before reuse")
     if owner.pop("finished", False):
         work.save(marker, owner)

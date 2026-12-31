@@ -4,7 +4,7 @@
 
 Tell your agent what people should be able to do and what must stay the same. Chimera helps it turn that request into a decision, a preview or a working change. It keeps the rules in your project so another agent can pick up where you left off.
 
-[Get started](#get-started) · [The five skills](docs/product-skills.md) · [How it works](#how-a-planned-change-works) · [Download 2.23.1](https://github.com/laikrodiz/chimera/releases/download/v2.23.1/chimera-2.23.1.zip) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v2.23.1)
+[Get started](#get-started) · [The five skills](docs/product-skills.md) · [How it works](#how-a-planned-change-works) · [Deliver a change](#deliver-an-approved-version) · [Download 2.24.0](https://github.com/laikrodiz/chimera/releases/download/v2.24.0/chimera-2.24.0.zip) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v2.24.0)
 
 ## What do you need?
 
@@ -28,7 +28,7 @@ You get two different experiences to compare and a reason to choose one. If you 
 - **Advice, previews and assessments** leave the product untouched. You can use them on a document, design or service before setting up a project.
 - **A small, reversible correction** can go straight to existing checks when they cover it. The agent reports what those checks established.
 - **A change in behavior** needs a plan. Chimera links each requirement to evidence, checks how the pieces work together and records what remains open.
-- **A live release** needs your permission. A verified result alone cannot authorize a commit, publication or deployment.
+- **An approved version** can go straight to [delivery](#deliver-an-approved-version) with your permission. The agent checks what is already live before it sends anything.
 
 ## How a planned change works
 
@@ -128,16 +128,30 @@ A required review, a missing record or an untested interaction can still block c
 <details>
 <summary><strong>11–12 · Who decides when to release?</strong></summary>
 
-**`REQUEST VERIFIED`** means the recorded plan passed for that revision. You decide whether to deliver. The Lead checks the approved package, destination and access rules. If a previous attempt may have succeeded, it checks the receipt before trying again. After delivery, it confirms the live result.
+**`REQUEST VERIFIED`** means the recorded plan passed for that revision. You decide whether to release it. If you give permission, the Lead confirms that the approved version is still eligible and checks the destination. After delivery, the Lead confirms what users can access and do.
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/06-delivery-mobile.svg">
-  <img src="docs/workflow/06-delivery.svg" alt="Verification and delivery are separate decisions. The owner authorizes the release. The Lead checks the live result and records the handoff. The team can then measure the effect on users.">
+  <img src="docs/workflow/06-delivery.svg" alt="Verification and delivery are separate decisions. The owner authorizes the release. The Lead checks what is live, sends the approved version only if needed and confirms the result. The team can then measure the effect on users.">
 </picture>
 
 [Delivery and recovery](.agents/skills/chimera/references/deliver.md#release) · [Measuring outcomes](.agents/skills/chimera/references/operate.md#outcomes) · [Protected GitHub workflow](.agents/skills/chimera/references/guide.md)
 
 </details>
+
+## Deliver an approved version
+
+Suppose you approved a preview yesterday. Today someone is working on a different change. You can ask **“Publish the version I approved yesterday. Leave today’s work out.”**
+
+When the plan identifies the exact package and destination, Chimera checks that the file still matches the reviewed version and that the approval still applies. The agent can then check the destination without rebuilding the product or repeating the local test suite.
+
+- **Already live.** The agent checks access and behavior, then confirms delivery without another upload.
+- **Ready to send.** With your permission, the agent sends the approved file once and checks what users receive. If the upload response is lost, it checks the destination before deciding what to do next.
+- **Other work in progress.** The agent can use the approved package if Chimera can still prove its identity. If the original files are needed, the agent can prepare a temporary copy and verify the release there. Missing evidence or a change to the rules can stop delivery.
+
+This check covers the approved version. If you want the latest edits included, they need their own evidence. The destination must supply trustworthy information about the live version.
+
+[Delivery guide](docs/upgrade224.md) · [How we tested interrupted and concurrent deliveries](docs/validation224.md)
 
 ## When work repeats
 
@@ -233,7 +247,7 @@ After 30 seconds, Chimera can show an earlier pass time from comparable inputs a
 
 You need Python 3.10 or later and an agent that can read project files and run commands. Independent reviews require separate agent sessions.
 
-1. [Install the full package](docs/getting-started.md#install-chimera) and open a new session. The [single skill ZIP](https://github.com/laikrodiz/chimera/releases/download/v2.23.1/chimera-2.23.1-skill.zip) also supports all five outcomes by name.
+1. [Install the full package](docs/getting-started.md#install-chimera) and open a new session. The [single skill ZIP](https://github.com/laikrodiz/chimera/releases/download/v2.24.0/chimera-2.24.0-skill.zip) also supports all five outcomes by name.
 2. Ask for advice or a preview right away. For ongoing work, [set up a project](docs/getting-started.md#add-chimera-to-a-project) and [connect its checks](docs/getting-started.md#connect-your-checks).
 3. Describe what should change, who it affects and what must stay the same.
 
@@ -247,4 +261,4 @@ If you already use Chimera, [preview the upgrade](docs/getting-started.md#upgrad
 
 **Use trusted code.** Local commands have your file and network access. The engine enforces recorded requirements. People and agents still judge whether those requirements cover the real need and whether the tests are meaningful.
 
-[Project types](.agents/skills/chimera/references/kinds.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Validation and limits](docs/validation2231.md) · [Release procedure](docs/release.md) · [Checksums](https://github.com/laikrodiz/chimera/releases/download/v2.23.1/SHA256SUMS)
+[Project types](.agents/skills/chimera/references/kinds.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Validation and limits](docs/validation224.md) · [Release procedure](docs/release.md) · [Checksums](https://github.com/laikrodiz/chimera/releases/download/v2.24.0/SHA256SUMS)

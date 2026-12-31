@@ -266,6 +266,26 @@ checks:
     reusable: false
     covers: [engine/chimera_engine/__init__.py, docs/trials2231.json, docs/validation2231.md, docs/getting-started.md, docs/upgrade2231.md, evals/field_trials.py, evals/guide_checks.py, chimera.yml, tests/acceptance/test_trials2231.py, tests/acceptance/test_release.py, tests/acceptance/test_release_integration.py, tests/acceptance/test_economy220.py]
     timeout: 125
+  delivery-proof:
+    command: [python3, -B, tests/acceptance/test_delivery224.py]
+    reusable: false
+    covers: ["engine/chimera_engine/cli.py","engine/chimera_engine/delivery.py","engine/chimera_engine/planning.py","engine/chimera_engine/local_work.py","engine/chimera_engine/review.py","engine/chimera_engine/reuse.py","engine/chimera_engine/activity.py",".agents/skills/chimera/references/deliver.md",".agents/skills/chimera/references/cli.md",".agents/skills/chimera/references/plan.md","tests/acceptance/test_delivery224.py","tests/acceptance/test_delivery.py","tests/acceptance/test_discovery.py","tests/acceptance/test_guides.py","tests/acceptance/test_procedures.py"]
+    timeout: 240
+  isolated-handoff:
+    command: [python3, -B, tests/acceptance/test_candidate224.py]
+    reusable: false
+    covers: ["engine/chimera_engine/candidate.py","engine/chimera_engine/storage.py","engine/chimera_engine/records.py","tests/acceptance/test_candidate224.py",".agents/skills/chimera/references/setup.md"]
+    timeout: 240
+  handoff-trials:
+    command: [python3, -B, tests/acceptance/test_handoffs224.py]
+    reusable: false
+    covers: ["engine/chimera_engine/__init__.py","evals/handoffs224.py","tests/acceptance/test_handoffs224.py","tests/acceptance/test_trials224.py","docs/validation224.md","docs/trials224.json","docs/upgrade224.md","docs/getting-started.md","chimera.yml","tests/acceptance/test_release.py","tests/acceptance/test_release_integration.py","tests/acceptance/test_economy220.py","evals/guide_checks.py","evals/regress.py"]
+    timeout: 240
+  field-validation:
+    command: [python3, -B, tests/acceptance/test_trials224.py]
+    reusable: false
+    covers: ["engine/chimera_engine/__init__.py","evals/handoffs224.py","tests/acceptance/test_handoffs224.py","tests/acceptance/test_trials224.py","docs/validation224.md","docs/trials224.json","docs/upgrade224.md","docs/getting-started.md","chimera.yml","tests/acceptance/test_release.py","tests/acceptance/test_release_integration.py","tests/acceptance/test_economy220.py","evals/guide_checks.py","evals/regress.py"]
+    timeout: 180
 always: [doctor, skill-links, unit-tests, adversarial-tests]
 waivers: []
 context: {max_chars: 16000}

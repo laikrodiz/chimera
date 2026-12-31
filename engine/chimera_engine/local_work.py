@@ -1699,6 +1699,27 @@ def preview(project, task_ids, *, reassess=None):
     return int(bool(problems))
 
 
+def _repeat_reasons(previous, results, recovering=False):
+    """Explain actual launches only. History cannot select or authorize checks."""
+    groups = {}
+    for key, result in results.items():
+        name = result.get("check")
+        reason = result.get("execution", {}).get("reason")
+        if (not name or key not in previous.get("checks", {}) or not result.get("attempts")
+                or not reason or reason in {"unchanged", "shared"}):
+            continue
+        if recovering and reason not in ("reuse_disabled", "not_declared", "negative_control"):
+            reason = "interrupted verification"
+        else:
+            reason = {"reuse_disabled": "requires a fresh run", "not_declared": "reuse not declared",
+                      "negative_control": "defect trial", "builtin": "built-in check",
+                      "first_run": "no matching result"}.get(reason, reason.replace("_", " "))
+        groups.setdefault(reason, set()).add(name)
+    if groups:
+        detail = " · ".join(f"{r}: {', '.join(sorted(g))}" for r, g in groups.items())
+        print("Rechecked · " + _short(detail, 190))
+
+
 def _durations(previous):
     """Prior timing can guide scheduling independently of evidence reuse."""
     result = {}
@@ -2057,6 +2078,17 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     if runs is not None:
         if runs.plan:
             report["review_snapshot"] = runs.review_snapshot
+            # Another task may have started while this one was being built. Retain
+            # just its changed record hash so a later copy needs no status search.
+            if saved and task_id == min(runs.plan["tasks"]):
+                others = {r.path: runs.files[r.path] for r in project.records.values()
+                          if r.type == "task" and r.id not in runs.plan["tasks"] and r.path in runs.files
+                          and runs.files[r.path] != saved["files"].get(r.path)}
+                if others:
+                    report["concurrent_records"] = others
+            if task_id in runs.plan.get("artifacts", {}) and verdict == "verified":
+                from .delivery import identity
+                report["artifact_sha256"] = identity(project, runs.plan, task_id, files)
         if runs.commands:
             report["execution_inputs"] = runs.tree
         if runs.outputs:
@@ -2092,6 +2124,8 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
                 set_field(project.root / task.path, "status", status)
     else:
         save(folder / "finish.json", report)
+    if prev_report:
+        _repeat_reasons(prev_report, results, getattr(runs, "recovering", False))
     evidence = (folder / "finish.json").relative_to(project.root)
     # Compact only the display, after checking obligations and saving evidence.
     member_passed = verdict == "verified" and task is not None and bool(saved.get("plan"))
@@ -2354,7 +2388,11 @@ def finish_many(project, task_ids, *, stage="finish", grouped=False, reassess=No
             extent = "live observations: " + ", ".join(live) if live else "project checks · no live trial recorded"
             activity.mark("verified")
             print("REQUEST VERIFIED · " + " ".join(unique_ids) + " · " + basis + " · " + extent
-                  + " · Stop verification. Report or follow authorized delivery.")
+                  + (" · Check delivery eligibility before sending." if plan.get("destinations")
+                     else " · Stop verification. Report or follow authorized delivery."))
+            if plan.get("destinations"):
+                from .delivery import hint
+                hint(current, plan, snap)
             local = state_dir(current).parent
             if (local / "retire").is_dir() or (local / "scratch/tasks").is_dir() or any(
                     (local / "work" / tid / "workspace.json").is_file() for tid in unique_ids):

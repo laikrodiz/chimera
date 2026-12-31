@@ -16,4 +16,6 @@ See [settings](records.md#checks-in-chimerayml). Only independent commands marke
 ## Scratch
 In main, direct disposable builds, captures and logs to the directory printed by `scratch TASK-ID` (`scratch` for direct work). In Engineer copies use `.chimera/local/scratch/`. Success clears eligible files. Keep proof, sessions and backups elsewhere. Pin live previews with `.keep` before launch. Remove it only after shutdown.
 
+For a reviewed release while others edit the project run `scratch --release NAME --from TASK-ID` before planning. Give the Lead and Verifiers the returned root. Plan the release there, binding the approved artifact and target. Use that root for every check and handoff. If original bytes are missing, supply the matching retained tree via `--source DIR`. Never reconstruct missing bytes by guesswork. Stop if dependencies or shared services cannot be isolated. If contention starts later, verify and review the exact copy before sending. Never switch packages during upload. After recording delivery or cancellation, close the copy and run `scratch --released NAME` in the parent to reclaim it. Uncertain changes stay for inspection.
+
 Use `scratch --release NAME` for a disposable local release build. After successful publication run `scratch --released NAME`. The two most recent successful builds stay. Use a unique name each time.

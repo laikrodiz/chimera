@@ -1,6 +1,6 @@
 # Ask for the result you need
 
-With Chimera 2.23.1, start with `$chimera` and describe what you want to get back. You can ask for one thing or several. Include any limits that matter to you. You can also name a skill directly.
+Start with `$chimera` and describe what you want to get back. You can ask for one thing or several. Include any limits that matter to you. You can also name a skill directly.
 
 > $chimera We keep losing people at sign-up. What would you change? Show me how the first screen would look. Wait before editing the app.
 
@@ -30,6 +30,8 @@ Before choosing what to change, Chimera considers how the result could look righ
 
 A small correction can use existing checks. New behavior, changed rules or higher risk can require a recorded plan, additional tests or independent review. The reply should tell you what changed, how to try it and what remains uncertain. Publishing, sending or deploying requires your permission.
 
+If you ask to publish an approved version, the agent first checks the package and the destination. If that version is already live, the agent checks access and behavior without uploading again. State whether you want the reviewed version or want to include later changes. [How delivery works](upgrade224.md)
+
 Try `$chimera Make` or `$chimera-make`.
 
 ## Check
@@ -54,6 +56,6 @@ Project rules and decisions belong in the project records. When you authorize ch
 
 ## Where the names work
 
-The main skill and every 2.23.1 project include all five procedures. The [full shared installation](getting-started.md#install-chimera) adds the five individual shortcuts for agents that discover them. Some tools use `/` instead of `$`. If you only have the main skill, use its name and your request. You need no migration for a read-only assessment.
+The main skill and every 2.24.0 project include all five procedures. The [full shared installation](getting-started.md#install-chimera) adds the five individual shortcuts for agents that discover them. Some tools use `/` instead of `$`. If you only have the main skill, use its name and your request. You need no migration for a read-only assessment.
 
 The agent selects the procedure and judges the content. The local checker enforces the recorded requirements, reviews and evidence for work that uses the project workflow. It cannot police an unrelated tool or decide what customers prefer.

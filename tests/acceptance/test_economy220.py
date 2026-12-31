@@ -16,7 +16,7 @@ def guide_contract():
     refs = ROOT / ".agents/skills/chimera/references"
     plan = (refs / "plan.md").read_text()
     cli = (refs / "cli.md").read_text()
-    return (VERSION == "2.23.1" and "Never add lines" in plan and "real prerequisites" in plan
+    return (VERSION == "2.24.0" and "Never add lines" in plan and "real prerequisites" in plan
             and "interrupted verification" in cli and "distinct native check" in cli)
 
 

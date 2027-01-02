@@ -1,12 +1,14 @@
 """Install only framework-owned files. One rollback journal covers a whole change."""
+import copy
 import json
 import os
 import re
+import stat
 import tempfile
 from pathlib import Path
 
 from . import VERSION, profiles
-from .records import ChimeraError, Project, digest
+from .records import ChimeraError, Project, digest, is_text
 
 MANIFEST = ".chimera/install.json"
 STUB = ".claude/skills/chimera/SKILL.md"
@@ -238,6 +240,174 @@ def busy(root):
     return bool(run and run.get("status") != "landed") or planning.pending(project)
 
 
+def _readable_history(project, waiting, files):
+    """Distinguish inaccessible evidence from files that really disappeared.
+
+    Ordinary status reads can skip inaccessible directories. Before replacing
+    the checker, check the shared records and any gaps in the saved file list.
+    """
+    from . import local_work as work
+
+    def entries(folder):
+        try:
+            return list(folder.iterdir())
+        except FileNotFoundError:
+            return []
+
+    def record(path):
+        try:
+            data = work.load(path)
+            return data if isinstance(data, dict) else {}
+        except (FileNotFoundError, ValueError, ChimeraError) as exc:
+            if isinstance(exc.__cause__, OSError) and not isinstance(exc.__cause__, FileNotFoundError):
+                raise exc.__cause__  # Shared start inventories wrap read errors.
+            return {}  # Missing or damaged history is judged by the ordinary checks.
+
+    def readable(path):
+        with path.open("rb"):
+            pass
+
+    state = work.state_dir(project)
+    members = {task.id for task in waiting}
+    for task in waiting:
+        tasks = record(state / task.id / "plan.json").get("tasks")
+        if isinstance(tasks, dict):
+            members.update(tasks)
+
+    missing = set()
+    for folder in entries(state):
+        task = project.records.get(folder.name)
+        if not task or task.type != "task" or task.status == "cancelled":
+            continue
+        # A reviewed file may rely on another task to explain a later edit.
+        for path in entries(folder):
+            if task.id not in members:
+                if path.name in {"start.json", "finish.json"}:
+                    readable(path)
+            elif path.name in {"start.json", "finish.json"}:
+                data = record(path)
+                for key in ("files", "verified_files", "outputs"):
+                    if isinstance(data.get(key), dict):
+                        missing.update(data[key].keys() - files.keys())
+            elif path.name in {"plan.json", "request.json", "review-plan.json", "review-result.json"}:
+                readable(path)
+            elif path.name in {"observations", "rejected"}:
+                for evidence in entries(path):
+                    if evidence.suffix == ".json":
+                        readable(evidence)
+    for path in entries(state.parent / "baselines"):
+        if path.suffix == ".json":
+            readable(path)
+
+    # Git and os.walk can silently omit an inaccessible product directory.
+    # Inspect only gaps in the saved inventory, never follow a redirected path.
+    checked = set()
+    for name in missing:
+        rel = Path(name)
+        if rel.is_absolute() or ".." in rel.parts:
+            continue
+        path = project.root / rel
+        try:
+            if path.resolve() != path:
+                continue
+            for parent in reversed(path.parents):
+                if parent in checked or not parent.is_relative_to(project.root):
+                    continue
+                with os.scandir(parent):
+                    pass
+                checked.add(parent)
+            if stat.S_ISREG(path.stat().st_mode):
+                readable(path)
+        except (FileNotFoundError, NotADirectoryError):
+            continue
+
+
+def stranded(root, changes):
+    """Accepted tasks that can be delivered or recorded now, but not after these changes.
+
+    Use the rules of `status TASK-ID --delivery` on the current and the resulting file inventory.
+    Never launch a configured command. Approvals that are already stale cannot be lost.
+    """
+    from . import delivery, local_work as work, planning
+    project = Project(root)
+    if project.policy.workflow != "local":
+        return []
+
+    def denied(exc):
+        if not isinstance(exc, FileNotFoundError):
+            raise ChimeraError("upgrade postponed: cannot read the task records. Restore access and retry.") from exc
+
+    from .records import PRUNE_DIRS
+    for name in set(project.policy.knowledge_dirs) | {"tasks"}:
+        for folder, dirs, names in os.walk(root / name, onerror=denied):
+            dirs[:] = [d for d in dirs if d not in PRUNE_DIRS]
+            for filename in names:
+                if filename.endswith(".md"):
+                    try:
+                        (Path(folder) / filename).lstat()
+                    except OSError as exc:
+                        denied(exc)
+
+    def usable(task, files):
+        try:
+            plan = planning.checked(project, task.id)
+            if plan and task.id in plan.get("artifacts", {}):
+                last = work.load(work.state_dir(project) / task.id / "finish.json")
+                files = delivery._approved_files(project, task, plan, files, last)
+            statuses = {}
+            for tid in plan["tasks"] if plan else [task.id]:
+                last, fresh = work.finish_status(project, project.task(tid), files=files, issues=issues)
+                # The installer may use another interpreter. That alone does not make an approval stale.
+                statuses[tid] = last, fresh or bool(last and last.get("environment_issue"))
+            if any(not fresh or last.get("result") != "verified" for last, fresh in statuses.values()):
+                return False
+            planning.require_complete(project, plan, files, statuses)
+            return True
+        except (ChimeraError, FileNotFoundError, ValueError, KeyError, TypeError, AttributeError) as exc:
+            if isinstance(exc.__cause__, FileNotFoundError):
+                return False
+            if isinstance(exc.__cause__, OSError):
+                raise exc.__cause__  # Shared start inventories wrap read errors.
+            return False
+
+    def unreadable(task):
+        return ChimeraError(f"upgrade postponed: cannot read delivery evidence for {task.id}. "
+                            "Restore access, then retry the preview.")
+
+    waiting = []
+    for task in project.records.values():
+        if (task.type != "task" or task.status != "accepted" or not isinstance(task.meta.get("delivery"), dict)
+                or not is_text(task.meta["delivery"].get("ref"))):
+            continue
+        try:
+            # is_file() can hide access errors on the private directory.
+            (work.state_dir(project) / task.id / "finish.json").stat()
+        except FileNotFoundError:
+            continue
+        except OSError as exc:
+            raise unreadable(task) from exc
+        waiting.append(task)
+    if not waiting:
+        return []
+    issues, before = project.issues(), work.working_files(project)
+    try:
+        _readable_history(project, waiting, before)
+    except OSError as exc:
+        raise unreadable(waiting[0]) from exc
+    after = copy.copy(before)  # Keep the inventory's Git details.
+    for name, body in changes.items():
+        mode = before[name].partition(":")[0] if name in before else "100644"
+        after[name] = mode + ":" + digest(body)
+    blocked = []
+    for task in waiting:
+        try:
+            if usable(task, before) and not usable(task, after):
+                blocked.append(task.id)
+        except OSError as exc:
+            raise unreadable(task) from exc
+    return sorted(blocked)
+
+
 def install(root, sources, skill, *, upgrade=False, preview=False):
     skill = profiles.normalize_skills_root(skill)
     external = not (root / skill).resolve().is_relative_to(root)
@@ -292,6 +462,15 @@ def install(root, sources, skill, *, upgrade=False, preview=False):
         if extra:
             separator = b"\n" if raw and not raw.endswith(b"\n") else b""
             changes[".gitignore"] = raw + separator + ("\n".join(extra) + "\n").encode()
+    if changes and upgrade and (waiting := stranded(root, changes)):
+        # Also stop the preview. Earlier updaters run it before replacing anything.
+        # They forward only the last 500 characters of this message.
+        shown = ", ".join(waiting[:3]) + (f" (+{len(waiting) - 3} more)" if len(waiting) > 3 else "")
+        raise ChimeraError(
+            f"upgrade postponed: approved delivery not recorded for {shown}. Upgrading would invalidate the approval. "
+            f"Run status {waiting[0]} --delivery. If already sent, do not resend. Record the handoff with "
+            f"move {waiting[0]} delivered (add --receipt FILE for a planned file), then upgrade. "
+            "If the owner withdrew the delivery, reconcile the task with them before retrying.")
     if not changes or preview:
         return list(changes)
     if not upgrade:

@@ -1,28 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="520" height="744" viewBox="0 0 520 744" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="timing-mobile-title timing-mobile-desc">
-<title id="timing-mobile-title">Chimera · Reading a running check</title><desc id="timing-mobile-desc">Illustration of the current attempt, a comparable earlier pass and the configured limit. A past duration cannot grant a pass or determine completion time.</desc>
-<rect x="1" y="1" width="518" height="742" rx="20" fill="#FBFCFE" stroke="#C9D6E4" stroke-width="2"/>
-<text x="30" y="44" font-size="17" fill="#135BA4" font-weight="700" text-anchor="start" letter-spacing="1.6">EXAMPLE    /    CHECK HISTORY</text>
-<text x="30" y="93" font-size="30" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="-0.5">How to read check times</text>
-<path d="M124 177v134" stroke="#BFCDDA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-<circle cx="124" cy="177" r="9" fill="white" stroke="#135BA4" stroke-width="3"/>
-<circle cx="124" cy="177" r="4" fill="#135BA4" stroke="none" stroke-width="2"/>
-<text x="98" y="184" font-size="24" fill="#135BA4" font-weight="700" text-anchor="end" letter-spacing="0">30 s</text>
-<text x="151" y="184" font-size="25" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Elapsed now</text>
-<text x="151" y="219" font-size="21" fill="#415B70" font-weight="400" text-anchor="start" letter-spacing="0">This attempt is still running.</text>
-<path d="M124 311v134" stroke="#BFCDDA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-<circle cx="124" cy="311" r="9" fill="white" stroke="#6541A5" stroke-width="3"/>
-<circle cx="124" cy="311" r="4" fill="#6541A5" stroke="none" stroke-width="2"/>
-<text x="98" y="318" font-size="24" fill="#6541A5" font-weight="700" text-anchor="end" letter-spacing="0">72 s</text>
-<text x="151" y="318" font-size="25" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Earlier pass</text>
-<text x="151" y="353" font-size="21" fill="#415B70" font-weight="400" text-anchor="start" letter-spacing="0">A comparable run took 72 s.</text>
-<circle cx="124" cy="445" r="9" fill="white" stroke="#8B4F04" stroke-width="3"/>
-<circle cx="124" cy="445" r="4" fill="#8B4F04" stroke="none" stroke-width="2"/>
-<text x="98" y="452" font-size="24" fill="#8B4F04" font-weight="700" text-anchor="end" letter-spacing="0">120 s</text>
-<text x="151" y="452" font-size="25" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Time limit</text>
-<text x="151" y="487" font-size="21" fill="#415B70" font-weight="400" text-anchor="start" letter-spacing="0">The configured timeout.</text>
-<rect x="22" y="542" width="476" height="173" rx="15" fill="#E9F0F6" stroke="none" stroke-width="1.5"/>
-<text x="45" y="584" font-size="24" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">The earlier pass is a reference.</text>
-<text x="45" y="622" font-size="22" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">Only this run can establish its result.</text>
-<text x="45" y="659" font-size="22" fill="#415B70" font-weight="400" text-anchor="start" letter-spacing="0">History distinguishes new attempts</text>
-<text x="45" y="688" font-size="22" fill="#415B70" font-weight="400" text-anchor="start" letter-spacing="0">from results the engine reused.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="1020" viewBox="0 0 592 1020" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="timing-mobile-title timing-mobile-desc">
+<title id="timing-mobile-title">Chimera · How long, and why again?</title><desc id="timing-mobile-desc">Illustrative check history. The current attempt has run for 30 seconds. A comparable earlier pass took 72 seconds. The configured limit is 120 seconds. Separately, two extra runs of one check on the same revision took 27 seconds in total and the verdict changed.</desc>
+<rect x="1" y="1" width="590" height="1018" rx="20" fill="#FBFCFE" stroke="#C9D7E4" stroke-width="2"/>
+<text x="28" y="54" font-size="18" fill="#125B9B" font-weight="700" text-anchor="start" letter-spacing="1.25">EXAMPLE    /    CHECK HISTORY</text>
+<text x="28" y="110" font-size="35" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">How long, and why again?</text>
+<text x="28" y="180" font-size="28" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">While a check is running</text>
+<rect x="55" y="297" width="482" height="15" rx="7" fill="#D9E5F0" stroke="none" stroke-width="1.6"/>
+<rect x="55" y="297" width="120.5" height="15" rx="7" fill="#125B9B" stroke="none" stroke-width="1.6"/>
+<text x="175.5" y="241" font-size="27" fill="#125B9B" font-weight="700" text-anchor="middle" letter-spacing="0">30 s</text>
+<text x="175.5" y="273" font-size="21" fill="#465F76" font-weight="400" text-anchor="middle" letter-spacing="0">So far</text>
+<circle cx="175.5" cy="304.5" r="14" fill="#FFFFFF"/>
+<circle cx="175.5" cy="304.5" r="9" fill="#125B9B"/>
+<text x="344.2" y="241" font-size="27" fill="#654298" font-weight="700" text-anchor="middle" letter-spacing="0">72 s</text>
+<text x="344.2" y="273" font-size="21" fill="#465F76" font-weight="400" text-anchor="middle" letter-spacing="0">Earlier pass</text>
+<circle cx="344.2" cy="304.5" r="14" fill="#FFFFFF"/>
+<circle cx="344.2" cy="304.5" r="9" fill="#654298"/>
+<text x="552.0" y="241" font-size="27" fill="#884806" font-weight="700" text-anchor="end" letter-spacing="0">120 s</text>
+<text x="552.0" y="273" font-size="21" fill="#465F76" font-weight="400" text-anchor="end" letter-spacing="0">Time limit</text>
+<circle cx="537.0" cy="304.5" r="14" fill="#FFFFFF"/>
+<circle cx="537.0" cy="304.5" r="9" fill="#884806"/>
+<text x="55" y="351" font-size="20" fill="#465F76" font-weight="400" text-anchor="middle" letter-spacing="0">0 s</text>
+<text x="28" y="407" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">An earlier pass gives you a reference.</text>
+<text x="28" y="437" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">It cannot predict when this run will finish.</text>
+<path d="M28 479H564" fill="none" stroke="#C9D7E4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="28" y="539" font-size="28" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">When the same check repeats</text>
+<text x="28" y="579" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">Same revision and tasks. Fresh runs only.</text>
+<rect x="28" y="614" width="152" height="119" rx="13" fill="#E2F6EE" stroke="none" stroke-width="1.6"/>
+<text x="104" y="657" font-size="29" fill="#046955" font-weight="700" text-anchor="middle" letter-spacing="0">12 s</text>
+<text x="104" y="690" font-size="20" fill="#046955" font-weight="700" text-anchor="middle" letter-spacing="0">First repeat</text>
+<text x="104" y="717" font-size="19" fill="#046955" font-weight="400" text-anchor="middle" letter-spacing="0">Passed</text>
+<text x="200" y="683" font-size="28" fill="#10273D" font-weight="700" text-anchor="middle" letter-spacing="0">+</text>
+<rect x="220" y="614" width="152" height="119" rx="13" fill="#FDEDEA" stroke="none" stroke-width="1.6"/>
+<text x="296" y="657" font-size="29" fill="#A13C36" font-weight="700" text-anchor="middle" letter-spacing="0">15 s</text>
+<text x="296" y="690" font-size="20" fill="#A13C36" font-weight="700" text-anchor="middle" letter-spacing="0">Next repeat</text>
+<text x="296" y="717" font-size="19" fill="#A13C36" font-weight="400" text-anchor="middle" letter-spacing="0">Failed</text>
+<text x="392" y="683" font-size="28" fill="#10273D" font-weight="700" text-anchor="middle" letter-spacing="0">=</text>
+<rect x="412" y="614" width="152" height="119" rx="13" fill="#E6EDF4" stroke="none" stroke-width="1.6"/>
+<text x="488" y="657" font-size="29" fill="#10273D" font-weight="700" text-anchor="middle" letter-spacing="0">27 s</text>
+<text x="488" y="690" font-size="20" fill="#10273D" font-weight="700" text-anchor="middle" letter-spacing="0">Extra time</text>
+<text x="488" y="717" font-size="19" fill="#10273D" font-weight="400" text-anchor="middle" letter-spacing="0">Total</text>
+<rect x="28" y="778" width="536" height="203" rx="15" fill="#FFF2DE" stroke="none" stroke-width="1.6"/>
+<circle cx="60" cy="812" r="8" fill="none" stroke="#884806" stroke-width="3"/>
+<path d="M66 818l8 8" fill="none" stroke="#884806" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="824" font-size="25" fill="#884806" font-weight="700" text-anchor="start" letter-spacing="0">The verdict changed</text>
+<text x="51" y="861" font-size="22" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">Find out why the second repeat failed.</text>
+<text x="51" y="890" font-size="22" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">The report adds the extra run times.</text>
+<text x="51" y="919" font-size="22" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">It excludes the original run, reused passes</text>
+<text x="51" y="948" font-size="22" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">and retries within a check.</text>
 </svg>

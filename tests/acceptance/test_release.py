@@ -132,7 +132,7 @@ class Packaging(unittest.TestCase):
 
     def test_no_downgrade_or_invalid_baseline(self):
         self.assertEqual(sha(BASE), EXPECTED)
-        for name in ("2.24.0", "2.23.1", "2.23.0", "2.22.0", "2.21.0", "2.20.0", "2.19.0", "2.18.0", "2.17.0", "2.16.0", "2.15.1", "2.15.0", "9.0.0", "2.14.1"):
+        for name in ("2.26.1", "2.26.0", "2.25.0", "2.24.0", "2.23.1", "2.23.0", "2.22.0", "2.21.0", "2.20.0", "2.19.0", "2.18.0", "2.17.0", "2.16.0", "2.15.1", "2.15.0", "9.0.0", "2.14.1"):
             with self.subTest(name=name), tempfile.TemporaryDirectory() as td:
                 f = self.home / f"chimera-{name}.zip"
                 shutil.copyfile(BASE, f)
@@ -228,7 +228,7 @@ class Packaging(unittest.TestCase):
 
     def test_real_archives_and_upgrade(self):
         self.assertEqual(sha(BASE), EXPECTED, "provide the published test baseline")
-        self.assertEqual(self.r.VERSION, "2.24.0")
+        self.assertEqual(self.r.VERSION, "2.26.1")
         checked = self.r.work.working_files(self.r.Project(ROOT))
         self.r.prepare(BASE, self.out, checked, lambda: checked, owned=checked)
         entries = (self.out / "SHA256SUMS").read_text().splitlines()
@@ -237,9 +237,9 @@ class Packaging(unittest.TestCase):
             value, name = entry.split()
             self.assertEqual(sha(self.out / name), value)
         record = json.loads((self.out / "validation.json").read_text())
-        self.assertEqual((record["previous"], record["version"]), ("2.14.0", "2.24.0"))
+        self.assertEqual((record["previous"], record["version"]), ("2.14.0", "2.26.1"))
         self.assertTrue(record["upgrade"] and record["fresh"])
-        with ZipFile(self.out / "chimera-2.24.0.zip") as z:
+        with ZipFile(self.out / "chimera-2.26.1.zip") as z:
             self.assertTrue({"chimera/evals/release.py", "chimera/engine/chimera_engine/__init__.py",
                              "chimera/.agents/skills/chimera-clean/SKILL.md"} <= set(z.namelist()))
             for job in ("advise", "preview", "make", "check", "measure"):
@@ -251,7 +251,7 @@ class Packaging(unittest.TestCase):
             for n in z.namelist():
                 self.assertFalse(n.startswith(("chimera/.chimera/local/", "chimera/.git/", "chimera/tasks/TASK-",
                                                "chimera/knowledge/product/", "chimera/.claude/settings")))
-        with ZipFile(self.out / "chimera-2.24.0-skill.zip") as z:
+        with ZipFile(self.out / "chimera-2.26.1-skill.zip") as z:
             self.assertNotIn("chimera/scripts/evals/release.py", z.namelist())
             self.assertNotIn("chimera/scripts/tools/release.py", z.namelist())
             self.assertFalse(any(".chimera/local/" in n for n in z.namelist()))

@@ -2,9 +2,13 @@
 
 **A product development framework for AI agents.**
 
-Tell your agent what people should be able to do and what must stay the same. Chimera helps it turn that request into a decision, a preview or a working change. It keeps the rules in your project so another agent can pick up where you left off.
+Describe what people should be able to do and what must stay the same. Chimera helps your agent find the rules, build the change and show how it knows the result works. Those decisions and checks stay in the project for the next person or agent.
 
-[Get started](#get-started) · [The five skills](docs/product-skills.md) · [How it works](#how-a-planned-change-works) · [Deliver a change](#deliver-an-approved-version) · [Download 2.24.0](https://github.com/laikrodiz/chimera/releases/download/v2.24.0/chimera-2.24.0.zip) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v2.24.0)
+Use it for software, documents, research and business processes. You can start with a question or a preview before you give permission to change anything.
+
+[Get started](#get-started) · [Five skills](docs/product-skills.md) · [How it works](#how-a-planned-change-works) · [Download 2.26.1](https://github.com/laikrodiz/chimera/releases/download/v2.26.1/chimera-2.26.1.zip) · [Release notes](https://github.com/laikrodiz/chimera/releases/tag/v2.26.1)
+
+**In 2.26.1** · See [why a check ran again](#how-to-read-a-long-check), [what counts as an improvement](#what-counts-as-an-improvement) and [when an upgrade should wait](#upgrade-an-existing-project).
 
 ## What do you need?
 
@@ -12,7 +16,7 @@ Start with `$chimera` and use your own words. Your agent selects the relevant sk
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/outcomes-mobile.svg">
-  <img src="docs/workflow/outcomes.svg" alt="Five ways to use Chimera. Advise compares options and recommends one. Preview shows a sample. Make changes the product and tests the result. Check reports findings without edits. Measure compares the observed outcome with the goal. These are choices, not required steps.">
+  <img src="docs/workflow/outcomes.svg" alt="Choose any of five skills. Advise compares options. Preview shows a sample. Make changes the product and tests the result. Check reports findings without edits. Measure compares the observed outcome with the goal.">
 </picture>
 
 > **Try it**
@@ -32,24 +36,24 @@ You get two different experiences to compare and a reason to choose one. If you 
 
 ## How a planned change works
 
-Your main agent is the **Lead**. It starts with a question that can change the design. **Where could this look right and still fail the person using it?**
+Your main agent is the **Lead**. It starts with a practical question. **What could look right on screen and still fail in use?**
 
-A customer might see a new pickup location while staff still receive the old one. The Lead follows the change from the screen to the instructions staff actually use. That determines which parts need work and which tests would expose a failure.
+Suppose a customer moves a booking. The confirmation shows the new time, but the staff calendar still shows the old one. The Lead plans a check for each view and a final check that both agree. A separate Verifier can challenge the plan and the finished work.
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/overview-mobile.svg">
-  <img src="docs/workflow/overview.svg" alt="Planned changes start with the owner's outcome and the project's rules. The Lead selects engineering methods, divides the work and plans checks. Where required, separate Verifiers review the plan and the result. A failed check sends the work back. The Python engine confirms current evidence before the owner can authorize delivery.">
+  <img src="docs/workflow/overview.svg" alt="The Lead finds the rules, selects engineering methods and divides the request into testable outcomes. Independent Verifiers review the plan and result when required. Chimera checks the parts before the combined result and confirms saved evidence. The owner decides whether to deliver.">
 </picture>
 
-**The agent makes engineering decisions.** It selects [engineering methods](.agents/skills/chimera/references/principles.md) for the risks it finds. A privacy-sensitive repair needs evidence that the defect is gone and that private information stays out of outputs and logs.
+**The agent chooses how to build it.** It selects [engineering methods](.agents/skills/chimera/references/principles.md) for the risks. A repair that touches private data must show that the defect is gone and that private information stays out of outputs and logs.
 
-**The Python engine checks the evidence.** It compares the work with the recorded plan, runs the project checks and requires current reviews. For a planned software repair, it runs the regression test on the fix and on a copy with the defect restored. If both pass, the repair stays open.
+**The Python engine checks the evidence.** For a planned software repair, the same test must pass on the fix and catch the original defect on a temporary copy. If the test passes both times, it has proved too little. The repair stays open.
 
-**You decide what success means.** A verified change can still miss a business goal. Measure helps you compare what happened with what you expected and identify other possible explanations.
+**You decide when to release.** A verified request means the recorded checks and required reviews passed for that version. Delivery still requires your permission. After launch, Measure helps you assess whether the change helped people.
 
 ## Explore the workflow
 
-Open any pair of steps from the diagram. Each chart shows the decisions, the evidence and where the work goes next.
+Each section expands a pair of numbered steps from the diagram. Open the part that matters to you.
 
 <details>
 <summary><strong>01–02 · Which rules and decisions apply?</strong></summary>
@@ -114,11 +118,13 @@ The Lead can [collect completed work](docs/upgrade213.md#collect-stopped-workers
 <details>
 <summary><strong>09–10 · Why can passing tests leave a request open?</strong></summary>
 
-A required review, a missing record or an untested interaction can still block completion. When review is required, a different Verifier examines the actual result. For software, that agent writes an independent test. Approval applies only to the reviewed revision.
+A test can pass while a required review is missing, two parts disagree or a promised improvement never happened. When the result needs review, a different Verifier examines the actual work. For software, that agent writes an independent test. Approval applies only to the reviewed revision.
+
+Evidence depends on the work. A document needs a check of meaning and exceptions. Research needs traceable sources and methods. A process needs a trial of the handoff, including what happens if it fails. A live claim needs an observation of the real outcome.
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/05-review-mobile.svg">
-  <img src="docs/workflow/05-review.svg" alt="An independent Verifier challenges the result when required. The engine checks each task, the combined result, review decisions and the evidence. A failed check sends the work back for repair.">
+  <img src="docs/workflow/05-review.svg" alt="A Verifier tests a risk independently. In an example, a single check reports a faster response and an unchanged file size. Only one of the two promised improvements passed, so the request stays open. Chimera also checks the saved task records and required reviews.">
 </picture>
 
 [Evidence and reviews](.agents/skills/chimera/references/cli.md#evidence-and-reviews) · [When to stop](docs/upgrade218.md#when-to-stop)
@@ -132,12 +138,18 @@ A required review, a missing record or an untested interaction can still block c
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/06-delivery-mobile.svg">
-  <img src="docs/workflow/06-delivery.svg" alt="Verification and delivery are separate decisions. The owner authorizes the release. The Lead checks what is live, sends the approved version only if needed and confirms the result. The team can then measure the effect on users.">
+  <img src="docs/workflow/06-delivery.svg" alt="The owner decides whether to deliver the verified version. Check the destination first. Confirm an existing delivery or send once if authorized. If the outcome is unclear, inspect it before retrying. An upgrade that would invalidate the pending approval must wait.">
 </picture>
 
 [Delivery and recovery](.agents/skills/chimera/references/deliver.md#release) · [Measuring outcomes](.agents/skills/chimera/references/operate.md#outcomes) · [Protected GitHub workflow](.agents/skills/chimera/references/guide.md)
 
 </details>
+
+## What counts as an improvement?
+
+If you ask for a faster result, the agent can [record the measure and test conditions](docs/upgrade225.md#for-a-measurable-improvement) in the plan. Chimera compares the old and new values under those conditions. A tie fails a request for a gain, even if the test program reports success.
+
+One run can answer several questions. If the result is faster but the file is the same size, a request to make it **both faster and smaller** stays open. The record shows which goal failed. The test author still has to check that the output is correct, the workload is fair and the difference is large enough to matter.
 
 ## Deliver an approved version
 
@@ -149,7 +161,7 @@ When the plan identifies the exact package and destination, Chimera checks that 
 - **Ready to send.** With your permission, the agent sends the approved file once and checks what users receive. If the upload response is lost, it checks the destination before deciding what to do next.
 - **Other work in progress.** The agent can use the approved package if Chimera can still prove its identity. If the original files are needed, the agent can prepare a temporary copy and verify the release there. Missing evidence or a change to the rules can stop delivery.
 
-This check covers the approved version. If you want the latest edits included, they need their own evidence. The destination must supply trustworthy information about the live version.
+This check covers the approved version. Later edits need their own evidence. If the agent cannot confirm which version reached the destination, it reports that uncertainty.
 
 [Delivery guide](docs/upgrade224.md) · [How we tested interrupted and concurrent deliveries](docs/validation224.md)
 
@@ -173,19 +185,21 @@ A reliable way to test an important customer journey belongs in the project. The
 
 ## When checks run again
 
-Chimera can reuse a repeatable result when the inputs, check and relevant environment still match. If an outside service can change independently, a previous observation cannot establish its current state.
+Chimera checks each task before it runs a separate test of the combined result. If one task fails, independent tasks can still report their findings. Work that depends on the failed task waits. This avoids running a costly final test on a change that is already known to be incomplete.
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/reuse-mobile.svg">
-  <img src="docs/workflow/reuse.svg" alt="A calculation on a complete, unchanged set of files can keep its passing result through review. A service can change independently, so the final check must observe it again. A new failure blocks completion.">
+  <img src="docs/workflow/reuse.svg" alt="After review, keep a passing repeatable check if its inputs still match. Run an affected check again if its inputs changed. Observe a live service again because its state can change independently.">
 </picture>
 
 <details>
 <summary><strong>How does Chimera decide what to reuse?</strong></summary>
 
-A command needs a deliberate reuse setting. By default, a reusable command depends on the visible project. A self-contained test can declare a smaller set of files with `snapshot`. A change outside that set can leave the result valid. The changed work still needs its own checks and any required review.
+The project marks a command as reusable only when it is repeatable and its inputs are tracked. By default, those inputs include the visible project. A self-contained test can use a smaller set of files in an isolated copy called a `snapshot`. A change outside that copy can leave the result valid. Changed work and new observations still need their own evidence and any required review.
 
-If a review is pending and the evidence is unchanged, repeating the command can return the pending decision without relaunching the checks. If verification stops halfway, Chimera suspends the old completion record. The team must resolve the unfinished checks before delivery.
+A failed or inconsistent check cannot supply a reusable pass. A reproducible failure blocks completion. Only eligible inconsistent or invalid checks can receive an authorized waiver.
+
+If only a review is pending, Chimera can point to that decision without running the checks again. If verification stops halfway, it suspends the old completion record. It also checks that the task status was actually saved before confirming the request.
 
 [Configure checks](.agents/skills/chimera/references/records.md#checks-in-chimerayml) · [Snapshot limits](docs/upgrade219.md#before-upgrading-a-project-with-snapshot-checks) · [Interrupted verification](docs/upgrade220.md#recover-an-interrupted-verification)
 
@@ -229,15 +243,17 @@ The Lead reports progress, blockers and what to try. For several tasks, it inclu
 
 ### How to read a long check
 
-After 30 seconds, Chimera can show an earlier pass time from comparable inputs and environment. The earlier time gives context. Only the configured timeout limits the current attempt.
+After 30 seconds, a running check can show the duration of a comparable earlier pass. The configured time limit applies to the current attempt. To investigate repeated work, ask **“Which check spent the most time running again, and did its result change?”**
 
 <details>
 <summary><strong>See an example and find out why a check ran again</strong></summary>
 
 <picture>
   <source media="(max-width: 683px)" srcset="docs/workflow/timing-mobile.svg">
-  <img src="docs/workflow/timing.svg" alt="A check has run for 30 seconds. An earlier pass took 72 seconds. The configured timeout is 120 seconds. Check history can explain repeated work but cannot predict completion.">
+  <img src="docs/workflow/timing.svg" alt="A check has run for 30 seconds. An earlier pass took 72 seconds and the limit is 120 seconds. In a separate example, two extra runs of one check on the same revision took 12 and 15 seconds. The changed verdict needs investigation.">
 </picture>
+
+The [repeat report](docs/upgrade226.md) identifies which check took the most extra time on the same revision and tasks. It counts fresh runs marked `reusable: false` in the retained history. Reusing a pass or retrying within a single check adds no extra run to this count. Matching results alone cannot prove that a check is safe to reuse.
 
 [Inspect execution history](docs/upgrade218.md#inspect-costs) · [Read the review summary](docs/upgrade219.md#reading-the-review-packet)
 
@@ -247,7 +263,7 @@ After 30 seconds, Chimera can show an earlier pass time from comparable inputs a
 
 You need Python 3.10 or later and an agent that can read project files and run commands. Independent reviews require separate agent sessions.
 
-1. [Install the full package](docs/getting-started.md#install-chimera) and open a new session. The [single skill ZIP](https://github.com/laikrodiz/chimera/releases/download/v2.24.0/chimera-2.24.0-skill.zip) also supports all five outcomes by name.
+1. [Install the full package](docs/getting-started.md#install-chimera) and open a new session. The [single skill ZIP](https://github.com/laikrodiz/chimera/releases/download/v2.26.1/chimera-2.26.1-skill.zip) also supports all five outcomes by name.
 2. Ask for advice or a preview right away. For ongoing work, [set up a project](docs/getting-started.md#add-chimera-to-a-project) and [connect its checks](docs/getting-started.md#connect-your-checks).
 3. Describe what should change, who it affects and what must stay the same.
 
@@ -257,8 +273,10 @@ With the full installation, start `/chimera-migrate` yourself. Review the [propo
 
 ### Upgrade an existing project
 
-If you already use Chimera, [preview the upgrade](docs/getting-started.md#upgrade-an-existing-project). Existing update preferences and project pins still apply. If you use isolated checks, [review their inputs](docs/upgrade219.md#before-upgrading-a-project-with-snapshot-checks).
+[Preview the upgrade](docs/getting-started.md#upgrade-an-existing-project) while the project is idle. If an upgrade would invalidate a pending delivery approval, Chimera stops before replacing files. If it cannot read the records, restore access and try the preview again. Confirm what the recipient already has before you send anything.
 
-**Use trusted code.** Local commands have your file and network access. The engine enforces recorded requirements. People and agents still judge whether those requirements cover the real need and whether the tests are meaningful.
+Existing update preferences and project pins still apply. The installer preserves your check settings. [Review older checks and recovery options](docs/upgrade2261.md) before the next plan.
 
-[Project types](.agents/skills/chimera/references/kinds.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Validation and limits](docs/validation224.md) · [Release procedure](docs/release.md) · [Checksums](https://github.com/laikrodiz/chimera/releases/download/v2.24.0/SHA256SUMS)
+**Use trusted code.** Local commands have your file and network access. The engine enforces recorded requirements. People still judge whether those requirements cover the real need and whether the tests are meaningful. A local reviewer name cannot prove identity. The [protected GitHub workflow](.agents/skills/chimera/references/guide.md) checks authenticated approvals and runs candidate tests separately.
+
+[Project types](.agents/skills/chimera/references/kinds.md) · [Command reference](.agents/skills/chimera/references/cli.md) · [Validation and limits](docs/validation2261.md) · [Release procedure](docs/release.md) · [Checksums](https://github.com/laikrodiz/chimera/releases/download/v2.26.1/SHA256SUMS)

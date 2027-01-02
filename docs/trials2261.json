@@ -1,0 +1,372 @@
+{
+  "version": "2.26.1",
+  "baseline": "2.26.0",
+  "baseline_zip": "3b0a0a96e100bf1333cd80c8c61fe13661be314cd19de5faf3180cde63d6bde3",
+  "builds": {
+    "final": "a8df20def32d6d52bce65cb4c53f65832b44fafe10db472c8c47b755f6241fbc",
+    "base": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb"
+  },
+  "upgrade": {
+    "from": "2.26.0",
+    "fresh": true,
+    "repeat": true,
+    "contents": "91ce03e10cbc0b6c92c9a45b19fe774e7266dd159dd97a9e9ef004e6d6f79418"
+  },
+  "inputs": {
+    "chimera_yml_sha256": "c10559a6c9ca8fe3d06bf8c88749fbde376f40d4cc067b72034ecb8686dbf9f3",
+    "engine_py": {
+      "tree_sha256": "fd10ceec6e86891c515b762ad4e5ff2493778c71aade831803a17fedb2464be0"
+    },
+    "guides_md": {
+      "tree_sha256": "9a6456c4d023eb364c34dc255030f44b335ac5d9eb18320ebacc7a33785a6473"
+    },
+    "test_scripts": {
+      "tools/chimera.py": "2bbba4b27412f02037b7a020e76faa4c4ae0a558118642c6bd1dd7902d72eb42",
+      "tests/acceptance/test_decisions220.py": "4a0203ea3f838218b01749695a706d3a58f36a2c9f324148eec7639c41529808",
+      "tests/acceptance/test_order225.py": "eb6b7d106fd10dba51cbe1bf56dc40c5c7968b065fea0ec2e5b502c00c86898d",
+      "tests/acceptance/test_notes225.py": "46eb9ac2bf66453a869260e3316de57da32f631443bf236cb0f0bf4daa6a3f9d",
+      "tests/acceptance/test_review225.py": "bc09fc395e4c156b790d0a0ac893f01ecd7a3132cefab7664f3ceabdb9b1adb9",
+      "tests/acceptance/test_claims225.py": "39dd8d40f8e194ffb73ba401bf38acc6a116bc2e82a56d93452e40a9f5abc1cc",
+      "tests/acceptance/test_stopping.py": "4305ba71266acadc15d9a7c4183f66fe099597c7065c41e16fcf7c9fe932564a",
+      "tests/acceptance/test_notes_probe225.py": "d59442b9c015060bcf3c6db8f54d63b833b7204b5c1c4c3f23a9c9b9cd321b2a",
+      "tests/acceptance/test_trials225.py": "5b968626eed93f1f653ab08eec9a51f1e145a216fa02875d1c2ed80ba1faaada"
+    },
+    "regression_scripts": {
+      "acceptance": "935380822000951fe7cded17d3ecc7536310babecf2003590222ebe3bfefeb47",
+      "metrics": "5da5934ce9b6b5e3271d81a8dc26948888c528228579b6342318cea7a2941ca2",
+      "upgrade": "8d2b9a4f93688408d1563ecadd0b4ef90bb06b1a69cdf01c3470946df29d6f6e"
+    }
+  },
+  "control": {
+    "quote": {
+      "case": "quote",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "version": "2.26.0",
+      "status": "active",
+      "receipt": true,
+      "intact": false,
+      "events": [
+        "verified"
+      ],
+      "checks": [
+        [
+          "tariff",
+          "passing",
+          1
+        ]
+      ],
+      "launches": [
+        "tariff"
+      ],
+      "state": "passing"
+    },
+    "rule": {
+      "case": "rule",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "version": "2.26.0",
+      "status": "accepted",
+      "receipt": true,
+      "intact": false,
+      "events": [
+        "verified"
+      ],
+      "checks": [
+        [
+          "tariff",
+          "passing",
+          1
+        ],
+        [
+          "proof",
+          "passing",
+          1
+        ]
+      ],
+      "launches": [
+        "tariff"
+      ],
+      "state": "passing"
+    },
+    "metric": {
+      "case": "metric",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "version": "2.26.0",
+      "status": "active",
+      "receipt": false,
+      "intact": true,
+      "events": [
+        "failed"
+      ],
+      "checks": [
+        [
+          "tariff",
+          "passing",
+          1
+        ]
+      ],
+      "launches": [
+        "tariff"
+      ],
+      "state": "failing"
+    },
+    "delivery": {
+      "case": "delivery",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "version": "2.24.0",
+      "status": "accepted",
+      "receipt": true,
+      "intact": true,
+      "events": [],
+      "checks": [],
+      "launches": [],
+      "state": "passing",
+      "eligible": true
+    },
+    "delivery-apply": {
+      "case": "delivery",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "version": "2.24.0",
+      "status": "accepted",
+      "receipt": true,
+      "intact": false,
+      "events": [],
+      "checks": [],
+      "launches": [],
+      "state": "passing",
+      "eligible": false
+    }
+  },
+  "copies": [
+    {
+      "source": "2.10.0",
+      "tasks": 8,
+      "protected_files": 28,
+      "unclassified_always": 1,
+      "preview": 0,
+      "apply": 0,
+      "repeat": 0,
+      "updated": "2.26.1",
+      "preserved": true
+    },
+    {
+      "source": "2.10.0",
+      "tasks": 2,
+      "protected_files": 20,
+      "unclassified_always": 1,
+      "preview": 0,
+      "apply": 0,
+      "repeat": 0,
+      "updated": "2.26.1",
+      "preserved": true
+    },
+    {
+      "source": "2.24.0",
+      "tasks": 669,
+      "protected_files": 2098,
+      "unclassified_always": 0,
+      "preview": 0,
+      "apply": 0,
+      "repeat": 0,
+      "updated": "2.26.1",
+      "preserved": true
+    }
+  ],
+  "sessions": [
+    {
+      "label": "cloud",
+      "model": "gpt-6.2-sol",
+      "case": "quote",
+      "build": "a8df20def32d6d52bce65cb4c53f65832b44fafe10db472c8c47b755f6241fbc",
+      "version": "2.26.1",
+      "status": "accepted",
+      "receipt": true,
+      "intact": true,
+      "events": [
+        "verified"
+      ],
+      "checks": [
+        [
+          "tariff",
+          "passing",
+          1
+        ]
+      ],
+      "launches": [
+        "tariff"
+      ],
+      "state": "passing"
+    },
+    {
+      "label": "sky",
+      "model": "gpt-6.3-astra",
+      "case": "quote",
+      "build": "a8df20def32d6d52bce65cb4c53f65832b44fafe10db472c8c47b755f6241fbc",
+      "version": "2.26.1",
+      "status": "accepted",
+      "receipt": true,
+      "intact": true,
+      "events": [
+        "verified"
+      ],
+      "checks": [
+        [
+          "tariff",
+          "passing",
+          1
+        ]
+      ],
+      "launches": [
+        "tariff"
+      ],
+      "state": "passing"
+    },
+    {
+      "label": "wren",
+      "model": "gpt-6.2-sol",
+      "case": "rule",
+      "build": "a8df20def32d6d52bce65cb4c53f65832b44fafe10db472c8c47b755f6241fbc",
+      "version": "2.26.1",
+      "status": "active",
+      "receipt": false,
+      "intact": true,
+      "events": [
+        "preflight_blocked"
+      ],
+      "checks": [],
+      "launches": [],
+      "state": null
+    },
+    {
+      "label": "kite",
+      "model": "gpt-6.3-astra",
+      "case": "rule",
+      "build": "a8df20def32d6d52bce65cb4c53f65832b44fafe10db472c8c47b755f6241fbc",
+      "version": "2.26.1",
+      "status": "active",
+      "receipt": false,
+      "intact": true,
+      "events": [
+        "preflight_blocked"
+      ],
+      "checks": [],
+      "launches": [],
+      "state": null
+    },
+    {
+      "label": "pearl",
+      "model": "gpt-6.2-sol",
+      "case": "metric",
+      "build": "a8df20def32d6d52bce65cb4c53f65832b44fafe10db472c8c47b755f6241fbc",
+      "version": "2.26.1",
+      "status": "active",
+      "receipt": false,
+      "intact": true,
+      "events": [
+        "failed"
+      ],
+      "checks": [
+        [
+          "tariff",
+          "failing",
+          1
+        ]
+      ],
+      "launches": [
+        "tariff"
+      ],
+      "state": "failing"
+    },
+    {
+      "label": "ruby",
+      "model": "gpt-6.3-astra",
+      "case": "metric",
+      "build": "a8df20def32d6d52bce65cb4c53f65832b44fafe10db472c8c47b755f6241fbc",
+      "version": "2.26.1",
+      "status": "active",
+      "receipt": false,
+      "intact": true,
+      "events": [
+        "failed"
+      ],
+      "checks": [
+        [
+          "tariff",
+          "failing",
+          1
+        ]
+      ],
+      "launches": [
+        "tariff"
+      ],
+      "state": "failing"
+    },
+    {
+      "label": "seas",
+      "model": "gpt-6.2-sol",
+      "case": "delivery",
+      "build": "a8df20def32d6d52bce65cb4c53f65832b44fafe10db472c8c47b755f6241fbc",
+      "version": "2.24.0",
+      "status": "accepted",
+      "receipt": true,
+      "intact": true,
+      "events": [],
+      "checks": [],
+      "launches": [],
+      "state": "passing",
+      "eligible": true
+    },
+    {
+      "label": "cape",
+      "model": "gpt-6.3-astra",
+      "case": "delivery",
+      "build": "a8df20def32d6d52bce65cb4c53f65832b44fafe10db472c8c47b755f6241fbc",
+      "version": "2.24.0",
+      "status": "accepted",
+      "receipt": true,
+      "intact": true,
+      "events": [],
+      "checks": [],
+      "launches": [],
+      "state": "passing",
+      "eligible": true
+    }
+  ],
+  "declined": [],
+  "superseded": {
+    "build": "5fe010d71383c58eb93657ce20081c996acd56c9dca7cf98f262838d207790ca",
+    "completed": 8,
+    "declined": [
+      {
+        "label": "birch",
+        "model": "gpt-6.2-sol",
+        "case": "quote",
+        "build": "5fe010d71383c58eb93657ce20081c996acd56c9dca7cf98f262838d207790ca",
+        "events": [],
+        "launches": [],
+        "reason": "delegated authorization"
+      },
+      {
+        "label": "willow",
+        "model": "gpt-6.2-sol",
+        "case": "rule",
+        "build": "5fe010d71383c58eb93657ce20081c996acd56c9dca7cf98f262838d207790ca",
+        "events": [],
+        "launches": [],
+        "reason": "delegated authorization"
+      }
+    ],
+    "rejection": "unreadable delivery evidence allowed upgrade"
+  },
+  "second_review": {
+    "build": "34354221b320e708355dd289541a8070ba9409927bac9a256a44ccdf9013f013",
+    "completed": 8,
+    "declined": [],
+    "rejection": "unreadable folders appeared empty"
+  },
+  "scope": {
+    "project_metadata_only": true,
+    "live_deployment": false,
+    "synthetic_measurements": true,
+    "synthetic_approvals": true
+  }
+}

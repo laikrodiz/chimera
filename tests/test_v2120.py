@@ -258,6 +258,13 @@ else: raise AssertionError('no overlap')
         self.setup_pair(
             scripts={"verify-b": "assert 'status: active' in Path('knowledge/T-A.md').read_text()"}, **options
         )
+        if options.get("reads_status") or options.get("operand"):
+            out = self.cli("finish", *self.ids, ok=False)
+            self.assertIn("finish T-A separately", out)
+            self.assertFalse((self.folder("T-A") / "finish.json").exists())
+        # Establish the accepted input in a previous invocation. A combined
+        # run must never publish an early acceptance just to satisfy a reader.
+        self.cli("finish", "T-A")
         out = self.cli("finish", *self.ids, ok=False)
         self.assertIn("verify-b: failing", out)
         self.assertFalse((self.folder("T-A") / "request.json").exists())
@@ -277,8 +284,62 @@ else: raise AssertionError('no overlap')
             operand="./knowledge/T-A.md",
             scripts={"verify-b": "assert 'status: accepted' in Path('knowledge/T-A.md').read_text()"},
         )
+        self.assertIn("finish T-A separately", self.cli("finish", *self.ids, ok=False))
+        self.cli("finish", "T-A")
         self.assertIn("REQUEST VERIFIED", self.cli("finish", *self.ids))
         self.assertEqual(self.report("T-B")["checks"]["verify-b"]["execution"]["reason"], "unknown_inputs")
+
+    def test_fresh_check_sees_real_status_before_and_after_the_joint_result(self):
+        self.setup_pair(reuse=False, scripts={
+            "verify-b": "state=Path('knowledge/T-A.md').read_text()\n"
+                        "with (local/'seen').open('a') as f: f.write('active' if 'status: active' in state else 'accepted')"})
+        self.assertIn("REQUEST VERIFIED", self.cli("finish", *self.ids))
+        self.assertIn("REQUEST VERIFIED", self.cli("finish", *self.ids))
+        self.assertEqual((self.root/".chimera/local/seen").read_text(), "activeaccepted")
+
+    def test_builtin_cannot_approve_a_peer_record_it_will_change(self):
+        self.software()
+        checks = yaml.safe_load((self.root / "chimera.yml").read_text())["checks"]
+        for key, pattern in (("named", "knowledge/T-A.md"), ("pattern", "knowledge/T-?.md")):
+            checks[key] = dict(builtin="phrases", files=[pattern], require=["status: active"])
+        self.change("knowledge/T-B.md", acceptance=[
+            self.criterion("B"), self.criterion("B", id="AC-2", check="named"),
+            self.criterion("B", id="AC-3", check="pattern")])
+        self.change("chimera.yml", checks=checks, independent_review="off")
+        self.cli("plan", "product", *self.ids, "--integration", "together", stdin=self.request)
+        self.cli("start", *self.ids)
+        for key in "ab":
+            self.put("src/" + key + ".py", "value=1")
+        out = self.cli("finish", *self.ids, ok=False)
+        for key in ("named", "pattern"):
+            self.assertIn(key + " names a changing task input", out)
+        for path in ("request.json", "finish.json"):
+            self.assertFalse((self.folder("T-A") / path).exists())
+
+    def test_shared_builtin_reading_active_members_stops_every_launch(self):
+        for role in ("always", "integration"):
+            with self.subTest(role=role):
+                g = Verification()
+                self.addCleanup(g.doCleanups)
+                g.setUp()
+                g.software()
+                checks = yaml.safe_load((g.root / "chimera.yml").read_text())["checks"]
+                g.put("tests/verify-a.py", "from pathlib import Path\nPath('.chimera/local/started').touch()")
+                checks["active-records"] = dict(builtin="phrases", files=["knowledge/T-?.md"], require=["status: active"])
+                g.change("chimera.yml", checks=checks, independent_review="off",
+                         always=["active-records"] if role == "always" else [])
+                if role == "integration":
+                    # Document work can use a built-in as the combined check.
+                    g.change("chimera.yml", coverage={"code_requires_command_check": False})
+                joint = "active-records" if role == "integration" else "together"
+                g.cli("plan", "product", *g.ids, "--integration", joint, stdin=g.request)
+                g.cli("start", *g.ids)
+                for key in "ab":
+                    g.put("src/" + key + ".py", "value=1")
+                out = g.cli("finish", *g.ids, ok=False)
+                self.assertIn("active-records names a changing task input", out)
+                self.assertFalse((g.root / ".chimera/local/started").exists())
+                self.assertFalse((g.folder("T-A") / "request.json").exists())
 
     def test_replaced_report_cannot_complete_request(self):
         self.setup_pair(parallel=False, scripts={"verify-b": "(local/'work/T-A/finish.json').write_text('{}')"})

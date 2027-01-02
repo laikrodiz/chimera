@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1158" viewBox="0 0 1080 1158" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="overview-title overview-desc">
-<title id="overview-title">Chimera workflow</title><desc id="overview-desc">Follow the twelve numbered steps for planned changes. The Lead checks the user journey, retrieves rules and assigns a check to each outcome. When independent review is required, separate Verifiers check the plan and result. Return to 04 after a rejected plan, or 07 after a failed result. The Python engine confirms evidence at 10 and 11. Only the owner can authorize release.</desc>
+<title id="overview-title">Chimera workflow</title><desc id="overview-desc">Follow the twelve numbered steps for planned changes. The Lead checks the user journey, retrieves rules and assigns a check to each outcome. When independent review is required, separate Verifiers check the plan and result. Return to 04 after a rejected plan, or 07 after a failed result. The engine tests the tasks before a separate combined check and confirms the saved results before issuing a verdict. Only the owner can authorize release.</desc>
 <rect x="1" y="1" width="1078" height="1156" rx="18" fill="#FCFDFE" stroke="#CBD6E0" stroke-width="2"/>
 <path d="M40 34L75 34" fill="none" stroke="#19558E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M-6.6 -4.16L0 0L-6.6 4.16" fill="none" stroke="#19558E" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" transform="translate(75 34) rotate(0)"/>
@@ -51,7 +51,7 @@
 <rect x="90" y="272.5" width="45" height="39" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
 <text x="112.5" y="299.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">03</text>
 <text x="147" y="282" fill="#155C9C" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">LEAD + PYTHON ENGINE</text>
-<text x="147" y="311" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Combine applicable routes</text>
+<text x="147" y="311" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Select the relevant routes</text>
 <g transform="translate(467 280) scale(1.0000)">
 <path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#155C9C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
@@ -97,11 +97,11 @@
 <path d="M596 610H1052" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M583 632v137" fill="none" stroke="#CDD9E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="583" cy="701" r="5" fill="#155C9C" stroke="none" stroke-width="1.5"/>
-<text x="611" y="650" fill="#10263B" font-weight="700" font-size="24.5" text-anchor="start" letter-spacing="-0.35">Build and test the change</text>
-<text x="611" y="684" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">The Lead or Engineers change the</text>
-<text x="611" y="711" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">product and update its records. Each</text>
-<text x="611" y="738" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">task keeps evidence. The combined</text>
-<text x="611" y="765" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">check tests the whole request.</text>
+<text x="611" y="650" fill="#10263B" font-weight="700" font-size="24.5" text-anchor="start" letter-spacing="-0.35">Test the parts before the whole</text>
+<text x="611" y="684" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">The Lead or Engineers update the</text>
+<text x="611" y="711" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">product and its records. If a task fails,</text>
+<text x="611" y="738" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">the separate test of the combined</text>
+<text x="611" y="765" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">result waits for a fix.</text>
 <rect x="78" y="622" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#91B9DA" stroke-width="2"/>
 <rect x="90" y="636.5" width="45" height="39" rx="8" fill="#155C9C" stroke="none" stroke-width="1.5"/>
 <text x="112.5" y="663.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">07</text>
@@ -116,7 +116,7 @@
 <rect x="90" y="727.5" width="45" height="39" rx="8" fill="#056659" stroke="none" stroke-width="1.5"/>
 <text x="112.5" y="754.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">08</text>
 <text x="147" y="737" fill="#056659" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">PYTHON ENGINE + LEAD</text>
-<text x="147" y="766" fill="#10263B" font-weight="700" font-size="22.7" text-anchor="start">Test each part and the whole</text>
+<text x="147" y="766" fill="#10263B" font-weight="700" font-size="22.7" text-anchor="start">Test parts, then the whole</text>
 <g transform="translate(467 735) scale(1.0000)">
 <path d="M8 3h8 M10 3v6L4 19q-1 2 1.5 2h13q2.5 0 1.5-2L14 9V3 M8 14h8" fill="none" stroke="#056659" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
@@ -125,10 +125,10 @@
 <path d="M596 792H1052" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M583 814v137" fill="none" stroke="#CDD9E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="583" cy="883" r="5" fill="#6940A9" stroke="none" stroke-width="1.5"/>
-<text x="611" y="845.5" fill="#10263B" font-weight="700" font-size="24.5" text-anchor="start" letter-spacing="-0.35">Test what is still uncertain</text>
-<text x="611" y="879.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">Where required, a different Verifier</text>
-<text x="611" y="906.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">tests the result. The engine keeps valid</text>
-<text x="611" y="933.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">passes and runs the remaining checks.</text>
+<text x="611" y="845.5" fill="#10263B" font-weight="700" font-size="24.5" text-anchor="start" letter-spacing="-0.35">Check each promise</text>
+<text x="611" y="879.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">A new Verifier reviews the result when</text>
+<text x="611" y="906.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">required. The engine checks each goal</text>
+<text x="611" y="933.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">and confirms the saved task records.</text>
 <rect x="78" y="804" width="430" height="68" rx="12" fill="#FFFFFF" stroke="#BEA7E7" stroke-width="2"/>
 <rect x="90" y="818.5" width="45" height="39" rx="8" fill="#6940A9" stroke="none" stroke-width="1.5"/>
 <text x="112.5" y="845.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">09</text>
@@ -143,7 +143,7 @@
 <rect x="90" y="909.5" width="45" height="39" rx="8" fill="#056659" stroke="none" stroke-width="1.5"/>
 <text x="112.5" y="936.25" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">10</text>
 <text x="147" y="919" fill="#056659" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">PYTHON ENGINE</text>
-<text x="147" y="948" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Confirm the evidence</text>
+<text x="147" y="948" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Check the saved results</text>
 <g transform="translate(467 917) scale(1.0000)">
 <path d="M20 9a8 8 0 1 0 0 6 M20 4v5h-5 M9 12l2 2 4-4" fill="none" stroke="#056659" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
@@ -153,9 +153,9 @@
 <path d="M583 996v137" fill="none" stroke="#CDD9E1" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="583" cy="1065" r="5" fill="#0E6354" stroke="none" stroke-width="1.5"/>
 <text x="611" y="1027.5" fill="#10263B" font-weight="700" font-size="24.5" text-anchor="start" letter-spacing="-0.35">You decide when to release</text>
-<text x="611" y="1061.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">The Lead confirms the destination and</text>
-<text x="611" y="1088.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">the live result after delivery. Measure</text>
-<text x="611" y="1115.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">helps you judge the effect on users.</text>
+<text x="611" y="1061.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">The Lead checks the destination first.</text>
+<text x="611" y="1088.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">After delivery, confirm what people</text>
+<text x="611" y="1115.5" fill="#22394D" font-weight="400" font-size="21" text-anchor="start">received and measure its effect.</text>
 <rect x="78" y="986" width="430" height="68" rx="12" fill="#0E6354" stroke="#1B7668" stroke-width="2"/>
 <rect x="90" y="1000.5" width="45" height="39" rx="8" fill="#FFFFFF" stroke="none" stroke-width="1.5"/>
 <text x="112.5" y="1027.24" fill="#0E6354" font-weight="700" font-size="21" text-anchor="middle">11</text>
@@ -170,7 +170,7 @@
 <rect x="90" y="1091.5" width="45" height="39" rx="8" fill="#995005" stroke="none" stroke-width="1.5"/>
 <text x="112.5" y="1118.24" fill="#FFFFFF" font-weight="700" font-size="21" text-anchor="middle">12</text>
 <text x="147" y="1101" fill="#995005" font-weight="700" font-size="15.3" text-anchor="start" letter-spacing="0.65">PRODUCT OWNER</text>
-<text x="147" y="1130" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Authorize delivery</text>
+<text x="147" y="1130" fill="#10263B" font-weight="700" font-size="23.5" text-anchor="start">Decide whether to deliver</text>
 <g transform="translate(467 1099) scale(1.0000)">
 <path d="M14 4a5 5 0 1 1-.7 8.9L10 16H7v3H4v2H2v-5l8-8A5 5 0 0 1 14 4Z M16 8h.1" fill="none" stroke="#995005" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
 </g>

@@ -76,12 +76,16 @@ def select(root, patterns):
     return {p: sorted(f for f in every if matches(f, [p])) for p in patterns}
 
 
-def _read(root, name):
+def _read(root, name, texts=()):
     path = Path(root) / name
     if path.is_symlink():
         return None, f"{name}: symlinks are not checked"
-    if path.stat().st_size > MAX_BYTES:
+    size = len(texts[name].encode()) if name in texts else path.stat().st_size
+    if size > MAX_BYTES:
         return None, f"{name}: larger than {MAX_BYTES} bytes"
+    if name in texts:
+        # Match read_text below. The size limit still applies to the actual bytes.
+        return texts[name].replace("\r\n", "\n").replace("\r", "\n"), None
     try:
         return path.read_text(encoding="utf-8"), None
     except UnicodeDecodeError:
@@ -118,11 +122,35 @@ def link_targets(root, name):
     return sorted(out)
 
 
-def run(root, spec):
-    """Return (passed, messages). Messages name files and rules, never file contents."""
+def would_change(root, spec, after):
+    """Whether writing any of `after` ({name: new text}) could change this check's answer.
+
+    Files are written one at a time. All the growing ones, or all the shrinking ones, give the extreme sizes.
+    """
     root = Path(root).resolve()
-    kind, problems = spec["builtin"], []
+    if spec["builtin"] != "exists":
+        # Other rules judge each file independently. Treat names as paths, not new globs.
+        selected = {name: [name] for name in after}
+        return _check(root, spec, selected, ()) != _check(root, spec, selected, after)
+    if not spec.get("min_bytes"):
+        return False
     selected = select(root, spec["files"])
+    grows = {n: t for n, t in after.items() if len(t.encode()) > (root / n).stat().st_size}
+    shrinks = {n: t for n, t in after.items() if n not in grows}
+    return _check(root, spec, selected, grows) != _check(root, spec, selected, shrinks)
+
+
+def run(root, spec, texts=()):
+    """Return (passed, messages). Messages name files and rules, never file contents.
+
+    `texts` replaces the contents of the named files without writing them.
+    """
+    root = Path(root).resolve()
+    return _check(root, spec, select(root, spec["files"]), texts)
+
+
+def _check(root, spec, selected, texts):
+    kind, problems = spec["builtin"], []
     files = sorted({f for found in selected.values() for f in found})
     if not files:
         if spec.get("allow_none"):
@@ -132,7 +160,9 @@ def run(root, spec):
         for pattern, found in selected.items():
             if not found:
                 problems.append(f"nothing matches {pattern}")
-            elif spec.get("min_bytes") and not any((root / f).stat().st_size >= spec["min_bytes"] for f in found):
+            elif spec.get("min_bytes") and not any(
+                    (len(texts[f].encode()) if f in texts else (root / f).stat().st_size) >= spec["min_bytes"]
+                    for f in found):
                 problems.append(f"{pattern}: every match is smaller than {spec['min_bytes']} bytes")
         return not problems, problems or [f"{len(files)} file(s) present"]
     if not spec.get("allow_none"):
@@ -140,7 +170,7 @@ def run(root, spec):
             if not found and not any(ch in pattern for ch in "*?["):
                 problems.append(f"missing file: {pattern}")
     for name in files:
-        text, error = _read(root, name)
+        text, error = _read(root, name, texts)
         if error:
             problems.append(error)
             continue

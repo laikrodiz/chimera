@@ -14,7 +14,7 @@ from .fingerprint import task_checks
 
 from . import activity, board_reads, local_work as work
 from .context import closure
-from .records import LINKS, ChimeraError, digest, is_text, matches_owns, path_matching_rules, patterns_overlap
+from .records import LINKS, ChimeraError, digest, is_text, matches_owns, path_matching_rules, patterns_overlap, replace_field
 
 from .routes import DECLARABLE, MANIFESTS, PATHS, RISKS, controls
 
@@ -145,9 +145,9 @@ def task_status_files(project, data, files, *, executing=False):
         task = project.task(tid)
         if (task.status == "delivered" or executing and task.status == "active") and task.path in files:
             raw = (project.root / task.path).read_bytes()
-            normalized = re.sub(rb"(?m)^status: " + task.status.encode() + rb"(?=\r?$)", b"status: accepted", raw, count=1)
             mode, _, original = files[task.path].partition(":")
             if digest(raw) == original:
+                normalized = replace_field(task.path, raw.decode("utf-8"), "status", "accepted").encode("utf-8")
                 files[task.path] = mode + ":" + digest(normalized)
     return files
 
@@ -517,6 +517,33 @@ def inspection(project, tasks, data, reports, tests, scoped):
     return packet
 
 
+def _unique(items):
+    if len(dict(items)) != len(items):
+        raise ChimeraError("duplicate key in review findings")
+    return dict(items)
+
+
+def _comparisons(notes, targets, approve):
+    """Check individual findings without attempting to interpret the reviewer's prose."""
+    entries = notes.get("comparison")
+    if not targets or (not approve and not isinstance(entries, dict)):
+        return notes
+    if not isinstance(entries, dict) or set(entries) != set(targets):
+        raise ChimeraError("supply comparison findings by criterion: " + ", ".join(targets))
+    flat = notes.copy()
+    del flat["comparison"]
+    for key, check in targets.items():
+        row = entries[key]
+        if (not isinstance(row, dict) or set(row) != {"status", "evidence"}
+                or row["status"] not in ("met", "unmet", "unproven") or not is_text(row["evidence"])):
+            raise ChimeraError(f"{key}: supply status (met, unmet or unproven) and evidence")
+        if approve and (row["status"] != "met" or row["evidence"].strip() == check or not re.search(
+                rf"(?<![\w.-]){re.escape(check)}(?![\w-]|\.\w)", row["evidence"])):
+            raise ChimeraError(f"{key}: approval requires met with evidence citing {check}")
+        flat[key] = row["evidence"]
+    return flat
+
+
 def run(project, args):
     from . import planning
 
@@ -557,8 +584,13 @@ def run(project, args):
         keys.append("decomposition")
     if data["integration"]:
         keys.append("integration")
+    comparisons = {}
     if stage == "result":
         keys.append("trial")
+        comparisons = {f"{t.id}/{c['id']}": c.get("check") or c["id"] for t in tasks
+                       for c in t.meta["acceptance"] if "comparison" in (c.get("proves") or [])}
+        if comparisons and "comparison" not in keys:
+            keys.append("comparison")
     software = stage == "result" and project.policy.code_requires_command_check
     rejected, scoped, tests = subject_path(project, data, stage, rev, files)
     denial = (
@@ -598,6 +630,7 @@ def run(project, args):
                     if stage == "result"
                     else {},
                     required=keys,
+                    **({"comparison": comparisons} if comparisons else {}),
                     **({"earlier_rejections": earlier} if earlier else {}),
                     **({"older_findings": str((file.parent / "rejected").relative_to(project.root))}
                        if len(history) > 3 else {}),
@@ -608,6 +641,7 @@ def run(project, args):
                         if stage == "plan" else
                         "Before opening code, derive adverse cases and expected results from the request and contracts. "
                         "Read changed files, tests and affected callers in one batch if possible. "
+                        "Approval confirms each criterion against its evidence. Reject any unmet or unproven outcome. "
                         "Use recorded results. Repeat checks only for a specific doubt or requirement. "
                         "Challenge an uncovered risk in an independent trial. "
                     )
@@ -631,7 +665,11 @@ def run(project, args):
                     + "Pipe JSON to this review with --by NAME --revision HASH. Use the full revision. "
                     "Report all material gaps together. --reject with evidence for each. "
                     "Cover every key. If blocked use 'Unassessed: reason'. "
-                    "--approve needs one distinct, concise observation per required key.",
+                    "--approve needs one distinct, concise observation per required key."
+                    + (' For comparison use an object keyed by each listed task/criterion. '
+                       'Each value needs status (met, unmet or unproven) and evidence. '
+                       'Approve only met. Cite the listed check and observed result in evidence.'
+                       if comparisons else ""),
                 ),
                 separators=(",", ":"),
             )
@@ -679,23 +717,38 @@ def run(project, args):
         ):
             raise ChimeraError("run a passing witness under the same name and revision first")
         decision["witness"] = measured
-    notes = json.load(sys.stdin)
-    if (
-        not isinstance(notes, dict)
-        or not notes
-        or set(notes) - set(keys)
-        or not all(is_text(v) for v in notes.values())
-        or (args.approve and (set(notes) != set(keys) or len(set(notes.values())) != len(keys)))
-    ):
+    notes = json.load(sys.stdin, object_pairs_hook=_unique)
+    if not isinstance(notes, dict) or not notes or set(notes) - set(keys):
         raise ChimeraError("supply specific findings for each required item to approve: " + ", ".join(keys))
-    unassessed = [v.partition(":")[2].strip() for v in notes.values()
+    observations = _comparisons(notes, comparisons, args.approve).values()
+    if (not all(is_text(v) for v in observations)
+            or (args.approve and (set(notes) != set(keys) or len(set(observations)) != len(observations)))):
+        raise ChimeraError("supply specific findings for each required item to approve: " + ", ".join(keys))
+    unassessed = [v.partition(":")[2].strip() for v in observations
                   if re.match(r"(?i)\s*unassessed\b", v)]
-    if unassessed and (args.approve or not all(unassessed) or len(unassessed) == len(notes)):
+    if unassessed and (args.approve or not all(unassessed) or len(unassessed) == len(observations)):
         raise ChimeraError("unassessed items need reasons and a separate blocking finding. Assess all before approval")
     if stage == "plan" and previous:
         earlier = set(previous.get("earlier_reviewers", ())) | {previous["by"]}
         if earlier - {who}:
             decision["earlier_reviewers"] = sorted(earlier - {who})
+    if stage == "result":
+        # One approval confirms the ordinary binary results together. A comparison
+        # needs its own judgment. Preserve each verdict against the reviewed report.
+        outcomes = {}
+        for task in tasks:
+            checks = reports.get(task.id, {}).get("checks", {})
+            for c in task.meta["acceptance"]:
+                key = f"{task.id}/{c['id']}"
+                state = checks.get(c["id"], {}).get("state")
+                if args.approve and state not in {"passing", "observed"}:
+                    raise ChimeraError(f"{key}: no passing result or current observation")
+                if key in comparisons and isinstance(notes.get("comparison"), dict):
+                    status = notes["comparison"][key]["status"]
+                else:
+                    status = "met" if args.approve else "unproven"
+                outcomes[key] = status
+        decision["outcomes"] = outcomes
     decision["findings"] = notes
     if withdrawing:
         decision["withdraws"] = {"by": previous["by"], "decision": digest(previous)}

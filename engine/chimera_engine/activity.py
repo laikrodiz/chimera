@@ -118,6 +118,15 @@ def measured(result, binding=None):
     if event is None:
         return
     reason = result.execution.get("reason", "trial")
+    if reason == "shared":
+        # Reusing an already-launched command in this run adds no process launch,
+        # but a failing goal qualification must remain visible in raw history.
+        if result.state != "passing":
+            for row in reversed(event["checks"]):
+                if row["name"] == result.execution.get("source", result.check):
+                    row["state"] = result.state
+                    break
+        return
     attempts = [] if reason == "unchanged" else result.attempts
     event["checks"].append(dict(name=result.check, reason=reason, state=result.state,
                                 input=digest(binding)[:16] if binding else None,
@@ -168,6 +177,27 @@ def review_cost(project, data, tasks, reports):
     return cost
 
 
+def costliest_repeat(events):
+    """Rank actual extra work, not potential savings. External inputs can still change."""
+    seen, costs = {}, {}
+    for event in events:
+        if event["action"] not in ("finish", "collect") or not event.get("revision"):
+            continue
+        scope = event["revision"], tuple(sorted(event["tasks"]))
+        # A retry inside one invocation is not a second decision to run the check.
+        launched = {c["name"]: c for c in event["checks"]
+                    if c["reason"] == "reuse_disabled" and c["attempts"] > 0}
+        for name, check in launched.items():
+            key = scope, name
+            if key in seen:
+                row = costs.setdefault(name, dict(check=name, runs=0, ms=0, changed=False))
+                row["runs"] += 1
+                row["ms"] += check["ms"]
+                row["changed"] |= seen[key] != check["state"]
+            seen[key] = check["state"]
+    return max(costs.values(), key=lambda row: row["ms"], default=None)
+
+
 def report(project, member):
     """Pure inspection, including when there are no events or history is damaged."""
     path = _path(project, member)
@@ -179,8 +209,9 @@ def report(project, member):
                       decisions=sum(e["outcome"] in ("approved", "rejected") for e in events),
                       check_ms=sum(c["ms"] for c in checks),
                       operation_ms=sum(max(0, e["ms"] - e.get("child_ms", 0)) for e in events))
-    except (OSError, ValueError, KeyError, TypeError, RecursionError, RuntimeError):
-        events, partial, totals = [], True, None
-    print(json.dumps(dict(events=events, partial=partial, totals=totals,
+        repeat = costliest_repeat(events)
+    except (OSError, ValueError, KeyError, TypeError, RecursionError, RuntimeError, AttributeError):
+        events, partial, totals, repeat = [], True, None, None
+    print(json.dumps(dict(events=events, partial=partial, totals=totals, repeat=repeat,
                           host=dict(tokens=None, sessions=None, temporary_bytes=None)), separators=(",", ":")))
     return 0

@@ -24,12 +24,20 @@ Declare chimera_actions and chimera_resources on both tasks and governing record
 Local start and GitHub ready freeze outcome, mode, out_of_scope, acceptance, ownership (owns globs), contract links and selectors. Plans lock skills too. Keep progress separate.
 Each criterion needs id, source, expect, method and [local mapping](cli.md#submit-tasks). Automated needs check. For critical rules use sensitivity. Manual specifies role, evidence files and optional covers. Critical judgment requires a human.
 
+For a required numeric gain, add `proves: [comparison]` and `improve: {metric: ms, direction: lower, condition: full}` to the automated criterion with request lines. Use lower or higher. Preserve all other proofs. End the command output with one line like this.
+
+```text
+CHIMERA_COMPARE {"ms":{"before":42,"after":37,"baseline_condition":"full","candidate_condition":"full","status":"met"}}
+```
+
+Include one entry per metric. Use finite numbers. The check must enforce quality, noise and any requested threshold. Set status to unmet or unproven for insufficient evidence. Only met with a strict gain under the declared condition passes.
+
 ## Checks in chimera.yml
 `checks` names checks. `always` lists those required project-wide.
 
 ```yaml
 checks:
-  unit: {command: [python3, -m, unittest, tests.test_total], covers: [src/total.py], reusable: true, parallel_safe: true, timeout: 600, retries: 2}
+  unit: {command: [python3, -m, unittest, tests.test_total], covers: [src/total.py], reusable: true, parallel_safe: true, snapshot: [src, tests], timeout: 600}
   service: {command: [python3, tests/check_service.py], reusable: false}
   guide: {builtin: sections, files: [guide.md], require: [Refunds]}
   bad: {against: guide, files: [checks/missing.md]}
@@ -37,7 +45,7 @@ checks:
 
 Inspect each command, including wrappers and fixtures. Use `reusable: true` for repeatable checks on visible files and declared environment inputs. A disposable fixture built inside the check can qualify. A pass can survive later finishes on the same plan. If a separate verification must repeat an observation, use false. Include a probe for external tools such as the actual browser. Use `reusable: false` for live services, independent samples, timing assertions, clocks, uncontrolled randomness, ignored or untracked inputs, task status, persistent side effects or uncertain dependencies. Split costly stable work out of mixed checks when the handoff stays tested. Names, `covers` and `parallel_safe` cannot establish repeatability. Set `parallel_safe: true` on new independent commands after checking shared writes, ports, devices and worker limits. Keep shared resources and timing trials serial. Omit both flags on built-ins. Sensitivity trials run separately.
 
-Ordinary reusable commands depend on the whole project. For a costly local check that needs only specific files, add `snapshot: [src, tests, requirements.txt]` to its reusable command. List all inputs, including scripts, fixtures and configuration. Use exact relative paths. Each root must contain visible files. Keep `covers` within those paths. Chimera checks a temporary copy and discards it. Missing, linked or ignored inputs block the check. Keep environment probes. Use trusted commands that read only the copy. Exclude absolute project paths and editable installs. Fail if expected inputs are absent. This is not a sandbox. Never use a snapshot for external reads, mutable services or generated outputs.
+Ordinary reusable commands depend on the whole project. For a costly local check that needs only specific files, add `snapshot: [src, tests, requirements.txt]` to its reusable command. List all inputs, including scripts, fixtures and configuration. Use exact relative paths. Each root must contain visible files. Keep `covers` within those paths. Chimera checks a temporary copy and discards it. Missing, linked or ignored inputs block the check. Keep environment probes. Use trusted commands that read only the copy. Exclude absolute project paths and editable installs. Fail if expected inputs are absent. This is not a sandbox. Never use a snapshot for external reads, mutable services or generated outputs. When qualifying an expensive repeat, test a clean copy. Break a shared input and confirm detection. Restore it and check recovery. Require no repeat launch on unchanged approved inputs. Keep the original policy if dependencies remain uncertain.
 
 For a reproducible build, list every generated file under `outputs` and run that reusable serial check first. Consumers read the measured files without rebuilding or modifying them.
 

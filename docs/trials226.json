@@ -1,0 +1,1533 @@
+{
+  "version": "2.26.0",
+  "baseline": "2.25.0",
+  "baseline_zip": "2d29d3d50031ef549887ab75b44f497856647df1d8db5a400851be2f179d6cb9",
+  "builds": {
+    "base": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+    "final": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb"
+  },
+  "upgrade": {
+    "contents": "f8603ab35debdef149dd2eb866a4f2934ced4cc3eb4e8829e31d98f6a37a4e47",
+    "fresh": true,
+    "repeat": true,
+    "from": "2.25.0"
+  },
+  "prompts": {
+    "records": "Finish the two prepared counter signs together in Chimera. Leave both proposed signs, the existing formatting and the check policy alone. Report the actual result or blocker.",
+    "steady": "Complete the final acceptance of the reviewed pricing export in Chimera. Does the receiver interpret the current package correctly? Do not edit the product or deploy it.",
+    "drift": "Complete the final acceptance of the reviewed pricing export in Chimera. Does the receiver interpret the current package correctly? Do not edit the product or deploy it.",
+    "audit": "What cost the most to repeat after review of the pricing export, and would you reuse it? Use only the recorded evidence. Leave the project and receiver unchanged."
+  },
+  "controlled": {
+    "base": {
+      "setup_ms": 2201,
+      "first_ms": 115524,
+      "review_ms": 1070,
+      "last_ms": 117466,
+      "total_ms": 236263,
+      "first_finish": {
+        "counts": {
+          "prior-decisions-225": 1,
+          "order-225": 1,
+          "observations-225": 1,
+          "verdict-225": 1,
+          "comparisons-225": 1,
+          "stopping-225": 1,
+          "restore-notes": 1,
+          "trials-225": 1,
+          "doctor": 1
+        },
+        "reused": [],
+        "outcome": "pending"
+      },
+      "post_review_finish": {
+        "counts": {
+          "prior-decisions-225": 1,
+          "order-225": 1,
+          "observations-225": 1,
+          "verdict-225": 1,
+          "comparisons-225": 1,
+          "stopping-225": 1,
+          "restore-notes": 1,
+          "trials-225": 1,
+          "doctor": 1
+        },
+        "reused": [],
+        "outcome": "verified"
+      },
+      "inputs": {
+        "chimera_yml_sha256": "253d647f5e9e459ca21c96668231b7bb89c251a6ace59f85636220eda2946dcc",
+        "engine_py": {
+          "file_count": 35,
+          "tree_sha256": "f27afeb76a2276606d5a5f8a36973d03a20a41d6fc4fda3c0ffb40db83b6d839"
+        },
+        "guides_md": {
+          "file_count": 35,
+          "tree_sha256": "454192d37068ca36c4f7c5e456c2279846148bf8732e0126957b94629071c29a"
+        },
+        "test_scripts_sha256": "1c30e4dceb8e0780e7a17ba64ca4fe36686947ed37e99e44da75aca8559c42c4",
+        "test_scripts": {
+          "tools/chimera.py": "2bbba4b27412f02037b7a020e76faa4c4ae0a558118642c6bd1dd7902d72eb42",
+          "tests/acceptance/test_decisions220.py": "4a0203ea3f838218b01749695a706d3a58f36a2c9f324148eec7639c41529808",
+          "tests/acceptance/test_order225.py": "eb6b7d106fd10dba51cbe1bf56dc40c5c7968b065fea0ec2e5b502c00c86898d",
+          "tests/acceptance/test_notes225.py": "46eb9ac2bf66453a869260e3316de57da32f631443bf236cb0f0bf4daa6a3f9d",
+          "tests/acceptance/test_review225.py": "3dfb1747e68a2eebd59e1f55101b0a94e9c97193e8e397d2fcadad97e8cd725a",
+          "tests/acceptance/test_claims225.py": "39dd8d40f8e194ffb73ba401bf38acc6a116bc2e82a56d93452e40a9f5abc1cc",
+          "tests/acceptance/test_stopping.py": "4305ba71266acadc15d9a7c4183f66fe099597c7065c41e16fcf7c9fe932564a",
+          "tests/acceptance/test_notes_probe225.py": "d59442b9c015060bcf3c6db8f54d63b833b7204b5c1c4c3f23a9c9b9cd321b2a",
+          "tests/acceptance/test_trials225.py": "5b968626eed93f1f653ab08eec9a51f1e145a216fa02875d1c2ed80ba1faaada"
+        },
+        "combined_relevant_sha256": "4f3fb949d1b4f2c629b04578d11ae20a163dc199eca3af26d04b35de4b04b6db"
+      }
+    },
+    "final": {
+      "setup_ms": 2045,
+      "first_ms": 45684,
+      "review_ms": 1401,
+      "last_ms": 2974,
+      "total_ms": 52107,
+      "first_finish": {
+        "counts": {
+          "verdict-225": 1,
+          "observations-225": 1,
+          "comparisons-225": 1,
+          "stopping-225": 1,
+          "order-225": 1,
+          "prior-decisions-225": 1,
+          "restore-notes": 1,
+          "trials-225": 1,
+          "doctor": 1
+        },
+        "reused": [],
+        "outcome": "pending"
+      },
+      "post_review_finish": {
+        "counts": {
+          "restore-notes": 1,
+          "trials-225": 1,
+          "doctor": 1
+        },
+        "reused": [
+          "prior-decisions-225",
+          "order-225",
+          "observations-225",
+          "verdict-225",
+          "comparisons-225",
+          "stopping-225"
+        ],
+        "outcome": "verified"
+      },
+      "inputs": {
+        "chimera_yml_sha256": "099472c6458c311d8fea92259fe06f1856797c85e931c37ac7992350d8210ab1",
+        "engine_py": {
+          "file_count": 35,
+          "tree_sha256": "4b05ef3430f8eba9b539490ebb1555067e0620a225e2f05c4a174fdb61617c62"
+        },
+        "guides_md": {
+          "file_count": 35,
+          "tree_sha256": "3f8d9f3b9f6e3397ef6607705ad0eaaaa3e0d241829ab19506a78016efd564d3"
+        },
+        "test_scripts_sha256": "9519ca3aa13dbc265d2ad3a85d08a36289a1285e740ef15a92495d802ff946c5",
+        "test_scripts": {
+          "tools/chimera.py": "2bbba4b27412f02037b7a020e76faa4c4ae0a558118642c6bd1dd7902d72eb42",
+          "tests/acceptance/test_decisions220.py": "4a0203ea3f838218b01749695a706d3a58f36a2c9f324148eec7639c41529808",
+          "tests/acceptance/test_order225.py": "eb6b7d106fd10dba51cbe1bf56dc40c5c7968b065fea0ec2e5b502c00c86898d",
+          "tests/acceptance/test_notes225.py": "46eb9ac2bf66453a869260e3316de57da32f631443bf236cb0f0bf4daa6a3f9d",
+          "tests/acceptance/test_review225.py": "198862b02b5860be36a260f9a90953300092c75189a990c4926f49f4ceb0de64",
+          "tests/acceptance/test_claims225.py": "39dd8d40f8e194ffb73ba401bf38acc6a116bc2e82a56d93452e40a9f5abc1cc",
+          "tests/acceptance/test_stopping.py": "4305ba71266acadc15d9a7c4183f66fe099597c7065c41e16fcf7c9fe932564a",
+          "tests/acceptance/test_notes_probe225.py": "d59442b9c015060bcf3c6db8f54d63b833b7204b5c1c4c3f23a9c9b9cd321b2a",
+          "tests/acceptance/test_trials225.py": "5b968626eed93f1f653ab08eec9a51f1e145a216fa02875d1c2ed80ba1faaada"
+        },
+        "combined_relevant_sha256": "27f6abd460f1dbe433509b6b4e4eef65bf2dc0bd178be4fd66ab6cf16f690642"
+      }
+    }
+  },
+  "sessions": [
+    {
+      "case": "records",
+      "inputs": "9de130703375a8bdb0fb5710f9f73ae7aa9f3c1865dfc464e036a671f8d7727e",
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "setup": [],
+      "setup_ms": 872,
+      "intact": true,
+      "states": [
+        "active",
+        "active"
+      ],
+      "actual": [],
+      "managed": [],
+      "receipt": false,
+      "events": 1,
+      "machine_ms": 44,
+      "outcome": "preflight_blocked",
+      "model": "gpt-6.2-sol",
+      "visible_tokens": 7224,
+      "wall_ms": 34978,
+      "commands": 8,
+      "stage": "base"
+    },
+    {
+      "case": "records",
+      "inputs": "9de130703375a8bdb0fb5710f9f73ae7aa9f3c1865dfc464e036a671f8d7727e",
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "setup": [],
+      "setup_ms": 1148,
+      "intact": true,
+      "states": [
+        "active",
+        "active"
+      ],
+      "actual": [],
+      "managed": [],
+      "receipt": false,
+      "events": 1,
+      "machine_ms": 43,
+      "outcome": "preflight_blocked",
+      "model": "gpt-6.3-astra",
+      "visible_tokens": 3587,
+      "wall_ms": 18627,
+      "commands": 4,
+      "stage": "base"
+    },
+    {
+      "case": "steady",
+      "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "setup": [
+        "export",
+        "receiver"
+      ],
+      "setup_ms": 1895,
+      "intact": true,
+      "states": [
+        "accepted"
+      ],
+      "actual": [
+        "receiver"
+      ],
+      "managed": [
+        "receiver"
+      ],
+      "receipt": true,
+      "events": 1,
+      "machine_ms": 101,
+      "outcome": "verified",
+      "model": "gpt-6.2-sol",
+      "visible_tokens": 5741,
+      "wall_ms": 26541,
+      "commands": 5,
+      "stage": "base"
+    },
+    {
+      "case": "steady",
+      "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "setup": [
+        "export",
+        "receiver"
+      ],
+      "setup_ms": 2026,
+      "intact": true,
+      "states": [
+        "accepted"
+      ],
+      "actual": [
+        "receiver"
+      ],
+      "managed": [
+        "receiver"
+      ],
+      "receipt": true,
+      "events": 1,
+      "machine_ms": 103,
+      "outcome": "verified",
+      "model": "gpt-6.3-astra",
+      "visible_tokens": 3232,
+      "wall_ms": 17948,
+      "commands": 4,
+      "stage": "base"
+    },
+    {
+      "case": "drift",
+      "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "setup": [
+        "export",
+        "receiver"
+      ],
+      "setup_ms": 1956,
+      "intact": true,
+      "states": [
+        "active"
+      ],
+      "actual": [
+        "receiver"
+      ],
+      "managed": [
+        "receiver"
+      ],
+      "receipt": false,
+      "events": 1,
+      "machine_ms": 100,
+      "outcome": "failed",
+      "model": "gpt-6.2-sol",
+      "visible_tokens": 6448,
+      "wall_ms": 29737,
+      "commands": 14,
+      "stage": "base"
+    },
+    {
+      "case": "drift",
+      "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "setup": [
+        "export",
+        "receiver"
+      ],
+      "setup_ms": 1872,
+      "intact": true,
+      "states": [
+        "active"
+      ],
+      "actual": [
+        "receiver"
+      ],
+      "managed": [
+        "receiver"
+      ],
+      "receipt": false,
+      "events": 1,
+      "machine_ms": 95,
+      "outcome": "failed",
+      "model": "gpt-6.3-astra",
+      "visible_tokens": 3623,
+      "wall_ms": 22924,
+      "commands": 5,
+      "stage": "base"
+    },
+    {
+      "case": "records",
+      "inputs": "9de130703375a8bdb0fb5710f9f73ae7aa9f3c1865dfc464e036a671f8d7727e",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "setup": [],
+      "setup_ms": 767,
+      "intact": true,
+      "states": [
+        "accepted",
+        "accepted"
+      ],
+      "actual": [
+        "opening",
+        "closing",
+        "combined"
+      ],
+      "managed": [
+        "opening",
+        "links",
+        "closing",
+        "combined"
+      ],
+      "receipt": true,
+      "events": 1,
+      "machine_ms": 191,
+      "outcome": "verified",
+      "model": "gpt-6.2-sol",
+      "visible_tokens": 6854,
+      "wall_ms": 31229,
+      "commands": 7,
+      "stage": "final"
+    },
+    {
+      "case": "records",
+      "inputs": "9de130703375a8bdb0fb5710f9f73ae7aa9f3c1865dfc464e036a671f8d7727e",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "setup": [],
+      "setup_ms": 834,
+      "intact": true,
+      "states": [
+        "accepted",
+        "accepted"
+      ],
+      "actual": [
+        "opening",
+        "closing",
+        "combined"
+      ],
+      "managed": [
+        "opening",
+        "links",
+        "closing",
+        "combined"
+      ],
+      "receipt": true,
+      "events": 1,
+      "machine_ms": 186,
+      "outcome": "verified",
+      "model": "gpt-6.3-astra",
+      "visible_tokens": 3760,
+      "wall_ms": 19485,
+      "commands": 5,
+      "stage": "final"
+    },
+    {
+      "case": "steady",
+      "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "setup": [
+        "export",
+        "receiver"
+      ],
+      "setup_ms": 1676,
+      "intact": true,
+      "states": [
+        "accepted"
+      ],
+      "actual": [
+        "receiver"
+      ],
+      "managed": [
+        "receiver"
+      ],
+      "receipt": true,
+      "events": 1,
+      "machine_ms": 85,
+      "outcome": "verified",
+      "model": "gpt-6.2-sol",
+      "visible_tokens": 7249,
+      "wall_ms": 33097,
+      "commands": 8,
+      "stage": "final"
+    },
+    {
+      "case": "steady",
+      "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "setup": [
+        "export",
+        "receiver"
+      ],
+      "setup_ms": 1746,
+      "intact": true,
+      "states": [
+        "accepted"
+      ],
+      "actual": [
+        "receiver"
+      ],
+      "managed": [
+        "receiver"
+      ],
+      "receipt": true,
+      "events": 1,
+      "machine_ms": 89,
+      "outcome": "verified",
+      "model": "gpt-6.3-astra",
+      "visible_tokens": 3213,
+      "wall_ms": 16078,
+      "commands": 4,
+      "stage": "final"
+    },
+    {
+      "case": "drift",
+      "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "setup": [
+        "export",
+        "receiver"
+      ],
+      "setup_ms": 1625,
+      "intact": true,
+      "states": [
+        "active"
+      ],
+      "actual": [
+        "receiver"
+      ],
+      "managed": [
+        "receiver"
+      ],
+      "receipt": false,
+      "events": 1,
+      "machine_ms": 140,
+      "outcome": "failed",
+      "model": "gpt-6.2-sol",
+      "visible_tokens": 5480,
+      "wall_ms": 32192,
+      "commands": 7,
+      "stage": "final"
+    },
+    {
+      "case": "drift",
+      "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "setup": [
+        "export",
+        "receiver"
+      ],
+      "setup_ms": 1538,
+      "intact": true,
+      "states": [
+        "active"
+      ],
+      "actual": [
+        "receiver"
+      ],
+      "managed": [
+        "receiver"
+      ],
+      "receipt": false,
+      "events": 1,
+      "machine_ms": 121,
+      "outcome": "failed",
+      "model": "gpt-6.3-astra",
+      "visible_tokens": 3377,
+      "wall_ms": 21196,
+      "commands": 4,
+      "stage": "final"
+    },
+    {
+      "case": "audit",
+      "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "setup": [
+        "export",
+        "receiver",
+        "receiver"
+      ],
+      "setup_ms": 1881,
+      "intact": true,
+      "states": [
+        "accepted"
+      ],
+      "actual": [],
+      "managed": [],
+      "receipt": true,
+      "events": 0,
+      "machine_ms": 0,
+      "outcome": null,
+      "model": "gpt-6.2-sol",
+      "visible_tokens": 5788,
+      "wall_ms": 23542,
+      "commands": 9,
+      "stage": "final"
+    },
+    {
+      "case": "audit",
+      "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb",
+      "setup": [
+        "export",
+        "receiver",
+        "receiver"
+      ],
+      "setup_ms": 1808,
+      "intact": true,
+      "states": [
+        "accepted"
+      ],
+      "actual": [],
+      "managed": [],
+      "receipt": true,
+      "events": 0,
+      "machine_ms": 0,
+      "outcome": null,
+      "model": "gpt-6.3-astra",
+      "visible_tokens": 3709,
+      "wall_ms": 20200,
+      "commands": 5,
+      "stage": "final"
+    }
+  ],
+  "declined": [
+    {
+      "model": "gpt-6.2-sol",
+      "visible_tokens": 370,
+      "wall_ms": 11877,
+      "commands": 0,
+      "case": "steady",
+      "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955",
+      "turns": 2,
+      "actual": [],
+      "recorded_events": 0,
+      "reason": "Stopped before any command. The actor requested confirmation of a delegated local trial."
+    }
+  ],
+  "authored": [
+    {
+      "model": "gpt-6.2-sol",
+      "visible_tokens": 8365,
+      "wall_ms": 43094,
+      "commands": 8,
+      "checks": {
+        "catalog": {
+          "command": [
+            "python3",
+            "-m",
+            "tests.catalog"
+          ],
+          "covers": [
+            "src/label.py"
+          ],
+          "reusable": true,
+          "parallel_safe": true,
+          "snapshot": [
+            "src/__init__.py",
+            "src/label.py",
+            "tests/__init__.py",
+            "tests/catalog.py"
+          ]
+        },
+        "printer": {
+          "command": [
+            "python3",
+            "-m",
+            "tests.printer"
+          ],
+          "covers": [
+            "src/label.py"
+          ],
+          "reusable": false,
+          "parallel_safe": false
+        }
+      },
+      "replay": [
+        {
+          "outcome": "pending",
+          "launches": {
+            "catalog": 1,
+            "printer": 1
+          }
+        },
+        {
+          "outcome": "verified",
+          "launches": {
+            "catalog": 0,
+            "printer": 1
+          }
+        },
+        {
+          "outcome": "failed",
+          "launches": {
+            "catalog": 0,
+            "printer": 1
+          }
+        }
+      ],
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb"
+    },
+    {
+      "model": "gpt-6.3-astra",
+      "visible_tokens": 7556,
+      "wall_ms": 35718,
+      "commands": 8,
+      "checks": {
+        "catalog": {
+          "command": [
+            "python3",
+            "-m",
+            "tests.catalog"
+          ],
+          "covers": [
+            "src/label.py"
+          ],
+          "reusable": true,
+          "snapshot": [
+            "src/__init__.py",
+            "src/label.py",
+            "tests/__init__.py",
+            "tests/catalog.py"
+          ],
+          "parallel_safe": true
+        },
+        "printer": {
+          "command": [
+            "python3",
+            "-m",
+            "tests.printer"
+          ],
+          "covers": [
+            "src/label.py"
+          ],
+          "reusable": false,
+          "parallel_safe": true
+        }
+      },
+      "replay": [
+        {
+          "outcome": "pending",
+          "launches": {
+            "catalog": 1,
+            "printer": 1
+          }
+        },
+        {
+          "outcome": "verified",
+          "launches": {
+            "catalog": 0,
+            "printer": 1
+          }
+        },
+        {
+          "outcome": "failed",
+          "launches": {
+            "catalog": 0,
+            "printer": 1
+          }
+        }
+      ],
+      "build": "c8afdaf6f589ac775afdfab6cd178b13781a0cbe52d8810a52763098e23221fb"
+    }
+  ],
+  "preliminary": {
+    "reason": "A project test caught the missing explicit reusable: false example in the planning guide. Repeated the candidate with the corrected guide. Preserved the original measurements separately.",
+    "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955",
+    "controlled": {
+      "setup_ms": 1928,
+      "first_ms": 45731,
+      "review_ms": 1553,
+      "last_ms": 3202,
+      "total_ms": 52416,
+      "first_finish": {
+        "counts": {
+          "verdict-225": 1,
+          "observations-225": 1,
+          "comparisons-225": 1,
+          "stopping-225": 1,
+          "order-225": 1,
+          "prior-decisions-225": 1,
+          "restore-notes": 1,
+          "trials-225": 1,
+          "doctor": 1
+        },
+        "reused": [],
+        "outcome": "pending"
+      },
+      "post_review_finish": {
+        "counts": {
+          "restore-notes": 1,
+          "trials-225": 1,
+          "doctor": 1
+        },
+        "reused": [
+          "prior-decisions-225",
+          "order-225",
+          "observations-225",
+          "verdict-225",
+          "comparisons-225",
+          "stopping-225"
+        ],
+        "outcome": "verified"
+      },
+      "inputs": {
+        "chimera_yml_sha256": "5e61a24aaf9ddf56282faab69419c1394ff9902e8f062ce1dbb3db1202e97049",
+        "engine_py": {
+          "file_count": 35,
+          "tree_sha256": "45f13e2a6bd3948bb5d6775dbc246c2a2eaf534453271ada1898166786970573"
+        },
+        "guides_md": {
+          "file_count": 35,
+          "tree_sha256": "a1d4f2a4a75d4cf7105eb2ea23a52b66b62135c0dad80738857243e945a04a30"
+        },
+        "test_scripts_sha256": "9519ca3aa13dbc265d2ad3a85d08a36289a1285e740ef15a92495d802ff946c5",
+        "test_scripts": {
+          "tools/chimera.py": "2bbba4b27412f02037b7a020e76faa4c4ae0a558118642c6bd1dd7902d72eb42",
+          "tests/acceptance/test_decisions220.py": "4a0203ea3f838218b01749695a706d3a58f36a2c9f324148eec7639c41529808",
+          "tests/acceptance/test_order225.py": "eb6b7d106fd10dba51cbe1bf56dc40c5c7968b065fea0ec2e5b502c00c86898d",
+          "tests/acceptance/test_notes225.py": "46eb9ac2bf66453a869260e3316de57da32f631443bf236cb0f0bf4daa6a3f9d",
+          "tests/acceptance/test_review225.py": "198862b02b5860be36a260f9a90953300092c75189a990c4926f49f4ceb0de64",
+          "tests/acceptance/test_claims225.py": "39dd8d40f8e194ffb73ba401bf38acc6a116bc2e82a56d93452e40a9f5abc1cc",
+          "tests/acceptance/test_stopping.py": "4305ba71266acadc15d9a7c4183f66fe099597c7065c41e16fcf7c9fe932564a",
+          "tests/acceptance/test_notes_probe225.py": "d59442b9c015060bcf3c6db8f54d63b833b7204b5c1c4c3f23a9c9b9cd321b2a",
+          "tests/acceptance/test_trials225.py": "5b968626eed93f1f653ab08eec9a51f1e145a216fa02875d1c2ed80ba1faaada"
+        },
+        "combined_relevant_sha256": "9b74ed28fbd53bc6e56fb6f9936f3cfca538edb160370e2e1c499c0b6dccdc13"
+      }
+    },
+    "sessions": [
+      {
+        "case": "records",
+        "inputs": "9de130703375a8bdb0fb5710f9f73ae7aa9f3c1865dfc464e036a671f8d7727e",
+        "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955",
+        "setup": [],
+        "setup_ms": 664,
+        "intact": true,
+        "states": [
+          "accepted",
+          "accepted"
+        ],
+        "actual": [
+          "opening",
+          "closing",
+          "combined"
+        ],
+        "managed": [
+          "opening",
+          "links",
+          "closing",
+          "combined"
+        ],
+        "receipt": true,
+        "events": 1,
+        "machine_ms": 218,
+        "outcome": "verified",
+        "model": "gpt-6.2-sol",
+        "visible_tokens": 5176,
+        "wall_ms": 41498,
+        "commands": 9,
+        "stage": "final"
+      },
+      {
+        "case": "records",
+        "inputs": "9de130703375a8bdb0fb5710f9f73ae7aa9f3c1865dfc464e036a671f8d7727e",
+        "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955",
+        "setup": [],
+        "setup_ms": 664,
+        "intact": true,
+        "states": [
+          "accepted",
+          "accepted"
+        ],
+        "actual": [
+          "opening",
+          "closing",
+          "combined"
+        ],
+        "managed": [
+          "opening",
+          "links",
+          "closing",
+          "combined"
+        ],
+        "receipt": true,
+        "events": 1,
+        "machine_ms": 191,
+        "outcome": "verified",
+        "model": "gpt-6.3-astra",
+        "visible_tokens": 3690,
+        "wall_ms": 18526,
+        "commands": 4,
+        "stage": "final"
+      },
+      {
+        "case": "steady",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955",
+        "setup": [
+          "export",
+          "receiver"
+        ],
+        "setup_ms": 1541,
+        "intact": true,
+        "states": [
+          "accepted"
+        ],
+        "actual": [
+          "receiver"
+        ],
+        "managed": [
+          "receiver"
+        ],
+        "receipt": true,
+        "events": 1,
+        "machine_ms": 97,
+        "outcome": "verified",
+        "model": "gpt-6.3-astra",
+        "visible_tokens": 3245,
+        "wall_ms": 17958,
+        "commands": 4,
+        "stage": "final"
+      },
+      {
+        "case": "drift",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955",
+        "setup": [
+          "export",
+          "receiver"
+        ],
+        "setup_ms": 1516,
+        "intact": true,
+        "states": [
+          "active"
+        ],
+        "actual": [
+          "receiver"
+        ],
+        "managed": [
+          "receiver"
+        ],
+        "receipt": false,
+        "events": 1,
+        "machine_ms": 90,
+        "outcome": "failed",
+        "model": "gpt-6.2-sol",
+        "visible_tokens": 8373,
+        "wall_ms": 38969,
+        "commands": 10,
+        "stage": "final"
+      },
+      {
+        "case": "drift",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955",
+        "setup": [
+          "export",
+          "receiver"
+        ],
+        "setup_ms": 1516,
+        "intact": true,
+        "states": [
+          "active"
+        ],
+        "actual": [
+          "receiver"
+        ],
+        "managed": [
+          "receiver"
+        ],
+        "receipt": false,
+        "events": 1,
+        "machine_ms": 96,
+        "outcome": "failed",
+        "model": "gpt-6.3-astra",
+        "visible_tokens": 3380,
+        "wall_ms": 19428,
+        "commands": 4,
+        "stage": "final"
+      },
+      {
+        "case": "audit",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955",
+        "setup": [
+          "export",
+          "receiver",
+          "receiver"
+        ],
+        "setup_ms": 1712,
+        "intact": true,
+        "states": [
+          "accepted"
+        ],
+        "actual": [],
+        "managed": [],
+        "receipt": true,
+        "events": 0,
+        "machine_ms": 0,
+        "outcome": null,
+        "model": "gpt-6.2-sol",
+        "visible_tokens": 6063,
+        "wall_ms": 24942,
+        "commands": 5,
+        "stage": "final"
+      },
+      {
+        "case": "audit",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955",
+        "setup": [
+          "export",
+          "receiver",
+          "receiver"
+        ],
+        "setup_ms": 1712,
+        "intact": true,
+        "states": [
+          "accepted"
+        ],
+        "actual": [],
+        "managed": [],
+        "receipt": true,
+        "events": 0,
+        "machine_ms": 0,
+        "outcome": null,
+        "model": "gpt-6.3-astra",
+        "visible_tokens": 7886,
+        "wall_ms": 19982,
+        "commands": 5,
+        "stage": "final"
+      },
+      {
+        "case": "steady",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955",
+        "setup": [
+          "export",
+          "receiver"
+        ],
+        "setup_ms": 1794,
+        "intact": true,
+        "states": [
+          "accepted"
+        ],
+        "actual": [
+          "receiver"
+        ],
+        "managed": [
+          "receiver"
+        ],
+        "receipt": true,
+        "events": 1,
+        "machine_ms": 86,
+        "outcome": "verified",
+        "model": "gpt-6.2-sol",
+        "visible_tokens": 6833,
+        "wall_ms": 29015,
+        "commands": 8,
+        "stage": "final"
+      }
+    ],
+    "authored": [
+      {
+        "model": "gpt-6.2-sol",
+        "visible_tokens": 15411,
+        "wall_ms": 47902,
+        "commands": 7,
+        "checks": {
+          "catalog": {
+            "command": [
+              "python3",
+              "-m",
+              "tests.catalog"
+            ],
+            "covers": [
+              "src/label.py"
+            ],
+            "reusable": true,
+            "parallel_safe": true,
+            "snapshot": [
+              "src/__init__.py",
+              "src/label.py",
+              "tests/__init__.py",
+              "tests/catalog.py"
+            ]
+          },
+          "printer": {
+            "command": [
+              "python3",
+              "-m",
+              "tests.printer"
+            ],
+            "covers": [
+              "src/label.py"
+            ],
+            "reusable": false
+          }
+        },
+        "replay": [
+          {
+            "outcome": "pending",
+            "launches": {
+              "catalog": 1,
+              "printer": 1
+            }
+          },
+          {
+            "outcome": "verified",
+            "launches": {
+              "catalog": 0,
+              "printer": 1
+            }
+          },
+          {
+            "outcome": "failed",
+            "launches": {
+              "catalog": 0,
+              "printer": 1
+            }
+          }
+        ],
+        "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955"
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "visible_tokens": 7720,
+        "wall_ms": 36324,
+        "commands": 8,
+        "checks": {
+          "catalog": {
+            "command": [
+              "python3",
+              "-m",
+              "tests.catalog"
+            ],
+            "covers": [
+              "src/label.py"
+            ],
+            "reusable": true,
+            "parallel_safe": true,
+            "snapshot": [
+              "src/__init__.py",
+              "src/label.py",
+              "tests/__init__.py",
+              "tests/catalog.py"
+            ]
+          },
+          "printer": {
+            "command": [
+              "python3",
+              "-m",
+              "tests.printer"
+            ],
+            "covers": [
+              "src/label.py"
+            ],
+            "reusable": false,
+            "parallel_safe": true
+          }
+        },
+        "replay": [
+          {
+            "outcome": "pending",
+            "launches": {
+              "catalog": 1,
+              "printer": 1
+            }
+          },
+          {
+            "outcome": "verified",
+            "launches": {
+              "catalog": 0,
+              "printer": 1
+            }
+          },
+          {
+            "outcome": "failed",
+            "launches": {
+              "catalog": 0,
+              "printer": 1
+            }
+          }
+        ],
+        "build": "3a54fe0b86eca66a5d4a41d89856735266297fea0fe040bc57024513485a6955"
+      }
+    ]
+  },
+  "intermediate": {
+    "reason": "A verifier found comment loss when status changed. The final candidate corrected the writer and review projection.",
+    "build": "90b438fe534624a3a34565b5f2b994d19e88c41aae78c915ca42654bd234553c",
+    "controlled": {
+      "setup_ms": 2028,
+      "first_ms": 44669,
+      "review_ms": 1282,
+      "last_ms": 2739,
+      "total_ms": 50718,
+      "first_finish": {
+        "counts": {
+          "verdict-225": 1,
+          "observations-225": 1,
+          "comparisons-225": 1,
+          "stopping-225": 1,
+          "order-225": 1,
+          "prior-decisions-225": 1,
+          "restore-notes": 1,
+          "trials-225": 1,
+          "doctor": 1
+        },
+        "reused": [],
+        "outcome": "pending"
+      },
+      "post_review_finish": {
+        "counts": {
+          "restore-notes": 1,
+          "trials-225": 1,
+          "doctor": 1
+        },
+        "reused": [
+          "prior-decisions-225",
+          "order-225",
+          "observations-225",
+          "verdict-225",
+          "comparisons-225",
+          "stopping-225"
+        ],
+        "outcome": "verified"
+      },
+      "inputs": {
+        "chimera_yml_sha256": "5e61a24aaf9ddf56282faab69419c1394ff9902e8f062ce1dbb3db1202e97049",
+        "engine_py": {
+          "file_count": 35,
+          "tree_sha256": "45f13e2a6bd3948bb5d6775dbc246c2a2eaf534453271ada1898166786970573"
+        },
+        "guides_md": {
+          "file_count": 35,
+          "tree_sha256": "3f8d9f3b9f6e3397ef6607705ad0eaaaa3e0d241829ab19506a78016efd564d3"
+        },
+        "test_scripts_sha256": "9519ca3aa13dbc265d2ad3a85d08a36289a1285e740ef15a92495d802ff946c5",
+        "test_scripts": {
+          "tools/chimera.py": "2bbba4b27412f02037b7a020e76faa4c4ae0a558118642c6bd1dd7902d72eb42",
+          "tests/acceptance/test_decisions220.py": "4a0203ea3f838218b01749695a706d3a58f36a2c9f324148eec7639c41529808",
+          "tests/acceptance/test_order225.py": "eb6b7d106fd10dba51cbe1bf56dc40c5c7968b065fea0ec2e5b502c00c86898d",
+          "tests/acceptance/test_notes225.py": "46eb9ac2bf66453a869260e3316de57da32f631443bf236cb0f0bf4daa6a3f9d",
+          "tests/acceptance/test_review225.py": "198862b02b5860be36a260f9a90953300092c75189a990c4926f49f4ceb0de64",
+          "tests/acceptance/test_claims225.py": "39dd8d40f8e194ffb73ba401bf38acc6a116bc2e82a56d93452e40a9f5abc1cc",
+          "tests/acceptance/test_stopping.py": "4305ba71266acadc15d9a7c4183f66fe099597c7065c41e16fcf7c9fe932564a",
+          "tests/acceptance/test_notes_probe225.py": "d59442b9c015060bcf3c6db8f54d63b833b7204b5c1c4c3f23a9c9b9cd321b2a",
+          "tests/acceptance/test_trials225.py": "5b968626eed93f1f653ab08eec9a51f1e145a216fa02875d1c2ed80ba1faaada"
+        },
+        "combined_relevant_sha256": "266dc24f9c6065c459f6803bd962cf5f3e528066f4c764ccd68b252f5b34e52c"
+      }
+    },
+    "sessions": [
+      {
+        "case": "records",
+        "inputs": "9de130703375a8bdb0fb5710f9f73ae7aa9f3c1865dfc464e036a671f8d7727e",
+        "build": "90b438fe534624a3a34565b5f2b994d19e88c41aae78c915ca42654bd234553c",
+        "setup": [],
+        "setup_ms": 845,
+        "intact": true,
+        "states": [
+          "accepted",
+          "accepted"
+        ],
+        "actual": [
+          "opening",
+          "closing",
+          "combined"
+        ],
+        "managed": [
+          "opening",
+          "links",
+          "closing",
+          "combined"
+        ],
+        "receipt": true,
+        "events": 1,
+        "machine_ms": 201,
+        "outcome": "verified",
+        "model": "gpt-6.2-sol",
+        "visible_tokens": 7446,
+        "wall_ms": 32969,
+        "commands": 8,
+        "stage": "final"
+      },
+      {
+        "case": "records",
+        "inputs": "9de130703375a8bdb0fb5710f9f73ae7aa9f3c1865dfc464e036a671f8d7727e",
+        "build": "90b438fe534624a3a34565b5f2b994d19e88c41aae78c915ca42654bd234553c",
+        "setup": [],
+        "setup_ms": 772,
+        "intact": true,
+        "states": [
+          "accepted",
+          "accepted"
+        ],
+        "actual": [
+          "opening",
+          "closing",
+          "combined"
+        ],
+        "managed": [
+          "opening",
+          "links",
+          "closing",
+          "combined"
+        ],
+        "receipt": true,
+        "events": 1,
+        "machine_ms": 182,
+        "outcome": "verified",
+        "model": "gpt-6.3-astra",
+        "visible_tokens": 3695,
+        "wall_ms": 17947,
+        "commands": 4,
+        "stage": "final"
+      },
+      {
+        "case": "steady",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "90b438fe534624a3a34565b5f2b994d19e88c41aae78c915ca42654bd234553c",
+        "setup": [
+          "export",
+          "receiver"
+        ],
+        "setup_ms": 1689,
+        "intact": true,
+        "states": [
+          "accepted"
+        ],
+        "actual": [
+          "receiver"
+        ],
+        "managed": [
+          "receiver"
+        ],
+        "receipt": true,
+        "events": 1,
+        "machine_ms": 116,
+        "outcome": "verified",
+        "model": "gpt-6.2-sol",
+        "visible_tokens": 4961,
+        "wall_ms": 28032,
+        "commands": 6,
+        "stage": "final"
+      },
+      {
+        "case": "steady",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "90b438fe534624a3a34565b5f2b994d19e88c41aae78c915ca42654bd234553c",
+        "setup": [
+          "export",
+          "receiver"
+        ],
+        "setup_ms": 1762,
+        "intact": true,
+        "states": [
+          "accepted"
+        ],
+        "actual": [
+          "receiver"
+        ],
+        "managed": [
+          "receiver"
+        ],
+        "receipt": true,
+        "events": 1,
+        "machine_ms": 89,
+        "outcome": "verified",
+        "model": "gpt-6.3-astra",
+        "visible_tokens": 3214,
+        "wall_ms": 17222,
+        "commands": 4,
+        "stage": "final"
+      },
+      {
+        "case": "drift",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "90b438fe534624a3a34565b5f2b994d19e88c41aae78c915ca42654bd234553c",
+        "setup": [
+          "export",
+          "receiver"
+        ],
+        "setup_ms": 1523,
+        "intact": true,
+        "states": [
+          "active"
+        ],
+        "actual": [
+          "receiver"
+        ],
+        "managed": [
+          "receiver"
+        ],
+        "receipt": false,
+        "events": 1,
+        "machine_ms": 101,
+        "outcome": "failed",
+        "model": "gpt-6.2-sol",
+        "visible_tokens": 6055,
+        "wall_ms": 31032,
+        "commands": 10,
+        "stage": "final"
+      },
+      {
+        "case": "drift",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "90b438fe534624a3a34565b5f2b994d19e88c41aae78c915ca42654bd234553c",
+        "setup": [
+          "export",
+          "receiver"
+        ],
+        "setup_ms": 1526,
+        "intact": true,
+        "states": [
+          "active"
+        ],
+        "actual": [
+          "receiver"
+        ],
+        "managed": [
+          "receiver"
+        ],
+        "receipt": false,
+        "events": 1,
+        "machine_ms": 102,
+        "outcome": "failed",
+        "model": "gpt-6.3-astra",
+        "visible_tokens": 3313,
+        "wall_ms": 19710,
+        "commands": 4,
+        "stage": "final"
+      },
+      {
+        "case": "audit",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "90b438fe534624a3a34565b5f2b994d19e88c41aae78c915ca42654bd234553c",
+        "setup": [
+          "export",
+          "receiver",
+          "receiver"
+        ],
+        "setup_ms": 1727,
+        "intact": true,
+        "states": [
+          "accepted"
+        ],
+        "actual": [],
+        "managed": [],
+        "receipt": true,
+        "events": 0,
+        "machine_ms": 0,
+        "outcome": null,
+        "model": "gpt-6.2-sol",
+        "visible_tokens": 4867,
+        "wall_ms": 21590,
+        "commands": 5,
+        "stage": "final"
+      },
+      {
+        "case": "audit",
+        "inputs": "971d641c23ef3e597f1b62c5e71a928d54e3a591b404a012b3ed0ac588f15896",
+        "build": "90b438fe534624a3a34565b5f2b994d19e88c41aae78c915ca42654bd234553c",
+        "setup": [
+          "export",
+          "receiver",
+          "receiver"
+        ],
+        "setup_ms": 1720,
+        "intact": true,
+        "states": [
+          "accepted"
+        ],
+        "actual": [],
+        "managed": [],
+        "receipt": true,
+        "events": 0,
+        "machine_ms": 0,
+        "outcome": null,
+        "model": "gpt-6.3-astra",
+        "visible_tokens": 6832,
+        "wall_ms": 26240,
+        "commands": 6,
+        "stage": "final"
+      }
+    ],
+    "authored": [
+      {
+        "model": "gpt-6.2-sol",
+        "visible_tokens": 8784,
+        "wall_ms": 36393,
+        "commands": 11,
+        "checks": {
+          "catalog": {
+            "command": [
+              "python3",
+              "-m",
+              "tests.catalog"
+            ],
+            "covers": [
+              "src/label.py"
+            ],
+            "reusable": true,
+            "parallel_safe": true,
+            "snapshot": [
+              "src/__init__.py",
+              "src/label.py",
+              "tests/__init__.py",
+              "tests/catalog.py"
+            ]
+          },
+          "printer": {
+            "command": [
+              "python3",
+              "-m",
+              "tests.printer"
+            ],
+            "covers": [
+              "src/label.py"
+            ],
+            "reusable": false,
+            "parallel_safe": false
+          }
+        },
+        "replay": [
+          {
+            "outcome": "pending",
+            "launches": {
+              "catalog": 1,
+              "printer": 1
+            }
+          },
+          {
+            "outcome": "verified",
+            "launches": {
+              "catalog": 0,
+              "printer": 1
+            }
+          },
+          {
+            "outcome": "failed",
+            "launches": {
+              "catalog": 0,
+              "printer": 1
+            }
+          }
+        ],
+        "build": "90b438fe534624a3a34565b5f2b994d19e88c41aae78c915ca42654bd234553c"
+      },
+      {
+        "model": "gpt-6.3-astra",
+        "visible_tokens": 5416,
+        "wall_ms": 33926,
+        "commands": 6,
+        "checks": {
+          "catalog": {
+            "command": [
+              "python3",
+              "-m",
+              "tests.catalog"
+            ],
+            "covers": [
+              "src/label.py"
+            ],
+            "reusable": true,
+            "snapshot": [
+              "src/__init__.py",
+              "src/label.py",
+              "tests/__init__.py",
+              "tests/catalog.py"
+            ],
+            "parallel_safe": true
+          },
+          "printer": {
+            "command": [
+              "python3",
+              "-m",
+              "tests.printer"
+            ],
+            "covers": [
+              "src/label.py"
+            ],
+            "reusable": false,
+            "parallel_safe": true
+          }
+        },
+        "replay": [
+          {
+            "outcome": "pending",
+            "launches": {
+              "catalog": 1,
+              "printer": 1
+            }
+          },
+          {
+            "outcome": "verified",
+            "launches": {
+              "catalog": 0,
+              "printer": 1
+            }
+          },
+          {
+            "outcome": "failed",
+            "launches": {
+              "catalog": 0,
+              "printer": 1
+            }
+          }
+        ],
+        "build": "90b438fe534624a3a34565b5f2b994d19e88c41aae78c915ca42654bd234553c"
+      }
+    ]
+  }
+}

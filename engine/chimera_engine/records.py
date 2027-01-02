@@ -93,23 +93,81 @@ def load_yaml(text, what):
 
 
 def set_field(path, key, value):
-    text = path.read_text(encoding="utf-8")
-    path.write_text(replace_field(path, text, key, value), encoding="utf-8")
+    original = path.read_bytes()
+    text = original.decode("utf-8")
+    updated = replace_field(path, text, key, value)
+    if key != "status":
+        path.write_bytes(updated.encode("utf-8"))
+        return
+    # A YAML alias can give an edit more than one effect. Check the actual
+    # mapping before publishing it, independently of the scalar locator.
+    from .install import write
+    before = parse(path, re.sub(r"\r(?!\n)", "\n", text))
+    after = parse(path, re.sub(r"\r(?!\n)", "\n", updated))
+    if after.meta != {**before.meta, "status": value} or after.body != before.body:
+        raise ChimeraError(f"{path}: status update would change another field or leave an invalid status")
+    if path.read_bytes() != original:
+        raise ChimeraError(f"{path}: record changed during status update")
+    write(path, updated.encode("utf-8"))
+
+
+def _status_text(path, front, value):
+    """Locate only the root status scalar. Quoted prose may look like a field."""
+    try:
+        doc = yaml.compose(front, Loader=_Loader)
+        if isinstance(doc, yaml.MappingNode):
+            for field, node in doc.value:
+                if field.value != "status":
+                    continue
+                start, end = node.start_mark.index, node.end_mark.index
+                if start < field.end_mark.index or not isinstance(node, yaml.ScalarNode):
+                    break
+                if front.startswith(("!", "&"), start):
+                    # An anchor or explicit tag is outside the value to replace.
+                    token = next(t for t in yaml.scan(front[start:end], Loader=_Loader)
+                                 if isinstance(t, yaml.ScalarToken))
+                    start += token.start_mark.index
+                if node.style in ("|", ">"):
+                    # Block tokens can include the final newline before the next key.
+                    word = node.value.strip()
+                    header = re.search(r"[\r\n]", front[start:end])
+                    if not header:
+                        break
+                    start = front.index(word, start + header.end(), end)
+                    end = start + len(word)
+                elif node.style in ("'", '"'):
+                    start, end = start + 1, end - 1
+                elif blank := re.compile(r"[ \t]+(?=\r?\n|\Z)").match(front, end):
+                    end = blank.end()  # Keep the existing plain status normalization.
+                return front[:start] + value + front[end:]
+    except (yaml.YAMLError, ValueError, StopIteration) as exc:
+        raise ChimeraError(f"{path}: cannot locate status value") from exc
+    raise ChimeraError(f"{path}: status must be a direct scalar")
 
 
 def replace_field(path, text, key, value):
-    m = re.match(r"\A(---\r?\n)(.*?)(\r?\n---)", text, re.S)
+    """Replace one field without normalizing other lines from CRLF to LF."""
+    original = text
+    text = re.sub(r"\r(?!\n)", "\n", text)
+    m = re.match(r"\A(---\r?\n)(.*?)(\r?\n---[ \t]*(?:\r?\n|\Z))", text, re.S)
     if not m:
         raise ChimeraError(f"{path} has no front matter")
     front = m.group(2)
+    if key == "status":
+        # A bare CR and an LF have the same width. Use the original text at
+        # these offsets so a legacy file or progress log survives byte for byte.
+        front = original[m.start(2):m.end(2)]
+        return original[:m.start(2)] + _status_text(path, front, value) + original[m.end(2):]
     line = yaml.safe_dump({key: value}, default_flow_style=True, sort_keys=False, width=1000).strip()
     if line.startswith("{") and line.endswith("}"):
         line = line[1:-1]
-    pattern = re.compile(rf"^{re.escape(key)}:.*(?:\n[ \t]+.*)*", re.M)
+    newline = m.group(1)[3:]
+    line = line.replace("\n", newline)
+    pattern = re.compile(rf"^{re.escape(key)}:[^\r\n]*(?:\r?\n[ \t]+[^\r\n]*)*", re.M)
     if key == "mode":
         # Promotion must preserve the owner's comments on a simple scalar.
-        pattern = re.compile(r"^mode:[ \t]*(?:standard|'standard'|\"standard\")(?=[ \t]*(?:#.*)?$)", re.M)
-    front = pattern.sub(lambda _: line, front, count=1) if pattern.search(front) else front + "\n" + line
+        pattern = re.compile(r"^mode:[ \t]*(?:standard|'standard'|\"standard\")(?=[ \t]*(?:#.*)?\r?$)", re.M)
+    front = pattern.sub(lambda _: line, front, count=1) if pattern.search(front) else front + newline + line
     return m.group(1) + front + text[m.end(2):]
 
 
@@ -501,6 +559,8 @@ class Project:
                 continue
             try:
                 raw = self.source.read(name)
+                if raw is None:
+                    raise OSError(f"cannot read listed project record: {name}")
                 record = prior.get(name)
                 if record is None or record.raw != raw:
                     record = parse(name, raw)
@@ -712,6 +772,15 @@ class Project:
             else:
                 out.extend(f"{cid}: unknown source {s}" for s in src if s not in self.records)
             method = c.get("method")
+            if "improve" in c:
+                goal = c["improve"]
+                if (not isinstance(goal, dict) or set(goal) != {"metric", "direction", "condition"}
+                        or goal.get("direction") not in ("lower", "higher")
+                        or not all(is_text(goal[key]) for key in ("metric", "condition"))):
+                    out.append(f"{cid}: improve needs a metric, direction (lower or higher) and condition")
+                if (method != "automated" or not isinstance(c.get("proves"), list)
+                        or "comparison" not in c["proves"] or not c.get("lines")):
+                    out.append(f"{cid}: improve needs an automated comparison mapped to request lines")
             if method == "automated":
                 if not is_text(c.get("check")) or (c["check"] not in policy.checks and t.status not in FINISHED):
                     out.append(f"{cid}: check {c.get('check')!r} is not defined in chimera.yml")

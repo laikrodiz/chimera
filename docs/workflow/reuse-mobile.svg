@@ -1,32 +1,32 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="520" height="802" viewBox="0 0 520 802" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="reuse-mobile-title reuse-mobile-desc">
-<title id="reuse-mobile-title">Chimera · What needs another check?</title><desc id="reuse-mobile-desc">Before independent review a local calculation and a service check both pass. The local calculation can reuse a valid pass if all tracked inputs still match. The service needs a fresh observation. A failure at either step blocks completion.</desc>
-<rect x="1" y="1" width="518" height="800" rx="20" fill="#FBFCFE" stroke="#C9D6E4" stroke-width="2"/>
-<text x="30" y="44" font-size="17" fill="#135BA4" font-weight="700" text-anchor="start" letter-spacing="1.6">STEPS 08–10    /    EVIDENCE</text>
-<text x="30" y="93" font-size="30" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="-0.5">What needs another check?</text>
-<rect x="24" y="128" width="472" height="256" rx="16" fill="white" stroke="#CDDAE6" stroke-width="1.5"/>
-<text x="48" y="170" font-size="25" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Repeatable test</text>
-<text x="472" y="170" font-size="21" fill="#006958" font-weight="700" text-anchor="end" letter-spacing="0">Passed</text>
-<path d="M48 194H470" stroke="#D5E2EC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-<text x="48" y="231" font-size="16" fill="#415B70" font-weight="700" text-anchor="start" letter-spacing="1">AFTER REVIEW</text>
-<text x="48" y="268" font-size="22" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">Inputs and environment match.</text>
-<rect x="42" y="290" width="435" height="76" rx="12" fill="#E1F6ED" stroke="#ABDBCA" stroke-width="1.5"/>
-<g transform="translate(75 327) scale(0.83)">
-<path d="M-12 0l8 8L12 -9" stroke="#006958" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-</g>
-<text x="107" y="321" font-size="23" fill="#006958" font-weight="700" text-anchor="start" letter-spacing="0">Reuse the pass</text>
-<text x="107" y="349" font-size="20" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">All inputs are tracked.</text>
-<rect x="24" y="410" width="472" height="256" rx="16" fill="white" stroke="#CDDAE6" stroke-width="1.5"/>
-<text x="48" y="452" font-size="25" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Live service</text>
-<text x="472" y="452" font-size="21" fill="#006958" font-weight="700" text-anchor="end" letter-spacing="0">Passed</text>
-<path d="M48 476H470" stroke="#D5E2EC" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-<text x="48" y="513" font-size="16" fill="#415B70" font-weight="700" text-anchor="start" letter-spacing="1">AFTER REVIEW</text>
-<text x="48" y="550" font-size="22" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">The service can change on its own.</text>
-<rect x="42" y="572" width="435" height="76" rx="12" fill="#E6F1FD" stroke="#B6D6F1" stroke-width="1.5"/>
-<g transform="translate(75 609) scale(0.83)">
-<path d="M14 -2A14 14 0 1 1 7 -12 M14 -14V-2H3" stroke="#135BA4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none" />
-</g>
-<text x="107" y="603" font-size="23" fill="#135BA4" font-weight="700" text-anchor="start" letter-spacing="0">Check again</text>
-<text x="107" y="631" font-size="20" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">Observe the service now.</text>
-<text x="30" y="727" font-size="23" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">A missing result or a failed check</text>
-<text x="30" y="760" font-size="23" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">keeps the request open.</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="592" height="998" viewBox="0 0 592 998" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="reuse-mobile-title reuse-mobile-desc">
+<title id="reuse-mobile-title">Chimera · What needs another check?</title><desc id="reuse-mobile-desc">Review can keep an eligible pass with unchanged inputs. A change to a relevant input requires a new check. A live service needs a fresh observation. Unrelated work still needs its own evidence.</desc>
+<rect x="1" y="1" width="590" height="996" rx="20" fill="#FBFCFE" stroke="#C9D7E4" stroke-width="2"/>
+<text x="28" y="54" font-size="18" fill="#125B9B" font-weight="700" text-anchor="start" letter-spacing="1.25">STEPS 08–10    /    AFTER REVIEW</text>
+<text x="28" y="112" font-size="34" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">What needs another check?</text>
+<text x="28" y="161" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">Follow the evidence from the earlier pass</text>
+<text x="28" y="190" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">to the next action.</text>
+<rect x="28" y="224" width="536" height="200" rx="15" fill="#FFFFFF" stroke="#C9D7E4" stroke-width="1.6"/>
+<text x="51" y="267" font-size="26" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Repeatable calculation</text>
+<text x="51" y="305" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">Same files and runtime.</text>
+<text x="51" y="334" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">The earlier pass is valid.</text>
+<rect x="41" y="353" width="510" height="57" rx="11" fill="#E2F6EE" stroke="none" stroke-width="1.6"/>
+<path d="M62 381l7 7 14 -15" fill="none" stroke="#046955" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="390" font-size="24" fill="#046955" font-weight="700" text-anchor="start" letter-spacing="0">Reuse the pass</text>
+<rect x="28" y="443" width="536" height="200" rx="15" fill="#FFFFFF" stroke="#C9D7E4" stroke-width="1.6"/>
+<text x="51" y="486" font-size="26" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Same calculation</text>
+<text x="51" y="524" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">A data file changed.</text>
+<text x="51" y="553" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">The old result no longer applies.</text>
+<rect x="41" y="572" width="510" height="57" rx="11" fill="#E7F2FE" stroke="none" stroke-width="1.6"/>
+<path d="M82 598a11 11 0 1 0 -3 10m-5 -11h9v-9" fill="none" stroke="#125B9B" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="609" font-size="24" fill="#125B9B" font-weight="700" text-anchor="start" letter-spacing="0">Recalculate</text>
+<rect x="28" y="662" width="536" height="200" rx="15" fill="#FFFFFF" stroke="#C9D7E4" stroke-width="1.6"/>
+<text x="51" y="705" font-size="26" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Live service</text>
+<text x="51" y="743" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">The service can change.</text>
+<text x="51" y="772" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">Local files cannot tell us its state.</text>
+<rect x="41" y="791" width="510" height="57" rx="11" fill="#F0EBFB" stroke="none" stroke-width="1.6"/>
+<circle cx="72" cy="819" r="11" fill="none" stroke="#654298" stroke-width="2.7"/>
+<path d="M72 813v6l5 3" fill="none" stroke="#654298" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102" y="828" font-size="24" fill="#654298" font-weight="700" text-anchor="start" letter-spacing="0">Check it now</text>
+<text x="28" y="921" font-size="23" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">If a check fails or evidence is missing,</text>
+<text x="28" y="952" font-size="23" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">the request stays open.</text>
 </svg>

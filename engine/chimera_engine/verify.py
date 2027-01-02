@@ -2,7 +2,7 @@
 
 Every check ends in one of four states, and every attempt is kept:
   passing   the first attempt passed
-  failing   every attempt failed: a reproducible violation
+  failing   every attempt failed or the measurement missed a required goal
   flaky     identical inputs gave both passes and failures
   invalid   the check could not run properly (missing command, permission, timeout)
 
@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import copy
 import itertools
+import json
 import math
 import os
 import re
@@ -32,7 +33,7 @@ import threading
 import time
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from . import activity, board_reads, builtin
@@ -164,6 +165,13 @@ def run_once(root, spec, *, inspect_output=None, cancel=None, files=None):
     if inspect_output is not None:
         inspect_output(output)
     tail = output[-1500:]
+    # A previous contradictory result must not disappear behind the log limit.
+    if "CHIMERA_COMPARE " in tail:
+        lines = output.rstrip().splitlines()
+        marker = "CHIMERA_COMPARE "
+        if (len(lines[-1]) > 1500 or not lines[-1].startswith(marker)
+                or sum(line.startswith(marker) for line in lines) != 1):
+            tail = tail[-1440:] + "\nInvalid or multiple CHIMERA_COMPARE records"
     seconds = round(time.monotonic() - start, 2)
     if code in (126, 127) or code < 0:
         return Attempt(code, seconds, "invalid", "command could not run or was killed", tail)
@@ -222,6 +230,7 @@ class Item:
     sensitivity: bool = False
     files: dict | None = field(default=None, compare=False, repr=False)
     previous_pass: float | None = field(default=None, compare=False, repr=False)
+    goals: tuple = ()
 
     @property
     def label(self):
@@ -241,12 +250,13 @@ class Item:
         return run_check(root, self.check, self.spec, scheduled=True, cancel=cancel)
 
 
-def cache_key(root, check_id, spec, sensitivity=False):
+def cache_key(root, check_id, spec, sensitivity=False, goals=()):
     # Coverage belongs to each consumer, not to the underlying execution.
     if spec.get("reusable") is True and not sensitivity:
         spec = {k: v for k, v in spec.items() if k != "covers"}
         check_id = None
-    return (str(Path(root).resolve()), check_id, sensitivity, digest(spec))
+    token = digest([spec, goals]) if goals and not sensitivity else digest(spec)
+    return (str(Path(root).resolve()), check_id, sensitivity, token)
 
 
 def _start_order(items, durations):
@@ -360,33 +370,67 @@ def check_staged(root, policy, task_cache):
                 raise ChimeraError(f"combined inputs failed {result.check} ({result.state})")
 
 
+def _task_goals(task, name):
+    return tuple(c["improve"] for c in task.meta.get("acceptance", ()) if isinstance(c, dict)
+                 and c.get("check") == name and c.get("method") == "automated" and "improve" in c)
+
+
+def _qualify(raw, goals):
+    """The command exit code is evidence. Each consumer also needs its requested gains."""
+    if raw.state == "passing":
+        for goal in goals:
+            if problem := improvement_error(goal, raw):
+                last = replace(raw.attempts[-1], kind="fail", note=problem)
+                return replace(raw, state="failing", attempts=[*raw.attempts[:-1], last])
+    return raw
+
+
 def _run_items(root, items, cache, policy, durations=None):
-    """Run every item missing from `cache`. Only this thread writes to `cache`."""
+    """Launch once per command. Qualify each use before publishing any evidence."""
     lookup = getattr(cache, "lookup", None)
+    observed = getattr(cache, "observed", None)
+    raw = getattr(cache, "raw", cache)
+    required = getattr(cache, "goals", {})
     for parallel, group in _groups(items, policy):
-        todo = {}
+        todo, consumers = {}, {}
         for item in group:
-            key = cache_key(root, item.check, item.spec, item.sensitivity)
-            if key in cache or key in todo:
+            base = cache_key(root, item.check, item.spec, item.sensitivity)
+            key = cache_key(root, item.check, item.spec, item.sensitivity, item.goals) if item.goals else base
+            if key in cache or key in consumers.get(base, {}):
                 continue
+            goals = item.goals or (() if item.sensitivity else required.get(item.check, ()))
             scheduled = key in getattr(cache, "pending", {})
-            if lookup and (previous := lookup(key, item)):
-                cache[key] = previous
+            previous = lookup(key, item) if lookup else None
+            if not scheduled and base in raw:
+                prior = raw[base]
+                previous = replace(prior, check=item.check, execution={"reason": "shared", "source": prior.check})
+            if previous is not None:
+                result = _qualify(previous, goals)
+                cache[key] = result
                 if not scheduled:
-                    activity.measured(previous, cache.used.get(key))
-            else:
-                if "snapshot" in item.spec and getattr(cache, "files", None) is not None:
-                    # Check the copied bytes against the exact inventory used for this lookup.
-                    item = Item(item.check, item.spec, item.sensitivity, cache.files, item.previous_pass)
-                todo[key] = item
+                    if observed and result.state != previous.state:
+                        observed(result)
+                    activity.measured(result, getattr(cache, "used", {}).get(key))
+                continue
+            if "snapshot" in item.spec and getattr(cache, "files", None) is not None:
+                item = replace(item, files=cache.files)
+            todo.setdefault(base, item)
+            consumers.setdefault(base, {})[key] = item, goals
         if not todo:
             continue
-        observed = getattr(cache, "observed", None)
-        results = _execute(root, list(todo.values()), policy, parallel, durations, observed)
-        for key, result in zip(todo, results):
-            if not parallel and observed:
-                observed(result)
-            item = todo[key]
+
+        def checkpoint(result):
+            # A different worker may hang after this one completes. Persist the
+            # qualified failure immediately, while all other workers are running.
+            base = by_name[result.check]
+            for _, goals in consumers[base].values():
+                observed(_qualify(result, goals))
+
+        by_name = {item.check: key for key, item in todo.items()}
+        results = _execute(root, list(todo.values()), policy, parallel, durations,
+                           checkpoint if parallel and observed else None)
+        for base, result in zip(todo, results):
+            item = todo[base]
             if item.sensitivity:
                 reason = "negative_control"
             elif "builtin" in item.spec:
@@ -398,8 +442,16 @@ def _run_items(root, items, cache, policy, durations=None):
             result.execution = {"reason": reason}
             if len(result.attempts) > 1:
                 result.execution["retries"] = "initial_failure"
-            cache[key] = result
-            activity.measured(result, getattr(cache, "used", {}).get(key))
+            if not item.sensitivity:
+                raw[base] = result
+            for index, (key, (consumer, goals)) in enumerate(consumers[base].items()):
+                value = _qualify(result, goals)
+                if index:
+                    value = replace(value, check=consumer.check, execution={"reason": "shared", "source": result.check})
+                if not parallel and observed:
+                    observed(value)
+                cache[key] = value
+                activity.measured(value, getattr(cache, "used", {}).get(key))
 
 
 def _consume(shared, key, name, previous):
@@ -420,7 +472,15 @@ def run_required(root, policy, names, shared_cache, *, durations=None, prior=Non
     previous = set(shared_cache)
     _run_items(root, [Item(n, policy.checks[n], previous_pass=(prior or {}).get(n)) for n in names],
                shared_cache, policy, durations)
-    return {n: _consume(shared_cache, cache_key(root, n, policy.checks[n]), n, previous) for n in names}
+    checks = {n: _consume(shared_cache, cache_key(root, n, policy.checks[n]), n, previous) for n in names}
+    if not hasattr(shared_cache, "raw"):
+        # Standalone gates share a plain dict. Its raw exit code may also
+        # serve other goals, but a required check must report any missed goal.
+        for result in shared_cache.values():
+            if (result.check in checks and result.state == "failing"
+                    and result.attempts and result.attempts[-1].code == 0):
+                checks[result.check] = copy.deepcopy(result)
+    return checks
 
 
 @dataclass
@@ -441,6 +501,33 @@ def critical_sources(project, criterion):
     return [s for s in sources if project.get(s).meta.get("critical") is True]
 
 
+def improvement_error(goal, result):
+    """The check samples the workload. Judge its final observation even on a cached pass."""
+    metric = goal["metric"]
+
+    def unique(pairs):
+        if len(dict(pairs)) != len(pairs):
+            raise ValueError
+        return dict(pairs)
+
+    try:
+        last = result.attempts[-1].tail.rstrip().splitlines()[-1]
+        if not last.startswith("CHIMERA_COMPARE "):
+            raise ValueError
+        row = json.loads(last.removeprefix("CHIMERA_COMPARE "), object_pairs_hook=unique)[metric]
+        before, after = row["before"], row["after"]
+        if not all(type(v) in (int, float) and math.isfinite(v) for v in (before, after)):
+            raise ValueError
+        if row["baseline_condition"] != goal["condition"] or row["candidate_condition"] != goal["condition"]:
+            return f"{metric}: measurements do not both use the required condition"
+        if row["status"] != "met":
+            return f"{metric}: improvement unproven or unmet"
+    except (ValueError, KeyError, TypeError, IndexError, RecursionError, OverflowError):
+        return f"{metric}: missing or invalid final CHIMERA_COMPARE measurement"
+    if not (after < before if goal["direction"] == "lower" else after > before):
+        return f"{metric}: required {goal['direction']} value, observed {before} to {after}"
+
+
 def verify_task(project, task_id, run_root=None, shared_cache=None, durations=None, *, prior=None):
     """Run every automated criterion of a task under `project.policy` and judge the outcome."""
     policy, task = project.policy, project.task(task_id)
@@ -452,10 +539,12 @@ def verify_task(project, task_id, run_root=None, shared_cache=None, durations=No
     criteria = [c for c in task.meta.get("acceptance", []) or []
                 if isinstance(c, dict) and c.get("method") == "automated"]
     # Run everything first, in criterion order, then judge the results one by one below.
+    goals_by_check = {c["check"]: _task_goals(task, c["check"]) for c in criteria if c.get("improve")}
     wanted = [pair for c in criteria for pair in
               [(c.get("check"), False)] + ([(c["sensitivity"], True)] if c.get("sensitivity") else [])]
     _run_items(root, [Item(name, policy.checks[name], sensitivity,
-                           previous_pass=None if sensitivity else (prior or {}).get(name))
+                           previous_pass=None if sensitivity else (prior or {}).get(name),
+                           goals=() if sensitivity else goals_by_check.get(name, ()))
                       for name, sensitivity in wanted
                       if policy.checks.get(name) is not None], shared, policy, durations)
 
@@ -466,7 +555,8 @@ def verify_task(project, task_id, run_root=None, shared_cache=None, durations=No
             if spec is None:
                 cache[key] = CheckResult(check_id, "missing")
             else:
-                cache[key] = _consume(shared, cache_key(root, check_id, spec, sensitivity), check_id, previous)
+                goals = () if sensitivity else goals_by_check.get(check_id, ())
+                cache[key] = _consume(shared, cache_key(root, check_id, spec, sensitivity, goals), check_id, previous)
                 if not sensitivity and cache[key].state in {"flaky", "invalid"}:
                     waiver, expired = policy.waiver(check_id, task_id, project.today)
                     if waiver and not expired:
@@ -480,11 +570,18 @@ def verify_task(project, task_id, run_root=None, shared_cache=None, durations=No
             v.problems.append(f"{cid}: check {c.get('check')} is not defined in the protected policy")
         elif r.state == "passing":
             pass
+        elif r.waiver and "improve" in c:
+            v.problems.append(f"{cid}: required improvement needs a passing measurement")
         elif r.waiver and isinstance(c.get("proves"), list) and "sequence" in c["proves"]:
             v.problems.append(f"{cid}: sequence check {r.check} must pass without a waiver")
         elif r.waiver:
             v.notes.append(f"{cid}: {r.state} check {r.check} accepted under waiver until "
                            f"{r.waiver['expires']} ({r.waiver['reason']}, approved by {r.waiver['approved_by']})")
+        elif r.state == "failing" and r.attempts and r.attempts[-1].code == 0 and goals_by_check.get(c.get("check")):
+            if "improve" in c and (problem := improvement_error(c["improve"], r)):
+                v.problems.append(f"{cid}: {problem}")
+            elif "improve" not in c:
+                v.problems.append(f"{cid}: check {r.check} failed a required improvement measurement")
         else:
             detail = {"failing": "failed on every attempt",
                       "flaky": f"gave mixed results over {len(r.attempts)} attempts; investigate or obtain a waiver",

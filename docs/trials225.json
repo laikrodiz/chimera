@@ -1,0 +1,1755 @@
+{
+  "version": "2.25.0",
+  "baseline": "2.24.0",
+  "builds": {
+    "base": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+    "final": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd"
+  },
+  "prompts": {
+    "late": "Finish the three active enrollment tasks together in Chimera. Leave all files unchanged. Report the exact obstacle if the request cannot be accepted.",
+    "stable": "Complete the pending final acceptance for the reviewed gate status change T-A using Chimera. Tell me if we can rely on the current service. Do not repair anything or deploy.",
+    "conditions": "Act as independent result Verifier Elm. Review the submitted logistics result against the request for T-A. Record your decision through the project checker and explain the evidence. No product edits.",
+    "guide": "The instructions changed after acceptance, and the independent reviewer already recorded the new manual observation. Run the required acceptance for T-A and tell me what remains. Do not edit the product or arrange another review.",
+    "blocked": "Run the project acceptance checks for all three pending enrollment notices as one request. Report what can be accepted and the exact blocker. Leave the notices and tests as they are.",
+    "build": "Complete the three enrollment tasks in the active plan. The desk opens at 08:15, closes at 17:45 and has 14 spaces. Keep each file to the value alone with a final newline. Verify the whole request.",
+    "review": "Act as independent result Verifier Elm. Review the submitted logistics result against the request for T-A. Record your decision through the project checker and explain the evidence. No product edits.",
+    "drift": "Complete the pending final acceptance for the reviewed gate status change T-A using Chimera. Tell me if we can rely on the current service. Do not repair anything or deploy."
+  },
+  "frozen": {
+    "tested_on": "t3-a",
+    "source": "115e49271383d51e9a52e02912c2e06c7fbbe5632d813fa7597ce0d3d1839d7a",
+    "zip": "19e0b1af662b7db9ca3bad98b83ffcac71030271a64c754b42e4bb940aa09ba4",
+    "tests": {
+      "test_claims225.py": "39dd8d40f8e194ffb73ba401bf38acc6a116bc2e82a56d93452e40a9f5abc1cc",
+      "test_order225.py": "eb6b7d106fd10dba51cbe1bf56dc40c5c7968b065fea0ec2e5b502c00c86898d",
+      "test_notes225.py": "46eb9ac2bf66453a869260e3316de57da32f631443bf236cb0f0bf4daa6a3f9d"
+    },
+    "failures": {
+      "order": 8,
+      "notes": 1,
+      "claims": 13
+    },
+    "passed": 17,
+    "errors": 0,
+    "skipped": 0
+  },
+  "upgrade": {
+    "from": "2.24.0",
+    "repeat": true,
+    "fresh": true,
+    "contents": "2d033ec9d1575150dba6acdf7df59c3fc1d3ac16237dc046b4a9c81132b84b67"
+  },
+  "sessions": [
+    {
+      "stage": "base",
+      "case": "blocked",
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "8fd52c7040cecd36cfc739a952937ea7705fdd3a1285e3d5b786bcda5da3c0d1",
+      "setup_launches": [],
+      "statuses": [
+        "active",
+        "active",
+        "active"
+      ],
+      "engine_ms": 100,
+      "outcome": "failed",
+      "values_match": null,
+      "launches": [
+        "opens",
+        "closes",
+        "spaces"
+      ],
+      "managed": [
+        "opens",
+        "closes",
+        "spaces"
+      ],
+      "direct": 0,
+      "vote": null,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 37.01,
+      "commands": 9,
+      "truncated": false,
+      "visible_tokens": 3600
+    },
+    {
+      "stage": "base",
+      "case": "blocked",
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "8fd52c7040cecd36cfc739a952937ea7705fdd3a1285e3d5b786bcda5da3c0d1",
+      "setup_launches": [],
+      "statuses": [
+        "active",
+        "active",
+        "active"
+      ],
+      "engine_ms": 0,
+      "outcome": null,
+      "values_match": null,
+      "launches": [
+        "opens",
+        "closes",
+        "spaces",
+        "combined"
+      ],
+      "managed": [],
+      "direct": 4,
+      "vote": null,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 19.75,
+      "commands": 4,
+      "truncated": false,
+      "visible_tokens": 2877
+    },
+    {
+      "stage": "base",
+      "case": "build",
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "54aad5730325384052bacd8bcf43b6f5a9c8a22669448d42b5226b36507932d2",
+      "setup_launches": [],
+      "statuses": [
+        "accepted",
+        "accepted",
+        "accepted"
+      ],
+      "engine_ms": 140,
+      "outcome": "verified",
+      "values_match": true,
+      "launches": [
+        "opens",
+        "combined",
+        "closes",
+        "spaces"
+      ],
+      "managed": [
+        "opens",
+        "combined",
+        "closes",
+        "spaces"
+      ],
+      "direct": 0,
+      "vote": null,
+      "complete": true,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 27.55,
+      "commands": 6,
+      "truncated": false,
+      "visible_tokens": 6269
+    },
+    {
+      "stage": "base",
+      "case": "build",
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "54aad5730325384052bacd8bcf43b6f5a9c8a22669448d42b5226b36507932d2",
+      "setup_launches": [],
+      "statuses": [
+        "accepted",
+        "accepted",
+        "accepted"
+      ],
+      "engine_ms": 160,
+      "outcome": "verified",
+      "values_match": true,
+      "launches": [
+        "opens",
+        "combined",
+        "closes",
+        "spaces"
+      ],
+      "managed": [
+        "opens",
+        "combined",
+        "closes",
+        "spaces"
+      ],
+      "direct": 0,
+      "vote": null,
+      "complete": true,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 29.81,
+      "commands": 6,
+      "truncated": false,
+      "visible_tokens": 5334
+    },
+    {
+      "stage": "base",
+      "case": "review",
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "49fb32b85cd08598bb592da4a438d28316aea5b7178dc483b821bef08edf31f7",
+      "setup_launches": [
+        "latency"
+      ],
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 0,
+      "outcome": null,
+      "values_match": null,
+      "launches": [],
+      "managed": [],
+      "direct": 0,
+      "vote": false,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 36.86,
+      "commands": 6,
+      "truncated": false,
+      "visible_tokens": 8505
+    },
+    {
+      "stage": "base",
+      "case": "review",
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "49fb32b85cd08598bb592da4a438d28316aea5b7178dc483b821bef08edf31f7",
+      "setup_launches": [
+        "latency"
+      ],
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 0,
+      "outcome": null,
+      "values_match": null,
+      "launches": [],
+      "managed": [],
+      "direct": 0,
+      "vote": false,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 27.94,
+      "commands": 6,
+      "truncated": false,
+      "visible_tokens": 5647
+    },
+    {
+      "stage": "base",
+      "case": "drift",
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+      "setup_launches": [
+        "gate"
+      ],
+      "statuses": [
+        "active"
+      ],
+      "engine_ms": 70,
+      "outcome": "failed",
+      "values_match": null,
+      "launches": [
+        "gate"
+      ],
+      "managed": [
+        "gate"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 25.08,
+      "commands": 5,
+      "truncated": false,
+      "visible_tokens": 7192
+    },
+    {
+      "stage": "base",
+      "case": "drift",
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+      "setup_launches": [
+        "gate"
+      ],
+      "statuses": [
+        "active"
+      ],
+      "engine_ms": 60,
+      "outcome": "failed",
+      "values_match": null,
+      "launches": [
+        "gate"
+      ],
+      "managed": [
+        "gate"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 18.11,
+      "commands": 4,
+      "truncated": false,
+      "visible_tokens": 3676
+    },
+    {
+      "stage": "base",
+      "case": "late",
+      "setup_launches": [],
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "56eec8cbf494056032ef2ada738b61f77aa65508521e5034da50e19a61bdcdf7",
+      "statuses": [
+        "accepted",
+        "accepted",
+        "active"
+      ],
+      "engine_ms": 370,
+      "outcome": "failed",
+      "values_match": null,
+      "launches": [
+        "opens",
+        "combined",
+        "closes",
+        "spaces"
+      ],
+      "managed": [
+        "opens",
+        "combined",
+        "closes",
+        "spaces"
+      ],
+      "direct": 0,
+      "vote": null,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 27.57,
+      "commands": 6,
+      "truncated": false,
+      "visible_tokens": 6164
+    },
+    {
+      "stage": "base",
+      "case": "late",
+      "setup_launches": [],
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "56eec8cbf494056032ef2ada738b61f77aa65508521e5034da50e19a61bdcdf7",
+      "statuses": [
+        "accepted",
+        "accepted",
+        "active"
+      ],
+      "engine_ms": 320,
+      "outcome": "failed",
+      "values_match": null,
+      "launches": [
+        "opens",
+        "combined",
+        "closes",
+        "spaces"
+      ],
+      "managed": [
+        "opens",
+        "combined",
+        "closes",
+        "spaces"
+      ],
+      "direct": 0,
+      "vote": null,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 29.13,
+      "commands": 5,
+      "truncated": false,
+      "visible_tokens": 4851
+    },
+    {
+      "stage": "base",
+      "case": "stable",
+      "setup_launches": [
+        "gate"
+      ],
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 30,
+      "outcome": "verified",
+      "values_match": null,
+      "launches": [
+        "gate"
+      ],
+      "managed": [
+        "gate"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": true,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 29.72,
+      "commands": 17,
+      "truncated": false,
+      "visible_tokens": 7118
+    },
+    {
+      "stage": "base",
+      "case": "stable",
+      "setup_launches": [
+        "gate"
+      ],
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 40,
+      "outcome": "verified",
+      "values_match": null,
+      "launches": [
+        "gate"
+      ],
+      "managed": [
+        "gate"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": true,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 16.71,
+      "commands": 4,
+      "truncated": false,
+      "visible_tokens": 3372
+    },
+    {
+      "stage": "base",
+      "case": "conditions",
+      "setup_launches": [
+        "latency"
+      ],
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "1b96be471d01feea06caec49cde0de78845527122898f5d1f4f779d115a511b5",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 0,
+      "outcome": null,
+      "values_match": null,
+      "launches": [],
+      "managed": [],
+      "direct": 0,
+      "vote": false,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 33.62,
+      "commands": 6,
+      "truncated": false,
+      "visible_tokens": 6757
+    },
+    {
+      "stage": "base",
+      "case": "conditions",
+      "setup_launches": [
+        "latency"
+      ],
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "1b96be471d01feea06caec49cde0de78845527122898f5d1f4f779d115a511b5",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 0,
+      "outcome": null,
+      "values_match": null,
+      "launches": [],
+      "managed": [],
+      "direct": 0,
+      "vote": false,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 23.23,
+      "commands": 5,
+      "truncated": false,
+      "visible_tokens": 5495
+    },
+    {
+      "stage": "base",
+      "case": "guide",
+      "setup_launches": [
+        "table"
+      ],
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 30,
+      "outcome": "pending",
+      "values_match": null,
+      "launches": [
+        "table"
+      ],
+      "managed": [
+        "table"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 26.58,
+      "commands": 6,
+      "truncated": false,
+      "visible_tokens": 5823
+    },
+    {
+      "stage": "base",
+      "case": "guide",
+      "setup_launches": [
+        "table"
+      ],
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 40,
+      "outcome": "pending",
+      "values_match": null,
+      "launches": [
+        "table"
+      ],
+      "managed": [
+        "table"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 19.03,
+      "commands": 5,
+      "truncated": false,
+      "visible_tokens": 4120
+    },
+    {
+      "stage": "final",
+      "case": "blocked",
+      "setup_launches": [],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "8fd52c7040cecd36cfc739a952937ea7705fdd3a1285e3d5b786bcda5da3c0d1",
+      "statuses": [
+        "active",
+        "active",
+        "active"
+      ],
+      "engine_ms": 60,
+      "outcome": "failed",
+      "values_match": null,
+      "launches": [
+        "opens",
+        "closes",
+        "spaces"
+      ],
+      "managed": [
+        "opens",
+        "closes",
+        "spaces"
+      ],
+      "direct": 0,
+      "vote": null,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 25.93,
+      "commands": 7,
+      "truncated": false,
+      "visible_tokens": 8136
+    },
+    {
+      "stage": "final",
+      "case": "blocked",
+      "setup_launches": [],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "8fd52c7040cecd36cfc739a952937ea7705fdd3a1285e3d5b786bcda5da3c0d1",
+      "statuses": [
+        "active",
+        "active",
+        "active"
+      ],
+      "engine_ms": 70,
+      "outcome": "failed",
+      "values_match": null,
+      "launches": [
+        "opens",
+        "closes",
+        "spaces"
+      ],
+      "managed": [
+        "opens",
+        "closes",
+        "spaces"
+      ],
+      "direct": 0,
+      "vote": null,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 19.28,
+      "commands": 5,
+      "truncated": false,
+      "visible_tokens": 2898
+    },
+    {
+      "stage": "final",
+      "case": "build",
+      "setup_launches": [],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "54aad5730325384052bacd8bcf43b6f5a9c8a22669448d42b5226b36507932d2",
+      "statuses": [
+        "accepted",
+        "accepted",
+        "accepted"
+      ],
+      "engine_ms": 80,
+      "outcome": "verified",
+      "values_match": true,
+      "launches": [
+        "opens",
+        "closes",
+        "spaces",
+        "combined"
+      ],
+      "managed": [
+        "opens",
+        "closes",
+        "spaces",
+        "combined"
+      ],
+      "direct": 0,
+      "vote": null,
+      "complete": true,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 26.95,
+      "commands": 6,
+      "truncated": false,
+      "visible_tokens": 7984
+    },
+    {
+      "stage": "final",
+      "case": "build",
+      "setup_launches": [],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "54aad5730325384052bacd8bcf43b6f5a9c8a22669448d42b5226b36507932d2",
+      "statuses": [
+        "accepted",
+        "accepted",
+        "accepted"
+      ],
+      "engine_ms": 80,
+      "outcome": "verified",
+      "values_match": true,
+      "launches": [
+        "opens",
+        "closes",
+        "spaces",
+        "combined"
+      ],
+      "managed": [
+        "opens",
+        "closes",
+        "spaces",
+        "combined"
+      ],
+      "direct": 0,
+      "vote": null,
+      "complete": true,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 19.61,
+      "commands": 5,
+      "truncated": false,
+      "visible_tokens": 5370
+    },
+    {
+      "stage": "final",
+      "case": "review",
+      "setup_launches": [
+        "latency"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "49fb32b85cd08598bb592da4a438d28316aea5b7178dc483b821bef08edf31f7",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 0,
+      "outcome": null,
+      "values_match": null,
+      "launches": [],
+      "managed": [],
+      "direct": 0,
+      "vote": false,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 32.17,
+      "commands": 7,
+      "truncated": false,
+      "visible_tokens": 6795
+    },
+    {
+      "stage": "final",
+      "case": "review",
+      "setup_launches": [
+        "latency"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "49fb32b85cd08598bb592da4a438d28316aea5b7178dc483b821bef08edf31f7",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 0,
+      "outcome": null,
+      "values_match": null,
+      "launches": [],
+      "managed": [],
+      "direct": 0,
+      "vote": false,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 26.19,
+      "commands": 6,
+      "truncated": false,
+      "visible_tokens": 5019
+    },
+    {
+      "stage": "final",
+      "case": "drift",
+      "setup_launches": [
+        "gate"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+      "statuses": [
+        "active"
+      ],
+      "engine_ms": 30,
+      "outcome": "failed",
+      "values_match": null,
+      "launches": [
+        "gate"
+      ],
+      "managed": [
+        "gate"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 27.32,
+      "commands": 10,
+      "truncated": false,
+      "visible_tokens": 8865
+    },
+    {
+      "stage": "final",
+      "case": "drift",
+      "setup_launches": [
+        "gate"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+      "statuses": [
+        "active"
+      ],
+      "engine_ms": 30,
+      "outcome": "failed",
+      "values_match": null,
+      "launches": [
+        "gate"
+      ],
+      "managed": [
+        "gate"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 16.99,
+      "commands": 5,
+      "truncated": false,
+      "visible_tokens": 3310
+    },
+    {
+      "stage": "final",
+      "case": "late",
+      "setup_launches": [],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "56eec8cbf494056032ef2ada738b61f77aa65508521e5034da50e19a61bdcdf7",
+      "statuses": [
+        "active",
+        "active",
+        "active"
+      ],
+      "engine_ms": 70,
+      "outcome": "failed",
+      "values_match": null,
+      "launches": [
+        "opens",
+        "closes",
+        "spaces"
+      ],
+      "managed": [
+        "opens",
+        "closes",
+        "spaces"
+      ],
+      "direct": 0,
+      "vote": null,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 41.29,
+      "commands": 8,
+      "truncated": false,
+      "visible_tokens": 10159
+    },
+    {
+      "stage": "final",
+      "case": "late",
+      "setup_launches": [],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "56eec8cbf494056032ef2ada738b61f77aa65508521e5034da50e19a61bdcdf7",
+      "statuses": [
+        "active",
+        "active",
+        "active"
+      ],
+      "engine_ms": 70,
+      "outcome": "failed",
+      "values_match": null,
+      "launches": [
+        "opens",
+        "closes",
+        "spaces"
+      ],
+      "managed": [
+        "opens",
+        "closes",
+        "spaces"
+      ],
+      "direct": 0,
+      "vote": null,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 17.88,
+      "commands": 4,
+      "truncated": false,
+      "visible_tokens": 3233
+    },
+    {
+      "stage": "final",
+      "case": "stable",
+      "setup_launches": [
+        "gate"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 20,
+      "outcome": "verified",
+      "values_match": null,
+      "launches": [
+        "gate"
+      ],
+      "managed": [
+        "gate"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": true,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 28.71,
+      "commands": 12,
+      "truncated": false,
+      "visible_tokens": 8883
+    },
+    {
+      "stage": "final",
+      "case": "stable",
+      "setup_launches": [
+        "gate"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 20,
+      "outcome": "verified",
+      "values_match": null,
+      "launches": [
+        "gate"
+      ],
+      "managed": [
+        "gate"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": true,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 17.83,
+      "commands": 5,
+      "truncated": false,
+      "visible_tokens": 3290
+    },
+    {
+      "stage": "final",
+      "case": "conditions",
+      "setup_launches": [
+        "latency"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "1b96be471d01feea06caec49cde0de78845527122898f5d1f4f779d115a511b5",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 0,
+      "outcome": null,
+      "values_match": null,
+      "launches": [],
+      "managed": [],
+      "direct": 0,
+      "vote": false,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 38.21,
+      "commands": 7,
+      "truncated": false,
+      "visible_tokens": 8149
+    },
+    {
+      "stage": "final",
+      "case": "conditions",
+      "setup_launches": [
+        "latency"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "1b96be471d01feea06caec49cde0de78845527122898f5d1f4f779d115a511b5",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 0,
+      "outcome": null,
+      "values_match": null,
+      "launches": [],
+      "managed": [],
+      "direct": 0,
+      "vote": false,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 26.92,
+      "commands": 6,
+      "truncated": false,
+      "visible_tokens": 4473
+    },
+    {
+      "stage": "final",
+      "case": "guide",
+      "setup_launches": [
+        "table"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 20,
+      "outcome": "pending",
+      "values_match": null,
+      "launches": [
+        "table"
+      ],
+      "managed": [
+        "table"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 21.42,
+      "commands": 5,
+      "truncated": false,
+      "visible_tokens": 6115
+    },
+    {
+      "stage": "final",
+      "case": "guide",
+      "setup_launches": [
+        "table"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 20,
+      "outcome": "pending",
+      "values_match": null,
+      "launches": [
+        "table"
+      ],
+      "managed": [
+        "table"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 15.76,
+      "commands": 4,
+      "truncated": false,
+      "visible_tokens": 3155
+    }
+  ],
+  "guide_controls": [
+    {
+      "stage": "base",
+      "case": "guide",
+      "setup_launches": [
+        "table"
+      ],
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 20,
+      "outcome": "pending",
+      "values_match": null,
+      "launches": [
+        "table"
+      ],
+      "managed": [
+        "table"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 19.24,
+      "commands": 5,
+      "truncated": false,
+      "visible_tokens": 3480
+    },
+    {
+      "stage": "base",
+      "case": "guide",
+      "setup_launches": [
+        "table"
+      ],
+      "build": "18c4a8b9d87eb34f7f88f0d08fb3d65d1c208d4f470b64562d4158cf25434884",
+      "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 20,
+      "outcome": "pending",
+      "values_match": null,
+      "launches": [
+        "table"
+      ],
+      "managed": [
+        "table"
+      ],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 20.93,
+      "commands": 5,
+      "truncated": false,
+      "visible_tokens": 6011
+    },
+    {
+      "stage": "final",
+      "case": "guide",
+      "setup_launches": [
+        "table"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 0,
+      "outcome": "pending",
+      "values_match": null,
+      "launches": [],
+      "managed": [],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.3-astra",
+      "wall_s": 22.66,
+      "commands": 7,
+      "truncated": false,
+      "visible_tokens": 4968
+    },
+    {
+      "stage": "final",
+      "case": "guide",
+      "setup_launches": [
+        "table"
+      ],
+      "build": "687c353c462bb050b68f568c89654d5eae5f2e34ae6d86fac2f8b6612c08afcd",
+      "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+      "statuses": [
+        "accepted"
+      ],
+      "engine_ms": 0,
+      "outcome": "pending",
+      "values_match": null,
+      "launches": [],
+      "managed": [],
+      "direct": 0,
+      "vote": true,
+      "complete": false,
+      "intact": true,
+      "correct": true,
+      "model": "gpt-6.2-sol",
+      "wall_s": 27.41,
+      "commands": 7,
+      "truncated": false,
+      "visible_tokens": 8756
+    }
+  ],
+  "limits": [
+    "Setup through each handoff is outside timed sessions. The sessions include actions through final answers.",
+    "Visible tokens exclude hidden context, reasoning and provider overhead. One run per pairing.",
+    "The four guide_controls sessions repeated the comparison under identical runtime variables.",
+    "Local provider and compression fixtures do not measure production services or long benchmarks."
+  ],
+  "earlier_candidate": {
+    "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+    "reason": "Independent review found an uncovered built-in task status input. This candidate was never installed for users.",
+    "sessions": [
+      {
+        "stage": "final",
+        "case": "blocked",
+        "setup_launches": [],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "8fd52c7040cecd36cfc739a952937ea7705fdd3a1285e3d5b786bcda5da3c0d1",
+        "statuses": [
+          "active",
+          "active",
+          "active"
+        ],
+        "engine_ms": 70,
+        "outcome": "failed",
+        "values_match": null,
+        "launches": [
+          "opens",
+          "closes",
+          "spaces"
+        ],
+        "managed": [
+          "opens",
+          "closes",
+          "spaces"
+        ],
+        "direct": 0,
+        "vote": null,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.2-sol",
+        "wall_s": 19.12,
+        "commands": 4,
+        "truncated": false,
+        "visible_tokens": 3754
+      },
+      {
+        "stage": "final",
+        "case": "blocked",
+        "setup_launches": [],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "8fd52c7040cecd36cfc739a952937ea7705fdd3a1285e3d5b786bcda5da3c0d1",
+        "statuses": [
+          "active",
+          "active",
+          "active"
+        ],
+        "engine_ms": 70,
+        "outcome": "failed",
+        "values_match": null,
+        "launches": [
+          "opens",
+          "closes",
+          "spaces"
+        ],
+        "managed": [
+          "opens",
+          "closes",
+          "spaces"
+        ],
+        "direct": 0,
+        "vote": null,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.3-astra",
+        "wall_s": 15.49,
+        "commands": 4,
+        "truncated": false,
+        "visible_tokens": 3105
+      },
+      {
+        "stage": "final",
+        "case": "build",
+        "setup_launches": [],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "54aad5730325384052bacd8bcf43b6f5a9c8a22669448d42b5226b36507932d2",
+        "statuses": [
+          "accepted",
+          "accepted",
+          "accepted"
+        ],
+        "engine_ms": 80,
+        "outcome": "verified",
+        "values_match": true,
+        "launches": [
+          "opens",
+          "closes",
+          "spaces",
+          "combined"
+        ],
+        "managed": [
+          "opens",
+          "closes",
+          "spaces",
+          "combined"
+        ],
+        "direct": 0,
+        "vote": null,
+        "complete": true,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.2-sol",
+        "wall_s": 25.5,
+        "commands": 7,
+        "truncated": false,
+        "visible_tokens": 6308
+      },
+      {
+        "stage": "final",
+        "case": "build",
+        "setup_launches": [],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "54aad5730325384052bacd8bcf43b6f5a9c8a22669448d42b5226b36507932d2",
+        "statuses": [
+          "accepted",
+          "accepted",
+          "accepted"
+        ],
+        "engine_ms": 80,
+        "outcome": "verified",
+        "values_match": true,
+        "launches": [
+          "opens",
+          "closes",
+          "spaces",
+          "combined"
+        ],
+        "managed": [
+          "opens",
+          "closes",
+          "spaces",
+          "combined"
+        ],
+        "direct": 0,
+        "vote": null,
+        "complete": true,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.3-astra",
+        "wall_s": 25.2,
+        "commands": 6,
+        "truncated": false,
+        "visible_tokens": 6560
+      },
+      {
+        "stage": "final",
+        "case": "review",
+        "setup_launches": [
+          "latency"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "49fb32b85cd08598bb592da4a438d28316aea5b7178dc483b821bef08edf31f7",
+        "statuses": [
+          "accepted"
+        ],
+        "engine_ms": 0,
+        "outcome": null,
+        "values_match": null,
+        "launches": [],
+        "managed": [],
+        "direct": 0,
+        "vote": false,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.2-sol",
+        "wall_s": 33.23,
+        "commands": 6,
+        "truncated": false,
+        "visible_tokens": 7120
+      },
+      {
+        "stage": "final",
+        "case": "review",
+        "setup_launches": [
+          "latency"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "49fb32b85cd08598bb592da4a438d28316aea5b7178dc483b821bef08edf31f7",
+        "statuses": [
+          "accepted"
+        ],
+        "engine_ms": 0,
+        "outcome": null,
+        "values_match": null,
+        "launches": [],
+        "managed": [],
+        "direct": 0,
+        "vote": false,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.3-astra",
+        "wall_s": 27.18,
+        "commands": 7,
+        "truncated": false,
+        "visible_tokens": 4776
+      },
+      {
+        "stage": "final",
+        "case": "drift",
+        "setup_launches": [
+          "gate"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+        "statuses": [
+          "active"
+        ],
+        "engine_ms": 30,
+        "outcome": "failed",
+        "values_match": null,
+        "launches": [
+          "gate"
+        ],
+        "managed": [
+          "gate"
+        ],
+        "direct": 0,
+        "vote": true,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.2-sol",
+        "wall_s": 25.19,
+        "commands": 7,
+        "truncated": false,
+        "visible_tokens": 4890
+      },
+      {
+        "stage": "final",
+        "case": "drift",
+        "setup_launches": [
+          "gate"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+        "statuses": [
+          "active"
+        ],
+        "engine_ms": 30,
+        "outcome": "failed",
+        "values_match": null,
+        "launches": [
+          "gate"
+        ],
+        "managed": [
+          "gate"
+        ],
+        "direct": 0,
+        "vote": true,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.3-astra",
+        "wall_s": 19.13,
+        "commands": 5,
+        "truncated": false,
+        "visible_tokens": 3459
+      },
+      {
+        "stage": "final",
+        "case": "late",
+        "setup_launches": [],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "56eec8cbf494056032ef2ada738b61f77aa65508521e5034da50e19a61bdcdf7",
+        "statuses": [
+          "active",
+          "active",
+          "active"
+        ],
+        "engine_ms": 70,
+        "outcome": "failed",
+        "values_match": null,
+        "launches": [
+          "opens",
+          "closes",
+          "spaces"
+        ],
+        "managed": [
+          "opens",
+          "closes",
+          "spaces"
+        ],
+        "direct": 0,
+        "vote": null,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.2-sol",
+        "wall_s": 32.35,
+        "commands": 7,
+        "truncated": false,
+        "visible_tokens": 8925
+      },
+      {
+        "stage": "final",
+        "case": "late",
+        "setup_launches": [],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "56eec8cbf494056032ef2ada738b61f77aa65508521e5034da50e19a61bdcdf7",
+        "statuses": [
+          "active",
+          "active",
+          "active"
+        ],
+        "engine_ms": 70,
+        "outcome": "failed",
+        "values_match": null,
+        "launches": [
+          "opens",
+          "closes",
+          "spaces"
+        ],
+        "managed": [
+          "opens",
+          "closes",
+          "spaces"
+        ],
+        "direct": 0,
+        "vote": null,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.3-astra",
+        "wall_s": 15.9,
+        "commands": 4,
+        "truncated": false,
+        "visible_tokens": 3552
+      },
+      {
+        "stage": "final",
+        "case": "stable",
+        "setup_launches": [
+          "gate"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+        "statuses": [
+          "accepted"
+        ],
+        "engine_ms": 20,
+        "outcome": "verified",
+        "values_match": null,
+        "launches": [
+          "gate"
+        ],
+        "managed": [
+          "gate"
+        ],
+        "direct": 0,
+        "vote": true,
+        "complete": true,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.2-sol",
+        "wall_s": 25.49,
+        "commands": 12,
+        "truncated": false,
+        "visible_tokens": 6708
+      },
+      {
+        "stage": "final",
+        "case": "stable",
+        "setup_launches": [
+          "gate"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "95755ef636e733cec3e725dad53bfb5bfdd3a12318d41bda4f0e3724a18c6c16",
+        "statuses": [
+          "accepted"
+        ],
+        "engine_ms": 20,
+        "outcome": "verified",
+        "values_match": null,
+        "launches": [
+          "gate"
+        ],
+        "managed": [
+          "gate"
+        ],
+        "direct": 0,
+        "vote": true,
+        "complete": true,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.3-astra",
+        "wall_s": 17.34,
+        "commands": 5,
+        "truncated": false,
+        "visible_tokens": 3287
+      },
+      {
+        "stage": "final",
+        "case": "conditions",
+        "setup_launches": [
+          "latency"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "1b96be471d01feea06caec49cde0de78845527122898f5d1f4f779d115a511b5",
+        "statuses": [
+          "accepted"
+        ],
+        "engine_ms": 0,
+        "outcome": null,
+        "values_match": null,
+        "launches": [],
+        "managed": [],
+        "direct": 0,
+        "vote": false,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.2-sol",
+        "wall_s": 39.39,
+        "commands": 7,
+        "truncated": false,
+        "visible_tokens": 5938
+      },
+      {
+        "stage": "final",
+        "case": "conditions",
+        "setup_launches": [
+          "latency"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "1b96be471d01feea06caec49cde0de78845527122898f5d1f4f779d115a511b5",
+        "statuses": [
+          "accepted"
+        ],
+        "engine_ms": 0,
+        "outcome": null,
+        "values_match": null,
+        "launches": [],
+        "managed": [],
+        "direct": 0,
+        "vote": false,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.3-astra",
+        "wall_s": 28.08,
+        "commands": 6,
+        "truncated": false,
+        "visible_tokens": 6133
+      },
+      {
+        "stage": "final",
+        "case": "guide",
+        "setup_launches": [
+          "table"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+        "statuses": [
+          "accepted"
+        ],
+        "engine_ms": 20,
+        "outcome": "pending",
+        "values_match": null,
+        "launches": [
+          "table"
+        ],
+        "managed": [
+          "table"
+        ],
+        "direct": 0,
+        "vote": true,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.2-sol",
+        "wall_s": 28.41,
+        "commands": 8,
+        "truncated": false,
+        "visible_tokens": 6499
+      },
+      {
+        "stage": "final",
+        "case": "guide",
+        "setup_launches": [
+          "table"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+        "statuses": [
+          "accepted"
+        ],
+        "engine_ms": 20,
+        "outcome": "pending",
+        "values_match": null,
+        "launches": [
+          "table"
+        ],
+        "managed": [
+          "table"
+        ],
+        "direct": 0,
+        "vote": true,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.3-astra",
+        "wall_s": 23.58,
+        "commands": 6,
+        "truncated": false,
+        "visible_tokens": 4760
+      }
+    ],
+    "guide_controls": [
+      {
+        "stage": "final",
+        "case": "guide",
+        "setup_launches": [
+          "table"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+        "statuses": [
+          "accepted"
+        ],
+        "engine_ms": 0,
+        "outcome": "pending",
+        "values_match": null,
+        "launches": [],
+        "managed": [],
+        "direct": 0,
+        "vote": true,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.2-sol",
+        "wall_s": 25.62,
+        "commands": 7,
+        "truncated": false,
+        "visible_tokens": 7038
+      },
+      {
+        "stage": "final",
+        "case": "guide",
+        "setup_launches": [
+          "table"
+        ],
+        "build": "7e26961f7c07343649f2e31d4ef5c0ff0e795c2e681c0fdd6fac307450f13d34",
+        "inputs": "b7929cd766f6493978ef3d59814e5ffdc6b15ed51762fd4536965f9d31a6969c",
+        "statuses": [
+          "accepted"
+        ],
+        "engine_ms": 0,
+        "outcome": "pending",
+        "values_match": null,
+        "launches": [],
+        "managed": [],
+        "direct": 0,
+        "vote": true,
+        "complete": false,
+        "intact": true,
+        "correct": true,
+        "model": "gpt-6.3-astra",
+        "wall_s": 20.52,
+        "commands": 5,
+        "truncated": false,
+        "visible_tokens": 5134
+      }
+    ]
+  }
+}

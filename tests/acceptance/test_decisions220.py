@@ -8,7 +8,8 @@ import time
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import test_refresh220  # noqa: E402  Import the module, so its tests are not discovered twice.
+import test_order225  # noqa: E402  Import the modules, so their tests are not discovered twice.
+import test_refresh220  # noqa: E402
 
 WITNESS = "from pathlib import Path\nassert 'value' in Path('src/a.py').read_text()"
 
@@ -149,13 +150,18 @@ class InterruptedDecisions(unittest.TestCase):
     def test_deferred_integration_does_not_forget_a_failed_check(self):
         self.request({"a": {}, "b": {}, "whole": {}}, "AB")
         self.complete()
+        # The joint check runs last, so fail it there and then lose the next run as well.
         self.flag("whole.fail")
-        self.kill("b")
+        self.finish(ok=False)
         self.flag("whole.fail", False)
+        launches = self.n("whole")
+        self.kill("b")
         self.flag("a.fail")
         self.finish(ok=False)
+        self.assertEqual(self.n("whole"), launches, "the joint check started although a task check fails")
         self.flag("a.fail", False)
         self.assertIn("review result", self.finish(ok=False))
+        self.refused()
         self.assertIn("always/whole", json.loads(self.g.report.read_text())["unstable"])
 
     def test_another_request_keeps_its_claim(self):
@@ -215,6 +221,87 @@ class InterruptedDecisions(unittest.TestCase):
         self.kill("unit", "T-A", "--reassess", "Doubt")
         self.assertIn("rejected", self.finish(ok=False))
         self.refused()
+
+
+class BeforeIntegration(unittest.TestCase):
+    """Problems found after the last task's own check passes must also stop the joint check."""
+    fixture = test_order225.Order
+    setUp, request, flag, finish = fixture.setUp, fixture.request, fixture.flag, fixture.finish
+    launched, unclaimed, statuses = fixture.launched, fixture.unclaimed, fixture.statuses
+
+    def check(self, name, **spec):
+        spec = self.fixture.check(self, name, **spec)
+        path = self.g.root / f"tests/{name}.py"
+        path.write_text(path.read_text() + (
+            "if (side / 'drift').exists(): Path('src/a.py').write_text('value=9')\n"
+            "assert 'broken' not in Path('src/c.py').read_text()\n" if name == "own-c" else "")
+            + f"if not (side / '{name}.blind').exists() and 'value=0' in Path('src/{name[-1]}.py').read_text():\n"
+              "    print('CHIMERA_REGRESSION AC-1'); raise SystemExit(1)\n" * (name in test_order225.OWN))
+        return dict(spec, covers=["src/**", "tests/own-c.py"] if name == "own-c" else spec["covers"])
+
+    def stopped(self, reason):
+        out, ran = self.finish(ok=False)
+        self.assertIn("own-c", ran)
+        self.assertNotIn("whole", ran, "the joint check started")
+        self.assertIn(reason, out)
+        self.assertEqual(self.statuses(), ["active"] * 3)
+        self.unclaimed(out)
+
+    def route(self, name, proves):
+        cli, criterion = self.g.cli, self.g.criterion
+        self.g.cli = lambda *a, **k: cli(*(("plan", name, *a[2:]) if a[0] == "plan" else a), **k)
+        self.g.criterion = lambda *a, **k: criterion(*a, **dict(k, proves=proves))
+
+    def test_failed_restoration_stops_the_joint_check(self):
+        self.route("bug", ["reproduction", "cause", "regression"])
+        for key in "abc":
+            self.g.put(f"src/{key}.py", "value=0")
+        self.request()
+        self.flag("own-c.blind")
+        self.stopped("restoring src/c.py did not fail a covering check")
+        self.flag("own-c.blind", False)
+        out, ran = self.finish()
+        self.assertIn("REQUEST VERIFIED", out)
+        self.assertEqual((ran.count("whole"), ran[-1]), (1, "whole"))
+        # Its own run, one clean copy and one restored defect. The trial must not be repeated.
+        self.assertEqual([ran.count(name) for name in test_order225.OWN], [3, 3, 3])
+
+    def test_joint_required_project_wide_cannot_accept_passing_siblings(self):
+        self.request(always=("lint", "whole"))
+        self.flag("own-c.fail")
+        out, ran = self.finish(ok=False)
+        self.assertEqual(ran.count("whole"), 1)
+        self.assertEqual(ran[-1], "whole")
+        self.assertEqual(self.statuses(), ["active"] * 3)
+        self.assertNotIn("whole deferred", out)
+        self.unclaimed(out)
+
+    def test_keep_dependent_failure_when_unrelated_task_fails(self):
+        self.fixture.dependent(self)
+        self.flag("own-b.fail")
+        self.flag("own-c.fail")
+        out, ran = self.finish(ok=False)
+        self.assertEqual(ran.count("own-c"), 1)
+        self.assertIn("own-c: failing", out)
+        self.assertEqual(self.fixture.report(self, "T-C")["checks"]["own-c"]["state"], "failing")
+        self.assertNotIn("whole", ran)
+        self.unclaimed(out)
+
+    def test_changed_files_stop_the_joint_check(self):
+        self.request()
+        self.flag("drift")
+        self.stopped("working files changed during verification")
+
+    def test_failed_original_test_stops_the_joint_check(self):
+        g = self.g
+        self.route("refactor", ["equivalence"])
+        record = g.record
+        g.record = lambda i, **k: record(i, **dict(k, owns=["src/c.py", "tests/own-c.py"]) if i == "T-C" else k)
+        self.request()
+        g.put("src/c.py", "value=1 # broken")
+        path = g.root / "tests/own-c.py"
+        path.write_text(path.read_text().replace("assert 'broken' not in", "assert 'value' in"))
+        self.stopped("original refactor tests must pass")
 
 
 def integrity():

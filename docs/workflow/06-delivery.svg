@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1356" viewBox="0 0 1200 1356" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="c06deliverysvg-title c06deliverysvg-desc">
-<title id="c06deliverysvg-title">Chimera · Decide whether to release</title><desc id="c06deliverysvg-desc">The owner authorizes a verified version. Inspect the destination first. Confirm a matching release without sending it again. If a response is lost, check what happened before retrying. Measure the effect on users separately.</desc>
-<rect width="1200" height="1356" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1192" viewBox="0 0 1200 1192" font-family="Arial, Helvetica, sans-serif" role="img" aria-labelledby="06-delivery-title 06-delivery-desc">
+<title id="06-delivery-title">Chimera · Decide whether to release</title><desc id="06-delivery-desc">A verified version needs the owner’s permission for delivery. Check for an existing delivery, a missing version or an uncertain destination. Never repeat an upload just because its reply was lost. Keep the existing checker if upgrading would invalidate a pending approval.</desc>
+<rect width="1200" height="1192" fill="white"/>
 <rect x="0" y="0" width="1200" height="126" rx="0" fill="#10273D" stroke="none" stroke-width="1.5"/>
 <g transform="translate(53 37) scale(0.55)">
 <g transform="translate(0 0)">
@@ -28,135 +28,63 @@
 <rect x="962" y="32" width="27" height="9" rx="4" fill="#76E8CC" stroke="none" stroke-width="1.5"/>
 <text x="39" y="102" fill="#FFFFFF" font-weight="700" font-size="41" text-anchor="start" letter-spacing="-0.75">Decide whether to release</text>
 <text x="1161" y="99" fill="#D6E4EE" font-weight="700" font-size="18.4" text-anchor="end" font-family="Menlo, Consolas, 'Liberation Mono', monospace" letter-spacing="0.7">STEPS  11–12</text>
-<rect x="0" y="126" width="1200" height="92" rx="0" fill="#EAF2F8" stroke="none" stroke-width="1.5"/>
-<g transform="translate(41.5 158.5) scale(1.1250)">
-<path d="M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M17 7l-3 7-7 3 3-7Z" fill="none" stroke="#19558E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="80" y="178.6" fill="#19558E" font-weight="700" font-size="17.2" text-anchor="start" letter-spacing="1.2">HOW TO READ</text>
-<path d="M235 144v56" fill="none" stroke="#BBCEDB" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="259" y="162" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">At 11, confirm the approved version. At 12, get permission to deliver it.</text>
-<text x="259" y="190" fill="#10263B" font-weight="400" font-size="22" text-anchor="start">Check what is live before sending. Keep later edits out of this release.</text>
-<rect x="0" y="218" width="1200" height="273" rx="0" fill="#F5F8FB" stroke="none" stroke-width="1.5"/>
-<g transform="translate(38 253)">
-<rect x="0" y="4" width="536" height="203" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
-<rect x="0" y="0" width="536" height="203" rx="16" fill="#0E6354" stroke="#1B7668" stroke-width="2.1"/>
-<rect x="20" y="17" width="50" height="35" rx="8" fill="white" stroke="none" stroke-width="1.5"/>
-<text x="45" y="41.4" fill="#0E6354" font-weight="700" font-size="20" text-anchor="middle">11</text>
-<text x="84" y="42" fill="#DAFFF6" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.05">PYTHON ENGINE</text>
-<g transform="translate(483 21) scale(1.1667)">
-<path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0 M7 12l3.5 3.5L17 9" fill="none" stroke="#FFF" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="22" y="91" fill="white" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">REQUEST VERIFIED</text>
-<text x="22" y="126" fill="white" font-weight="400" font-size="21.5" text-anchor="start">Every task and the combined result have current</text>
-<text x="22" y="153" fill="white" font-weight="400" font-size="21.5" text-anchor="start">evidence. Documentation and required reviews</text>
-<text x="22" y="180" fill="white" font-weight="400" font-size="21.5" text-anchor="start">are complete. Chimera records the verdict.</text>
-</g>
-<g transform="translate(626 253)">
-<rect x="0" y="4" width="536" height="203" rx="16" fill="#E5ECF1" stroke="none" stroke-width="1.5"/>
-<rect x="0" y="0" width="536" height="203" rx="16" fill="#FFF" stroke="#E8B66E" stroke-width="2.1"/>
-<rect x="20" y="17" width="50" height="35" rx="8" fill="#995005" stroke="none" stroke-width="1.5"/>
-<text x="45" y="41.4" fill="white" font-weight="700" font-size="20" text-anchor="middle">12</text>
-<text x="84" y="42" fill="#995005" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.05">PRODUCT OWNER</text>
-<g transform="translate(483 21) scale(1.1667)">
-<path d="M14 4a5 5 0 1 1-.7 8.9L10 16H7v3H4v2H2v-5l8-8A5 5 0 0 1 14 4Z M16 8h.1" fill="none" stroke="#995005" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="22" y="91" fill="#10263B" font-weight="700" font-size="29.5" text-anchor="start" letter-spacing="-0.4">Approve the exact release</text>
-<text x="22" y="126" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">Only the owner can authorize a commit,</text>
-<text x="22" y="153" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">publication or deployment. Confirm the exact</text>
-<text x="22" y="180" fill="#22394D" font-weight="400" font-size="21.5" text-anchor="start">package, destination and access rules.</text>
-</g>
-<path d="M579 354.5L619 354.5" fill="none" stroke="#92520E" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 7"/>
-<path d="M-10 -6.3L0 0L-10 6.3" fill="none" stroke="#92520E" stroke-width="3.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(619 354.5) rotate(0)"/>
-<path d="M306 461L306 485" fill="none" stroke="#697E91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(306 485) rotate(90)"/>
-<path d="M894 461L894 485" fill="none" stroke="#697E91" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-6 -3.78L0 0L-6 3.78" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(894 485) rotate(90)"/>
-<g transform="translate(38 508)">
-<text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">What the verdict establishes</text>
-<circle cx="4.5" cy="56.27" r="3.8" fill="#0E6354" stroke="none" stroke-width="1.5"/>
-<text x="21" y="63.66" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">The engine enforces</text>
-<text x="226.75" y="63.66" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">recorded obligations, legal task</text>
-<text x="21" y="90.16" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">transitions, check results, evidence freshness, required</text>
-<text x="21" y="116.66" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">reviews and recorded authorization.</text>
-<circle cx="4.5" cy="158.78" r="3.8" fill="#0E6354" stroke="none" stroke-width="1.5"/>
-<text x="21" y="166.16" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">People and agents judge</text>
-<text x="269" y="166.16" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">missing risks, architecture,</text>
-<text x="21" y="192.66" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">intent, meaningful coverage, semantic correctness and</text>
-<text x="21" y="219.16" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">genuine independence. Verification covers only what</text>
-<text x="21" y="245.66" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">was tested.</text>
-<circle cx="4.5" cy="287.77" r="3.8" fill="#0E6354" stroke="none" stroke-width="1.5"/>
-<text x="21" y="295.15" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Local trust.</text>
-<text x="137.5" y="295.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Even temporary copies run without a</text>
-<text x="21" y="321.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">sandbox and retain your file and network privileges. A</text>
-<text x="21" y="348.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">local reviewer name cannot authenticate identity.</text>
-<circle cx="4.5" cy="390.27" r="3.8" fill="#0E6354" stroke="none" stroke-width="1.5"/>
-<text x="21" y="397.65" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Protected GitHub workflow.</text>
-<text x="295.99" y="397.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Use trusted policy from</text>
-<text x="21" y="424.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">the protected base branch. Authenticate</text>
-<text x="21" y="450.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">current-commit approvals. Isolate candidate checks on</text>
-<text x="21" y="477.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">a separate runner without credentials. Both jobs must</text>
-<text x="21" y="503.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">pass.</text>
-<rect x="0" y="534.5" width="536" height="100" rx="9" fill="#EDF3F7" stroke="none" stroke-width="1.5"/>
-<rect x="0" y="535.5" width="4" height="98" rx="2" fill="#0E6354" stroke="none" stroke-width="1.5"/>
-<text x="17" y="564.5" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">An interrupted verification puts delivery on hold.</text>
-<text x="17" y="589.5" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">Resolve the unfinished checks before relying on</text>
-<text x="17" y="614.5" fill="#22394D" font-weight="400" font-size="19.5" text-anchor="start">a completion record.</text>
-</g>
-<g transform="translate(626 508)">
-<text x="0" y="25" fill="#10263B" font-weight="700" font-size="26.2" text-anchor="start" letter-spacing="-0.3">Did the product help?</text>
-<g transform="translate(0 45)">
-<rect x="103" y="0" width="330" height="38" rx="8" fill="#FEEDD5" stroke="none" stroke-width="1.5"/>
-<text x="268" y="25.55" fill="#854B10" font-weight="700" font-size="19" text-anchor="middle">Delivery authorized?</text>
-<path d="M268 39v11M127 65v-5q0-10 10-10h262q10 0 10 10v5" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-5 -3.15L0 0L-5 3.15" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(127 65) rotate(90)"/>
-<rect x="0" y="72" width="254" height="65" rx="9" fill="#E9EFF4" stroke="none" stroke-width="1.5"/>
-<text x="127" y="98" fill="#4B6175" font-weight="700" font-size="18.6" text-anchor="middle">No  /  Hold</text>
-<text x="127" y="123" fill="#22394D" font-weight="400" font-size="17.5" text-anchor="middle">Keep the evidence.</text>
-<path d="M-5 -3.15L0 0L-5 3.15" fill="none" stroke="#697E91" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(409 65) rotate(90)"/>
-<rect x="282" y="72" width="254" height="65" rx="9" fill="#E0F4EF" stroke="none" stroke-width="1.5"/>
-<text x="409" y="98" fill="#006653" font-weight="700" font-size="18.6" text-anchor="middle">Yes  /  Check first</text>
-<text x="409" y="123" fill="#22394D" font-weight="400" font-size="17.5" text-anchor="middle">Send only if needed.</text>
-</g>
-<circle cx="4.5" cy="214.28" r="3.8" fill="#995005" stroke="none" stroke-width="1.5"/>
-<text x="21" y="221.66" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Before implementation,</text>
-<text x="255" y="221.66" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">record the product</text>
-<text x="21" y="248.16" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">hypothesis, metric, baseline, owner and measurement</text>
-<text x="21" y="274.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">date. Define the desired effect on users.</text>
-<circle cx="4.5" cy="307.77" r="3.8" fill="#995005" stroke="none" stroke-width="1.5"/>
-<text x="21" y="315.15" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">At delivery,</text>
-<text x="137.73" y="315.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">check what is already live.</text>
-<text x="21" y="341.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Send only if needed and permitted. Confirm</text>
-<text x="21" y="368.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">the version, access and behavior.</text>
-<circle cx="4.5" cy="401.27" r="3.8" fill="#995005" stroke="none" stroke-width="1.5"/>
-<text x="21" y="408.65" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Upload timed out?</text>
-<text x="209" y="408.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Inspect the destination</text>
-<text x="21" y="435.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">before trying again. An upload can succeed</text>
-<text x="21" y="461.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">even if the service does not reply.</text>
-<circle cx="4.5" cy="494.77" r="3.8" fill="#995005" stroke="none" stroke-width="1.5"/>
-<text x="21" y="502.15" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">After delivery,</text>
-<text x="163.98" y="502.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">compare the observed outcome with</text>
-<text x="21" y="528.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">the baseline. Account for other causes. The owner</text>
-<text x="21" y="555.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">chooses whether to keep, revise or retire the change.</text>
-<circle cx="4.5" cy="588.27" r="3.8" fill="#995005" stroke="none" stroke-width="1.5"/>
-<text x="21" y="595.65" fill="#10263B" font-weight="700" font-size="20.5" text-anchor="start">Feed learning back.</text>
-<text x="219" y="595.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">Save the decision and its</text>
-<text x="21" y="622.15" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">rationale. Add new business rules or safeguards to the</text>
-<text x="21" y="648.65" fill="#22394D" font-weight="400" font-size="20.5" text-anchor="start">project. Future work retrieves them at 02.</text>
-</g>
-<path d="M600 511V1164.5" fill="none" stroke="#CDD9E1" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
-<text x="38" y="1212.5" fill="#4B6175" font-weight="700" font-size="17.6" text-anchor="start" letter-spacing="1.35">WHERE TO GO NEXT</text>
-<path d="M251 1206.5H1162" fill="none" stroke="#CDD9E1" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="38" y="1230.5" width="554" height="93" rx="12" fill="#FFF2D9" stroke="none" stroke-width="1.5"/>
-<text x="58" y="1264.5" fill="#22394D" font-weight="400" font-size="18.5" text-anchor="start">No permission to deliver</text>
-<g transform="translate(58.5 1283) scale(0.8750)">
-<path d="M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3" fill="none" stroke="#92520E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
-</g>
-<text x="95" y="1300.5" fill="#92520E" font-weight="700" font-size="20.3" text-anchor="start">Keep the verified package</text>
-<rect x="608" y="1230.5" width="554" height="93" rx="12" fill="#E8F7F1" stroke="none" stroke-width="1.5"/>
-<text x="628" y="1264.5" fill="#22394D" font-weight="400" font-size="18.5" text-anchor="start">After authorized delivery</text>
-<path d="M628 1293.5L652 1293.5" fill="none" stroke="#006653" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M-7 -4.41L0 0L-7 4.41" fill="none" stroke="#006653" stroke-width="2.33" stroke-linecap="round" stroke-linejoin="round" transform="translate(652 1293.5) rotate(0)"/>
-<rect x="665" y="1278.5" width="40" height="29" rx="6" fill="#006653" stroke="none" stroke-width="1.5"/>
-<text x="685" y="1299.21" fill="#FFFFFF" font-weight="700" font-size="18" text-anchor="middle">02</text>
-<text x="715" y="1300.5" fill="#006653" font-weight="700" font-size="20.3" text-anchor="start">Record what you learned</text>
+<text x="39" y="180" font-size="18" fill="#125B9B" font-weight="700" text-anchor="start" letter-spacing="1.25">HOW TO READ</text>
+<path d="M228 147V200" fill="none" stroke="#C9D7E4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="251" y="164" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">The verdict covers a specific version. You decide if it should go out. With permission,</text>
+<text x="251" y="193" font-size="22" fill="#465F76" font-weight="400" text-anchor="start" letter-spacing="0">the Lead checks the destination before sending anything.</text>
+<rect x="38" y="231" width="536" height="204" rx="16" fill="#E2F6EE" stroke="none" stroke-width="1.6"/>
+<rect x="60" y="250" width="50" height="36" rx="9" fill="#046955" stroke="none" stroke-width="1.6"/>
+<text x="85" y="276" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle" letter-spacing="0">11</text>
+<text x="124" y="275" font-size="18" fill="#046955" font-weight="700" text-anchor="start" letter-spacing="1.25">PYTHON ENGINE</text>
+<text x="60" y="323" font-size="29" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">REQUEST VERIFIED</text>
+<text x="60" y="358" font-size="21.8" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">The recorded checks and required reviews</text>
+<text x="60" y="386" font-size="21.8" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">passed for this version. Later edits need</text>
+<text x="60" y="414" font-size="21.8" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">their own evidence.</text>
+<rect x="626" y="231" width="536" height="204" rx="16" fill="#FFF2DE" stroke="none" stroke-width="1.6"/>
+<rect x="648" y="250" width="50" height="36" rx="9" fill="#884806" stroke="none" stroke-width="1.6"/>
+<text x="673" y="276" font-size="21" fill="#FFFFFF" font-weight="700" text-anchor="middle" letter-spacing="0">12</text>
+<text x="712" y="275" font-size="18" fill="#884806" font-weight="700" text-anchor="start" letter-spacing="1.25">PRODUCT OWNER</text>
+<text x="648" y="323" font-size="29" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Decide whether to deliver</text>
+<text x="648" y="358" font-size="21.8" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">Confirm the version, destination and who</text>
+<text x="648" y="386" font-size="21.8" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">should have access. Without permission,</text>
+<text x="648" y="414" font-size="21.8" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">the Lead keeps the package on hold.</text>
+<path d="M579 334h42m-9 -8l9 8-9 8" fill="none" stroke="#859CAF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="38" y="500" font-size="18" fill="#125B9B" font-weight="700" text-anchor="start" letter-spacing="1.25">WITH PERMISSION</text>
+<text x="38" y="549" font-size="36" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">What is at the destination?</text>
+<path d="M600 573V614M218 645V614H982V645M600 612V645" fill="none" stroke="#859CAF" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M210 637l8 8 8 -8" fill="none" stroke="#859CAF" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M592 637l8 8 8 -8" fill="none" stroke="#859CAF" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M974 637l8 8 8 -8" fill="none" stroke="#859CAF" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="38" y="659" width="360" height="240" rx="16" fill="#FFFFFF" stroke="#C9D7E4" stroke-width="1.6"/>
+<rect x="54" y="675" width="328" height="54" rx="10" fill="#E2F6EE" stroke="none" stroke-width="1.6"/>
+<path d="M72 702l7 7 14 -15" fill="none" stroke="#046955" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="109" y="710" font-size="24" fill="#046955" font-weight="700" text-anchor="start" letter-spacing="0">Already there</text>
+<text x="60" y="771" font-size="26" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Confirm it</text>
+<text x="60" y="809" font-size="21.3" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">Check the version, access</text>
+<text x="60" y="838" font-size="21.3" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">and behavior. Record the</text>
+<text x="60" y="867" font-size="21.3" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">handoff without resending.</text>
+<rect x="420" y="659" width="360" height="240" rx="16" fill="#FFFFFF" stroke="#C9D7E4" stroke-width="1.6"/>
+<rect x="436" y="675" width="328" height="54" rx="10" fill="#E7F2FE" stroke="none" stroke-width="1.6"/>
+<path d="M455 702h19m-7 -7l7 7-7 7" fill="none" stroke="#125B9B" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="491" y="710" font-size="24" fill="#125B9B" font-weight="700" text-anchor="start" letter-spacing="0">Missing</text>
+<text x="442" y="771" font-size="26" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Send once</text>
+<text x="442" y="809" font-size="21.3" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">Send the approved package.</text>
+<text x="442" y="838" font-size="21.3" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">Check what people receive</text>
+<text x="442" y="867" font-size="21.3" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">before recording delivery.</text>
+<rect x="802" y="659" width="360" height="240" rx="16" fill="#FFFFFF" stroke="#C9D7E4" stroke-width="1.6"/>
+<rect x="818" y="675" width="328" height="54" rx="10" fill="#FFF2DE" stroke="none" stroke-width="1.6"/>
+<circle cx="843" cy="699" r="8" fill="none" stroke="#884806" stroke-width="3"/>
+<path d="M849 705l8 8" fill="none" stroke="#884806" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="873" y="710" font-size="24" fill="#884806" font-weight="700" text-anchor="start" letter-spacing="0">Unclear</text>
+<text x="824" y="771" font-size="26" fill="#10273D" font-weight="700" text-anchor="start" letter-spacing="0">Investigate</text>
+<text x="824" y="809" font-size="21.3" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">A lost reply can hide a</text>
+<text x="824" y="838" font-size="21.3" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">successful upload. Inspect</text>
+<text x="824" y="867" font-size="21.3" fill="#223D54" font-weight="400" text-anchor="start" letter-spacing="0">the destination before retrying.</text>
+<rect x="38" y="940" width="1124" height="138" rx="15" fill="#FFF2DE" stroke="none" stroke-width="1.6"/>
+<path d="M68 969v16m10 -16v16" fill="none" stroke="#884806" stroke-width="5.1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="100" y="986" font-size="25" fill="#884806" font-weight="700" text-anchor="start" letter-spacing="0">When an upgrade must wait</text>
+<text x="61" y="1023" font-size="22" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">If upgrading would invalidate a pending approval, keep the old checker. If records are unreadable,</text>
+<text x="61" y="1052" font-size="22" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">restore access and repeat the preview. Never mark an unsent item as delivered.</text>
+<text x="38" y="1139" font-size="18" fill="#046955" font-weight="700" text-anchor="start" letter-spacing="1.25">AFTER DELIVERY</text>
+<text x="251" y="1141" font-size="23" fill="#10273D" font-weight="400" text-anchor="start" letter-spacing="0">Compare the effect on users with the goal. Save what you learned.</text>
 </svg>

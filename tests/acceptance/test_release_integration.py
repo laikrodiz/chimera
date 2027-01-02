@@ -364,11 +364,11 @@ class Integration(unittest.TestCase):
     def test_current_package_matches_its_validation(self):
         import product_skills
         import release
-        data = json.loads((ROOT / "docs/trials224.json").read_text())
+        data = json.loads((ROOT / "docs/trials2261.json").read_text())
         self.assertEqual(data["version"], release.VERSION)
-        self.assertEqual(data["baseline"], "2.23.1")
+        self.assertEqual(data["baseline"], "2.26.0")
         upgrade = data["upgrade"]
-        self.assertEqual(upgrade["from"], "2.23.1")
+        self.assertEqual(upgrade["from"], "2.26.0")
         self.assertIs(upgrade["repeat"], True)
         self.assertIs(upgrade["fresh"], True)
         with tempfile.TemporaryDirectory() as td:
@@ -398,7 +398,7 @@ class Integration(unittest.TestCase):
                 return subprocess.check_output([sys.executable, "-B", *args], env=env, cwd=project, text=True)
             cmd(tool, "--root", ".", "init", "--kind", "document")
             checker = project / ".chimera/chimera.py"
-            self.assertEqual(cmd(checker, "--version").strip(), "2.24.0")
+            self.assertEqual(cmd(checker, "--version").strip(), "2.26.1")
             self.assertIn("plan ROUTE --submit", cmd(checker, "plan", "--help"))
             self.assertIn("delivery.ref", cmd(checker, "move", "--help"))
             self.assertIn("Doctor: OK", cmd(checker, "doctor"))

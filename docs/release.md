@@ -31,17 +31,20 @@ contributor requirements do not apply to projects that install Chimera.
 
 Put the published [2.14.0 source archive](https://github.com/laikrodiz/chimera/releases/download/v2.14.0/chimera-2.14.0.zip)
 and [SHA256SUMS](https://github.com/laikrodiz/chimera/releases/download/v2.14.0/SHA256SUMS)
-in `.chimera/local/release-inputs/2.14.0/`. The 2.24.0 acceptance tests use
-this published version as their upgrade baseline. In that directory, run
-`shasum -a 256 --ignore-missing -c SHA256SUMS`. Confirm that
-`chimera-2.14.0.zip` passes. Leave it zipped. The upgrade test also checks
-the published digest independently.
+in `.chimera/local/release-inputs/2.14.0/`. The regression suite uses this
+specific version. Leave the ZIP intact.
 
-For a 2.24.0 release, also check the direct upgrade from the previous public
-[2.23.1 package](https://github.com/laikrodiz/chimera/releases/tag/v2.23.1).
-Keep that source ZIP and its checksum list in a separate directory.
-Supply that ZIP as the packaging baseline. The older 2.14.0 fixture above
-stays in place for the regression suite.
+For the direct upgrade and automatic updater tests, put the published
+[2.24.0 source archive](https://github.com/laikrodiz/chimera/releases/download/v2.24.0/chimera-2.24.0.zip)
+and [checksum list](https://github.com/laikrodiz/chimera/releases/download/v2.24.0/SHA256SUMS)
+in `.chimera/local/release-inputs/2.24.0/`. In each input folder, run
+`shasum -a 256 --ignore-missing -c SHA256SUMS`. Confirm that the named
+source ZIP passes. The upgrade tests also check the published digests.
+
+The public 2.26.1 release uses 2.24.0 as its packaging baseline. The
+[development trials](validation2261.md) compared the checker with the
+intermediate 2.26.0 build. See [upgrade guidance](upgrade2261.md) for
+pending deliveries and recovery.
 
 Use Chimera for changes to this project. Record the request, use the relevant
 feature and process records, plan the checks and obtain independent review.
@@ -56,11 +59,11 @@ Keep local preparation separate from publication.
 
 After the work is ready, supply one member of the reviewed request, a trusted
 earlier source ZIP with a matching checksum list and a new folder name outside
-the checkout. The parent must exist. In the example, `../previous/` contains
-the verified ZIP and its checksum list.
+the checkout. The parent must exist. This example uses the verified
+2.24.0 package from the previous step.
 
 ```sh
-python3 evals/release.py TASK-001 --baseline ../previous/chimera-2.23.1.zip --out ../prepared
+python3 evals/release.py TASK-001 --baseline .chimera/local/release-inputs/2.24.0/chimera-2.24.0.zip --out ../prepared
 ```
 
 Use this command for the combined finish. If it requests result review,

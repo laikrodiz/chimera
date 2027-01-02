@@ -251,6 +251,9 @@ class Runs(dict):
         self.used = {}
         self.hidden_changed = False
         self.pending = {}
+        # A shared measurement can have multiple independent acceptance conditions.
+        self.raw = {}
+        self.goals = {}
         self.before = {}
         self.evidence = {}
         self.defer_integration = False
@@ -272,14 +275,11 @@ class Runs(dict):
         self.path = work.state_dir(project) / min(plan["tasks"]) / "runs.json"
         if self.commands:
             self.tree = inputs(project, plan, files)
-        self.scope = digest(
-            [
-                str(project.root.resolve()),
-                engine_hash(),
-                plan,
-                {tid: work.observation_signature(work.state_dir(project) / tid) for tid in plan["tasks"]},
-            ]
-        )
+        common = [str(project.root.resolve()), engine_hash(), plan]
+        self.snapshot_scope = digest(common)
+        self.scope = digest([*common, {
+            tid: work.observation_signature(work.state_dir(project) / tid) for tid in plan["tasks"]
+        }])
         try:
             previous = work.load(self.path)
             if isinstance(previous, dict) and isinstance(previous.get("rows"), dict):
@@ -292,6 +292,10 @@ class Runs(dict):
         """Suspend the whole claim before dispatch, including on a subset refresh."""
         from . import local_work as work
 
+        for tid in ids:
+            for c in self.project.task(tid).meta["acceptance"]:
+                if "improve" in c and c["check"] in self.project.policy.always:
+                    self.goals.setdefault(c["check"], []).append(c["improve"])
         self.marker = incomplete(self.project, self.plan)
         self.recovering = self.marker.exists()
         self.unsettled = set(ids)
@@ -399,12 +403,17 @@ class Runs(dict):
             self.reasons[key] = "unknown_inputs"
             return
         outputs = _bound_outputs(self.project.root, item.spec, self.outputs)
-        entry = dict(scope=self.scope, inputs=binding, environment=self._environment(item), outputs=outputs)
+        # A successful snapshot binding already excludes links, private state and
+        # operands outside the copy. Explicit environment variables can point back
+        # into the project. Observations always stay in the acceptance fingerprint.
+        isolated = "snapshot" in item.spec and not item.spec.get("env")
+        scope = self.snapshot_scope if isolated else self.scope
+        entry = dict(scope=scope, inputs=binding, environment=self._environment(item), outputs=outputs)
         self.used[key] = entry
         old = self.rows.get(token)
         if not isinstance(old, dict):
             self.reasons[key] = "first_run"
-        elif old.get("scope") != self.scope or old.get("inputs") != binding:
+        elif old.get("scope") != scope or old.get("inputs") != binding:
             self.reasons[key] = "inputs_changed"
         elif old.get("environment") != entry["environment"]:
             self.reasons[key] = "environment_changed"
@@ -441,7 +450,7 @@ class Runs(dict):
         return digest([common, [self.runtime.get(prefix + item.check) for prefix in tools]])
 
     def __setitem__(self, key, value):
-        if value.execution.get("reason") != "unchanged":
+        if value.execution.get("reason") not in ("unchanged", "shared"):
             self.executed += 1
             if key in self.reasons:
                 value.execution["reason"] = self.reasons[key]
@@ -505,6 +514,7 @@ class Runs(dict):
                 result.state != "passing"
                 or len(result.attempts) != 1
                 or result.execution.get("reason") == "prior_failure"
+                or self.reasons.get(key) == "prior_failure"
                 or result.check in unstable
                 or "always/" + result.check in unstable
             ):

@@ -9,7 +9,7 @@ from .records import ChimeraError, Project, is_text, load_yaml, parse, record_fo
 TASK_FIELDS = {"outcome", "title", "summary", "owner", "owns", "out_of_scope", "depends_on", "mode", "acceptance",
          "implements", "constrained_by", "governed_by", "belongs_to", "related_to", "supports", "skills",
          "chimera_actions", "chimera_resources"}
-CRITERION_FIELDS = {"source", "check", "lines", "expect", "proves", "sensitivity", "method", "role", "evidence", "covers"}
+CRITERION_FIELDS = {"source", "check", "lines", "expect", "proves", "sensitivity", "method", "role", "evidence", "covers", "improve"}
 
 
 def fields(value, allowed, where):

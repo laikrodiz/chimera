@@ -26,7 +26,9 @@ Try `$chimera Preview` or `$chimera-preview`.
 
 **Get a change you can try.** Ask Chimera to build, repair or improve something. It checks which rules apply, uses the relevant engineering methods, and tests the result. For a change that spans several parts of a product, it checks that the parts work together. If you chose a sample, Chimera compares the result with your choice and points out important differences.
 
-Before choosing what to change, Chimera considers how the result could look right and still fail the person using it. For example, a new collection point can appear on the customer's screen while staff receive the old address. When that risk is credible, Chimera follows the change through to the people who use it.
+Before choosing what to change, Chimera considers how the result could look right and still fail the person using it. A customer might see a new booking time while staff still see the old one. The Lead checks both views and then tests whether they agree.
+
+If you need a [measurable improvement](upgrade225.md#for-a-measurable-improvement), name the goal and what must stay the same. A test can prove that a page loads while failing to prove that it loads faster. A single run can supply several measurements. Each goal has to pass.
 
 A small correction can use existing checks. New behavior, changed rules or higher risk can require a recorded plan, additional tests or independent review. The reply should tell you what changed, how to try it and what remains uncertain. Publishing, sending or deploying requires your permission.
 
@@ -39,6 +41,8 @@ Try `$chimera Make` or `$chimera-make`.
 **Get findings about something that already exists.** You can supply a file, design or other work from outside a Chimera project. Tell Chimera what matters, or include the requirements. It reports what it inspected, the consequences of any faults, and what it could not establish. Your original stays intact. A product assessment does not grant formal approval.
 
 Chimera looks for a useful project test or operating procedure first. It checks whether the method still applies and what the evidence already covers. A rehearsal cannot establish that a live service works now. When you authorize changes through Make, the agent can improve an existing test or save a repeatable manual check for next time.
+
+For active tasks, a check can give a [provisional result](upgrade225.md#what-changes-during-verification) without accepting the work. If you ask why a project check keeps running, [the repeat report](upgrade226.md) can identify where the extra time went and whether the verdict changed.
 
 Try `$chimera Check` or `$chimera-check`.
 
@@ -56,6 +60,6 @@ Project rules and decisions belong in the project records. When you authorize ch
 
 ## Where the names work
 
-The main skill and every 2.24.0 project include all five procedures. The [full shared installation](getting-started.md#install-chimera) adds the five individual shortcuts for agents that discover them. Some tools use `/` instead of `$`. If you only have the main skill, use its name and your request. You need no migration for a read-only assessment.
+The main skill and every 2.26.1 project include all five procedures. The [full shared installation](getting-started.md#install-chimera) adds the five individual shortcuts for agents that discover them. Some tools use `/` instead of `$`. If you only have the main skill, use its name and your request. You need no migration for a read-only assessment.
 
 The agent selects the procedure and judges the content. The local checker enforces the recorded requirements, reviews and evidence for work that uses the project workflow. It cannot police an unrelated tool or decide what customers prefer.

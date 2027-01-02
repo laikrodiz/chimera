@@ -1547,13 +1547,12 @@ def _blockers(project, task, files, prepared, integration=None):
 
 def _schedule(project, selected, runs, integration, probes):
     """Combine independent task checks after preflight. Keep ordered or mixed phases serial."""
-    from . import planning
-    from .verify import Item
+    from . import planning, verify
 
     policy = project.policy
     if not runs.plan or len(selected) < 2 or policy.check_workers == 1 or "bug" in runs.plan["routes"]:
         return
-    if runs.outputs or any(not Item(n, policy.checks[n]).parallel for n in policy.always):
+    if runs.outputs or any(not verify.Item(n, policy.checks[n]).parallel for n in policy.always):
         return
     ids = {tid for tid, _ in selected}
     items = []
@@ -1566,7 +1565,8 @@ def _schedule(project, selected, runs, integration, probes):
             if (c["method"] != "automated" or c.get("sensitivity") or name == integration
                     or name not in policy.checks or verifying.policy.checks.get(name) != policy.checks[name]):
                 return
-            item = Item(name, policy.checks[name])
+            goals = verify._task_goals(task, name) if "improve" in c else ()
+            item = verify.Item(name, policy.checks[name], goals=goals)
             # A parallel-safe command can still read live task status. Moving
             # it ahead of a sibling's status write also requires stable inputs.
             if not item.parallel or not runs.can_advance(item):
@@ -1585,6 +1585,81 @@ def _schedule(project, selected, runs, integration, probes):
             runs.before.clear()
             return
     runs.schedule(items, durations)
+
+
+def _late_trials(project, task, prepared, files, results, previous, runs, runtime, observations, integration):
+    """Restore the defect or the original tests. Return the proof, whether it was replayed, and any gaps."""
+    from . import regression
+    assessment, saved = prepared.assessment, prepared.assessment.saved
+    folder = state_dir(project) / task.id
+    restored, replayed = {}, False
+    try:
+        if saved.get("regression"):
+            member = prepared.verifying.task(task.id)
+            if runs is not None and runs.commands:
+                binding = digest([saved, assessment.fingerprint, runs.tree, runtime, observations, integration])
+                restored = regression.replay(prepared.verifying, member, folder, saved, prepared.changed, previous,
+                                             results, binding)
+                replayed = bool(restored)
+            if not replayed:
+                restored = regression.verify(prepared.verifying, member, folder, saved, files, prepared.changed)
+        if prepared.late_scripts and assessment.plan and "refactor" in assessment.plan["routes"]:
+            regression.original_tests(project, task, folder, saved["files"], files, prepared.late_scripts,
+                                      assessment.plan)
+    except ChimeraError as exc:
+        return restored or {}, replayed, [str(exc)]
+    return restored, replayed, []
+
+
+def _before_integration(project, prepared, runs, files, integration, probes):
+    """Measure every task's own proof once, before the joint check. finish() still judges and publishes it.
+
+    A dependent task runs here only after its prerequisites passed. Their records still say active,
+    because no task may be accepted before the joint check.
+    """
+    from . import planning
+    policy, blocked, trials, executed = project.policy, set(), {}, runs.executed
+    always = [name for name in policy.always if name != integration]
+    # finish() rewrites these reports, so a check that alters one must be caught here.
+    reports = {path: path.read_bytes() if path.is_file() else None
+               for path in (state_dir(project) / tid / "finish.json" for tid in prepared)}
+    for tid, item in prepared.items():
+        task, folder = project.task(tid), state_dir(project) / tid
+        if blocked.intersection(planning.ancestors(project, task)):
+            blocked.add(tid)
+            continue
+        trials[tid] = None  # The command ran even if its own result prevents later trials.
+        if tid not in runs.before:
+            runs.before[tid] = environment(policy, project.root, task, integration=integration, probes=probes)
+        runtime, observations = runs.before[tid], observation_signature(folder)
+        runs.runtime = runtime if runs.commands else {}
+        previous = load(folder / "finish.json") if (folder / "finish.json").is_file() else None
+        options = dict(durations=_durations(previous), prior=(
+            _previous_passes(previous, runs, item.policy)
+            if _same_run(previous, item.assessment, runtime, observations, integration) else None))
+        own = verify_task(item.verifying, tid, shared_cache=runs, **options)
+        shared = run_required(project.root, policy, always, runs, **options)
+        states = {r["state"] for r in own.results.values()} | {r.state for r in shared.values()}
+        empty = any("builtin" in policy.checks[c["check"]] and not coverage(project.root, policy.checks[c["check"]])[0]
+                    for c in task.meta["acceptance"] if c["method"] == "automated")
+        if own.problems or empty or not states <= {"passing", "sensitive"}:
+            blocked.add(tid)
+            continue
+        trials[tid] = _late_trials(project, task, item, files, own.results, previous, runs, runtime,
+                                   observations, integration)
+        if trials[tid][2]:
+            blocked.add(tid)
+    for path, before in reports.items():
+        if (path.read_bytes() if path.is_file() else None) != before:
+            raise ChimeraError(f"{path.parent.name}/finish.json changed during verification. Run finish again.")
+    board_reads.invalidate()
+    drift = [p for p in _changed_paths(files, working_files(project)) if not matches(p, policy.artifacts_exclude)]
+    runs.defer_integration = bool(runs.defer_integration or blocked or drift or runs.changed_outputs())
+    # Each finish consumes these launches in task order, exactly like the parallel schedule.
+    runs.pending.update({key: (result, runs.used.pop(key, None)) for key, result in runs.items()})
+    runs.clear()
+    runs.executed = executed
+    return trials
 
 
 def _next_gate(project, plan, files, *, preview=False):
@@ -1780,7 +1855,7 @@ def _unstable(previous, results, assessment, runtime, observations, integration)
 
 
 def finish(project, task_id=None, *, files=None, shared_cache=None, integration=None, probes=None, prepared=None,
-           unchanged=None, interim=False):
+           unchanged=None, interim=False, trial=None):
     task = project.task(task_id) if task_id else None
     folder = state_dir(project) / (task_id or "_direct")
     prev_report = load(folder / "finish.json") if (folder / "finish.json").is_file() else None
@@ -1865,12 +1940,18 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     errors.extend(prepared.problems)
 
     required = policy.always
-    if integration and integration not in required:
-        if runs is not None and (runs.defer_integration or errors or gaps):
-            runs.defer_integration = True
-            gaps.append(f"integration {integration} deferred until task checks pass")
+    if integration and runs is not None and (runs.defer_integration or errors or gaps):
+        runs.defer_integration = True
+        from .verify import cache_key
+        key = cache_key(project.root, integration, policy.checks[integration])
+        if integration in required:
+            gaps.append(f"integration {integration} is also required project-wide. Every task must pass first")
+        elif key in runs or key in runs.pending:
+            gaps.append(f"integration {integration} ran only as a task's own proof. Every task check must pass first")
         else:
-            required = [*required, integration]
+            gaps.append(f"integration {integration} deferred until task checks pass")
+    elif integration and integration not in required:
+        required = [*required, integration]
     # A single combined command may share checks across many tasks. Keep
     # every result in each receipt, but only print a shared success once.
     from .verify import cache_key
@@ -1958,25 +2039,13 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
         hints.append(hint)
 
     restored, replayed = {}, False
-    if task and saved.get("regression") and not errors and not gaps:
-        from . import regression
-        try:
-            member = verifying.task(task.id)
-            if runs is not None and runs.commands:
-                binding = digest([saved, assessment.fingerprint, runs.tree, runtime, observations, integration])
-                restored = regression.replay(verifying, member, folder, saved, changed, prev_report, results, binding)
-                replayed = bool(restored)
-            if not replayed:
-                restored = regression.verify(verifying, member, folder, saved, files, changed)
-        except ChimeraError as exc:
-            gaps.append(str(exc))
     compare_original = task and late_scripts and assessment.plan and "refactor" in assessment.plan["routes"]
-    if compare_original and not errors and not gaps:
-        from .regression import original_tests
-        try:
-            original_tests(project, task, folder, saved["files"], files, late_scripts, assessment.plan)
-        except ChimeraError as exc:
-            gaps.append(str(exc))
+    if trial and trial[2]:
+        gaps[:0] = trial[2]  # The reason the joint check was deferred comes first.
+    elif task and (saved.get("regression") or compare_original) and not errors and not gaps:
+        restored, replayed, failed = trial or _late_trials(
+            project, task, prepared, files, results, prev_report, runs, runtime, observations, integration)
+        gaps.extend(failed)
     measured = (runs is None or runs.executed != started or compare_original
                 or bool(saved and saved.get("regression") and not replayed))
     after_runtime = environment(project.policy, project.root, task, integration=integration,
@@ -2062,6 +2131,12 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
         note = ", ".join(unstable) + " passed after failing or returning an inconclusive result."
         notes.append(note)
         report["notes"].append(note)
+    joint = f"always/{integration}"
+    if (joint not in results and _same_run(prev_report, assessment, runtime, observations, integration)
+            and (joint in prev_report.get("unstable", [])
+                 or prev_report["checks"].get(joint, {}).get("state") in {"failing", "flaky", "invalid"})):
+        # A deferred joint check has no new result. Its earlier failure on these inputs still counts.
+        report["unstable"] = sorted({*report.get("unstable", ()), joint})
     if late_scripts:
         report["test_edits"] = late_scripts
     if document_proof and document_proof["descriptions"]:
@@ -2069,6 +2144,7 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
     if restored:
         report["restored"] = restored
         if runs is not None and runs.commands:
+            binding = digest([saved, assessment.fingerprint, runs.tree, runtime, observations, integration])
             report["restoration_seal"] = digest([binding, restored])
         report["restoration_reason"] = "unchanged" if replayed else "isolated_controls"
     if integration:
@@ -2121,7 +2197,11 @@ def finish(project, task_id=None, *, files=None, shared_cache=None, integration=
         else:
             save(folder / "finish.json", report)
             if status != task.status:
-                set_field(project.root / task.path, "status", status)
+                path = project.root / task.path
+                set_field(path, "status", status)
+                persisted = parse(task.path, path.read_text(encoding="utf-8"))
+                if persisted.meta != {**task.meta, "status": status} or persisted.body != task.body:
+                    raise ChimeraError(f"{task.id}: task transition was not saved correctly. Verify again.")
     else:
         save(folder / "finish.json", report)
     if prev_report:
@@ -2258,6 +2338,40 @@ def _blocked(project, failures, unassessed=()):
     return 1
 
 
+def _guard_status_inputs(project, ready, integration, failures):
+    """Hold only checks that could change as these records become accepted."""
+    from .fingerprint import operands, request_checks
+    from .records import replace_field
+    active = {project.root / project.task(t).path: t for t in ready
+              if project.task(t).status not in FINISHED}
+    if not active:
+        return
+    names = request_checks(project.policy, (project.task(t) for t in ready), integration)
+    for name in sorted(names):
+        spec = project.policy.checks.get(name, {})
+        # Coverage globs do not enumerate a program's inputs. A built-in selects
+        # known files, so ask whether accepting these tasks could change its answer.
+        paths = {Path(os.path.normpath(project.root / p))
+                 for p in (*spec.get("covers", []), *operands(spec.get("command", [])))}
+        if "builtin" in spec:
+            after = {p.relative_to(project.root).as_posix(): p for p in active}
+            after = {n: replace_field(p, p.read_bytes().decode("utf-8"), "status", "accepted")
+                     for n, p in after.items() if matches(n, spec["files"])}
+            if after and builtin.would_change(project.root, spec, after):
+                paths.update(project.root / n for n in after)
+        for path in sorted(active.keys() & paths):
+            peer = active[path]
+            shared = name in project.policy.always or name == integration
+            readers = [t for t in ready if name in task_checks(project.task(t))]
+            if not shared and readers == [peer] and "builtin" not in spec:
+                # The owner may check its own record. As with glob inputs, an
+                # opaque command must not depend on the mutable status value.
+                continue
+            hint = ("Use product evidence independent of task status." if shared or peer in readers else
+                    f"Run finish {peer} separately first.")
+            failures.setdefault(peer, []).append(f"{name} names a changing task input. {hint}")
+
+
 @reuse.serialized
 def finish_many(project, task_ids, *, stage="finish", grouped=False, reassess=None):
     """Finish one or more tasks against one snapshot, running shared checks once."""
@@ -2277,6 +2391,10 @@ def finish_many(project, task_ids, *, stage="finish", grouped=False, reassess=No
     if stage != "collect" and (step := planning.resume_collection(project, (project.task(t) for t in unique_ids))):
         raise ChimeraError("REQUEST PENDING · " + step)
     if not plan and len(unique_ids) == 1:
+        failures = {}
+        _guard_status_inputs(project, unique_ids, None, failures)
+        if failures:
+            return _blocked(project, failures)
         return finish(project, unique_ids[0])
     complete = plan and set(plan["tasks"]) == set(unique_ids)
     integration = plan["integration"] if complete else None
@@ -2293,13 +2411,14 @@ def finish_many(project, task_ids, *, stage="finish", grouped=False, reassess=No
         print("Unrelated nested work unavailable or dirty. Command reuse disabled.")
     if len(unique_ids) > 1:
         print(f"Checking {len(unique_ids)} tasks together")
-    failures, unassessed, selected = {}, set(), []
+    failures, unassessed, selected, ready = {}, set(), [], {}
     issues = project.issues()
     for index, tid in enumerate(unique_ids):
         task = project.task(tid)
         try:
             prepared = _prepare(project, task, snap, issues=issues, pending=unique_ids[:index])
             selected.append((tid, prepared.verifying))
+            ready[tid] = prepared
             folder = state_dir(project) / tid
             shared_cache.evidence[folder / "start.json"] = digest(prepared.assessment.saved)
             if plan:
@@ -2311,6 +2430,8 @@ def finish_many(project, task_ids, *, stage="finish", grouped=False, reassess=No
         except ChimeraError as exc:
             failures[tid] = [str(exc)]
             unassessed.add(tid)
+    if not failures:
+        _guard_status_inputs(project, ready, integration, failures)
     if failures:
         return _blocked(project, failures, unassessed)
     if plan:
@@ -2318,12 +2439,18 @@ def finish_many(project, task_ids, *, stage="finish", grouped=False, reassess=No
         if shared_cache.recovering:
             print("Recovering interrupted verification. Running fresh checks without earlier passes.")
     _schedule(project, selected, shared_cache, integration, probes)
+    trials = _before_integration(project, ready, shared_cache, snap, integration, probes) if integration else {}
     rc = 0
     current = project
     unchanged = [] if complete and len(unique_ids) > 1 else None
     for tid in unique_ids:
+        # An unrelated failure can reopen a passed prerequisite after its dependent
+        # already ran. Record that result against its original preflight, without approval.
+        if tid in trials and (shared_cache.defer_integration or rc):
+            first = ready[tid]
         rc = max(rc, finish(current, tid, files=snap, shared_cache=shared_cache, integration=integration,
-                            probes=probes, prepared=first, unchanged=unchanged, interim=grouped and not complete))
+                            probes=probes, prepared=first, unchanged=unchanged, interim=grouped and not complete,
+                            trial=trials.get(tid)))
         first = None  # The previous task may have written a new status or evidence.
         # A pure replay on an already accepted task writes private evidence only.
         # Keep the original snapshot through that read phase. Always re-read the
@@ -2336,6 +2463,9 @@ def finish_many(project, task_ids, *, stage="finish", grouped=False, reassess=No
         snap[tpath] = _hash_path(current.root, tpath)
         current = Project(current.root, today=current.today, previous=current)
     if not rc:
+        for tid in unique_ids:
+            if current.task(tid).status not in {"accepted", "delivered"}:
+                raise ChimeraError(f"{tid}: status is not accepted or delivered. Verify again.")
         board_reads.recheck_inventories()
         # A single fresh task already performed the post-command scan. Reused
         # and combined requests still need an independent final tree comparison.
@@ -2377,6 +2507,8 @@ def finish_many(project, task_ids, *, stage="finish", grouped=False, reassess=No
             if shared_cache.commands:
                 ran, reused = [], []
                 for item in shared_cache.values():
+                    if item.execution.get("reason") == "shared":
+                        continue
                     (reused if item.execution.get("reason") == "unchanged" else ran).append(item.check)
                 label = "Combined checks" if grouped else "Checks"
                 print(f"{label} · {shared_cache.executed} run · {len(reused)} reused")
@@ -2388,8 +2520,8 @@ def finish_many(project, task_ids, *, stage="finish", grouped=False, reassess=No
             extent = "live observations: " + ", ".join(live) if live else "project checks · no live trial recorded"
             activity.mark("verified")
             print("REQUEST VERIFIED · " + " ".join(unique_ids) + " · " + basis + " · " + extent
-                  + (" · Check delivery eligibility before sending." if plan.get("destinations")
-                     else " · Stop verification. Report or follow authorized delivery."))
+                  + " · Stop verification. " + ("Check delivery eligibility before sending." if plan.get("destinations")
+                                                else "Report or follow authorized delivery."))
             if plan.get("destinations"):
                 from .delivery import hint
                 hint(current, plan, snap)
